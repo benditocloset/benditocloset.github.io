@@ -59,6 +59,8 @@ const DEVOLUCAO = { "@type": "MerchantReturnPolicy", applicableCountry: PAISES,
 const ld = {
   "@context": "https://schema.org",
   "@graph": [
+    { "@type": "WebSite", "@id": SITE + "/#site", name: "Bendito Closet", alternateName: ["Bendito Closet Portugal", "benditocloset.pt"],
+      url: SITE + "/", inLanguage: "pt-PT", publisher: { "@id": SITE + "/#loja" } },
     { "@type": "OnlineStore", "@id": SITE + "/#loja", name: "Bendito Closet", url: SITE + "/",
       logo: SITE + "/img/logo.jpg", image: SITE + "/img/logo.jpg",
       description: "Brechó online de moda de marca em segunda mão: bolsas, casacos, roupas, sapatos e acessórios. Peças únicas, envio para Portugal e toda a União Europeia.",
