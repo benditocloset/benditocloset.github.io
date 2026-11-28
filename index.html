@@ -1527,10 +1527,7 @@ let BAG = [];
 try { BAG = JSON.parse(localStorage.getItem("bc-saco") || "[]"); } catch(e) { BAG = []; }
 /* Mesma peça em dois anúncios (ex.: a camisa nela e nele): o estado vem da peça real e a compra vai sempre para a peça real */
 const REAL = id => { const p = PECAS.find(x => x.id === id); return (p && p.mesma) || id; };
-/* Bendito é unissex: cada peça aparece uma só vez; as fotos "nele" juntam-se à galeria da peça real */
-PECAS.forEach(p => { if (!p.mesma) return; const o = PECAS.find(x => x.id === p.mesma); if (!o) return;
-  const fo = o.fotos || (o.foto ? [o.foto] : []); const fa = p.fotos || (p.foto ? [p.foto] : []);
-  o.fotos = fo.concat(fa.filter(f => !fo.includes(f))); });
+/* Unissex: a galeria dela só tem as fotos dela; as fotos dele ficam só no cartão e no detalhe dele (pedido de 28/11) */
 function sincMesma(){ PECAS.forEach(p => { if (p.mesma) { const o = PECAS.find(x => x.id === p.mesma); if (o) p.status = o.status; } }); }
 function bagValid(){ const vistos = new Set(); BAG = BAG.filter(id => { const r = REAL(id); if (vistos.has(r)) return false; vistos.add(r); return true; }); BAG = BAG.filter(id => { const p = PECAS.find(x => x.id === id); return p && p.status !== "vendido" && !FORA(p); }); }
 function bagSave(){ try { localStorage.setItem("bc-saco", JSON.stringify(BAG)); } catch(e) {} }
@@ -1779,8 +1776,7 @@ aplicarIdioma();
 const det = document.getElementById("det");
 let DP = null, DI = 0;
 function abrirDetalhe(id, i){
-  { const a = PECAS.find(x => x.id === id); if (a && a.mesma) { const o = PECAS.find(x => x.id === a.mesma);
-      if (o) { const k = (o.fotos || []).indexOf(a.foto); id = o.id; i = k > 0 ? k : 0; } } }
+  /* fotos nele abrem o detalhe dele (só as fotos dele), sem misturar com as dela */
   DP = PECAS.find(x => x.id === id); DI = i || 0;
   pintarDetalhe();
   try { det.showModal(); } catch(e) { det.setAttribute("open",""); }
