@@ -78,7 +78,7 @@ h1{font-family:"Bodoni Moda",Georgia,serif;font-style:italic;font-weight:400;fon
 </div></div>
 <div id="toast" style="position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .3s;z-index:60;pointer-events:none"></div>
 <script>
-const P=[
+let P=[
  {id:"versace-bolsa",m:"Versace",f:"versace-bolsa-modelo.jpg"},
  {id:"golden-goose-superstar",m:"Golden Goose",f:"golden-goose-superstar-modelo.jpg"},
  {id:"gucci-gframe",m:"Gucci",f:"gucci-gframe-modelo.jpg"},
@@ -87,15 +87,25 @@ const P=[
  {id:"blueman-vestido-mata",m:"Blue Man",f:"blueman-vestido-modelo.jpg"},
  {id:"shein-blusa-rosa",m:"Shein",f:"shein-blusa-modelo.jpg"},
  {id:"zara-botas-camurca",m:"Zara",f:"zara-botas-camurca-modelo.jpg"}];
-P.forEach(p=>{const i=new Image();i.src="/img/"+p.f});
+const IMG=p=>p.u||("/img/"+p.f);
+P.forEach(p=>{const i=new Image();i.src=IMG(p)});
+/* Peças do jogo vêm do catálogo do site: a cada jogo, 8 peças disponíveis ao acaso (entram as novas e saem as vendidas) */
+function csv(t){const r=[];let row=[],v="",q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c=='"'&&t[i+1]=='"'){v+='"';i++}else if(c=='"')q=false;else v+=c}else if(c=='"')q=true;else if(c==","){row.push(v);v=""}else if(c=="\n"){row.push(v);r.push(row);row=[];v=""}else if(c!="\r")v+=c}if(v||row.length){row.push(v);r.push(row)}return r}
+let TODAS=null;
+function sortear(){if(!TODAS||TODAS.length<8)return;const m=[...TODAS].sort(()=>Math.random()-.5),vist=new Set(),out=[];
+ for(const p of m){if(out.length<8&&!vist.has(p.m)){vist.add(p.m);out.push(p)}}for(const p of m){if(out.length<8&&!out.includes(p))out.push(p)}
+ P=out;P.forEach(p=>{const i=new Image();i.src=IMG(p)})}
+fetch("/catalogo.csv",{cache:"no-store"}).then(r=>r.text()).then(t=>{const L=csv(t),h=L.shift(),ix=k=>h.indexOf(k);
+ TODAS=L.filter(r=>r[ix("availability")]=="in stock"&&r[ix("image_link")]).map(r=>({id:r[ix("id")],m:r[ix("brand")],u:r[ix("image_link")]}));
+ if(TODAS.length>=8&&!t0){sortear();novo();if(typeof pecas=="function")pecas()}}).catch(()=>{});
 let open=[],lock=false,ok=0,jog=0,t0=0,tick;
 const $=s=>document.querySelector(s),g=$("#g"),T=$("#t"),J=$("#j"),R=$("#r");
 let rec=null;try{rec=+localStorage.getItem("bc-mem-rec")||null}catch(e){}
 const fmt=s=>s.toFixed(1).replace(".",",")+"s";R.textContent=rec?fmt(rec):"—";
 function toast(m){const t=$("#toast");t.textContent=m;t.style.opacity=1;clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.opacity=0,3000)}
-function novo(){clearInterval(tick);t0=0;ok=0;jog=0;open=[];lock=false;T.textContent="0,0s";J.textContent=0;
+function novo(){if(TODAS)sortear();clearInterval(tick);t0=0;ok=0;jog=0;open=[];lock=false;T.textContent="0,0s";J.textContent=0;
  const d=[...P,...P].map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
- g.innerHTML=d.map(p=>`<button class="cd" type="button" data-id="${p.id}" aria-label="Carta virada"><span class="v"></span><span class="f"><img src="/img/${p.f}" alt="${p.m}"><span>${p.m}</span></span></button>`).join("")}
+ g.innerHTML=d.map(p=>`<button class="cd" type="button" data-id="${p.id}" aria-label="Carta virada"><span class="v"></span><span class="f"><img src="${IMG(p)}" alt="${p.m}"><span>${p.m}</span></span></button>`).join("")}
 g.onclick=e=>{const c=e.target.closest(".cd");if(!c||lock||c.classList.contains("on"))return;
  if(!t0){t0=performance.now();tick=setInterval(()=>T.textContent=fmt((performance.now()-t0)/1000),100)}
  c.classList.add("on");c.setAttribute("aria-label",c.querySelector("img").alt);open.push(c);
@@ -107,7 +117,7 @@ function fim(){clearInterval(tick);const s=(performance.now()-t0)/1000;ULT=s;
  if(!rec||s<rec){rec=s;try{localStorage.setItem("bc-mem-rec",s)}catch(e){}R.textContent=fmt(rec)}
  try{localStorage.setItem("bc-jogo","1")}catch(e){}
  $("#res").innerHTML=`Encontrou os 8 pares em <b>${fmt(s)}</b> e <b>${jog}</b> jogadas.`;
- $("#pcs").innerHTML=P.map(p=>`<a href="/?peca=${p.id}"><img src="/img/${p.f}" alt="${p.m}" loading="lazy"></a>`).join("");
+ $("#pcs").innerHTML=P.map(p=>`<a href="/?peca=${p.id}"><img src="${IMG(p)}" alt="${p.m}" loading="lazy"></a>`).join("");
  $("#fim").classList.add("on");try{typeof fbq==="function"&&fbq("trackCustom","JogoMemoria")}catch(e){}try{window.bcEv&&bcEv("jogo")}catch(e){}}
 $("#fim").onclick=e=>{if(e.target.id==="fim")e.currentTarget.classList.remove("on")};
 $("#fx").onclick=()=>$("#fim").classList.remove("on");
