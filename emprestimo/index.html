@@ -63,7 +63,7 @@ button.pay{width:100%;border:0;font:inherit;font-weight:600;cursor:pointer}
 
 
 <div class="box" id="pago" hidden style="border-color:#9B1B3A"><b>Pagamento recebido ✓</b> Pedido <span id="pcode"></span>. Vai receber o recibo da Stripe por e-mail e a Marianna confirma o envio das peças.</div>
-<div class="box" id="empresta" style="border-color:#9B1B3A"><p style="margin:0"><b>Bendito Empresta · casamentos, viagens e eventos.</b> Também emprestamos a qualquer pessoa com <b>10 mil seguidores reais ou mais</b> no Instagram: quantas peças quiser, até 7 dias, portes de ida e volta por nossa conta. Em troca, publica o look num post em <b>collab com @benditocloset.pt</b> no Instagram (o convite de colaboração tem de ser aceite, para o post aparecer nos dois perfis). Antes de enviar, confirmamos o perfil (seguidores comprados não contam). A caução fica só retida no cartão: as peças têm de voltar no mesmo estado em que foram enviadas; se não voltarem, a peça é cobrada. No pedido, escreva o seu Instagram em «Site ou @» e, em «Produção», conte para que ocasião é.</p></div>
+<div class="box" id="empresta" style="border-color:#9B1B3A"><p style="margin:0"><b>Bendito Empresta · casamentos, viagens e eventos.</b> Também emprestamos a influencers com <b>10 mil seguidores reais ou mais</b> no Instagram: quantas peças quiser, até 7 dias. <b>Os portes de ida e volta são pagos por quem pede</b>: enviamos o valor por e-mail com a confirmação. Em troca, publica o look num post em <b>collab com @benditocloset.pt</b> no Instagram (o convite de colaboração tem de ser aceite, para o post aparecer nos dois perfis). Antes de enviar, confirmamos o perfil (seguidores comprados não contam). A caução fica só retida no cartão: as peças têm de voltar no mesmo estado em que foram enviadas; se não voltarem, a peça é cobrada. No pedido, escreva o seu Instagram em «Site ou @» e, em «Produção», conte para que ocasião é.</p></div>
 <div class="calc" id="caucao">
 <h2 style="margin-top:0">Pedir peças emprestadas</h2>
 <p class="steps">Faça o pedido aqui, sem trocar mensagens: escolha as peças e as datas, preencha os seus dados e assine o contrato. A caução é a soma do valor das peças e fica só retida no seu cartão, sem ser cobrada. Os portes de ida e volta são por nossa conta.</p>
@@ -156,7 +156,7 @@ button.pay{width:100%;border:0;font:inherit;font-weight:600;cursor:pointer}
 <li>Guardar e usar as peças com cuidado, protegendo-as de maquilhagem, autobronzeador, perfume, comida, bebida e fumo.</li>
 <li>Não alterar, cortar, coser, tingir, lavar ou limpar as peças, nem as vender, alugar ou emprestar a terceiros.</li>
 <li>Devolver todas as peças até à data do Acordo, no mesmo estado, com etiquetas, acessórios e embalagens, se os tiverem.</li>
-<li>Entregar a encomenda de devolução à transportadora até à data de devolução, com a etiqueta enviada pela Cedente. Os portes de ida e volta são pagos pela Cedente; se o Utilizador escolher outra forma de envio, os custos são seus.</li>
+<li>Entregar a encomenda de devolução à transportadora até à data de devolução, com a etiqueta enviada pela Cedente. Os portes de ida e volta são pagos pela Cedente, exceto no Bendito Empresta para influencers, em que são pagos pelo Utilizador; se o Utilizador escolher outra forma de envio, os custos são seus.</li>
 </ol>
 
 <h2>5. Responsabilidade por defeito, dano ou perda</h2>
@@ -233,7 +233,7 @@ const SHIP=[{k:"envio",n:"Envio para a minha morada · portes de ida e volta gr�
 let SH="envio";
 function big(){return sel().some(p=>!["roupas","acessorios"].includes(p.cat));}
 function portes(){return 0;}
-function renderShip(){const g=big();$("ship").innerHTML=SHIP.map(o=>`<label class="opt"><input type="radio" name="ent" value="${o.k}" ${o.k===SH?"checked":""}> <span style="flex:1">${o.n}</span></label>`).join("");$("shipnote").textContent=SH==="mao"?"Combinamos por e-mail a hora do levantamento e da devolução.":"Os portes de ida e volta são por nossa conta: enviamos as peças com a etiqueta para as devolver.";}
+function renderShip(){const g=big();$("ship").innerHTML=SHIP.map(o=>`<label class="opt"><input type="radio" name="ent" value="${o.k}" ${o.k===SH?"checked":""}> <span style="flex:1">${o.n}</span></label>`).join("");$("shipnote").textContent=SH==="mao"?"Combinamos por e-mail a hora do levantamento e da devolução.":"Editoriais e produções: os portes de ida e volta são por nossa conta. Bendito Empresta (influencers): os portes são pagos por quem pede e enviamos o valor por e-mail.";}
 $("ship").addEventListener("change",e=>{if(e.target.name==="ent"){SH=e.target.value;check();}});
 function addVeic(){const w=$("veics"),n=w.children.length+1;const d=document.createElement("div");d.className="veic";d.innerHTML=`<div class="vt"><span>Veículo ${n}</span>${n>1?'<button type="button" class="vx">remover</button>':''}</div><label>Publicação ou empresa onde vão sair as peças *<input class="vn" autocomplete="organization" placeholder="Ex.: revista, jornal, marca, agência"></label><label>Site ou @ *<input class="vl" placeholder="Ex.: www.revista.pt ou @revista"></label>`;w.appendChild(d);d.querySelectorAll("input").forEach(i=>i.addEventListener("input",()=>{$("err").hidden=true;}));}
 function veics(){return [...document.querySelectorAll("#veics .veic")].map(d=>({n:d.querySelector(".vn").value.trim(),l:d.querySelector(".vl").value.trim()}));}
