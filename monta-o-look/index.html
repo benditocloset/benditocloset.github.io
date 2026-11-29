@@ -147,7 +147,8 @@ const MOODS={
  paris:{bg:"#F2ECE3",ink:"#1C1517",acc:"#9E1B3F",accInk:"#FFFFFF",pt:["PARIS CHIC","Paris, mas", "à portuguesa."],en:["PARIS CHIC","Paris, but","Portuguese style."]},
  porto:{bg:"#5A0F24",ink:"#F7E9EC",acc:"#E7A6B8",accInk:"#5A0F24",pt:["CITY COOL","Cool sem","esforço."],en:["CITY COOL","Effortlessly","cool."]},
  domingo:{bg:"#D9D6CC",ink:"#1C1517",acc:"#1C1517",accInk:"#FFFFFF",pt:["OFF-DUTY","Domingo,","com estilo."],en:["OFF-DUTY","Sunday,","but stylish."]},
- noite:{bg:"#0E0D0D",ink:"#FFFFFF",acc:"#E7A6B8",accInk:"#0E0D0D",pt:["NOITE","A noite","é nossa."],en:["AFTER DARK","The night","is ours."]}
+ noite:{bg:"#0E0D0D",ink:"#FFFFFF",acc:"#E7A6B8",accInk:"#0E0D0D",pt:["NOITE","A noite","é nossa."],en:["AFTER DARK","The night","is ours."]},
+ neve:{bg:"#E6ECF1",ink:"#14202B",acc:"#9E1B3F",accInk:"#FFFFFF",pt:["NEVE","Frio lá fora,","estilo cá dentro."],en:["SNOW","Cold outside,","style inside."]}
 };
 const CATS=["roupas","casacos","sapatos","bolsas","acessorios"];
 const $=s=>document.querySelector(s);
@@ -159,8 +160,9 @@ let P=[],SEL=(qs.get("p")||"").split(",").filter(Boolean),MOOD=MOODS[qs.get("m")
 let MANUAL=!!MOODS[qs.get("m")];
 const MOOD_RX={verao:/praia|tropical|sarong|bali|biqu|bikini|blue man|verão|verao|palmeir|resort|kaftan|caftan|havaian|rasteir|chinel|sandália|sandalia|ráfia|rafia|palha|seda estampad|floral|flores/,
  noite:/festa|noite|brilho|lantejoul|paet|cetim|veludo|tule|metaliz|stiletto|clutch|corrente dourad|strass|cristais|lurex/,
- domingo:/legging|ténis|tenis|sneaker|superstar|sapatilh|asics|puma|vans|converse|new balance|ganga|jeans|sweat|hoodie|desport|neve|snow|parka|acolchoad|camisola|malha|adidas|nike|bomber/};
-function autoMood(){const sel=SEL.map(id=>P.find(p=>p.id===id)).filter(Boolean);if(!sel.length)return MOOD;const sc={verao:0,noite:0,domingo:0,paris:0.5};
+ neve:/neve|snow|esqui|ski|parka|acolchoad|pelo|fur|inverno|frio/,
+ domingo:/legging|ténis|tenis|sneaker|superstar|sapatilh|asics|puma|vans|converse|new balance|ganga|jeans|sweat|hoodie|desport|camisola|malha|adidas|nike|bomber/};
+function autoMood(){const sel=SEL.map(id=>P.find(p=>p.id===id)).filter(Boolean);if(!sel.length)return MOOD;const sc={verao:0,noite:0,domingo:0,neve:0,paris:0.5};
  sel.forEach(p=>{for(const k in MOOD_RX)if(MOOD_RX[k].test(p.txt||""))sc[k]+=(p.cat==="roupas"?2:1)});
  return Object.keys(sc).sort((a,b)=>sc[b]-sc[a])[0]}
 function moodAuto(){if(MANUAL)return;MOOD=autoMood();document.querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed",x.dataset.m===MOOD))}
@@ -243,11 +245,11 @@ $("#moods").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b
 document.querySelectorAll(".lang button").forEach(b=>b.onclick=()=>{LANG=b.dataset.l;try{localStorage.setItem("bc-lang",LANG)}catch(e){}texts();draw()});
 $("#rand").onclick=()=>{
   /* Surpreenda-me coerente: escolhe primeiro o mood e só depois peças que combinam com ele */
-  const ks=["verao","noite","domingo","paris"],mood=ks[Math.floor(Math.random()*ks.length)];
-  const FRIO=/neve|snow|parka|acolchoad|inverno|lã |pelo|fur|bota|casaco|sobretudo|trench/;
-  const fits=p=>{const t=p.txt||"";if(mood==="verao")return p.cat!=="casacos"&&!FRIO.test(t);if(MOOD_RX.verao.test(t)&&p.cat==="roupas")return false;if(mood==="domingo"&&MOOD_RX.noite.test(t))return false;if(mood==="noite"&&MOOD_RX.domingo.test(t))return false;return true};
+  const ks=["verao","noite","domingo","paris","neve"],mood=ks[Math.floor(Math.random()*ks.length)];
+  const FRIO=/neve|snow|esqui|ski|parka|acolchoad|inverno|lã |pelo|fur|bota|casaco|sobretudo|trench/;
+  const fits=p=>{const t=p.txt||"";if(mood==="verao")return p.cat!=="casacos"&&!FRIO.test(t);if(mood==="neve")return FRIO.test(t)||p.cat==="acessorios";if(MOOD_RX.verao.test(t)&&p.cat==="roupas")return false;if(mood==="domingo"&&MOOD_RX.noite.test(t))return false;if(mood==="noite"&&MOOD_RX.domingo.test(t))return false;return true};
   const pref=(c)=>{const l=P.filter(p=>p.cat===c&&fits(p));const m=MOOD_RX[mood]?l.filter(p=>MOOD_RX[mood].test(p.txt||"")):[];const src=m.length?m:l;return src.length?src[Math.floor(Math.random()*src.length)].id:null};
-  const base=mood==="verao"?[pref("roupas"),pref("bolsas"),pref(Math.random()<.5?"acessorios":"sapatos")]:[pref("roupas")||pref("casacos"),pref(Math.random()<.5?"sapatos":"bolsas"),pref(Math.random()<.5?"casacos":"bolsas")];
+  const base=mood==="neve"?[pref("casacos")||pref("roupas"),pref("sapatos"),pref("acessorios")]:mood==="verao"?[pref("roupas"),pref("bolsas"),pref(Math.random()<.5?"acessorios":"sapatos")]:[pref("roupas")||pref("casacos"),pref(Math.random()<.5?"sapatos":"bolsas"),pref(Math.random()<.5?"casacos":"bolsas")];
   SEL=[...new Set(base.filter(Boolean))].slice(0,3);SEL.forEach(id=>img(P.find(p=>p.id===id).foto));MANUAL=false;MOOD=mood;
   document.querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed",x.dataset.m===MOOD));sync();draw()};
 function trimShot(i){return new Promise(res=>{try{const w=i.naturalWidth,h=i.naturalHeight,k=Math.min(1,200/w),cw=Math.max(1,Math.round(w*k)),ch=Math.max(1,Math.round(h*k)),c=document.createElement("canvas");c.width=cw;c.height=ch;const x=c.getContext("2d");x.drawImage(i,0,0,cw,ch);const d=x.getImageData(0,0,cw,ch).data;
