@@ -208,7 +208,7 @@ footer{padding:24px 0 40px;border-top:1px solid var(--line);color:var(--muted);f
 #det .x{position:absolute;top:10px;left:10px;border:0;border-radius:999px;background:rgba(0,0,0,.7);color:#fff;font:inherit;font-size:14px;font-weight:600;padding:9px 16px;cursor:pointer;z-index:2}
 #det .dimg .status{left:auto;right:10px}
 #det .voltar{font:inherit;font-size:15px;font-weight:600;width:100%;margin-top:6px;padding:12px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
-#det .dbody{padding:16px 18px 22px;display:grid;gap:8px}.rel{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}.rel h3{font-family:"Playfair Display",Georgia,serif;font-weight:500;font-size:18px;margin:0 0 10px}.relg{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(min-width:700px){.relg{grid-template-columns:repeat(4,1fr)}}.relc{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:3px;min-width:0}.relc img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:8px;background:var(--surface)}.reln{font-size:13px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.relp{font-size:13px;font-weight:600}.relp s{margin-right:5px;font-weight:400;color:var(--muted)}
+#det .dbody{padding:16px 18px 22px;display:grid;gap:8px}.rel{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}.rel h3{font-family:"Playfair Display",Georgia,serif;font-weight:500;font-size:18px;margin:0 0 10px}.relg{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(min-width:700px){.relg{grid-template-columns:repeat(4,1fr)}}.relc{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:3px;min-width:0}.relc img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:8px;background:var(--surface)}.reln{font-size:13px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.relp{font-size:13px;font-weight:600}.relp s{margin-right:5px;font-weight:400;color:var(--muted)}.poplk{all:unset;cursor:pointer;margin-top:12px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;text-align:center;font-size:14px;font-weight:600;color:#9E1420}
 #det .dbody .title{font-size:26px}
 #det .dbody .meta{font-size:15px;line-height:1.5}
 #det .dbody .row{flex-direction:row;align-items:center}
@@ -1802,6 +1802,9 @@ aplicarIdioma();
   const fechar = v => { try { localStorage.setItem("bc-pop", v || "visto"); } catch(e) {} d.close(); };
   const abrir = () => { if (visto || d.open || document.querySelector("dialog[open]")) return; visto = "1";
     fill(); document.getElementById("pop-e").placeholder = T().popE; try { const pp=document.getElementById("pop-pais"); if (window.bcPais && !pp.firstChild) pp.innerHTML = bcPais.select(LANG); } catch(x) {} try { d.showModal(); } catch(e) { d.setAttribute("open",""); } };
+  window.bcPopAbrir = () => { let v = ""; try { v = localStorage.getItem("bc-pop") || ""; } catch(e) {} if (v === "inscrita") return; visto = ""; abrir(); };
+  /* quem chega por um link direto de peça vê o convite depois de fechar a peça */
+  if (/[?&]peca=/.test(location.search) && !visto) { const dd = document.getElementById("det"); if (dd) dd.addEventListener("close", () => setTimeout(abrir, 1500), { once:true }); }
   if (/[?&]cupao/.test(location.search)) { visto = ""; setTimeout(abrir, 800); }
   else if (!visto && !/[?&]peca=/.test(location.search)) {
     setTimeout(abrir, 12000);
@@ -1834,6 +1837,7 @@ function abrirDetalhe(id, i){ dl("view_item", id);
   try { det.showModal(); } catch(e) { det.setAttribute("open",""); }
   try { history.replaceState(null, "", "?peca=" + encodeURIComponent(id)); } catch(e) {}
 }
+function popLink(){ let v = ""; try { v = localStorage.getItem("bc-pop") || ""; } catch(e) {} if (v === "inscrita") return ""; return `<button type="button" class="poplk">${T().popT} →</button>`; }
 const RELT = {pt:"Também pode gostar de",en:"You may also like",es:"También te puede gustar",fr:"Vous aimerez aussi",de:"Das könnte dir auch gefallen",it:"Potrebbe piacerti anche"};
 function relHTML(p){ try {
   const rid = REAL(p.id), h = s => { let n = 7; for (const c of s) n = (n*31 + c.charCodeAt(0)) % 9973; return n; };
@@ -1852,7 +1856,7 @@ function pintarDetalhe(){
   det.innerHTML = `<button type="button" class="x">‹ ${T().back}</button>
     <div class="dimg"><img src="${fotos[DI]}" alt="${nomeDe(p)}">${nav}<span class="status ${cls}">${label}</span></div>
     <div class="dbody"><span class="brandlabel">${p.marca}</span><h2 class="title">${nomeDe(p)}</h2><span class="meta">${detDe(p)}</span>
-    <div class="row"><span class="price">${precoHTML(p)}</span>${btn}</div>${bb}${p.status==="vendido"||FORA(p)?"":portesHTML(p)}${relHTML(p)}<button type="button" class="voltar">${T().backShop}</button></div>`;
+    <div class="row"><span class="price">${precoHTML(p)}</span>${btn}</div>${bb}${p.status==="vendido"||FORA(p)?"":portesHTML(p)}${relHTML(p)}${popLink()}<button type="button" class="voltar">${T().backShop}</button></div>`;
 }
 /* Calculadora de portes (mesmas regras dos links de pagamento) */
 const PC_TXT = {
@@ -1886,6 +1890,7 @@ function portesCalc(box){
 }
 det.addEventListener("input", e => { const b = e.target.closest(".calc"); if (b) portesCalc(b); });
 det.addEventListener("click", e => { const z = e.target.closest(".calc [data-z]"); if (!z) return; const b = z.closest(".calc"); b.querySelectorAll("[data-z]").forEach(x => x.setAttribute("aria-pressed", x === z)); portesCalc(b); });
+det.addEventListener("click", e => { if (e.target.closest(".poplk")) { e.stopImmediatePropagation(); det.close(); setTimeout(() => window.bcPopAbrir && bcPopAbrir(), 250); return; } });
 det.addEventListener("click", e => { const r = e.target.closest("[data-rel]"); if (!r) return; e.stopImmediatePropagation(); abrirDetalhe(r.dataset.rel, 0); det.scrollTop = 0; });
 det.addEventListener("click", e => {
   if (e.target === det || e.target.closest(".x") || e.target.closest(".voltar")) { det.close(); return; }
