@@ -1585,7 +1585,7 @@ function bagCount(){
 }
 function bagToggle(id){
   const i = BAG.indexOf(id);
-  if (i >= 0) BAG.splice(i,1); else { BAG.push(id); try { window.bcEv && bcEv("saco"); } catch(x) {} }
+  if (i >= 0) BAG.splice(i,1); else { BAG.push(id); try { window.bcEv && bcEv("saco"); } catch(x) {} dl("add_to_cart", id); }
   bagSave(); bagCount();
   document.querySelectorAll(`[data-bag="${CSS.escape(id)}"]`).forEach(el => { el.outerHTML = bagBtn(PECAS.find(x=>x.id===id)); });
   if (i < 0) { const bb = document.getElementById("bagbtn"); bb.classList.remove("pulse"); void bb.offsetWidth; bb.classList.add("pulse"); }
@@ -1824,7 +1824,10 @@ aplicarIdioma();
 <script>
 const det = document.getElementById("det");
 let DP = null, DI = 0;
-function abrirDetalhe(id, i){
+/* Medição (Google Tag Manager): só conta para quem aceitou cookies (modo de consentimento) */
+function dl(ev, id){ try { const p = PECAS.find(x => x.id === id) || PECAS.find(x => x.id === REAL(id)); if (!p) return; window.dataLayer = window.dataLayer || []; dataLayer.push({ ecommerce: null }); dataLayer.push({ event: ev, ecommerce: { currency: "EUR", value: +p.preco || 0, items: [{ item_id: REAL(p.id), item_name: p.nome, item_brand: p.marca, item_category: p.cat, price: +p.preco || 0, quantity: 1 }] } }); } catch(e) {} }
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest('[data-buy],a.buy[href*="buy.stripe.com"]'); if (!b) return; const id = b.dataset.buy || (DP && DP.id) || (b.closest("[data-id]") && b.closest("[data-id]").dataset.id); if (id) dl("begin_checkout", id); }, true);
+function abrirDetalhe(id, i){ dl("view_item", id);
   /* fotos nele abrem o detalhe dele (só as fotos dele), sem misturar com as dela */
   DP = PECAS.find(x => x.id === id); DI = i || 0;
   pintarDetalhe();
