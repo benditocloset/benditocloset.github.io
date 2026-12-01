@@ -62,8 +62,8 @@ const ld = {
     { "@type": "WebSite", "@id": SITE + "/#site", name: "Bendito Closet", alternateName: ["Bendito Closet Portugal", "benditocloset.pt"],
       url: SITE + "/", inLanguage: "pt-PT", publisher: { "@id": SITE + "/#loja" } },
     { "@type": "OnlineStore", "@id": SITE + "/#loja", name: "Bendito Closet", url: SITE + "/",
-      logo: SITE + "/img/logo.jpg", image: SITE + "/img/logo.jpg",
-      description: "Brechó online de moda de marca em segunda mão: bolsas, casacos, roupas, sapatos e acessórios. Peças únicas, envio para Portugal e toda a União Europeia.",
+      logo: SITE + "/img/logo-quadrado.png", image: SITE + "/img/og-bendito.jpg",
+      description: "Boutique online de moda pre-loved de marca, em segunda mão: bolsas, casacos, roupas, sapatos e acessórios. Peças únicas, envio para Portugal e toda a União Europeia.",
       areaServed: "European Union", hasMerchantReturnPolicy: DEVOLUCAO, sameAs: ["https://www.instagram.com/benditocloset.pt/"] },
     { "@type": "ItemList", name: "Peças disponíveis", itemListElement: disp.map((p, i) => ({
       "@type": "ListItem", position: i + 1, item: {
