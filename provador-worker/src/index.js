@@ -532,6 +532,12 @@ async function clienteStripe(env, email, paises) {
 // ===== Conta de cliente: entrar com um link enviado por e-mail (sem palavra-passe) =====
 const rnd = n => [...crypto.getRandomValues(new Uint8Array(n))].map(x => x.toString(16).padStart(2, "0")).join("");
 const emailOk = e => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e) && e.length < 200;
+// Dona do site: link privado com o token OU sessão da conta ola@benditocloset.pt (entrar em /conta)
+async function eDona(req, env) {
+  if (env.OWNER_TOKEN && req.headers.get("X-Bendito-Dono") === env.OWNER_TOKEN) return true;
+  const s = req.headers.get("X-Bendito-Sessao") || "";
+  return !!s && (await quem(env, s)) === "ola@benditocloset.pt";
+}
 async function quem(env, s) { s = String(s || ""); return /^[a-f0-9]{64}$/.test(s) ? ((await env.LIMITS.get("sess:" + s)) || "") : ""; }
 const LTXT = {
   pt: { c: "O seu código", a: "Entrar na sua conta · Bendito Closet", t: "Entrar na sua conta", p: "Escreva o código no site, ou toque no botão para entrar. Vale durante 30 minutos.", b: "Entrar", n: "Se não foi a Mari que pediu este e-mail, pode ignorá-lo." },
@@ -904,7 +910,7 @@ export default {
 async function tratar(req, env, ctx) {
   {
     const origin = req.headers.get("Origin") || "";
-    const cors = { "Access-Control-Allow-Origin": ALLOWED.includes(origin) ? origin : ALLOWED[0], "Access-Control-Allow-Methods": "POST,GET,OPTIONS", "Access-Control-Allow-Headers": "Content-Type, X-Bendito-Dono", "Vary": "Origin" };
+    const cors = { "Access-Control-Allow-Origin": ALLOWED.includes(origin) ? origin : ALLOWED[0], "Access-Control-Allow-Methods": "POST,GET,OPTIONS", "Access-Control-Allow-Headers": "Content-Type, X-Bendito-Dono, X-Bendito-Sessao", "Vary": "Origin" };
     const j = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
     if (req.method === "OPTIONS") return new Response(null, { headers: cors });
     const url = new URL(req.url);
@@ -950,7 +956,7 @@ async function tratar(req, env, ctx) {
       const PER = +(env.PER_DAY || 3), TOTAL = +(env.TOTAL_DAY || 40);
       const kIp = `ip:${day}:${ip}`, kAll = `all:${day}`;
       const nIp = +((await env.LIMITS.get(kIp)) || 0), nAll = +((await env.LIMITS.get(kAll)) || 0);
-      const dono = env.OWNER_TOKEN && req.headers.get("X-Bendito-Dono") === env.OWNER_TOKEN;
+      const dono = (await eDona(req, env));
       if (!dono && nIp >= PER) return j({ error: "limit_user" }, 429);
       if (!dono && nAll >= TOTAL) { return j({ error: "limit_day", notify: await avisar(env, "cheio") }, 429); }
       let b; try { b = await req.json(); } catch (e) { return j({ error: "bad_json" }, 400); }
@@ -974,13 +980,13 @@ async function tratar(req, env, ctx) {
       return j({ id: o.id, left: PER - nIp - 1 });
     }
     if (url.pathname === "/teste-aviso" && req.method === "POST") {
-      if (!(env.OWNER_TOKEN && req.headers.get("X-Bendito-Dono") === env.OWNER_TOKEN)) return j({ error: "no" }, 403);
+      if (!(await eDona(req, env))) return j({ error: "no" }, 403);
       return j({ ok: true, notify: "teste" });
     }
     if (url.pathname === "/left" && req.method === "GET") {
       // Quantas provas a pessoa ainda tem hoje (não gasta nada)
       const ip = req.headers.get("CF-Connecting-IP") || "x", day = new Date().toISOString().slice(0, 10);
-      const PER = +(env.PER_DAY || 3), dono = env.OWNER_TOKEN && req.headers.get("X-Bendito-Dono") === env.OWNER_TOKEN;
+      const PER = +(env.PER_DAY || 3), dono = (await eDona(req, env));
       const nIp = +((await env.LIMITS.get(`ip:${day}:${ip}`)) || 0);
       return j({ per: PER, left: dono ? 999 : Math.max(0, PER - nIp), dono: !!dono });
     }
@@ -990,7 +996,7 @@ async function tratar(req, env, ctx) {
       const PER = +(env.PER_DAY || 3), TOTAL = +(env.TOTAL_DAY || 40);
       const kIp = `ip:${day}:${ip}`, kAll = `all:${day}`;
       const nIp = +((await env.LIMITS.get(kIp)) || 0), nAll = +((await env.LIMITS.get(kAll)) || 0);
-      const dono = env.OWNER_TOKEN && req.headers.get("X-Bendito-Dono") === env.OWNER_TOKEN;
+      const dono = (await eDona(req, env));
       if (!dono && nIp >= PER) return j({ error: "limit_user" }, 429);
       if (!dono && nAll >= TOTAL) { return j({ error: "limit_day", notify: await avisar(env, "cheio") }, 429); }
       let b; try { b = await req.json(); } catch (e) { return j({ error: "bad_json" }, 400); }
