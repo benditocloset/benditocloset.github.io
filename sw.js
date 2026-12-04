@@ -1,5 +1,5 @@
 /* Bendito Closet: app instalável. Rede primeiro (nunca mostra preços antigos); sem rede, usa a última cópia. */
-const C = "bendito-v251";
+const C = "bendito-v252";
 self.addEventListener("install", e => self.skipWaiting());
 self.addEventListener("activate", e => e.waitUntil(self.clients.claim()));
 self.addEventListener("fetch", e => {
