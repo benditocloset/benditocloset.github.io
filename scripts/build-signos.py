@@ -65,6 +65,7 @@ EXTRA = r'''
 .nl label{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;color:#F3E2CC}
 .nl button{background:#E9CF94;color:#3A0A17;border:0;border-radius:999px;padding:14px 18px;font:600 14px "DM Sans";letter-spacing:.04em;cursor:pointer}
 .nl .msg{font-size:13px;color:#F3DFA8;min-height:1em}
+.nl .note{font-size:12px!important;color:#E6CFB8!important;margin:0}
 .top a{white-space:nowrap}.top .lg,html.maison .top .lg{background:transparent!important;color:inherit!important;border:1px solid currentColor!important;opacity:.85;border-radius:999px!important;padding:5px 8px!important;font:600 12px "DM Sans",sans-serif!important;letter-spacing:.06em;margin-left:6px;width:auto!important}.top .lg option{color:#111}
 html.maison .nl h3,.nl h3{color:#FBF3E6!important}html.maison .nl .k,.nl .k{color:#E9CF94!important}html.maison .nl p,.nl p{color:#F3E2CC!important}html.maison .nl button,.nl button{background:#E9CF94!important;color:#3A0A17!important;border:0!important}
 '''
@@ -177,8 +178,8 @@ html = rf'''<!DOCTYPE html>
       <h3 data-t="nlh"></h3>
       <p data-t="nlp"></p>
       <input type="email" id="nle" data-tp="nlph" required>
-      <label><input type="checkbox" id="nlc"> <span data-t="nlc"></span></label>
       <button type="submit" data-t="nlb"></button>
+      <p class="note" data-t="nlc"></p>
       <div class="msg" id="nlm" role="status"></div>
     </form>
     <div class="lbl" data-t="best">O melhor look para si</div>
@@ -305,7 +306,7 @@ function draw(){{if(!SG)return;const c=$("#cv").getContext("2d"),s=S[SG],G="#D9B
   c.fillStyle="#F6E9D2";c.textAlign="center";c.font='italic 400 46px "Bodoni Moda", serif';
   c.fillStyle=G;c.font='600 26px "DM Sans", sans-serif';spaced(c,U.cvtoday,540,1360,6);c.textAlign="center";c.fillStyle="#F6E9D2";c.font='italic 400 46px "Bodoni Moda", serif';const words=daily().split(" ");let line="",y=1420;for(const w of words){{const t=line?line+" "+w:w;if(c.measureText(t).width>860){{c.fillText(line,540,y);line=w;y+=62}}else line=t}}c.fillText(line,540,y);
   c.fillStyle=G;c.font='500 34px "DM Sans", sans-serif';c.fillText(U.cvcta,540,1780)}}
-$("#nl").addEventListener("submit",e=>{{e.preventDefault();const em=$("#nle").value.trim();if(!em||!$("#nlc").checked){{$("#nlm").textContent=U.nlneed;return}}
+$("#nl").addEventListener("submit",e=>{{e.preventDefault();const em=$("#nle").value.trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){{$("#nlm").textContent=U.nlneed;return}}
   try{{fetch("https://formsubmit.co/ajax/ola@benditocloset.pt",{{method:"POST",headers:{{"Content-Type":"application/json","Accept":"application/json"}},body:JSON.stringify({{email:em,signo:S[SG].pt,lua:MO?S[MO].pt:"",ascendente:AS?S[AS].pt:"",lingua:LANG,origem:"Oráculo da Dona Bendita",consentimento:"Sim",_subject:"Nova inscrição na previsão astral semanal",_template:"table",_captcha:"false"}}),keepalive:true}}).catch(()=>{{}})}}catch(x){{}}
   try{{window.bcEv&&bcEv("previsao")}}catch(x){{}}$("#nl").innerHTML='<div class="k">'+U.nlok_k+'</div><h3>'+U.nlok_h+'</h3><p>'+F(U.nlok_p,{{s:S[SG].n}})+'</p>'}});
 async function blob(){{return new Promise(r=>$("#cv").toBlob(r,"image/png"))}}
