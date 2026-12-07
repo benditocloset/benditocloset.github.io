@@ -115,6 +115,8 @@ _sp = importlib.util.spec_from_file_location("oi", os.path.join(os.path.dirname(
 BASE = {s[0]: {"g": s[2], "e": s[4], "p": s[7]} for s in SIGNS}
 PTL = {"signs": {s[0]: [s[1], s[5][0], s[5][1], s[6], SUNI[s[0]], MOON[s[0]], ASC[s[0]], VEN[s[0]]] for s in SIGNS}, "elem": ELEM, "wk": WK, "daily": DAILY, "months": oi.PT_MONTHS, "ui": oi.PT_UI_SIGNOS}
 L = dict(pt=PTL, **oi.SIGNOS)
+TB = {"pt":"Tirar uma carta do tarô →","br":"Tirar uma carta do tarô →","en":"Draw a tarot card →","es":"Sacar una carta del tarot →","fr":"Tirer une carte du tarot →","de":"Eine Tarotkarte ziehen →","it":"Pesca una carta dei tarocchi →"}
+for _k in L: L[_k]["ui"] = dict(L[_k]["ui"], tarotbtn=TB[_k])
 LANGSEL = "".join(f'<option value="{k}">{v}</option>' for k, v in oi.LANGS)
 C = {c[0]: {"num": c[1], "n": c[2], "k": c[3], "m": c[4], "p": c[5], "svg": c[6], "w": WEEK[c[0]]} for c in CARDS}
 
@@ -172,6 +174,7 @@ html = rf'''<!DOCTYPE html>
       <button class="btn dark" type="button" id="save" data-t="save"></button>
       <button class="btn" type="button" id="share" data-t="share"></button>
       <button class="btn" type="button" id="again" data-t="again"></button>
+      <a class="btn rose" href="/tarot/" data-t="tarotbtn"></a>
     </div>
     <form class="nl" id="nl">
       <div class="k" data-t="nlk"></div>

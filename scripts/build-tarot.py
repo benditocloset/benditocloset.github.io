@@ -36,6 +36,8 @@ CARDS = [
 import importlib.util, os
 _sp = importlib.util.spec_from_file_location("oi", os.path.join(os.path.dirname(os.path.abspath(__file__)), "oraculo_i18n.py")); oi = importlib.util.module_from_spec(_sp); _sp.loader.exec_module(oi)
 L = dict(pt={"cards": {c[0]: [c[2], c[3], c[4], c[5]] for c in CARDS}, "ui": oi.PT_UI_TAROT}, **oi.TAROT)
+MB = {"pt":"Fazer o meu mapa astral →","br":"Fazer meu mapa astral →","en":"Get my birth chart →","es":"Hacer mi carta astral →","fr":"Faire mon thème astral →","de":"Mein Horoskop erstellen →","it":"Fai il mio tema natale →"}
+for _k in L: L[_k]["ui"] = dict(L[_k]["ui"], mapabtn=MB[_k])
 LANGSEL = "".join(f'<option value="{k}">{v}</option>' for k, v in oi.LANGS)
 C = {c[0]: {"num": c[1], "n": c[2], "k": c[3], "q": c[4], "m": c[5], "p": c[6], "svg": '<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3">' + I[c[0]] + '</svg>'} for c in CARDS}
 
@@ -137,6 +139,7 @@ html = rf'''<!DOCTYPE html>
       <button class="btn dark" type="button" id="save" data-t="save"></button>
       <button class="btn" type="button" id="share" data-t="share"></button>
       <button class="btn" type="button" id="again" data-t="again"></button>
+      <a class="btn rose" href="/signos/" data-t="mapabtn"></a>
     </div>
     <div class="lbl" data-t="wear">Para vestir esta energia</div>
     <div class="pcs" id="pcs"></div>
