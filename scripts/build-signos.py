@@ -65,6 +65,7 @@ EXTRA = r'''
 .nl label{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;color:#F3E2CC}
 .nl button{background:#E9CF94;color:#3A0A17;border:0;border-radius:999px;padding:14px 18px;font:600 14px "DM Sans";letter-spacing:.04em;cursor:pointer}
 .nl .msg{font-size:13px;color:#F3DFA8;min-height:1em}
+.top a{white-space:nowrap}.top .lg,html.maison .top .lg{background:transparent!important;color:inherit!important;border:1px solid currentColor!important;opacity:.85;border-radius:999px!important;padding:5px 8px!important;font:600 12px "DM Sans",sans-serif!important;letter-spacing:.06em;margin-left:6px;width:auto!important}.top .lg option{color:#111}
 html.maison .nl h3,.nl h3{color:#FBF3E6!important}html.maison .nl .k,.nl .k{color:#E9CF94!important}html.maison .nl p,.nl p{color:#F3E2CC!important}html.maison .nl button,.nl button{background:#E9CF94!important;color:#3A0A17!important;border:0!important}
 '''
 
@@ -108,6 +109,12 @@ WEEK = {"imperatriz":"A Imperatriz chega para lembrar que merece o melhor. Esta 
 ELEM = {"Fogo":"Com o seu fogo, não tenha medo de exagerar um bocadinho.","Terra":"Com os pés na terra, escolha qualidade antes de quantidade.","Ar":"Com a leveza do ar, brinque com as combinações.","Água":"Com a sensibilidade da água, vista o que a faz sentir bem."}
 CITIES = [("Lisboa, Portugal",38.72,-9.14,"Europe/Lisbon"),("Porto, Portugal",41.15,-8.61,"Europe/Lisbon"),("Braga, Portugal",41.55,-8.42,"Europe/Lisbon"),("Coimbra, Portugal",40.21,-8.43,"Europe/Lisbon"),("Aveiro, Portugal",40.64,-8.65,"Europe/Lisbon"),("Faro, Portugal",37.02,-7.93,"Europe/Lisbon"),("Funchal, Madeira",32.65,-16.91,"Atlantic/Madeira"),("Ponta Delgada, Açores",37.74,-25.67,"Atlantic/Azores"),("Rio de Janeiro, Brasil",-22.91,-43.17,"America/Sao_Paulo"),("São Paulo, Brasil",-23.55,-46.63,"America/Sao_Paulo"),("Belo Horizonte, Brasil",-19.92,-43.94,"America/Sao_Paulo"),("Brasília, Brasil",-15.79,-47.88,"America/Sao_Paulo"),("Salvador, Brasil",-12.97,-38.5,"America/Bahia"),("Recife, Brasil",-8.05,-34.9,"America/Recife"),("Luanda, Angola",-8.84,13.23,"Africa/Luanda"),("Madrid, Espanha",40.42,-3.7,"Europe/Madrid"),("Paris, França",48.86,2.35,"Europe/Paris"),("Londres, Reino Unido",51.51,-0.13,"Europe/London")]
 S = {s[0]: {"n": s[1], "g": s[2], "d": s[3], "e": s[4], "t": s[5], "r": s[6], "p": s[7], "i": SUNI[s[0]], "mo": MOON[s[0]], "as": ASC[s[0]], "ve": VEN[s[0]]} for s in SIGNS}
+import importlib.util, os
+_sp = importlib.util.spec_from_file_location("oi", os.path.join(os.path.dirname(os.path.abspath(__file__)), "oraculo_i18n.py")); oi = importlib.util.module_from_spec(_sp); _sp.loader.exec_module(oi)
+BASE = {s[0]: {"g": s[2], "e": s[4], "p": s[7]} for s in SIGNS}
+PTL = {"signs": {s[0]: [s[1], s[5][0], s[5][1], s[6], SUNI[s[0]], MOON[s[0]], ASC[s[0]], VEN[s[0]]] for s in SIGNS}, "elem": ELEM, "wk": WK, "daily": DAILY, "months": oi.PT_MONTHS, "ui": oi.PT_UI_SIGNOS}
+L = dict(pt=PTL, **oi.SIGNOS)
+LANGSEL = "".join(f'<option value="{k}">{v}</option>' for k, v in oi.LANGS)
 C = {c[0]: {"num": c[1], "n": c[2], "k": c[3], "m": c[4], "p": c[5], "svg": c[6], "w": WEEK[c[0]]} for c in CARDS}
 
 html = rf'''<!DOCTYPE html>
@@ -130,53 +137,53 @@ html = rf'''<!DOCTYPE html>
 {headtail}
 </head>
 <body>
-<div class="top"><a href="/">← <b>BENDITO</b> CLOSET</a><a class="sp" href="/tarot/">Tarô</a></div>
+<div class="top"><a href="/">← <b>BENDITO</b> CLOSET</a><a class="sp" href="/tarot/" data-t="nav">Tarô</a><select class="lg" id="lg" aria-label="Idioma · Language">{LANGSEL}</select></div>
 <main>
   <section id="intro">
-    <div class="eyebrow">Jogo · Novo</div>
-    <h1>O oráculo da <em>Dona Bendita</em></h1>
-    <p class="lead">Faça o seu mapa astral: diga-nos a data, a hora e a cidade onde nasceu e descubra o seu Sol, a sua Lua, o seu Ascendente e a sua Vénus, a previsão da semana, o conselho do dia e o melhor look para si.</p>
+    <div class="eyebrow" data-t="eyebrow">Jogo · Novo</div>
+    <h1><span data-t="h1a">O oráculo da</span> <em data-t="h1b">Dona Bendita</em></h1>
+    <p class="lead" data-t="lead"></p>
     <form class="form" id="fm">
-      <label>Data de nascimento<div class="dmy"><select id="fdd" aria-label="Dia" required><option value="">Dia</option></select><select id="fdm" aria-label="Mês" required><option value="">Mês</option></select><select id="fdy" aria-label="Ano" required><option value="">Ano</option></select></div></label>
+      <label><span data-t="dob">Data de nascimento</span><div class="dmy"><select id="fdd" data-ta="day" required><option value="" data-t="day">Dia</option></select><select id="fdm" data-ta="month" required><option value="" data-t="month">Mês</option></select><select id="fdy" data-ta="year" required><option value="" data-t="year">Ano</option></select></div></label>
       <div class="row2">
-        <label>Hora<input type="time" id="fh"></label>
-        <label>Cidade onde nasceu<input id="fc" list="fcl" autocomplete="off" placeholder="Escreva a cidade"><datalist id="fcl"></datalist></label>
+        <label><span data-t="hour">Hora</span><input type="time" id="fh"></label>
+        <label><span data-t="city">Cidade onde nasceu</span><input id="fc" list="fcl" autocomplete="off" data-tp="cityph"><datalist id="fcl"></datalist></label>
       </div>
-      <label class="chk"><input type="checkbox" id="fnh"> Não sei a hora em que nasci</label>
-      <button class="btn rose" type="submit">Ver a minha leitura →</button>
-      <p class="priv">Para um mapa certinho, ponha a hora exata e escolha a cidade da lista que aparece. Sem a hora ou sem a cidade, o Ascendente não aparece e a leitura fica menos precisa.</p>
-      <p class="priv">Os seus dados ficam só no seu telemóvel: não são enviados nem guardados.</p>
+      <label class="chk"><input type="checkbox" id="fnh"> <span data-t="nohour">Não sei a hora em que nasci</span></label>
+      <button class="btn rose" type="submit" data-t="submit">Ver a minha leitura →</button>
+      <p class="priv" data-t="priv1"></p>
+      <p class="priv" data-t="priv2"></p>
     </form>
-    <p class="fun">Só por diversão: os astros sugerem, quem escolhe é você.</p>
+    <p class="fun" data-t="fun"></p>
   </section>
   <section id="res" hidden>
     <div class="eyebrow" id="rey"></div>
     <h1 id="rname"></h1>
     <div class="read">
-      <div class="k">O seu mapa</div><div id="wheel"></div><p class="priv" id="rnote"></p>
+      <div class="k" data-t="mymap">O seu mapa</div><div id="wheel"></div><p class="priv" id="rnote"></p>
       <h3 id="rsun"></h3><p id="rtxt"></p><p id="rmoon"></p><p id="rasc"></p><p id="rven"></p>
       <div class="k" id="rk3"></div><p id="rweek"></p>
       <div class="k" id="rk4"></div><p id="rday"></p>
-      <div class="k">O look da semana</div><p id="rlook"></p>
+      <div class="k" data-t="lookweek">O look da semana</div><p id="rlook"></p>
     </div>
-    <canvas class="res-card st" id="cv" width="1080" height="1920" aria-label="O meu estilo pelos astros"></canvas>
+    <canvas class="res-card st" id="cv" width="1080" height="1920" data-ta="aria"></canvas>
     <div class="acts">
-      <button class="btn dark" type="button" id="save">Guardar para o story</button>
-      <button class="btn" type="button" id="share">Desafiar uma amiga</button>
-      <button class="btn" type="button" id="again">Fazer outro mapa</button>
+      <button class="btn dark" type="button" id="save" data-t="save"></button>
+      <button class="btn" type="button" id="share" data-t="share"></button>
+      <button class="btn" type="button" id="again" data-t="again"></button>
     </div>
     <form class="nl" id="nl">
-      <div class="k">Grátis · toda a segunda-feira</div>
-      <h3>Receba a sua previsão astral semanal</h3>
-      <p>A previsão da semana para o seu signo e as dicas de look da Dona Bendita, no seu e-mail.</p>
-      <input type="email" id="nle" placeholder="O seu e-mail" required>
-      <label><input type="checkbox" id="nlc"> Aceito receber e-mails do Bendito Closet. Posso cancelar quando quiser.</label>
-      <button type="submit">Quero a minha previsão</button>
+      <div class="k" data-t="nlk"></div>
+      <h3 data-t="nlh"></h3>
+      <p data-t="nlp"></p>
+      <input type="email" id="nle" data-tp="nlph" required>
+      <label><input type="checkbox" id="nlc"> <span data-t="nlc"></span></label>
+      <button type="submit" data-t="nlb"></button>
       <div class="msg" id="nlm" role="status"></div>
     </form>
-    <div class="lbl">O melhor look para si</div>
+    <div class="lbl" data-t="best">O melhor look para si</div>
     <div class="pcs" id="pcs"></div>
-    <p class="fun">Só por diversão: os astros sugerem, quem escolhe é você.</p>
+    <p class="fun" data-t="fun"></p>
   </section>
 </main>
 {foot}
@@ -185,11 +192,20 @@ html = rf'''<!DOCTYPE html>
 (function(){{
 const $=s=>document.querySelector(s);
 const qs=new URLSearchParams(location.search);
-const S={json.dumps(S, ensure_ascii=False)};
+const L={json.dumps(L, ensure_ascii=False)},BASE={json.dumps(BASE, ensure_ascii=False)},LOC={json.dumps(oi.LOCALE)};
+const LG=Object.keys(L);
+let LANG=(()=>{{try{{const q=qs.get("lang");if(LG.includes(q)){{localStorage.setItem("bc-or-lang",q);return q}}const o=localStorage.getItem("bc-or-lang");if(LG.includes(o))return o;const nav=(navigator.languages||[navigator.language||"pt"]).map(String);const br=nav.some(l=>/^pt-br/i.test(l));const sv=localStorage.getItem("bc-lang");if(sv==="pt")return br?"br":"pt";if(LG.includes(sv))return sv;if(br)return "br";const h=nav.map(l=>l.slice(0,2).toLowerCase()).find(l=>LG.includes(l));return h||"en"}}catch(e){{return "pt"}}}})();
+const D=L[LANG],U=D.ui,F=(t,o)=>t.replace(/\{{(\w+)\}}/g,(m,k)=>o[k]!==undefined?o[k]:m);
+const S={{}};Object.keys(BASE).forEach(k=>{{const a=D.signs[k],b=BASE[k];S[k]={{n:a[0],g:b.g,e:b.e,p:b.p,t:[a[1],a[2]],r:a[3],i:a[4],mo:a[5],as:a[6],ve:a[7],pt:L.pt.signs[k][0]}}}});
+document.documentElement.lang=LOC[LANG];document.title=U.title;
+document.querySelectorAll("[data-t]").forEach(e=>e.textContent=U[e.dataset.t]);
+document.querySelectorAll("[data-tp]").forEach(e=>e.placeholder=U[e.dataset.tp]);
+document.querySelectorAll("[data-ta]").forEach(e=>e.setAttribute("aria-label",U[e.dataset.ta]));
+{{const sel=$("#lg");sel.value=LANG;sel.addEventListener("change",()=>{{const v=sel.value;try{{localStorage.setItem("bc-or-lang",v);if(v!=="br")localStorage.setItem("bc-lang",v);else localStorage.setItem("bc-lang","pt")}}catch(e){{}}const u=new URL(location.href);u.searchParams.delete("lang");location.replace(u.toString())}})}}
 const C={json.dumps(C, ensure_ascii=False)};
 const CK=Object.keys(C);
 let P={{}},SG=null,CD=null,HAND=[];
-const fmt=v=>(Math.round(v*100)/100).toLocaleString("pt-PT",{{minimumFractionDigits:v%1?2:0}})+" €";
+const fmt=v=>(Math.round(v*100)/100).toLocaleString(LOC[LANG],{{minimumFractionDigits:v%1?2:0}})+" €";
 function toast(m){{const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("on"),3200)}}
 function shuffle(a){{a=a.slice();for(let i=a.length-1;i>0;i--){{const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}}return a}}
 const IMG={{}},READY=new Set();
@@ -205,7 +221,7 @@ fillList(CITIES.map(c=>c[0]));
 async function geo(q){{try{{const r=await fetch("https://geocoding-api.open-meteo.com/v1/search?count=6&language=pt&format=json&name="+encodeURIComponent(q));const j=await r.json();
   return (j.results||[]).filter(x=>x.timezone).map(x=>{{const n=[x.name,x.admin1&&x.admin1!==x.name?x.admin1:null,x.country].filter(Boolean).join(", ");PLACES[n]={{lat:x.latitude,lon:x.longitude,tz:x.timezone}};return n}})}}catch(e){{return []}}}}
 let gT=null;$("#fc").addEventListener("input",e=>{{const q=e.target.value.trim();clearTimeout(gT);if(q.length<3||PLACES[q])return;gT=setTimeout(async()=>{{const n=await geo(q.split(",")[0]);if(n.length)fillList(n)}},300)}});
-{{const MS=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+{{const MS=D.months;
   $("#fdd").innerHTML+=Array.from({{length:31}},(_,i)=>`<option value="${{i+1}}">${{i+1}}</option>`).join("");
   $("#fdm").innerHTML+=MS.map((m,i)=>`<option value="${{i+1}}">${{m}}</option>`).join("");
   $("#fdy").innerHTML+=Array.from({{length:96}},(_,i)=>2015-i).map(y=>`<option value="${{y}}">${{y}}</option>`).join("")}}
@@ -234,14 +250,14 @@ window.__sky=sky;window.__tz=tzOff;
 $("#fm").addEventListener("submit",async e=>{{e.preventDefault();const dd=+$("#fdd").value,dm=+$("#fdm").value,dy=+$("#fdy").value;if(!dd||!dm||!dy)return;const ds=`${{dy}}-${{String(dm).padStart(2,"0")}}-${{String(dd).padStart(2,"0")}}`;const hs=$("#fnh").checked?"":$("#fh").value;
   const q=$("#fc").value.trim();let city=PLACES[q]||null;
   if(!city&&q){{const n=await geo(q.split(",")[0]);city=n.length?PLACES[n[0]]:null;if(n.length)$("#fc").value=n[0]}}
-  const r=sky(ds,hs,city);MO=r.moon;AS=r.asc;VE=r.ven;SG=r.sun;history.replaceState(null,"","?s="+SG+(MO?"&m="+MO:"")+(AS?"&a="+AS:"")+"&v="+VE);result();if(hs&&q&&!city)toast("Não encontrámos a cidade: a leitura sai sem o Ascendente.")}});
-function skyChips(){{const s=S[SG];return [`Sol em ${{s.n}}`,MO?`Lua em ${{S[MO].n}}`:null,AS?`Ascendente em ${{S[AS].n}}`:null,VE?`Vénus em ${{S[VE].n}}`:null].filter(Boolean)}}
+  const r=sky(ds,hs,city);MO=r.moon;AS=r.asc;VE=r.ven;SG=r.sun;history.replaceState(null,"","?s="+SG+(MO?"&m="+MO:"")+(AS?"&a="+AS:"")+"&v="+VE);result();if(hs&&q&&!city)toast(U.citynf)}});
+function skyChips(){{const s=S[SG];return [F(U.sun,{{s:s.n}}),MO?F(U.moon,{{s:S[MO].n}}):null,AS?F(U.asc,{{s:S[AS].n}}):null,VE?F(U.ven,{{s:S[VE].n}}):null].filter(Boolean)}}
 function weekLbl(){{const t=new Date(),dw=(t.getDay()+6)%7,a=new Date(t);a.setDate(t.getDate()-dw);const b=new Date(a);b.setDate(a.getDate()+6);
-  const M=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
-  return a.getMonth()===b.getMonth()?`${{a.getDate()}} a ${{b.getDate()}} de ${{M[b.getMonth()]}}`:`${{a.getDate()}} de ${{M[a.getMonth()]}} a ${{b.getDate()}} de ${{M[b.getMonth()]}}`}}
+  const M=D.months;
+  return a.getMonth()===b.getMonth()?F(U.wk1,{{a:a.getDate(),b:b.getDate(),m:M[b.getMonth()]}}):F(U.wk2,{{a:a.getDate(),ma:M[a.getMonth()],b:b.getDate(),mb:M[b.getMonth()]}})}}
 function show(id){{["intro","res"].forEach(x=>$("#"+x).hidden=x!==id);scrollTo({{top:0}})}}
 $("#again").addEventListener("click",()=>{{history.replaceState(null,"",location.pathname);show("intro")}});
-const WK={json.dumps(WK, ensure_ascii=False)},DAILY={json.dumps(DAILY, ensure_ascii=False)};
+const WK=D.wk,DAILY=D.daily;
 function weekNo(){{const t=new Date(),j=new Date(t.getFullYear(),0,1);return Math.floor(((t-j)/86400000+j.getDay()+6)/7)}}
 function dayNo(){{const t=new Date();return Math.floor((Date.UTC(t.getFullYear(),t.getMonth(),t.getDate())-Date.UTC(t.getFullYear(),0,0))/86400000)}}
 function daily(){{const i=ORD.indexOf(SG);return DAILY[(dayNo()+i*5)%DAILY.length]}}
@@ -252,18 +268,18 @@ function wheel(){{const G="#C9A45C",B="#5A0F24",cx=160,cy=160;let h=`<svg viewBo
   const pl=[["☉",SG,0],["☽",MO,1],["♀",VE,2]].filter(x=>x[1]);
   pl.forEach(([g,k,n])=>{{const a=rad(rot(ORD.indexOf(k)*30+8+n*7)),r=86-n*14;h+=`<circle cx="${{cx+r*Math.cos(a)}}" cy="${{cy-r*Math.sin(a)}}" r="13" fill="${{B}}"/><text x="${{cx+r*Math.cos(a)}}" y="${{cy-r*Math.sin(a)+6}}" text-anchor="middle" font-size="16" fill="#F3DFA8" font-family="Segoe UI Symbol,Apple Symbols,serif">${{g}}&#xFE0E;</text>`}});
   if(AS)h+=`<line x1="${{cx-150}}" y1="${{cy}}" x2="${{cx-58}}" y2="${{cy}}" stroke="${{B}}" stroke-width="2"/><text x="${{cx-100}}" y="${{cy-6}}" text-anchor="middle" font-size="12" fill="${{B}}" font-family="DM Sans,sans-serif">ASC</text>`;
-  return h+`<text x="${{cx}}" y="${{cy+5}}" text-anchor="middle" font-size="15" font-style="italic" fill="${{B}}" font-family="Bodoni Moda,serif">o seu céu</text></svg>`}}
+  return h+`<text x="${{cx}}" y="${{cy+5}}" text-anchor="middle" font-size="15" font-style="italic" fill="${{B}}" font-family="Bodoni Moda,serif">${{U.sky}}</text></svg>`}}
 function pieces(){{const base=S[SG].p.filter(id=>P[id]).slice(0,3);const pool=VE?S[VE].p:(MO?S[MO].p:[]);const luck=pool.find(id=>P[id]&&!base.includes(id));return {{base,luck}}}}
 function result(){{const s=S[SG];
   $("#rey").textContent=skyChips().join(" · ");
   $("#rname").innerHTML=`${{s.t[0]}} <em>${{s.t[1]}}</em>`;
   $("#rsun").textContent=s.i;$("#rtxt").textContent=s.r;
-  $("#rmoon").textContent=MO?`Lua em ${{S[MO].n}}: ${{S[MO].mo}}`:"";$("#rasc").textContent=AS?`Ascendente em ${{S[AS].n}}: ${{S[AS].as}}`:"";
-  $("#wheel").innerHTML=wheel();$("#rven").textContent=VE?`Vénus em ${{S[VE].n}}, o planeta do estilo: ${{S[VE].ve}}`:"";
-  $("#rnote").textContent=AS?"":(MO?"Sem a hora ou a cidade de nascimento, não foi possível calcular o Ascendente: a leitura fica menos precisa.":"Sem a hora de nascimento, não foi possível calcular o Ascendente e a Lua: a leitura fica menos precisa.");$("#rk4").textContent="O conselho de hoje";$("#rday").textContent=daily();
-  $("#rk3").textContent="A previsão da semana · "+weekLbl();$("#rweek").textContent=WK[(weekNo()+ORD.indexOf(SG)*3)%WK.length]+" "+({json.dumps(ELEM, ensure_ascii=False)})[s.e];
+  $("#rmoon").textContent=MO?F(U.rmoon,{{s:S[MO].n,t:S[MO].mo}}):"";$("#rasc").textContent=AS?F(U.rasc,{{s:S[AS].n,t:S[AS].as}}):"";
+  $("#wheel").innerHTML=wheel();$("#rven").textContent=VE?F(U.rven,{{s:S[VE].n,t:S[VE].ve}}):"";
+  $("#rnote").textContent=AS?"":(MO?U.note1:U.note2);$("#rk4").textContent=U.today;$("#rday").textContent=daily();
+  $("#rk3").textContent=F(U.week,{{w:weekLbl()}});$("#rweek").textContent=WK[(weekNo()+ORD.indexOf(SG)*3)%WK.length]+" "+D.elem[s.e];
   const {{base,luck}}=pieces();const ids=luck?[...base,luck]:base;
-  const nm=ids.map(id=>P[id].nome.replace(/ · nel[ae]$/,"").replace(/^./,x=>x.toLowerCase())+" "+P[id].marca);$("#rlook").textContent="Para esta semana, os astros escolheram: "+(nm.length>1?nm.slice(0,-1).join(", ")+" e "+nm[nm.length-1]:nm[0])+".";
+  const nm=(LANG==="pt"||LANG==="br")?ids.map(id=>P[id].nome.replace(/ · nel[ae]$/,"").replace(/^./,x=>x.toLowerCase())+" "+P[id].marca):[...new Set(ids.map(id=>P[id].marca))];$("#rlook").textContent=F(U.look,{{l:(nm.length>1?nm.slice(0,-1).join(", ")+U.and+nm[nm.length-1]:nm[0])}});
   $("#pcs").innerHTML=ids.map(id=>{{const p=P[id];return `<a href="/?peca=${{id}}&utm_source=signos"${{id===luck?' class="luck"':''}}><img src="/${{p.foto}}" alt="${{(p.marca+" "+p.nome).replace(/"/g,"")}}" loading="lazy"><small>${{p.marca}}</small><span class="nm">${{p.nome.replace(/ · nel[ae]$/,"")}}</span><b>${{fmt(p.preco)}}</b></a>`}}).join("");
   show("res");draw();Promise.all(ids.map(id=>ready(P[id].foto))).then(()=>requestAnimationFrame(draw))}}
 
@@ -274,11 +290,11 @@ function draw(){{if(!SG)return;const c=$("#cv").getContext("2d"),s=S[SG],G="#D9B
   c.fillStyle="rgba(217,183,106,.55)";for(let k=0;k<70;k++){{const x=(k*397)%1080,y=(k*613)%1920,r=k%5?1.6:3;c.beginPath();c.arc(x,y,r,0,7);c.fill()}}
   c.strokeStyle=G;c.lineWidth=3;c.strokeRect(40,40,1000,1840);c.lineWidth=1;c.strokeRect(54,54,972,1812);
   c.fillStyle=G;c.font='400 34px "Bodoni Moda", serif';spaced(c,"BENDITO CLOSET",540,130,14);
-  c.font='600 28px "DM Sans", sans-serif';spaced(c,"O ORÁCULO DA DONA BENDITA",540,190,8);
+  c.font='600 28px "DM Sans", sans-serif';spaced(c,U.cvbrand,540,190,8);
   c.textAlign="center";c.fillStyle="#F6E9D2";c.font='400 120px "Segoe UI Symbol","Apple Symbols",serif';c.fillText(s.g+"\uFE0E",540,350);
   c.font='400 32px "DM Sans", sans-serif';{{const ch=skyChips().map(x=>x.toUpperCase()),one=ch.join("  ·  ");if(c.measureText(one).width<940)c.fillText(one,540,430);else{{c.fillText(ch.slice(0,2).join("  ·  "),540,415);c.fillText(ch.slice(2).join("  ·  "),540,458)}}}}
-  c.font='400 118px "Bodoni Moda", serif';c.fillText(s.t[0],540,590);
-  c.font='italic 400 128px "Bodoni Moda", serif';c.fillStyle=G;c.fillText(s.t[1],540,730);
+  {{let f=118;c.font=`400 ${{f}}px "Bodoni Moda", serif`;while(c.measureText(s.t[0]).width>920&&f>60){{f-=4;c.font=`400 ${{f}}px "Bodoni Moda", serif`}}c.fillText(s.t[0],540,590)}}
+  {{let f=128;c.font=`italic 400 ${{f}}px "Bodoni Moda", serif`;while(c.measureText(s.t[1]).width>920&&f>60){{f-=4;c.font=`italic 400 ${{f}}px "Bodoni Moda", serif`}}c.fillStyle=G;c.fillText(s.t[1],540,730)}}
   const {{base,luck}}=pieces();const ids=(luck?[...base,luck]:base).slice(0,3);
   const L=[[120,850,260,340,-5],[410,820,260,340,1.5],[700,860,260,340,5]];
   ids.forEach((id,n)=>{{const p=P[id],i=img(p.foto),[x,y,w,h,r]=L[n];c.save();c.translate(x+w/2,y+h/2);c.rotate(r*Math.PI/180);
@@ -286,18 +302,18 @@ function draw(){{if(!SG)return;const c=$("#cv").getContext("2d"),s=S[SG],G="#D9B
     if(READY.has(p.foto)&&i.naturalWidth){{c.save();c.beginPath();c.rect(-w/2,-h/2,w,h);c.clip();cover(c,i,-w/2,-h/2,w,h);c.restore()}}else{{c.fillStyle="#ddd";c.fillRect(-w/2,-h/2,w,h)}}
     c.fillStyle="#5A0F24";c.font='600 20px "DM Sans", sans-serif';c.textAlign="center";let lab=(p.marca||"").toUpperCase();while(c.measureText(lab).width>w-8&&lab.length>4)lab=lab.slice(0,-2)+"…";c.fillText(lab,0,h/2+42);c.restore()}});
   c.fillStyle="#F6E9D2";c.textAlign="center";c.font='italic 400 46px "Bodoni Moda", serif';
-  c.fillStyle=G;c.font='600 26px "DM Sans", sans-serif';spaced(c,"O CONSELHO DE HOJE",540,1360,6);c.textAlign="center";c.fillStyle="#F6E9D2";c.font='italic 400 46px "Bodoni Moda", serif';const words=daily().split(" ");let line="",y=1420;for(const w of words){{const t=line?line+" "+w:w;if(c.measureText(t).width>860){{c.fillText(line,540,y);line=w;y+=62}}else line=t}}c.fillText(line,540,y);
-  c.fillStyle=G;c.font='500 34px "DM Sans", sans-serif';c.fillText("Descubra o seu em benditocloset.pt/signos",540,1780)}}
-$("#nl").addEventListener("submit",e=>{{e.preventDefault();const em=$("#nle").value.trim();if(!em||!$("#nlc").checked){{$("#nlm").textContent="Escreva o seu e-mail e marque a caixa.";return}}
-  try{{fetch("https://formsubmit.co/ajax/ola@benditocloset.pt",{{method:"POST",headers:{{"Content-Type":"application/json","Accept":"application/json"}},body:JSON.stringify({{email:em,signo:S[SG].n,lua:MO?S[MO].n:"",ascendente:AS?S[AS].n:"",origem:"Oráculo da Dona Bendita",consentimento:"Sim",_subject:"Nova inscrição na previsão astral semanal",_template:"table",_captcha:"false"}}),keepalive:true}}).catch(()=>{{}})}}catch(x){{}}
-  $("#nl").innerHTML='<div class="k">Está inscrita</div><h3>Até segunda-feira!</h3><p>A sua previsão de '+S[SG].n+' chega ao seu e-mail toda a semana.</p>'}});
+  c.fillStyle=G;c.font='600 26px "DM Sans", sans-serif';spaced(c,U.cvtoday,540,1360,6);c.textAlign="center";c.fillStyle="#F6E9D2";c.font='italic 400 46px "Bodoni Moda", serif';const words=daily().split(" ");let line="",y=1420;for(const w of words){{const t=line?line+" "+w:w;if(c.measureText(t).width>860){{c.fillText(line,540,y);line=w;y+=62}}else line=t}}c.fillText(line,540,y);
+  c.fillStyle=G;c.font='500 34px "DM Sans", sans-serif';c.fillText(U.cvcta,540,1780)}}
+$("#nl").addEventListener("submit",e=>{{e.preventDefault();const em=$("#nle").value.trim();if(!em||!$("#nlc").checked){{$("#nlm").textContent=U.nlneed;return}}
+  try{{fetch("https://formsubmit.co/ajax/ola@benditocloset.pt",{{method:"POST",headers:{{"Content-Type":"application/json","Accept":"application/json"}},body:JSON.stringify({{email:em,signo:S[SG].pt,lua:MO?S[MO].pt:"",ascendente:AS?S[AS].pt:"",lingua:LANG,origem:"Oráculo da Dona Bendita",consentimento:"Sim",_subject:"Nova inscrição na previsão astral semanal",_template:"table",_captcha:"false"}}),keepalive:true}}).catch(()=>{{}})}}catch(x){{}}
+  $("#nl").innerHTML='<div class="k">'+U.nlok_k+'</div><h3>'+U.nlok_h+'</h3><p>'+F(U.nlok_p,{{s:S[SG].n}})+'</p>'}});
 async function blob(){{return new Promise(r=>$("#cv").toBlob(r,"image/png"))}}
-$("#save").addEventListener("click",async()=>{{const {{base,luck}}=pieces();await Promise.all([...base,luck].filter(Boolean).map(id=>ready(P[id].foto)));draw();const b=await blob();const f=new File([b],"o-meu-oraculo-bendito.png",{{type:"image/png"}});
-  if(navigator.canShare&&navigator.canShare({{files:[f]}})){{try{{await navigator.share({{files:[f]}});toast("Imagem pronta! Publique no story e marque @benditocloset.pt");return}}catch(e){{if(e.name==="AbortError")return}}}}
-  const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast("Imagem pronta! Publique no story e marque @benditocloset.pt")}});
-$("#share").addEventListener("click",async()=>{{const s=S[SG],u="https://benditocloset.pt/signos/",txt=`Fiz o meu mapa astral no Bendito Closet: ${{skyChips().join(", ")}}. O meu estilo é "${{s.t[0]}} ${{s.t[1]}}". E o seu?`;
+$("#save").addEventListener("click",async()=>{{const {{base,luck}}=pieces();await Promise.all([...base,luck].filter(Boolean).map(id=>ready(P[id].foto)));draw();const b=await blob();const f=new File([b],U.file,{{type:"image/png"}});
+  if(navigator.canShare&&navigator.canShare({{files:[f]}})){{try{{await navigator.share({{files:[f]}});toast(U.saved);return}}catch(e){{if(e.name==="AbortError")return}}}}
+  const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast(U.saved)}});
+$("#share").addEventListener("click",async()=>{{const s=S[SG],u="https://benditocloset.pt/signos/",txt=F(U.sharetxt,{{c:skyChips().join(", "),t:(s.t[0]+" "+s.t[1]).trim()}});
   if(navigator.share){{try{{await navigator.share({{text:txt,url:u}});return}}catch(e){{if(e.name==="AbortError")return}}}}
-  try{{await navigator.clipboard.writeText(txt+" "+u);toast("Link copiado. Cole na conversa com a sua amiga.")}}catch(e){{}}}});
+  try{{await navigator.clipboard.writeText(txt+" "+u);toast(U.copied)}}catch(e){{}}}});
 
 fetch("/",{{cache:"no-cache"}}).then(r=>r.text()).then(h=>{{
   const m=h.match(/const PECAS = (\[[\s\S]*?\n\]);/);const all=m?Function('"use strict";return '+m[1])():[];

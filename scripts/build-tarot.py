@@ -33,6 +33,10 @@ CARDS = [
  ("lua","XVIII","A Lua","Intuição","O que é que a sua intuição já lhe disse e ainda não ouviu?","A Lua fala do que está escondido e do que se sente sem explicar. Nem tudo está claro agora, e está tudo bem. Confie no que sente e deixe que o tempo revele o resto.",["zara-bomber-organza","shein-sapatos-lantejoulas","pullbear-pantalona-lantejoulas"]),
  ("sol","XIX","O Sol","Alegria","O que a faz sorrir sem esforço?","O Sol traz luz, clareza e alegria. É um bom momento para celebrar, mostrar-se e partilhar o que tem de melhor. Deixe-se ver: o seu brilho aquece quem está à volta.",["vestido-rio","kimono-dourado-ibiza","asics-noosa"]),
 ]
+import importlib.util, os
+_sp = importlib.util.spec_from_file_location("oi", os.path.join(os.path.dirname(os.path.abspath(__file__)), "oraculo_i18n.py")); oi = importlib.util.module_from_spec(_sp); _sp.loader.exec_module(oi)
+L = dict(pt={"cards": {c[0]: [c[2], c[3], c[4], c[5]] for c in CARDS}, "ui": oi.PT_UI_TAROT}, **oi.TAROT)
+LANGSEL = "".join(f'<option value="{k}">{v}</option>' for k, v in oi.LANGS)
 C = {c[0]: {"num": c[1], "n": c[2], "k": c[3], "q": c[4], "m": c[5], "p": c[6], "svg": '<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3">' + I[c[0]] + '</svg>'} for c in CARDS}
 
 EXTRA = r'''
@@ -81,6 +85,7 @@ html.maison .ans .av{color:#fff!important}
 .pcs .nm{display:block;font-family:"Bodoni Moda",serif;font-style:italic;font-size:15px;line-height:1.2;text-align:center;margin-top:2px}
 .pcs b{display:block;text-align:center;font-size:14px;margin-top:4px;color:var(--rose)}
 /*POL_DONE*/
+.top a{white-space:nowrap}.top .lg,html.maison .top .lg{background:transparent!important;color:inherit!important;border:1px solid currentColor!important;opacity:.85;border-radius:999px!important;padding:5px 8px!important;font:600 12px "DM Sans",sans-serif!important;letter-spacing:.06em;margin-left:6px;width:auto!important}.top .lg option{color:#111}
 '''
 
 html = rf'''<!DOCTYPE html>
@@ -103,39 +108,39 @@ html = rf'''<!DOCTYPE html>
 {headtail}
 </head>
 <body>
-<div class="top"><a href="/">← <b>BENDITO</b> CLOSET</a><a class="sp" href="/signos/">Leitura astral</a></div>
+<div class="top"><a href="/">← <b>BENDITO</b> CLOSET</a><a class="sp" href="/signos/" data-t="nav">Leitura astral</a><select class="lg" id="lg" aria-label="Idioma · Language">{LANGSEL}</select></div>
 <main>
   <section id="intro">
-    <div class="eyebrow">Jogo · Novo</div>
-    <h1>Pergunte às <em>cartas</em></h1>
-    <p class="lead">Respire fundo, pense na sua pergunta e tire três cartas do tarô da Dona Bendita: o momento que está a viver, o que pede a sua atenção e o conselho das cartas.</p>
+    <div class="eyebrow" data-t="eyebrow">Jogo · Novo</div>
+    <h1><span data-t="h1a">Pergunte às</span> <em data-t="h1b">cartas</em></h1>
+    <p class="lead" data-t="lead"></p>
     <form class="form" id="fm">
-      <label>A sua pergunta<textarea id="fq" maxlength="200" placeholder="Por exemplo: o que preciso de saber esta semana?"></textarea></label>
-      <button class="btn rose" type="submit">Baralhar as cartas →</button>
-      <p class="priv">A sua pergunta fica só consigo: não é enviada nem guardada.</p>
+      <label><span data-t="qlabel">A sua pergunta</span><textarea id="fq" maxlength="200" data-tp="qph"></textarea></label>
+      <button class="btn rose" type="submit" data-t="shuffle">Baralhar as cartas →</button>
+      <p class="priv" data-t="priv"></p>
     </form>
-    <p class="fun">Só por diversão: as cartas sugerem, quem decide é você.</p>
+    <p class="fun" data-t="fun"></p>
   </section>
   <section id="draw" hidden>
     <div class="eyebrow" id="qshow"></div>
-    <h2>Escolha <em>três cartas.</em></h2>
+    <h2><span data-t="choose_a">Escolha</span> <em data-t="choose_b">três cartas.</em></h2>
     <div class="fan" id="fan"></div>
-    <p class="hint" id="hint">Faltam 3 cartas.</p>
+    <p class="hint" id="hint"></p>
   </section>
   <section id="res" hidden>
-    <div class="eyebrow">A sua tiragem</div>
+    <div class="eyebrow" data-t="spread">A sua tiragem</div>
     <h1 id="rname"></h1>
     <div class="ans" id="ans" hidden></div>
     <div class="spread" id="spread"></div>
-    <canvas class="res-card st" id="cv" width="1080" height="1920" aria-label="As minhas cartas"></canvas>
+    <canvas class="res-card st" id="cv" width="1080" height="1920" data-ta="aria"></canvas>
     <div class="acts">
-      <button class="btn dark" type="button" id="save">Guardar para o story</button>
-      <button class="btn" type="button" id="share">Desafiar uma amiga</button>
-      <button class="btn" type="button" id="again">Fazer outra pergunta</button>
+      <button class="btn dark" type="button" id="save" data-t="save"></button>
+      <button class="btn" type="button" id="share" data-t="share"></button>
+      <button class="btn" type="button" id="again" data-t="again"></button>
     </div>
-    <div class="lbl">Para vestir esta energia</div>
+    <div class="lbl" data-t="wear">Para vestir esta energia</div>
     <div class="pcs" id="pcs"></div>
-    <p class="fun">Só por diversão: as cartas sugerem, quem decide é você.</p>
+    <p class="fun" data-t="fun"></p>
   </section>
 </main>
 {foot}
@@ -144,20 +149,29 @@ html = rf'''<!DOCTYPE html>
 (function(){{
 const $=s=>document.querySelector(s);
 const qs=new URLSearchParams(location.search);
-const C={json.dumps(C, ensure_ascii=False)};
-const CK=Object.keys(C),POS=["O momento","O que pede atenção","O conselho"];
+const C={json.dumps(C, ensure_ascii=False)},L={json.dumps(L, ensure_ascii=False)},LOC={json.dumps(oi.LOCALE)};
+const LG=Object.keys(L);
+let LANG=(()=>{{try{{const q=qs.get("lang");if(LG.includes(q)){{localStorage.setItem("bc-or-lang",q);return q}}const o=localStorage.getItem("bc-or-lang");if(LG.includes(o))return o;const nav=(navigator.languages||[navigator.language||"pt"]).map(String);const br=nav.some(l=>/^pt-br/i.test(l));const sv=localStorage.getItem("bc-lang");if(sv==="pt")return br?"br":"pt";if(LG.includes(sv))return sv;if(br)return "br";const h=nav.map(l=>l.slice(0,2).toLowerCase()).find(l=>LG.includes(l));return h||"en"}}catch(e){{return "pt"}}}})();
+const U=L[LANG].ui,F=(t,o)=>t.replace(/\{{(\w+)\}}/g,(m,k)=>o[k]!==undefined?o[k]:m);
+Object.keys(C).forEach(k=>{{const a=L[LANG].cards[k];C[k].n=a[0];C[k].k=a[1];C[k].q=a[2];C[k].m=a[3]}});
+document.documentElement.lang=LOC[LANG];document.title=U.title;
+document.querySelectorAll("[data-t]").forEach(e=>e.textContent=U[e.dataset.t]);
+document.querySelectorAll("[data-tp]").forEach(e=>e.placeholder=U[e.dataset.tp]);
+document.querySelectorAll("[data-ta]").forEach(e=>e.setAttribute("aria-label",U[e.dataset.ta]));
+{{const sel=$("#lg");sel.value=LANG;sel.addEventListener("change",()=>{{const v=sel.value;try{{localStorage.setItem("bc-or-lang",v);if(v!=="br")localStorage.setItem("bc-lang",v);else localStorage.setItem("bc-lang","pt")}}catch(e){{}}const u=new URL(location.href);u.searchParams.delete("lang");location.replace(u.toString())}})}}
+const CK=Object.keys(C),POS=U.pos;
 const Y={{louco:1,mago:1,imperatriz:1,imperador:0,enamorados:0,carro:1,forca:0,eremita:-1,roda:1,estrela:1,lua:-1,sol:1}};let Q="";
-const SORTE=/euro ?milh|lotaria|totoloto|raspadinha|lotto|mega.?sena|aposta|casino|bingo|sorteio|jogar|jogo|pr[eé]mio/i;
+const SORTE=/euro ?milh|euromill|lotaria|loteria|lotería|loterie|lotteri|lotto|totoloto|raspadinha|mega.?sena|aposta|apuesta|scommess|wette|gamble|gambling|betting|casino|cassino|bingo|sorteio|sorteo|jackpot|jogar|jogo|pr[eé]mio|premio|prize|win the|ganhar? na|ganar la|gagner au|vincere al|gewinnen/i;
 function esc(t){{return t.replace(/[&<>"]/g,ch=>({{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}})[ch])}}
 function answer(){{const a=$("#ans");if(!Q){{a.hidden=true;return}}const s=PICK.reduce((t,k)=>t+(Y[k]||0),0);let v,m,l="";
-  if(SORTE.test(Q)){{v="As cartas não leem sorteios.";m="Números da sorte não saem no tarô: o jogo é sorte pura. Mas as cartas dizem onde está a sua sorte agora: leia a mensagem abaixo.";l="Se jogar, que seja só por diversão e com um valor que não lhe faça falta."}}
-  else if(s>=2){{v="Sim.";m="As cartas estão a seu favor. O conselho da terceira carta diz como chegar lá."}}
-  else if(s===1){{v="Tudo indica que sim.";m="O caminho abre-se, mas pede a sua parte. Veja o conselho da terceira carta."}}
-  else if(s===0){{v="Talvez.";m="A resposta ainda depende de si. O conselho das cartas diz por onde começar."}}
-  else{{v="Ainda não.";m="As cartas pedem paciência. Não é um não para sempre: é um não para já."}}
-  a.innerHTML=`<div class="k">A sua pergunta</div><p class="aq">«${{esc(Q)}}»</p><div class="k">A resposta das cartas</div><div class="av">${{v}}</div><p>${{m}}</p>${{l?`<p class="al">${{l}}</p>`:""}}`;a.hidden=false}}
+  if(SORTE.test(Q)){{v=U.vlot;m=U.mlot;l=U.llot}}
+  else if(s>=2){{v=U.v2;m=U.m2}}
+  else if(s===1){{v=U.v1;m=U.m1}}
+  else if(s===0){{v=U.v0;m=U.m0}}
+  else{{v=U.vn;m=U.mn}}
+  a.innerHTML=`<div class="k">${{U.ansq}}</div><p class="aq">«${{esc(Q)}}»</p><div class="k">${{U.ansr}}</div><div class="av">${{v}}</div><p>${{m}}</p>${{l?`<p class="al">${{l}}</p>`:""}}`;a.hidden=false}}
 let P={{}},PICK=[],DECK=[];
-const fmt=v=>(Math.round(v*100)/100).toLocaleString("pt-PT",{{minimumFractionDigits:v%1?2:0}})+" €";
+const fmt=v=>(Math.round(v*100)/100).toLocaleString(LOC[LANG],{{minimumFractionDigits:v%1?2:0}})+" €";
 function toast(m){{const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("on"),3200)}}
 function shuffle(a){{a=a.slice();for(let i=a.length-1;i>0;i--){{const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}}return a}}
 const IMG={{}},READY=new Set();
@@ -166,18 +180,18 @@ function ready(src){{const i=img(src);if(READY.has(src))return Promise.resolve()
 function show(id){{["intro","draw","res"].forEach(x=>$("#"+x).hidden=x!==id);scrollTo({{top:0}})}}
 const face=(c,up)=>`<div class="b"><span>DB</span></div><div class="f"><i>${{C[c].num}}</i>${{C[c].svg}}<em>${{C[c].n}}</em></div>`;
 
-$("#fm").addEventListener("submit",e=>{{e.preventDefault();const q=$("#fq").value.trim();Q=q;$("#qshow").textContent=q?"«"+q+"»":"A sua pergunta";
-  PICK=[];DECK=shuffle(CK);$("#fan").innerHTML=DECK.map(c=>`<button type="button" class="card" data-c="${{c}}" aria-label="Carta virada">${{face(c)}}</button>`).join("");
-  $("#hint").textContent="Faltam 3 cartas.";show("draw")}});
+$("#fm").addEventListener("submit",e=>{{e.preventDefault();const q=$("#fq").value.trim();Q=q;$("#qshow").textContent=q?"«"+q+"»":U.yourq;
+  PICK=[];DECK=shuffle(CK);$("#fan").innerHTML=DECK.map(c=>`<button type="button" class="card" data-c="${{c}}" aria-label="${{U.flipped}}">${{face(c)}}</button>`).join("");
+  $("#hint").textContent=F(U.leftn,{{n:3}});show("draw")}});
 $("#fan").addEventListener("click",e=>{{const b=e.target.closest(".card");if(!b||PICK.length>=3||b.classList.contains("up"))return;
-  PICK.push(b.dataset.c);b.classList.add("up");const f=3-PICK.length;$("#hint").textContent=f?`Falta${{f>1?"m":""}} ${{f}} carta${{f>1?"s":""}}.`:"As cartas falaram…";
+  PICK.push(b.dataset.c);b.classList.add("up");const f=3-PICK.length;$("#hint").textContent=f?(f>1?F(U.leftn,{{n:f}}):U.left1):U.spoke;
   if(!f){{document.querySelectorAll("#fan .card:not(.up)").forEach(x=>x.classList.add("gone"));setTimeout(()=>{{history.replaceState(null,"","?t="+PICK.join("."));result()}},1600)}}}});
 $("#again").addEventListener("click",()=>{{history.replaceState(null,"",location.pathname);$("#fq").value="";Q="";show("intro")}});
 
 function lucky(){{const out=[];PICK.forEach(c=>{{const id=C[c].p.find(x=>P[x]&&!out.includes(x));if(id)out.push(id)}});return out}}
 function result(){{
-  $("#rname").innerHTML=`${{C[PICK[0]].k}}, ${{C[PICK[1]].k.toLowerCase()}} <em>e ${{C[PICK[2]].k.toLowerCase()}}</em>`;
-  answer();$("#spread").innerHTML=PICK.map((c,i)=>`<div class="rd"><div class="card up">${{face(c)}}</div><div><div class="k">Carta 0${{i+1}} · ${{POS[i]}}</div><h3>${{C[c].n}}</h3><p class="q">${{C[c].q}}</p><p>${{C[c].m}}</p></div></div>`).join("");
+  {{const lc=w=>LANG==="de"?w:w.toLowerCase();$("#rname").innerHTML=`${{C[PICK[0]].k}}, ${{lc(C[PICK[1]].k)}} <em>${{U.and}} ${{lc(C[PICK[2]].k)}}</em>`}}
+  answer();$("#spread").innerHTML=PICK.map((c,i)=>`<div class="rd"><div class="card up">${{face(c)}}</div><div><div class="k">${{F(U.cardn,{{n:i+1,p:POS[i]}})}}</div><h3>${{C[c].n}}</h3><p class="q">${{C[c].q}}</p><p>${{C[c].m}}</p></div></div>`).join("");
   const ids=lucky();
   $("#pcs").innerHTML=ids.map(id=>{{const p=P[id];return `<a href="/?peca=${{id}}&utm_source=tarot"><img src="/${{p.foto}}" alt="${{(p.marca+" "+p.nome).replace(/"/g,"")}}" loading="lazy"><small>${{p.marca}}</small><span class="nm">${{p.nome.replace(/ · nel[ae]$/,"")}}</span><b>${{fmt(p.preco)}}</b></a>`}}).join("");
   show("res");draw();Promise.all(ids.map(id=>ready(P[id].foto))).then(()=>requestAnimationFrame(draw))}}
@@ -190,8 +204,8 @@ function draw(){{if(PICK.length<3)return;const c=$("#cv").getContext("2d"),G="#D
   c.fillStyle="rgba(217,183,106,.55)";for(let k=0;k<70;k++){{const x=(k*397)%1080,y=(k*613)%1920,r=k%5?1.6:3;c.beginPath();c.arc(x,y,r,0,7);c.fill()}}
   c.strokeStyle=G;c.lineWidth=3;c.strokeRect(40,40,1000,1840);c.lineWidth=1;c.strokeRect(54,54,972,1812);
   c.fillStyle=G;c.font='400 34px "Bodoni Moda", serif';spaced(c,"BENDITO CLOSET",540,130,14);
-  c.font='600 28px "DM Sans", sans-serif';spaced(c,"O TARÔ DA DONA BENDITA",540,190,8);
-  c.textAlign="center";c.fillStyle="#F6E9D2";c.font='italic 400 96px "Bodoni Moda", serif';c.fillText("As minhas cartas",540,330);
+  c.font='600 28px "DM Sans", sans-serif';spaced(c,U.cvbrand,540,190,8);
+  c.textAlign="center";c.fillStyle="#F6E9D2";c.font='italic 400 96px "Bodoni Moda", serif';c.fillText(U.cvtitle,540,330);
   let pend=false;
   PICK.forEach((k,n)=>{{const x=130+n*290,y=430,w=240,h=410;c.save();c.translate(x+w/2,y+h/2);c.rotate((n-1)*4*Math.PI/180);
     c.shadowColor="rgba(0,0,0,.5)";c.shadowBlur=30;c.shadowOffsetY=14;c.fillStyle="#FBF6EC";c.fillRect(-w/2,-h/2,w,h);c.shadowColor="transparent";
@@ -200,21 +214,21 @@ function draw(){{if(PICK.length<3)return;const c=$("#cv").getContext("2d"),G="#D
     const si=svgImg(k);if(si.complete&&si.naturalWidth)c.drawImage(si,-80,-90,160,160);else{{pend=true;si.onload=()=>requestAnimationFrame(draw)}}
     c.font='400 30px "Bodoni Moda", serif';const nm=C[k].n;if(c.measureText(nm).width>w-30){{const p=nm.split(" ");const m=Math.ceil(p.length/2);c.fillText(p.slice(0,m).join(" "),0,h/2-70);c.fillText(p.slice(m).join(" "),0,h/2-34)}}else c.fillText(nm,0,h/2-46);
     c.restore();
-    c.fillStyle=G;c.font='600 22px "DM Sans", sans-serif';spaced(c,POS[n].toUpperCase(),x+w/2,y+h+80,3);c.textAlign="center"}});
+    c.fillStyle=G;c.font='600 22px "DM Sans", sans-serif';{{let f=22;c.font=`600 ${{f}}px "DM Sans", sans-serif`;let t=POS[n].toUpperCase();while(c.measureText(t).width+3*t.length>280&&f>14){{f--;c.font=`600 ${{f}}px "DM Sans", sans-serif`}}spaced(c,t,x+w/2,y+h+80,f>18?3:1)}}c.textAlign="center"}});
   c.fillStyle="#F6E9D2";{{const kw=PICK.map(k=>C[k].k).join(" · ");let fs=64;c.font=`italic 400 ${{fs}}px "Bodoni Moda", serif`;while(c.measureText(kw).width>900&&fs>46){{fs-=2;c.font=`italic 400 ${{fs}}px "Bodoni Moda", serif`}}if(c.measureText(kw).width<=900)c.fillText(kw,540,1080);else{{const a=PICK.map(k=>C[k].k);c.fillText(a[0]+" · "+a[1],540,1050);c.fillText(a[2],540,1050+fs*1.1)}}}}
   const ids=lucky();const L=[[150,1170,230,300,-4],[425,1150,230,300,1],[700,1175,230,300,4]];
   ids.slice(0,3).forEach((id,n)=>{{const p=P[id],i=img(p.foto),[x,y,w,h,r]=L[n];c.save();c.translate(x+w/2,y+h/2);c.rotate(r*Math.PI/180);
     c.shadowColor="rgba(0,0,0,.5)";c.shadowBlur=24;c.shadowOffsetY=10;c.fillStyle="#FBF6EC";c.fillRect(-w/2-10,-h/2-10,w+20,h+64);c.shadowColor="transparent";
     if(READY.has(p.foto)&&i.naturalWidth){{c.save();c.beginPath();c.rect(-w/2,-h/2,w,h);c.clip();cover(c,i,-w/2,-h/2,w,h);c.restore()}}else{{c.fillStyle="#ddd";c.fillRect(-w/2,-h/2,w,h)}}
     c.fillStyle="#5A0F24";c.font='600 18px "DM Sans", sans-serif';c.textAlign="center";let lab=(p.marca||"").toUpperCase();while(c.measureText(lab).width>w-8&&lab.length>4)lab=lab.slice(0,-2)+"…";c.fillText(lab,0,h/2+36);c.restore()}});
-  c.fillStyle=G;c.textAlign="center";c.font='500 34px "DM Sans", sans-serif';c.fillText("Pergunte às cartas em benditocloset.pt/tarot",540,1780)}}
+  c.fillStyle=G;c.textAlign="center";c.font='500 34px "DM Sans", sans-serif';c.fillText(U.cvcta,540,1780)}}
 async function blob(){{return new Promise(r=>$("#cv").toBlob(r,"image/png"))}}
-$("#save").addEventListener("click",async()=>{{await Promise.all(lucky().map(id=>ready(P[id].foto)));draw();const b=await blob();const f=new File([b],"as-minhas-cartas-bendito.png",{{type:"image/png"}});
-  if(navigator.canShare&&navigator.canShare({{files:[f]}})){{try{{await navigator.share({{files:[f]}});toast("Imagem pronta! Publique no story e marque @benditocloset.pt");return}}catch(e){{if(e.name==="AbortError")return}}}}
-  const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast("Imagem pronta! Publique no story e marque @benditocloset.pt")}});
-$("#share").addEventListener("click",async()=>{{const u="https://benditocloset.pt/tarot/",txt=`Perguntei às cartas da Dona Bendita e saiu: ${{PICK.map(k=>C[k].n).join(", ")}}. Qual é a sua mensagem?`;
+$("#save").addEventListener("click",async()=>{{await Promise.all(lucky().map(id=>ready(P[id].foto)));draw();const b=await blob();const f=new File([b],U.file,{{type:"image/png"}});
+  if(navigator.canShare&&navigator.canShare({{files:[f]}})){{try{{await navigator.share({{files:[f]}});toast(U.saved);return}}catch(e){{if(e.name==="AbortError")return}}}}
+  const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast(U.saved)}});
+$("#share").addEventListener("click",async()=>{{const u="https://benditocloset.pt/tarot/",txt=F(U.sharetxt,{{c:PICK.map(k=>C[k].n).join(", ")}});
   if(navigator.share){{try{{await navigator.share({{text:txt,url:u}});return}}catch(e){{if(e.name==="AbortError")return}}}}
-  try{{await navigator.clipboard.writeText(txt+" "+u);toast("Link copiado. Cole na conversa com a sua amiga.")}}catch(e){{}}}});
+  try{{await navigator.clipboard.writeText(txt+" "+u);toast(U.copied)}}catch(e){{}}}});
 
 fetch("/",{{cache:"no-cache"}}).then(r=>r.text()).then(h=>{{
   const m=h.match(/const PECAS = (\[[\s\S]*?\n\]);/);const all=m?Function('"use strict";return '+m[1])():[];
