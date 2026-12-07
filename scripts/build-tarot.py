@@ -60,6 +60,13 @@ EXTRA = r'''
 .rd h3{font-family:"Bodoni Moda",serif;font-weight:400;font-size:22px;margin:4px 0 6px}
 .rd .q{font-style:italic;margin:0 0 6px}
 .rd p{margin:0;font-size:15px}
+.ans{background:#1C1517;color:#F6E9D2;border-radius:16px;padding:18px 18px 16px;margin:0 0 14px}
+.ans .k{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:#D9B76A;font-weight:600}
+.ans .aq{font-style:italic;margin:6px 0 10px;color:#d8cdc6}
+.ans .av{font-family:"Bodoni Moda",serif;font-size:30px;line-height:1.15;margin:2px 0 6px;color:#fff}
+.ans p{margin:0;font-size:15px;color:#e9dccd}
+.ans .al{margin-top:8px;font-size:13px;color:#cbb9a6}
+html.maison .ans .av{color:#fff!important}
 .fun{font-size:12px;color:var(--muted);margin-top:14px}
 .res-card.st{aspect-ratio:9/16;max-width:360px}
 
@@ -118,6 +125,7 @@ html = rf'''<!DOCTYPE html>
   <section id="res" hidden>
     <div class="eyebrow">A sua tiragem</div>
     <h1 id="rname"></h1>
+    <div class="ans" id="ans" hidden></div>
     <div class="spread" id="spread"></div>
     <canvas class="res-card st" id="cv" width="1080" height="1920" aria-label="As minhas cartas"></canvas>
     <div class="acts">
@@ -138,6 +146,16 @@ const $=s=>document.querySelector(s);
 const qs=new URLSearchParams(location.search);
 const C={json.dumps(C, ensure_ascii=False)};
 const CK=Object.keys(C),POS=["O momento","O que pede atenção","O conselho"];
+const Y={{louco:1,mago:1,imperatriz:1,imperador:0,enamorados:0,carro:1,forca:0,eremita:-1,roda:1,estrela:1,lua:-1,sol:1}};let Q="";
+const SORTE=/euro ?milh|lotaria|totoloto|raspadinha|lotto|mega.?sena|aposta|casino|bingo|sorteio|jogar|jogo|pr[eé]mio/i;
+function esc(t){{return t.replace(/[&<>"]/g,ch=>({{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}})[ch])}}
+function answer(){{const a=$("#ans");if(!Q){{a.hidden=true;return}}const s=PICK.reduce((t,k)=>t+(Y[k]||0),0);let v,m,l="";
+  if(SORTE.test(Q)){{v="As cartas não leem sorteios.";m="Números da sorte não saem no tarô: o jogo é sorte pura. Mas as cartas dizem onde está a sua sorte agora: leia a mensagem abaixo.";l="Se jogar, que seja só por diversão e com um valor que não lhe faça falta."}}
+  else if(s>=2){{v="Sim.";m="As cartas estão a seu favor. O conselho da terceira carta diz como chegar lá."}}
+  else if(s===1){{v="Tudo indica que sim.";m="O caminho abre-se, mas pede a sua parte. Veja o conselho da terceira carta."}}
+  else if(s===0){{v="Talvez.";m="A resposta ainda depende de si. O conselho das cartas diz por onde começar."}}
+  else{{v="Ainda não.";m="As cartas pedem paciência. Não é um não para sempre: é um não para já."}}
+  a.innerHTML=`<div class="k">A sua pergunta</div><p class="aq">«${{esc(Q)}}»</p><div class="k">A resposta das cartas</div><div class="av">${{v}}</div><p>${{m}}</p>${{l?`<p class="al">${{l}}</p>`:""}}`;a.hidden=false}}
 let P={{}},PICK=[],DECK=[];
 const fmt=v=>(Math.round(v*100)/100).toLocaleString("pt-PT",{{minimumFractionDigits:v%1?2:0}})+" €";
 function toast(m){{const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("on"),3200)}}
@@ -148,18 +166,18 @@ function ready(src){{const i=img(src);if(READY.has(src))return Promise.resolve()
 function show(id){{["intro","draw","res"].forEach(x=>$("#"+x).hidden=x!==id);scrollTo({{top:0}})}}
 const face=(c,up)=>`<div class="b"><span>DB</span></div><div class="f"><i>${{C[c].num}}</i>${{C[c].svg}}<em>${{C[c].n}}</em></div>`;
 
-$("#fm").addEventListener("submit",e=>{{e.preventDefault();const q=$("#fq").value.trim();$("#qshow").textContent=q?"«"+q+"»":"A sua pergunta";
+$("#fm").addEventListener("submit",e=>{{e.preventDefault();const q=$("#fq").value.trim();Q=q;$("#qshow").textContent=q?"«"+q+"»":"A sua pergunta";
   PICK=[];DECK=shuffle(CK);$("#fan").innerHTML=DECK.map(c=>`<button type="button" class="card" data-c="${{c}}" aria-label="Carta virada">${{face(c)}}</button>`).join("");
   $("#hint").textContent="Faltam 3 cartas.";show("draw")}});
 $("#fan").addEventListener("click",e=>{{const b=e.target.closest(".card");if(!b||PICK.length>=3||b.classList.contains("up"))return;
   PICK.push(b.dataset.c);b.classList.add("up");const f=3-PICK.length;$("#hint").textContent=f?`Falta${{f>1?"m":""}} ${{f}} carta${{f>1?"s":""}}.`:"As cartas falaram…";
   if(!f){{document.querySelectorAll("#fan .card:not(.up)").forEach(x=>x.classList.add("gone"));setTimeout(()=>{{history.replaceState(null,"","?t="+PICK.join("."));result()}},1600)}}}});
-$("#again").addEventListener("click",()=>{{history.replaceState(null,"",location.pathname);$("#fq").value="";show("intro")}});
+$("#again").addEventListener("click",()=>{{history.replaceState(null,"",location.pathname);$("#fq").value="";Q="";show("intro")}});
 
 function lucky(){{const out=[];PICK.forEach(c=>{{const id=C[c].p.find(x=>P[x]&&!out.includes(x));if(id)out.push(id)}});return out}}
 function result(){{
   $("#rname").innerHTML=`${{C[PICK[0]].k}}, ${{C[PICK[1]].k.toLowerCase()}} <em>e ${{C[PICK[2]].k.toLowerCase()}}</em>`;
-  $("#spread").innerHTML=PICK.map((c,i)=>`<div class="rd"><div class="card up">${{face(c)}}</div><div><div class="k">Carta 0${{i+1}} · ${{POS[i]}}</div><h3>${{C[c].n}}</h3><p class="q">${{C[c].q}}</p><p>${{C[c].m}}</p></div></div>`).join("");
+  answer();$("#spread").innerHTML=PICK.map((c,i)=>`<div class="rd"><div class="card up">${{face(c)}}</div><div><div class="k">Carta 0${{i+1}} · ${{POS[i]}}</div><h3>${{C[c].n}}</h3><p class="q">${{C[c].q}}</p><p>${{C[c].m}}</p></div></div>`).join("");
   const ids=lucky();
   $("#pcs").innerHTML=ids.map(id=>{{const p=P[id];return `<a href="/?peca=${{id}}&utm_source=tarot"><img src="/${{p.foto}}" alt="${{(p.marca+" "+p.nome).replace(/"/g,"")}}" loading="lazy"><small>${{p.marca}}</small><span class="nm">${{p.nome.replace(/ · nel[ae]$/,"")}}</span><b>${{fmt(p.preco)}}</b></a>`}}).join("");
   show("res");draw();Promise.all(ids.map(id=>ready(P[id].foto))).then(()=>requestAnimationFrame(draw))}}
@@ -183,7 +201,7 @@ function draw(){{if(PICK.length<3)return;const c=$("#cv").getContext("2d"),G="#D
     c.font='400 30px "Bodoni Moda", serif';const nm=C[k].n;if(c.measureText(nm).width>w-30){{const p=nm.split(" ");const m=Math.ceil(p.length/2);c.fillText(p.slice(0,m).join(" "),0,h/2-70);c.fillText(p.slice(m).join(" "),0,h/2-34)}}else c.fillText(nm,0,h/2-46);
     c.restore();
     c.fillStyle=G;c.font='600 22px "DM Sans", sans-serif';spaced(c,POS[n].toUpperCase(),x+w/2,y+h+80,3);c.textAlign="center"}});
-  c.fillStyle="#F6E9D2";c.font='italic 400 64px "Bodoni Moda", serif';c.fillText(PICK.map(k=>C[k].k).join(" · "),540,1080);
+  c.fillStyle="#F6E9D2";{{const kw=PICK.map(k=>C[k].k).join(" · ");let fs=64;c.font=`italic 400 ${{fs}}px "Bodoni Moda", serif`;while(c.measureText(kw).width>900&&fs>46){{fs-=2;c.font=`italic 400 ${{fs}}px "Bodoni Moda", serif`}}if(c.measureText(kw).width<=900)c.fillText(kw,540,1080);else{{const a=PICK.map(k=>C[k].k);c.fillText(a[0]+" · "+a[1],540,1050);c.fillText(a[2],540,1050+fs*1.1)}}}}
   const ids=lucky();const L=[[150,1170,230,300,-4],[425,1150,230,300,1],[700,1175,230,300,4]];
   ids.slice(0,3).forEach((id,n)=>{{const p=P[id],i=img(p.foto),[x,y,w,h,r]=L[n];c.save();c.translate(x+w/2,y+h/2);c.rotate(r*Math.PI/180);
     c.shadowColor="rgba(0,0,0,.5)";c.shadowBlur=24;c.shadowOffsetY=10;c.fillStyle="#FBF6EC";c.fillRect(-w/2-10,-h/2-10,w+20,h+64);c.shadowColor="transparent";
