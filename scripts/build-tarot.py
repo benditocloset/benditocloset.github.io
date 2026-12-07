@@ -35,6 +35,16 @@ CARDS = [
 ]
 import importlib.util, os
 _sp = importlib.util.spec_from_file_location("oi", os.path.join(os.path.dirname(os.path.abspath(__file__)), "oraculo_i18n.py")); oi = importlib.util.module_from_spec(_sp); _sp.loader.exec_module(oi)
+
+ADV = {
+ "pt":{"and":" e ","m":"As três cartas respondem juntas. Em baixo, o que cada uma lhe diz.","c":{"louco":"arrisque o primeiro passo","mago":"use o que já tem nas mãos","imperatriz":"cuide de si","imperador":"defina os seus limites","enamorados":"escolha com o coração","carro":"avance com decisão","forca":"mantenha a calma","eremita":"reserve um tempo para si","roda":"aceite a mudança que está a chegar","estrela":"acredite que vem coisa boa","lua":"confie no que sente","sol":"deixe-se brilhar"}},
+ "br":{"and":" e ","m":"As três cartas respondem juntas. Abaixo, o que cada uma diz para você.","c":{"louco":"arrisque o primeiro passo","mago":"use o que já tem nas mãos","imperatriz":"cuide de você","imperador":"defina os seus limites","enamorados":"escolha com o coração","carro":"avance com decisão","forca":"mantenha a calma","eremita":"reserve um tempo para você","roda":"aceite a mudança que está chegando","estrela":"acredite que vem coisa boa","lua":"confie no que sente","sol":"deixe-se brilhar"}},
+ "en":{"and":" and ","m":"The three cards answer together. Below, what each one tells you.","c":{"louco":"take the first step","mago":"use what you already have","imperatriz":"look after yourself","imperador":"set your limits","enamorados":"choose with your heart","carro":"move forward decisively","forca":"stay calm","eremita":"take some time for yourself","roda":"welcome the change that's coming","estrela":"trust that good things are coming","lua":"trust what you feel","sol":"let yourself shine"}},
+ "es":{"and":" y ","m":"Las tres cartas responden juntas. Abajo, lo que te dice cada una.","c":{"louco":"da el primer paso","mago":"usa lo que ya tienes en las manos","imperatriz":"cuídate","imperador":"pon tus límites","enamorados":"elige con el corazón","carro":"avanza con decisión","forca":"mantén la calma","eremita":"reserva un tiempo para ti","roda":"acepta el cambio que llega","estrela":"cree que viene algo bueno","lua":"confía en lo que sientes","sol":"déjate brillar"}},
+ "fr":{"and":" et ","m":"Les trois cartes répondent ensemble. Ci-dessous, ce que chacune vous dit.","c":{"louco":"osez le premier pas","mago":"utilisez ce que vous avez déjà en main","imperatriz":"prenez soin de vous","imperador":"posez vos limites","enamorados":"choisissez avec le cœur","carro":"avancez avec détermination","forca":"gardez votre calme","eremita":"prenez du temps pour vous","roda":"accueillez le changement qui arrive","estrela":"croyez que du bon arrive","lua":"fiez-vous à ce que vous ressentez","sol":"laissez-vous briller"}},
+ "de":{"and":" und ","m":"Die drei Karten antworten gemeinsam. Unten steht, was dir jede einzelne sagt.","c":{"louco":"wag den ersten Schritt","mago":"nutze, was du schon hast","imperatriz":"kümmere dich um dich","imperador":"setz deine Grenzen","enamorados":"wähle mit dem Herzen","carro":"geh entschlossen voran","forca":"bleib ruhig","eremita":"nimm dir Zeit für dich","roda":"nimm die kommende Veränderung an","estrela":"glaub an das Gute","lua":"vertrau deinem Gefühl","sol":"lass dich strahlen"}},
+ "it":{"and":" e ","m":"Le tre carte rispondono insieme. Qui sotto, cosa ti dice ciascuna.","c":{"louco":"fai il primo passo","mago":"usa ciò che hai già in mano","imperatriz":"prenditi cura di te","imperador":"metti i tuoi limiti","enamorados":"scegli con il cuore","carro":"vai avanti con decisione","forca":"mantieni la calma","eremita":"prenditi del tempo per te","roda":"accogli il cambiamento che arriva","estrela":"credi che arriverà qualcosa di bello","lua":"fidati di ciò che senti","sol":"lasciati brillare"}},
+}
 L = dict(pt={"cards": {c[0]: [c[2], c[3], c[4], c[5]] for c in CARDS}, "ui": oi.PT_UI_TAROT}, **oi.TAROT)
 MB = {"pt":"Fazer o meu mapa astral →","br":"Fazer meu mapa astral →","en":"Get my birth chart →","es":"Hacer mi carta astral →","fr":"Faire mon thème astral →","de":"Mein Horoskop erstellen →","it":"Fai il mio tema natale →"}
 for _k in L: L[_k]["ui"] = dict(L[_k]["ui"], mapabtn=MB[_k])
@@ -70,6 +80,7 @@ EXTRA = r'''
 .ans .k{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:#D9B76A;font-weight:600}
 .ans .aq{font-style:italic;margin:6px 0 10px;color:#d8cdc6}
 .ans .av{font-family:"Bodoni Moda",serif;font-size:30px;line-height:1.15;margin:2px 0 6px;color:#fff}
+.ans .av.lg{font-size:21px;line-height:1.35;font-style:italic}
 .ans p{margin:0;font-size:15px;color:#e9dccd}
 .ans .al{margin-top:8px;font-size:13px;color:#cbb9a6}
 html.maison .ans .av{color:#fff!important}
@@ -153,7 +164,7 @@ html = rf'''<!DOCTYPE html>
 (function(){{
 const $=s=>document.querySelector(s);
 const qs=new URLSearchParams(location.search);
-const C={json.dumps(C, ensure_ascii=False)},L={json.dumps(L, ensure_ascii=False)},LOC={json.dumps(oi.LOCALE)};
+const C={json.dumps(C, ensure_ascii=False)},ADV={json.dumps(ADV, ensure_ascii=False)},L={json.dumps(L, ensure_ascii=False)},LOC={json.dumps(oi.LOCALE)};
 const LG=Object.keys(L);
 let LANG=(()=>{{try{{const q=qs.get("lang");if(LG.includes(q)){{localStorage.setItem("bc-or-lang",q);return q}}const o=localStorage.getItem("bc-or-lang");if(LG.includes(o))return o;const nav=(navigator.languages||[navigator.language||"pt"]).map(String);const br=nav.some(l=>/^pt-br/i.test(l));const sv=localStorage.getItem("bc-lang");if(sv==="pt")return br?"br":"pt";if(LG.includes(sv))return sv;if(br)return "br";const h=nav.map(l=>l.slice(0,2).toLowerCase()).find(l=>LG.includes(l));return h||"en"}}catch(e){{return "pt"}}}})();
 const U=L[LANG].ui,F=(t,o)=>t.replace(/\{{(\w+)\}}/g,(m,k)=>o[k]!==undefined?o[k]:m);
@@ -166,14 +177,17 @@ document.querySelectorAll("[data-ta]").forEach(e=>e.setAttribute("aria-label",U[
 const CK=Object.keys(C),POS=U.pos;
 const Y={{louco:1,mago:1,imperatriz:1,imperador:0,enamorados:0,carro:1,forca:0,eremita:-1,roda:1,estrela:1,lua:-1,sol:1}};let Q="";
 const SORTE=/euro ?milh|euromill|lotaria|loteria|lotería|loterie|lotteri|lotto|totoloto|raspadinha|mega.?sena|aposta|apuesta|scommess|wette|gamble|gambling|betting|casino|cassino|bingo|sorteio|sorteo|jackpot|jogar|jogo|pr[eé]mio|premio|prize|win the|ganhar? na|ganar la|gagner au|vincere al|gewinnen/i;
+const ABERTA=/^[¿¡"«“'\s]*(?:(?:eu )?(?:quero|queria|gostaria de) saber,?\s*|i(?:'d like| want) to know,?\s*|quiero saber,?\s*|je veux savoir,?\s*|ich möchte wissen,?\s*|voglio sapere,?\s*)?[¿]?(?:qu['’]|(?:o ?que|qu[eé]|quoi|como|cómo|comment|quando|cuándo|quand|onde|dónde|où|aonde|para onde|pra onde|quem|quién|qui|qual|quais|cuál|cuáles|quel|quelle|quels|quelles|por ?qu[eê]|porqu[eê]|pourquoi|quanto|quantos|quantas|cuánto|combien|what|how|when|where|who|which|why|tell me|diga|me diga|diz|was|wie|wann|wo|wer|welche[rsnm]?|warum|wieso|cosa|che|come|dove|chi|quale|quali|perché)(?=[\s,?!.:\-]|$))/i;
 function esc(t){{return t.replace(/[&<>"]/g,ch=>({{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}})[ch])}}
 function answer(){{const a=$("#ans");if(!Q){{a.hidden=true;return}}const s=PICK.reduce((t,k)=>t+(Y[k]||0),0);let v,m,l="";
+  const A=ADV[LANG]||ADV.pt;
   if(SORTE.test(Q)){{v=U.vlot;m=U.mlot;l=U.llot}}
+  else if(ABERTA.test(Q.trim())){{const ps=PICK.map(k=>A.c[k]);const t=ps.slice(0,-1).join(", ")+A.and+ps[ps.length-1]+".";v=t.charAt(0).toUpperCase()+t.slice(1);m=A.m}}
   else if(s>=2){{v=U.v2;m=U.m2}}
   else if(s===1){{v=U.v1;m=U.m1}}
   else if(s===0){{v=U.v0;m=U.m0}}
   else{{v=U.vn;m=U.mn}}
-  a.innerHTML=`<div class="k">${{U.ansq}}</div><p class="aq">«${{esc(Q)}}»</p><div class="k">${{U.ansr}}</div><div class="av">${{v}}</div><p>${{m}}</p>${{l?`<p class="al">${{l}}</p>`:""}}`;a.hidden=false}}
+  a.innerHTML=`<div class="k">${{U.ansq}}</div><p class="aq">«${{esc(Q)}}»</p><div class="k">${{U.ansr}}</div><div class="av${{v.length>40?" lg":""}}">${{v}}</div><p>${{m}}</p>${{l?`<p class="al">${{l}}</p>`:""}}`;a.hidden=false}}
 let P={{}},PICK=[],DECK=[];
 const fmt=v=>(Math.round(v*100)/100).toLocaleString(LOC[LANG],{{minimumFractionDigits:v%1?2:0}})+" €";
 function toast(m){{const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("on"),3200)}}
