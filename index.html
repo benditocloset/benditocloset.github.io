@@ -14,7 +14,7 @@
   gtag('js', new Date());
 </script>
 <script src="/cookies.js" defer></script>
-<script src="/assinar.js?v=2" defer></script>
+<script src="/assinar.js?v=3" defer></script>
 <script src="/faq.js?v=97" defer></script>
 <meta charset="utf-8">
 <link rel="manifest" href="/manifest.webmanifest">
@@ -1848,7 +1848,7 @@ aplicarIdioma();
 <dialog id="pop" aria-labelledby="pop-t">
   <button type="button" class="px" aria-label="Fechar">×</button>
   <div id="pop-a"><span class="pk" data-i18n="popK"></span><h2 id="pop-t" data-i18n="popT"></h2><p data-i18n="popP"></p>
-  <form id="pop-f" novalidate><input type="email" id="pop-e" autocomplete="email" required><span id="pop-pais"></span>
+  <form id="pop-f" novalidate><input type="email" id="pop-e" autocomplete="email" required><span id="pop-pais"></span><span id="pop-nasc"></span>
   <label class="pc"><input type="checkbox" id="pop-ok"><span data-i18n="popC"></span></label>
   <a class="pc-priv" href="/privacidade/" target="_blank" rel="noopener" style="display:block;font-size:11px;color:inherit;opacity:.7;text-decoration:underline;margin-top:4px">Política de privacidade · Privacy</a>
   <p class="pe" id="pop-h" hidden></p>
@@ -1870,7 +1870,7 @@ aplicarIdioma();
   let visto = ""; try { visto = localStorage.getItem("bc-pop") || ""; } catch(e) {}
   const fechar = v => { try { localStorage.setItem("bc-pop", v || "visto"); } catch(e) {} d.close(); };
   const abrir = () => { if (visto || d.open || document.querySelector("dialog[open]")) return; visto = "1";
-    fill(); document.getElementById("pop-e").placeholder = T().popE; try { const pp=document.getElementById("pop-pais"); if (window.bcPais && !pp.firstChild) pp.innerHTML = bcPais.select(LANG); } catch(x) {} try { d.showModal(); } catch(e) { d.setAttribute("open",""); } };
+    fill(); document.getElementById("pop-e").placeholder = T().popE; try { const pp=document.getElementById("pop-pais"); if (window.bcPais && !pp.firstChild) pp.innerHTML = bcPais.select(LANG); } catch(x) {} try { const pn=document.getElementById("pop-nasc"); if (window.bcNasc && !pn.firstChild) pn.innerHTML = bcNasc.html(LANG); } catch(x) {} try { d.showModal(); } catch(e) { d.setAttribute("open",""); } };
   window.bcPopAbrir = () => { let v = ""; try { v = localStorage.getItem("bc-pop") || ""; } catch(e) {} if (v === "inscrita") return; visto = ""; abrir(); };
   /* quem chega por um link direto de peça vê o convite depois de fechar a peça */
   if (/[?&]peca=/.test(location.search) && !visto) { const dd = document.getElementById("det"); if (dd) dd.addEventListener("close", () => setTimeout(abrir, 1500), { once:true }); }
@@ -1885,7 +1885,7 @@ aplicarIdioma();
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em) || !ok) { h.textContent = T().popNeed; h.hidden = false; return; }
     h.hidden = true;
     try { fetch("https://formsubmit.co/ajax/ola@benditocloset.pt", { method:"POST", headers:{"Content-Type":"application/json","Accept":"application/json"},
-      body: JSON.stringify({ email: em, pais: (window.bcPais ? bcPais.valor(document.querySelector("#pop-pais select")).pais : ""), fuso: (window.bcPais ? bcPais.valor().fuso : ""), lingua: LANG, origem: "Pop-up 10% do site", consentimento: "Sim", _subject: "Nova inscrição no Bendito Closet (cupão 10%)", _template: "table", _captcha: "false" }), keepalive:true }).catch(()=>{}); } catch(x) {}
+      body: JSON.stringify({ email: em, pais: (window.bcPais ? bcPais.valor(document.querySelector("#pop-pais select")).pais : ""), fuso: (window.bcPais ? bcPais.valor().fuso : ""), lingua: LANG, nascimento: (window.bcNasc ? bcNasc.valor(document.getElementById("pop-nasc")).nascimento : ""), idade: (window.bcNasc ? bcNasc.valor(document.getElementById("pop-nasc")).idade : ""), signo: (window.bcNasc ? bcNasc.valor(document.getElementById("pop-nasc")).signo : ""), origem: "Pop-up 10% do site", consentimento: "Sim", _subject: "Nova inscrição no Bendito Closet (registo geral)", _template: "table", _captcha: "false" }), keepalive:true }).catch(()=>{}); } catch(x) {}
     try { window.bcEv && bcEv("popup"); } catch(x) {}
     try { localStorage.setItem("bc-cupao", "BENDITO10"); } catch(x) {} if (typeof CUPAO !== "undefined") CUPAO = "BENDITO10"; try { render(FILTRO); } catch(x) {}
     document.getElementById("pop-a").hidden = true; document.getElementById("pop-d").hidden = false;
