@@ -75,9 +75,9 @@ html = rf'''<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>O oráculo da Dona Bendita · Bendito Closet</title>
-<meta name="description" content="Escolha o seu signo, tire uma carta do tarô e descubra o seu estilo e as peças do Bendito Closet que os astros escolheram para si.">
+<meta name="description" content="Faça a sua leitura astral e descubra, além de uma dica do universo, qual é o melhor look para si, com peças do Bendito Closet.">
 <meta property="og:title" content="O oráculo da Dona Bendita · Bendito Closet">
-<meta property="og:description" content="O seu signo, uma carta do tarô e o seu estilo. Descubra e partilhe no story.">
+<meta property="og:description" content="A sua leitura astral, uma dica do universo e o melhor look para si. Descubra e partilhe no story.">
 <meta property="og:image" content="https://benditocloset.pt/estilo/og.jpg">
 <meta name="theme-color" content="#1C1517">
 <link rel="icon" href="/favicon.ico">
@@ -94,7 +94,7 @@ html = rf'''<!DOCTYPE html>
   <section id="intro">
     <div class="eyebrow">Jogo · Novo</div>
     <h1>O oráculo da <em>Dona Bendita</em></h1>
-    <p class="lead">Escolha o seu signo, tire uma carta do tarô e descubra o seu estilo e as peças do closet que os astros escolheram para si.</p>
+    <p class="lead">Faça a sua leitura astral: escolha o seu signo, tire uma carta do tarô e descubra, além de uma dica do universo, qual é o melhor look para si.</p>
     <div class="signs" id="signs"></div>
     <p class="fun">Só por diversão: os astros sugerem, quem escolhe é você.</p>
   </section>
@@ -118,7 +118,7 @@ html = rf'''<!DOCTYPE html>
       <button class="btn" type="button" id="share">Desafiar uma amiga</button>
       <button class="btn" type="button" id="again">Tirar outra carta</button>
     </div>
-    <div class="lbl">As peças que os astros escolheram</div>
+    <div class="lbl">O melhor look para si</div>
     <div class="pcs" id="pcs"></div>
     <p class="fun">Só por diversão: os astros sugerem, quem escolhe é você.</p>
   </section>
@@ -158,7 +158,7 @@ function result(){{const s=S[SG],c=C[CD];
   $("#rey").textContent=s.g+"︎  "+s.n+" + "+c.n;
   $("#rname").innerHTML=`${{s.t[0]}} <em>${{s.t[1]}}</em>`;
   $("#rk1").textContent="O seu signo · "+s.n;$("#rtxt").textContent=s.r;
-  $("#rk2").textContent="A sua carta · "+c.k;$("#rcard").textContent=c.n;$("#rmsg").textContent=c.m;
+  $("#rk2").textContent="A dica do universo · "+c.k;$("#rcard").textContent=c.n;$("#rmsg").textContent=c.m;
   const {{base,luck}}=pieces();const ids=luck?[...base,luck]:base;
   $("#pcs").innerHTML=ids.map(id=>{{const p=P[id];return `<a href="/?peca=${{id}}&utm_source=signos"${{id===luck?' class="luck"':''}}><img src="/${{p.foto}}" alt="${{(p.marca+" "+p.nome).replace(/"/g,"")}}" loading="lazy"><small>${{p.marca}}</small><b>${{fmt(p.preco)}}</b></a>`}}).join("");
   show("res");draw();Promise.all(ids.map(id=>ready(P[id].foto))).then(()=>requestAnimationFrame(draw))}}
