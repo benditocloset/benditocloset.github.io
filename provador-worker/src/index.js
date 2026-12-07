@@ -463,10 +463,11 @@ function resumoHtml(r) {
   const txt = linhas.map(([a, b]) => a + ": " + b).join("\n") + (top ? "\nPáginas mais vistas: " + top : "");
   return { html, txt };
 }
-async function enviarResumo(env, dia) {
+async function enviarResumo(env, dia, parcial) {
   const r = await resumoDia(env, dia), h = resumoHtml(r);
   const d = r.dia.split("-").reverse().join("/");
-  await mail(env, "ola@benditocloset.pt", `Resumo do dia ${d}: ${r.vis} visitantes · ${r.pagos} vendas`, moldura("Resumo do dia " + esc(d), h.html), "Resumo do dia " + d + "\n\n" + h.txt);
+  const tit = parcial ? "Resumo até às 13h, " + d : "Resumo do dia " + d;
+  await mail(env, "ola@benditocloset.pt", `${tit}: ${r.vis} visitantes · ${r.pagos} vendas`, moldura(esc(tit), h.html), tit + "\n\n" + h.txt);
   return r;
 }
 function moldura(titulo, corpo) {
@@ -899,7 +900,7 @@ ${faq}`;
   return j({ resposta });
 }
 export default {
-  async scheduled(ev, env, ctx) { ctx.waitUntil(enviarResumo(env)); },
+  async scheduled(ev, env, ctx) { ctx.waitUntil(enviarResumo(env, undefined, ev.cron === "0 13 * * *")); },
   async fetch(req, env, ctx) {
     try { return await tratar(req, env, ctx); }
     catch (e) {
