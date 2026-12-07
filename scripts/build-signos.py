@@ -144,6 +144,7 @@ html = rf'''<!DOCTYPE html>
       </div>
       <label class="chk"><input type="checkbox" id="fnh"> Não sei a hora em que nasci</label>
       <button class="btn rose" type="submit">Ver a minha leitura →</button>
+      <p class="priv">Para um mapa certinho, ponha a hora exata e escolha a cidade da lista que aparece. Sem a hora ou sem a cidade, o Ascendente não aparece e a leitura fica menos precisa.</p>
       <p class="priv">Os seus dados ficam só no seu telemóvel: não são enviados nem guardados.</p>
     </form>
     <p class="fun">Só por diversão: os astros sugerem, quem escolhe é você.</p>
@@ -152,7 +153,7 @@ html = rf'''<!DOCTYPE html>
     <div class="eyebrow" id="rey"></div>
     <h1 id="rname"></h1>
     <div class="read">
-      <div class="k">O seu mapa</div><div id="wheel"></div>
+      <div class="k">O seu mapa</div><div id="wheel"></div><p class="priv" id="rnote"></p>
       <h3 id="rsun"></h3><p id="rtxt"></p><p id="rmoon"></p><p id="rasc"></p><p id="rven"></p>
       <div class="k" id="rk3"></div><p id="rweek"></p>
       <div class="k" id="rk4"></div><p id="rday"></p>
@@ -259,7 +260,7 @@ function result(){{const s=S[SG];
   $("#rsun").textContent=s.i;$("#rtxt").textContent=s.r;
   $("#rmoon").textContent=MO?`Lua em ${{S[MO].n}}: ${{S[MO].mo}}`:"";$("#rasc").textContent=AS?`Ascendente em ${{S[AS].n}}: ${{S[AS].as}}`:"";
   $("#wheel").innerHTML=wheel();$("#rven").textContent=VE?`Vénus em ${{S[VE].n}}, o planeta do estilo: ${{S[VE].ve}}`:"";
-  $("#rk4").textContent="O conselho de hoje";$("#rday").textContent=daily();
+  $("#rnote").textContent=AS?"":(MO?"Sem a hora ou a cidade de nascimento, não foi possível calcular o Ascendente: a leitura fica menos precisa.":"Sem a hora de nascimento, não foi possível calcular o Ascendente e a Lua: a leitura fica menos precisa.");$("#rk4").textContent="O conselho de hoje";$("#rday").textContent=daily();
   $("#rk3").textContent="A previsão da semana · "+weekLbl();$("#rweek").textContent=WK[(weekNo()+ORD.indexOf(SG)*3)%WK.length]+" "+({json.dumps(ELEM, ensure_ascii=False)})[s.e];
   const {{base,luck}}=pieces();const ids=luck?[...base,luck]:base;
   const nm=ids.map(id=>P[id].nome.replace(/ · nel[ae]$/,"").replace(/^./,x=>x.toLowerCase())+" "+P[id].marca);$("#rlook").textContent="Para esta semana, os astros escolheram: "+(nm.length>1?nm.slice(0,-1).join(", ")+" e "+nm[nm.length-1]:nm[0])+".";
