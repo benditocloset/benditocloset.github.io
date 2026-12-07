@@ -394,7 +394,7 @@ async function mail(env, to, assunto, html, texto, responder) {
   } catch (e) { return false; }
 }
 // Estatísticas anónimas do site: só contagens por dia (sem IP, sem e-mail, sem cookies)
-const EV_SITE = ["vis", "pv", "provador", "jogo", "saco", "whatsapp", "cartao", "popup", "fav", "mapa", "tarot", "previsao"];
+const EV_SITE = ["vis", "pv", "provador", "jogo", "saco", "whatsapp", "cartao", "popup", "fav", "mapa", "tarot", "previsao", "conselho"];
 const diaLx = (d = new Date()) => d.toLocaleDateString("sv-SE", { timeZone: "Europe/Lisbon" });
 // Uma chave por contador (st:<dia>:<evento>), para dois cliques ao mesmo tempo não se apagarem um ao outro
 async function somar(env, ev, pagina) {
@@ -441,7 +441,7 @@ async function resumoDia(env, dia) {
     }
   } catch (e) {}
   return { dia, vis: o.vis || 0, pv: o.pv || 0, pg: o.pg || {}, provador, provadorClick: o.provador || 0, jogo: o.jogo || 0, saco: o.saco || 0, fav: o.fav || 0,
-    whatsapp: o.whatsapp || 0, cartao: o.cartao || 0, popup: o.popup || 0, mapa: o.mapa || 0, tarot: o.tarot || 0, previsao: o.previsao || 0, checkout: o.checkout || 0, contaNova: o.conta_nova || 0,
+    whatsapp: o.whatsapp || 0, cartao: o.cartao || 0, popup: o.popup || 0, mapa: o.mapa || 0, tarot: o.tarot || 0, previsao: o.previsao || 0, conselho: o.conselho || 0, checkout: o.checkout || 0, contaNova: o.conta_nova || 0,
     pagos, valor, abertos, creditos: await creditosFashn(env), contas: await contasTotal(env) };
 }
 function resumoHtml(r) {
@@ -449,7 +449,7 @@ function resumoHtml(r) {
   const linhas = [
     ["Visitantes (pessoas diferentes)", r.vis], ["Páginas vistas", r.pv],
     ["Provador com IA: fotos geradas", r.provador], ["Jogo da memória: jogos terminados", r.jogo],
-    ["Oráculo: visitas à página do mapa astral", r.pg.signos || 0], ["Oráculo: mapas astrais feitos", r.mapa], ["Oráculo: visitas à página do tarô", r.pg.tarot || 0], ["Oráculo: tiragens de tarô feitas", r.tarot], ["Oráculo: inscrições na previsão semanal", r.previsao],
+    ["Oráculo: visitas à página do mapa astral", r.pg.signos || 0], ["Oráculo: mapas astrais feitos", r.mapa], ["Oráculo: visitas à página do tarô", r.pg.tarot || 0], ["Oráculo: tiragens de tarô feitas", r.tarot], ["Oráculo: inscrições na previsão semanal", r.previsao], ["Conselho da Dona Bendita: visitas à página", r.pg.conselho || 0], ["Conselho da Dona Bendita: conselhos pedidos", r.conselho],
     ["Peças adicionadas ao saco", r.saco], ["Peças marcadas como favoritas", r.fav], ["Cliques no WhatsApp", r.whatsapp], ["Cliques em pagar com cartão", r.cartao],
     ["Inscrições no pop-up dos 10%", r.popup], ["Contas novas", r.contaNova], ["Pagamentos com cartão abertos", r.checkout],
     ["Vendas pagas", r.pagos + (r.pagos ? " · " + eur(r.valor) : "")],
