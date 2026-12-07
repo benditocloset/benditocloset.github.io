@@ -76,6 +76,7 @@ footer a{color:var(--rose)}
 .form{display:grid;gap:14px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:6px}
 .form label{display:grid;gap:6px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;font-weight:600;color:var(--muted)}
 .form input,.form select{font:400 16px "DM Sans",sans-serif;padding:12px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%}
+.dmy{display:grid;grid-template-columns:1fr 1.6fr 1.2fr;gap:8px}.form select{font:400 16px "DM Sans",sans-serif;padding:12px 8px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%}
 .form .row2{display:grid;grid-template-columns:1fr 1.4fr;gap:12px}
 .form .chk{display:flex;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font-weight:500;font-size:14px}
 .form .chk input{width:auto}
@@ -143,7 +144,7 @@ html.maison .nl h3,.nl h3{color:#FBF3E6!important}html.maison .nl .k,.nl .k{colo
     <h1>O oráculo da <em>Dona Bendita</em></h1>
     <p class="lead">Faça o seu mapa astral: diga-nos a data, a hora e a cidade onde nasceu e descubra o seu Sol, a sua Lua, o seu Ascendente e a sua Vénus, a previsão da semana, o conselho do dia e o melhor look para si.</p>
     <form class="form" id="fm">
-      <label>Data de nascimento<input type="date" id="fd" required min="1930-01-01" max="2015-12-31"></label>
+      <label>Data de nascimento<div class="dmy"><select id="fdd" aria-label="Dia" required><option value="">Dia</option></select><select id="fdm" aria-label="Mês" required><option value="">Mês</option></select><select id="fdy" aria-label="Ano" required><option value="">Ano</option></select></div></label>
       <div class="row2">
         <label>Hora<input type="time" id="fh"></label>
         <label>Cidade onde nasceu<input id="fc" list="fcl" autocomplete="off" placeholder="Escreva a cidade"><datalist id="fcl"></datalist></label>
@@ -210,6 +211,10 @@ fillList(CITIES.map(c=>c[0]));
 async function geo(q){try{const r=await fetch("https://geocoding-api.open-meteo.com/v1/search?count=6&language=pt&format=json&name="+encodeURIComponent(q));const j=await r.json();
   return (j.results||[]).filter(x=>x.timezone).map(x=>{const n=[x.name,x.admin1&&x.admin1!==x.name?x.admin1:null,x.country].filter(Boolean).join(", ");PLACES[n]={lat:x.latitude,lon:x.longitude,tz:x.timezone};return n})}catch(e){return []}}
 let gT=null;$("#fc").addEventListener("input",e=>{const q=e.target.value.trim();clearTimeout(gT);if(q.length<3||PLACES[q])return;gT=setTimeout(async()=>{const n=await geo(q.split(",")[0]);if(n.length)fillList(n)},300)});
+{const MS=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+  $("#fdd").innerHTML+=Array.from({length:31},(_,i)=>`<option value="${i+1}">${i+1}</option>`).join("");
+  $("#fdm").innerHTML+=MS.map((m,i)=>`<option value="${i+1}">${m}</option>`).join("");
+  $("#fdy").innerHTML+=Array.from({length:96},(_,i)=>2015-i).map(y=>`<option value="${y}">${y}</option>`).join("")}
 $("#fnh").addEventListener("change",e=>{$("#fh").disabled=e.target.checked});
 function sunSign(m,d){const lim=[20,19,21,20,21,21,23,23,23,23,22,22];const i=(d>=lim[m-1])?m:m-1;return ORD[(i+9)%12]}
 function tzOff(tz,y,m,d,hh,mm){try{const f=new Intl.DateTimeFormat("en-US",{timeZone:tz,hourCycle:"h23",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"});
@@ -232,7 +237,7 @@ function venusLon(D){const T=D/36525,r=rad;
   const ea=helio(1.00000261,0.01671123,0,100.46457166+35999.37244981*T,102.93768193,0);
   return norm(Math.atan2(v[1]-ea[1],v[0]-ea[0])*180/Math.PI)}
 window.__sky=sky;window.__tz=tzOff;
-$("#fm").addEventListener("submit",async e=>{e.preventDefault();const ds=$("#fd").value;if(!ds)return;const hs=$("#fnh").checked?"":$("#fh").value;
+$("#fm").addEventListener("submit",async e=>{e.preventDefault();const dd=+$("#fdd").value,dm=+$("#fdm").value,dy=+$("#fdy").value;if(!dd||!dm||!dy)return;const ds=`${dy}-${String(dm).padStart(2,"0")}-${String(dd).padStart(2,"0")}`;const hs=$("#fnh").checked?"":$("#fh").value;
   const q=$("#fc").value.trim();let city=PLACES[q]||null;
   if(!city&&q){const n=await geo(q.split(",")[0]);city=n.length?PLACES[n[0]]:null;if(n.length)$("#fc").value=n[0]}
   const r=sky(ds,hs,city);MO=r.moon;AS=r.asc;VE=r.ven;SG=r.sun;history.replaceState(null,"","?s="+SG+(MO?"&m="+MO:"")+(AS?"&a="+AS:"")+"&v="+VE);result();if(hs&&q&&!city)toast("Não encontrámos a cidade: a leitura sai sem o Ascendente.")});
