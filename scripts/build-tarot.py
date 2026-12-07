@@ -106,9 +106,9 @@ html = rf'''<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Pergunte às cartas · O tarô da Dona Bendita</title>
-<meta name="description" content="Faça uma pergunta, tire três cartas do tarô da Dona Bendita e receba a sua mensagem, com a peça do closet para vestir essa energia.">
-<meta property="og:title" content="Pergunte às cartas · O tarô da Dona Bendita">
+<title>Pergunte às cartas · O tarô da Madame Bendita</title>
+<meta name="description" content="Faça uma pergunta, tire três cartas do tarô da Madame Bendita e receba a sua mensagem, com a peça do closet para vestir essa energia.">
+<meta property="og:title" content="Pergunte às cartas · O tarô da Madame Bendita">
 <meta property="og:description" content="Faça uma pergunta, tire três cartas e receba a sua mensagem.">
 <meta property="og:image" content="https://benditocloset.pt/estilo/og.jpg">
 <meta name="theme-color" content="#1C1517">

@@ -125,9 +125,9 @@ html = rf'''<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>O oráculo da Dona Bendita · Bendito Closet</title>
+<title>O oráculo da Madame Bendita · Bendito Closet</title>
 <meta name="description" content="Faça a sua leitura astral e descubra, além de uma dica do universo, qual é o melhor look para si, com peças do Bendito Closet.">
-<meta property="og:title" content="O oráculo da Dona Bendita · Bendito Closet">
+<meta property="og:title" content="O oráculo da Madame Bendita · Bendito Closet">
 <meta property="og:description" content="A sua leitura astral, uma dica do universo e o melhor look para si. Descubra e partilhe no story.">
 <meta property="og:image" content="https://benditocloset.pt/estilo/og.jpg">
 <meta name="theme-color" content="#1C1517">
@@ -144,7 +144,7 @@ html = rf'''<!DOCTYPE html>
 <main>
   <section id="intro">
     <div class="eyebrow" data-t="eyebrow">Jogo · Novo</div>
-    <h1><span data-t="h1a">O oráculo da</span> <em data-t="h1b">Dona Bendita</em></h1>
+    <h1><span data-t="h1a">O oráculo da</span> <em data-t="h1b">Madame Bendita</em></h1>
     <p class="lead" data-t="lead"></p>
     <form class="form" id="fm">
       <label><span data-t="dob">Data de nascimento</span><div class="dmy"><select id="fdd" data-ta="day" required><option value="" data-t="day">Dia</option></select><select id="fdm" data-ta="month" required><option value="" data-t="month">Mês</option></select><select id="fdy" data-ta="year" required><option value="" data-t="year">Ano</option></select></div></label>
@@ -310,7 +310,7 @@ function draw(){{if(!SG)return;const c=$("#cv").getContext("2d"),s=S[SG],G="#D9B
   c.fillStyle=G;c.font='600 26px "DM Sans", sans-serif';spaced(c,U.cvtoday,540,1360,6);c.textAlign="center";c.fillStyle="#F6E9D2";c.font='italic 400 46px "Bodoni Moda", serif';const words=daily().split(" ");let line="",y=1420;for(const w of words){{const t=line?line+" "+w:w;if(c.measureText(t).width>860){{c.fillText(line,540,y);line=w;y+=62}}else line=t}}c.fillText(line,540,y);
   c.fillStyle=G;c.font='500 34px "DM Sans", sans-serif';c.fillText(U.cvcta,540,1780)}}
 $("#nl").addEventListener("submit",e=>{{e.preventDefault();const em=$("#nle").value.trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){{$("#nlm").textContent=U.nlneed;return}}
-  try{{fetch("https://formsubmit.co/ajax/ola@benditocloset.pt",{{method:"POST",headers:{{"Content-Type":"application/json","Accept":"application/json"}},body:JSON.stringify({{email:em,signo:S[SG].pt,lua:MO?S[MO].pt:"",ascendente:AS?S[AS].pt:"",lingua:LANG,origem:"Oráculo da Dona Bendita",consentimento:"Sim",_subject:"Nova inscrição na previsão astral semanal",_template:"table",_captcha:"false"}}),keepalive:true}}).catch(()=>{{}})}}catch(x){{}}
+  try{{fetch("https://formsubmit.co/ajax/ola@benditocloset.pt",{{method:"POST",headers:{{"Content-Type":"application/json","Accept":"application/json"}},body:JSON.stringify({{email:em,signo:S[SG].pt,lua:MO?S[MO].pt:"",ascendente:AS?S[AS].pt:"",lingua:LANG,origem:"Oráculo da Madame Bendita",consentimento:"Sim",_subject:"Nova inscrição na previsão astral semanal",_template:"table",_captcha:"false"}}),keepalive:true}}).catch(()=>{{}})}}catch(x){{}}
   try{{window.bcEv&&bcEv("previsao")}}catch(x){{}}$("#nl").innerHTML='<div class="k">'+U.nlok_k+'</div><h3>'+U.nlok_h+'</h3><p>'+F(U.nlok_p,{{s:S[SG].n}})+'</p>'}});
 async function blob(){{return new Promise(r=>$("#cv").toBlob(r,"image/png"))}}
 $("#save").addEventListener("click",async()=>{{const {{base,luck}}=pieces();await Promise.all([...base,luck].filter(Boolean).map(id=>ready(P[id].foto)));draw();const b=await blob();const f=new File([b],U.file,{{type:"image/png"}});

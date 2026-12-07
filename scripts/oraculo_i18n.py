@@ -24,18 +24,18 @@ SIGNOS["en"] = {
  "daily": ["Start the day doing something just for you, even if it's only five minutes.","Say no to something you don't want to do. Your time is precious too.","Drink more water than yesterday and get a little sun.","Send a message to someone you miss.","Tidy one drawer. Your mind will thank you.","Wear the piece you keep saving for a special occasion: the occasion is today.","Before answering in a hurry, take three deep breaths.","Give someone a sincere compliment. The energy comes back to you.","Do the task you keep postponing first thing in the morning and the rest of the day feels light.","Switch off your phone for an hour and notice what changes.","Write down three things you're grateful for today.","Walk a little more than usual, ideally with no destination.","Ask for help: you don't have to carry everything alone.","Today it pays to listen more and talk less.","Pick a colour that gives you energy and wear it in a detail.","Forgive yourself for a mistake. Nobody gets it right every time.","Plan something nice for the weekend and look forward to it.","Take care of your skin and hair slowly: the ritual is rest too.","Say out loud what you want for this month.","Make one small choice with your heart, not your head.","Step away from a conversation that only drains you.","Try a different way home.","Keep a moment of your day in a photo just for you.","Smile at a stranger. It's contagious.","Make your home a little prettier: flowers, a candle, some music.","Revisit an old goal and take one step, however small.","Give away a piece you no longer wear: what goes out makes room for what comes in.","Go to bed half an hour earlier.","Call someone who makes you laugh.","Today, dress for yourself and not for others.","Trust: what is yours is on its way."],
  "months": ["January","February","March","April","May","June","July","August","September","October","November","December"],
  "ui": {
-  "title":"Dona Bendita's oracle · Bendito Closet","nav":"Tarot","eyebrow":"Game · New","h1a":"Dona Bendita's","h1b":"oracle",
+  "title":"Madame Bendita's oracle · Bendito Closet","nav":"Tarot","eyebrow":"Game · New","h1a":"Madame Bendita's","h1b":"oracle",
   "lead":"Get your birth chart: tell us the date, time and city where you were born and discover your Sun, Moon, Ascendant and Venus, the forecast for the week, today's advice and the best look for you.",
   "dob":"Date of birth","day":"Day","month":"Month","year":"Year","hour":"Time","city":"City of birth","cityph":"Type your city","nohour":"I don't know my time of birth","submit":"See my reading →",
   "priv1":"For an accurate chart, enter the exact time and choose your city from the list that appears. Without the time or the city, the Ascendant won't show and the reading is less precise.",
   "priv2":"Your data stays on your phone only: it is not sent or stored.","fun":"Just for fun: the stars suggest, you decide.",
   "mymap":"Your chart","lookweek":"The look of the week","save":"Save for your story","share":"Challenge a friend","again":"Make another chart","best":"The best look for you",
-  "nlk":"Free · every Monday","nlh":"Get your weekly horoscope","nlp":"The forecast of the week for your sign and Dona Bendita's look tips, in your inbox.","nlph":"Your e-mail","nlc":"By tapping \"I want my horoscope\", you agree to receive e-mails from Bendito Closet. You can unsubscribe at any time.","nlb":"I want my horoscope","nlneed":"Enter your e-mail.","nlok_k":"You're in","nlok_h":"See you on Monday!","nlok_p":"Your {s} forecast arrives in your inbox every week.",
+  "nlk":"Free · every Monday","nlh":"Get your weekly horoscope","nlp":"The forecast of the week for your sign and Madame Bendita's look tips, in your inbox.","nlph":"Your e-mail","nlc":"By tapping \"I want my horoscope\", you agree to receive e-mails from Bendito Closet. You can unsubscribe at any time.","nlb":"I want my horoscope","nlneed":"Enter your e-mail.","nlok_k":"You're in","nlok_h":"See you on Monday!","nlok_p":"Your {s} forecast arrives in your inbox every week.",
   "sun":"Sun in {s}","moon":"Moon in {s}","asc":"Ascendant in {s}","ven":"Venus in {s}","rmoon":"Moon in {s}: {t}","rasc":"Ascendant in {s}: {t}","rven":"Venus in {s}, the planet of style: {t}",
   "note1":"Without the time or the city of birth, the Ascendant couldn't be calculated: the reading is less precise.","note2":"Without the time of birth, the Ascendant and the Moon couldn't be calculated: the reading is less precise.",
   "today":"Today's advice","week":"The forecast of the week · {w}","wk1":"{a}–{b} {m}","wk2":"{a} {ma} – {b} {mb}",
   "look":"For this week, the stars chose pieces from {l}.","and":" and ","citynf":"We couldn't find the city: the reading comes without the Ascendant.","sky":"your sky",
-  "cvbrand":"DONA BENDITA'S ORACLE","cvtoday":"TODAY'S ADVICE","cvcta":"Find yours at benditocloset.pt/signos","file":"my-bendito-oracle.png",
+  "cvbrand":"MADAME BENDITA'S ORACLE","cvtoday":"TODAY'S ADVICE","cvcta":"Find yours at benditocloset.pt/signos","file":"my-bendito-oracle.png",
   "saved":"Image ready! Post it on your story and tag @benditocloset.pt","sharetxt":"I did my birth chart at Bendito Closet: {c}. My style is \"{t}\". What's yours?","copied":"Link copied. Paste it in the chat with your friend.","aria":"My style by the stars"
  }
 }
@@ -60,18 +60,18 @@ SIGNOS["es"] = {
  "daily": ["Empieza el día haciendo algo solo para ti, aunque sean cinco minutos.","Di no a algo que no quieres hacer. Tu tiempo también es valioso.","Bebe más agua que ayer y sal un poco al sol.","Manda un mensaje a alguien a quien echas de menos.","Ordena un cajón. Tu cabeza te lo agradecerá.","Ponte hoy esa prenda que guardas para una ocasión especial: la ocasión es hoy.","Antes de responder con prisa, respira hondo tres veces.","Haz un cumplido sincero a alguien. La energía vuelve a ti.","Haz por la mañana la tarea que llevas posponiendo y el resto del día será ligero.","Apaga el móvil una hora y fíjate en lo que cambia.","Escribe tres cosas por las que estás agradecida hoy.","Camina un poco más de lo habitual, mejor sin rumbo.","Pide ayuda: no tienes que cargar con todo sola.","Hoy vale la pena escuchar más y hablar menos.","Elige un color que te dé energía y llévalo en algún detalle.","Perdónate un error. Nadie acierta siempre.","Planea algo bonito para el fin de semana y espéralo con alegría.","Cuida tu piel y tu pelo con calma: el ritual también es descanso.","Di en voz alta lo que quieres para este mes.","Toma una decisión pequeña con el corazón, no con la cabeza.","Aléjate de una conversación que solo te quita energía.","Prueba un camino diferente para volver a casa.","Guarda un momento del día en una foto solo para ti.","Sonríe a un desconocido. Es contagioso.","Deja la casa un poco más bonita: flores, una vela, música.","Retoma un objetivo antiguo y da un paso, por pequeño que sea.","Regala una prenda que ya no usas: lo que sale deja espacio a lo que entra.","Duérmete media hora antes.","Llama a alguien que te haga reír.","Hoy, vístete para ti y no para los demás.","Confía: lo que es tuyo está en camino."],
  "months": ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"],
  "ui": {
-  "title":"El oráculo de Dona Bendita · Bendito Closet","nav":"Tarot","eyebrow":"Juego · Nuevo","h1a":"El oráculo de","h1b":"Dona Bendita",
+  "title":"El oráculo de Madame Bendita · Bendito Closet","nav":"Tarot","eyebrow":"Juego · Nuevo","h1a":"El oráculo de","h1b":"Madame Bendita",
   "lead":"Haz tu carta astral: dinos la fecha, la hora y la ciudad donde naciste y descubre tu Sol, tu Luna, tu Ascendente y tu Venus, la previsión de la semana, el consejo del día y el mejor look para ti.",
   "dob":"Fecha de nacimiento","day":"Día","month":"Mes","year":"Año","hour":"Hora","city":"Ciudad de nacimiento","cityph":"Escribe la ciudad","nohour":"No sé la hora en que nací","submit":"Ver mi lectura →",
   "priv1":"Para una carta exacta, pon la hora exacta y elige la ciudad de la lista que aparece. Sin la hora o sin la ciudad, el Ascendente no aparece y la lectura es menos precisa.",
   "priv2":"Tus datos se quedan solo en tu móvil: no se envían ni se guardan.","fun":"Solo por diversión: los astros sugieren, tú decides.",
   "mymap":"Tu carta","lookweek":"El look de la semana","save":"Guardar para el story","share":"Retar a una amiga","again":"Hacer otra carta","best":"El mejor look para ti",
-  "nlk":"Gratis · cada lunes","nlh":"Recibe tu horóscopo semanal","nlp":"La previsión de la semana para tu signo y los consejos de look de Dona Bendita, en tu e-mail.","nlph":"Tu e-mail","nlc":"Al tocar «Quiero mi horóscopo», aceptas recibir e-mails de Bendito Closet. Puedes darte de baja cuando quieras.","nlb":"Quiero mi horóscopo","nlneed":"Escribe tu e-mail.","nlok_k":"Ya estás inscrita","nlok_h":"¡Hasta el lunes!","nlok_p":"Tu previsión de {s} llega a tu e-mail cada semana.",
+  "nlk":"Gratis · cada lunes","nlh":"Recibe tu horóscopo semanal","nlp":"La previsión de la semana para tu signo y los consejos de look de Madame Bendita, en tu e-mail.","nlph":"Tu e-mail","nlc":"Al tocar «Quiero mi horóscopo», aceptas recibir e-mails de Bendito Closet. Puedes darte de baja cuando quieras.","nlb":"Quiero mi horóscopo","nlneed":"Escribe tu e-mail.","nlok_k":"Ya estás inscrita","nlok_h":"¡Hasta el lunes!","nlok_p":"Tu previsión de {s} llega a tu e-mail cada semana.",
   "sun":"Sol en {s}","moon":"Luna en {s}","asc":"Ascendente en {s}","ven":"Venus en {s}","rmoon":"Luna en {s}: {t}","rasc":"Ascendente en {s}: {t}","rven":"Venus en {s}, el planeta del estilo: {t}",
   "note1":"Sin la hora o la ciudad de nacimiento no se pudo calcular el Ascendente: la lectura es menos precisa.","note2":"Sin la hora de nacimiento no se pudieron calcular el Ascendente ni la Luna: la lectura es menos precisa.",
   "today":"El consejo de hoy","week":"La previsión de la semana · {w}","wk1":"{a} al {b} de {m}","wk2":"{a} de {ma} al {b} de {mb}",
   "look":"Para esta semana, los astros eligieron prendas de {l}.","and":" y ","citynf":"No encontramos la ciudad: la lectura sale sin el Ascendente.","sky":"tu cielo",
-  "cvbrand":"EL ORÁCULO DE DONA BENDITA","cvtoday":"EL CONSEJO DE HOY","cvcta":"Descubre el tuyo en benditocloset.pt/signos","file":"mi-oraculo-bendito.png",
+  "cvbrand":"EL ORÁCULO DE MADAME BENDITA","cvtoday":"EL CONSEJO DE HOY","cvcta":"Descubre el tuyo en benditocloset.pt/signos","file":"mi-oraculo-bendito.png",
   "saved":"¡Imagen lista! Publícala en tu story y etiqueta a @benditocloset.pt","sharetxt":"Hice mi carta astral en Bendito Closet: {c}. Mi estilo es \"{t}\". ¿Y el tuyo?","copied":"Enlace copiado. Pégalo en la conversación con tu amiga.","aria":"Mi estilo según los astros"
  }
 }
@@ -96,18 +96,18 @@ SIGNOS["fr"] = {
  "daily": ["Commencez la journée par quelque chose rien que pour vous, même cinq minutes.","Dites non à une chose que vous n'avez pas envie de faire. Votre temps est précieux aussi.","Buvez plus d'eau qu'hier et prenez un peu le soleil.","Envoyez un message à quelqu'un qui vous manque.","Rangez un tiroir. Votre tête vous remerciera.","Portez aujourd'hui la pièce que vous gardez pour une grande occasion : l'occasion, c'est aujourd'hui.","Avant de répondre dans la précipitation, respirez profondément trois fois.","Faites un compliment sincère à quelqu'un. L'énergie vous revient.","Faites dès le matin la tâche que vous repoussez, et le reste de la journée sera léger.","Éteignez votre téléphone une heure et observez ce qui change.","Notez trois choses pour lesquelles vous êtes reconnaissante aujourd'hui.","Marchez un peu plus que d'habitude, de préférence sans but.","Demandez de l'aide : vous n'avez pas à tout porter seule.","Aujourd'hui, écoutez plus et parlez moins.","Choisissez une couleur qui vous donne de l'énergie et portez-la en détail.","Pardonnez-vous une erreur. Personne ne réussit tout.","Prévoyez quelque chose de bien pour le week-end et attendez-le avec joie.","Prenez soin de votre peau et de vos cheveux sans vous presser : le rituel aussi, c'est du repos.","Dites à voix haute ce que vous voulez pour ce mois-ci.","Faites un petit choix avec le cœur, pas avec la tête.","Éloignez-vous d'une conversation qui vous vide.","Essayez un autre chemin pour rentrer.","Gardez un moment de la journée en photo, rien que pour vous.","Souriez à un inconnu. C'est contagieux.","Rendez la maison un peu plus jolie : des fleurs, une bougie, de la musique.","Reprenez un ancien objectif et faites un pas, même petit.","Donnez une pièce que vous ne portez plus : ce qui part fait de la place à ce qui arrive.","Couchez-vous une demi-heure plus tôt.","Appelez quelqu'un qui vous fait rire.","Aujourd'hui, habillez-vous pour vous et pas pour les autres.","Ayez confiance : ce qui est à vous est en chemin."],
  "months": ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"],
  "ui": {
-  "title":"L'oracle de Dona Bendita · Bendito Closet","nav":"Tarot","eyebrow":"Jeu · Nouveau","h1a":"L'oracle de","h1b":"Dona Bendita",
+  "title":"L'oracle de Madame Bendita · Bendito Closet","nav":"Tarot","eyebrow":"Jeu · Nouveau","h1a":"L'oracle de","h1b":"Madame Bendita",
   "lead":"Faites votre thème astral : donnez-nous la date, l'heure et la ville de naissance et découvrez votre Soleil, votre Lune, votre Ascendant et votre Vénus, les prévisions de la semaine, le conseil du jour et le meilleur look pour vous.",
   "dob":"Date de naissance","day":"Jour","month":"Mois","year":"Année","hour":"Heure","city":"Ville de naissance","cityph":"Tapez la ville","nohour":"Je ne connais pas mon heure de naissance","submit":"Voir ma lecture →",
   "priv1":"Pour un thème précis, indiquez l'heure exacte et choisissez la ville dans la liste qui apparaît. Sans l'heure ou la ville, l'Ascendant n'apparaît pas et la lecture est moins précise.",
   "priv2":"Vos données restent sur votre téléphone : elles ne sont ni envoyées ni enregistrées.","fun":"Juste pour s'amuser : les astres suggèrent, vous décidez.",
   "mymap":"Votre thème","lookweek":"Le look de la semaine","save":"Enregistrer pour la story","share":"Défier une amie","again":"Faire un autre thème","best":"Le meilleur look pour vous",
-  "nlk":"Gratuit · chaque lundi","nlh":"Recevez votre horoscope de la semaine","nlp":"Les prévisions de la semaine pour votre signe et les conseils look de Dona Bendita, par e-mail.","nlph":"Votre e-mail","nlc":"En touchant « Je veux mon horoscope », vous acceptez de recevoir des e-mails de Bendito Closet. Désinscription à tout moment.","nlb":"Je veux mon horoscope","nlneed":"Indiquez votre e-mail.","nlok_k":"Vous êtes inscrite","nlok_h":"À lundi !","nlok_p":"Vos prévisions {s} arrivent par e-mail chaque semaine.",
+  "nlk":"Gratuit · chaque lundi","nlh":"Recevez votre horoscope de la semaine","nlp":"Les prévisions de la semaine pour votre signe et les conseils look de Madame Bendita, par e-mail.","nlph":"Votre e-mail","nlc":"En touchant « Je veux mon horoscope », vous acceptez de recevoir des e-mails de Bendito Closet. Désinscription à tout moment.","nlb":"Je veux mon horoscope","nlneed":"Indiquez votre e-mail.","nlok_k":"Vous êtes inscrite","nlok_h":"À lundi !","nlok_p":"Vos prévisions {s} arrivent par e-mail chaque semaine.",
   "sun":"Soleil en {s}","moon":"Lune en {s}","asc":"Ascendant {s}","ven":"Vénus en {s}","rmoon":"Lune en {s} : {t}","rasc":"Ascendant {s} : {t}","rven":"Vénus en {s}, la planète du style : {t}",
   "note1":"Sans l'heure ou la ville de naissance, l'Ascendant n'a pas pu être calculé : la lecture est moins précise.","note2":"Sans l'heure de naissance, l'Ascendant et la Lune n'ont pas pu être calculés : la lecture est moins précise.",
   "today":"Le conseil du jour","week":"Les prévisions de la semaine · {w}","wk1":"du {a} au {b} {m}","wk2":"du {a} {ma} au {b} {mb}",
   "look":"Pour cette semaine, les astres ont choisi des pièces de {l}.","and":" et ","citynf":"Ville introuvable : la lecture s'affiche sans l'Ascendant.","sky":"votre ciel",
-  "cvbrand":"L'ORACLE DE DONA BENDITA","cvtoday":"LE CONSEIL DU JOUR","cvcta":"Découvrez le vôtre sur benditocloset.pt/signos","file":"mon-oracle-bendito.png",
+  "cvbrand":"L'ORACLE DE MADAME BENDITA","cvtoday":"LE CONSEIL DU JOUR","cvcta":"Découvrez le vôtre sur benditocloset.pt/signos","file":"mon-oracle-bendito.png",
   "saved":"Image prête ! Publiez-la en story et identifiez @benditocloset.pt","sharetxt":"J'ai fait mon thème astral chez Bendito Closet : {c}. Mon style est « {t} ». Et vous ?","copied":"Lien copié. Collez-le dans la conversation avec votre amie.","aria":"Mon style selon les astres"
  }
 }
@@ -132,18 +132,18 @@ SIGNOS["de"] = {
  "daily": ["Beginne den Tag mit etwas nur für dich, auch wenn es nur fünf Minuten sind.","Sag Nein zu etwas, das du nicht tun willst. Deine Zeit ist auch kostbar.","Trink mehr Wasser als gestern und geh ein bisschen in die Sonne.","Schreib jemandem, den du vermisst.","Räum eine Schublade auf. Dein Kopf wird es dir danken.","Trag heute das Teil, das du für einen besonderen Anlass aufhebst: Der Anlass ist heute.","Bevor du hastig antwortest, atme dreimal tief durch.","Mach jemandem ein ehrliches Kompliment. Die Energie kommt zu dir zurück.","Erledige die Aufgabe, die du aufschiebst, gleich morgens, und der Rest des Tages wird leicht.","Schalte dein Handy eine Stunde aus und achte darauf, was sich ändert.","Schreib drei Dinge auf, für die du heute dankbar bist.","Geh ein bisschen weiter als sonst, am besten ohne Ziel.","Bitte um Hilfe: Du musst nicht alles allein tragen.","Heute lohnt es sich, mehr zuzuhören und weniger zu reden.","Wähle eine Farbe, die dir Energie gibt, und trag sie in einem Detail.","Verzeih dir einen Fehler. Niemand liegt immer richtig.","Plane etwas Schönes fürs Wochenende und freu dich darauf.","Pflege Haut und Haare in Ruhe: Auch das Ritual ist Erholung.","Sag laut, was du dir für diesen Monat wünschst.","Triff eine kleine Entscheidung mit dem Herzen, nicht mit dem Kopf.","Halte dich von einem Gespräch fern, das dir nur Energie raubt.","Nimm einen anderen Weg nach Hause.","Halte einen Moment des Tages auf einem Foto fest, nur für dich.","Lächle einen Fremden an. Es ist ansteckend.","Mach dein Zuhause ein bisschen schöner: Blumen, eine Kerze, Musik.","Nimm ein altes Ziel wieder auf und mach einen Schritt, egal wie klein.","Verschenk ein Teil, das du nicht mehr trägst: Was geht, schafft Platz für Neues.","Geh eine halbe Stunde früher schlafen.","Ruf jemanden an, der dich zum Lachen bringt.","Zieh dich heute für dich an und nicht für andere.","Vertrau: Was zu dir gehört, ist schon unterwegs."],
  "months": ["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"],
  "ui": {
-  "title":"Das Orakel von Dona Bendita · Bendito Closet","nav":"Tarot","eyebrow":"Spiel · Neu","h1a":"Das Orakel von","h1b":"Dona Bendita",
+  "title":"Das Orakel von Madame Bendita · Bendito Closet","nav":"Tarot","eyebrow":"Spiel · Neu","h1a":"Das Orakel von","h1b":"Madame Bendita",
   "lead":"Erstelle dein Horoskop: Verrate uns Datum, Uhrzeit und Stadt deiner Geburt und entdecke deine Sonne, deinen Mond, deinen Aszendenten und deine Venus, die Wochenvorschau, den Rat des Tages und den besten Look für dich.",
   "dob":"Geburtsdatum","day":"Tag","month":"Monat","year":"Jahr","hour":"Uhrzeit","city":"Geburtsort","cityph":"Stadt eingeben","nohour":"Ich kenne meine Geburtszeit nicht","submit":"Meine Deutung ansehen →",
   "priv1":"Für ein genaues Horoskop gib die genaue Uhrzeit ein und wähle die Stadt aus der Liste. Ohne Uhrzeit oder Stadt erscheint der Aszendent nicht und die Deutung ist ungenauer.",
   "priv2":"Deine Daten bleiben nur auf deinem Handy: Sie werden weder gesendet noch gespeichert.","fun":"Nur zum Spaß: Die Sterne schlagen vor, du entscheidest.",
   "mymap":"Dein Horoskop","lookweek":"Der Look der Woche","save":"Für die Story speichern","share":"Eine Freundin herausfordern","again":"Neues Horoskop","best":"Der beste Look für dich",
-  "nlk":"Gratis · jeden Montag","nlh":"Dein Wochenhoroskop per E-Mail","nlp":"Die Wochenvorschau für dein Sternzeichen und die Look-Tipps von Dona Bendita, in deinem Postfach.","nlph":"Deine E-Mail","nlc":"Mit „Mein Horoskop, bitte“ stimmst du zu, E-Mails von Bendito Closet zu erhalten. Abmeldung jederzeit möglich.","nlb":"Mein Horoskop, bitte","nlneed":"Gib deine E-Mail ein.","nlok_k":"Du bist dabei","nlok_h":"Bis Montag!","nlok_p":"Deine Vorschau für {s} kommt jede Woche per E-Mail.",
+  "nlk":"Gratis · jeden Montag","nlh":"Dein Wochenhoroskop per E-Mail","nlp":"Die Wochenvorschau für dein Sternzeichen und die Look-Tipps von Madame Bendita, in deinem Postfach.","nlph":"Deine E-Mail","nlc":"Mit „Mein Horoskop, bitte“ stimmst du zu, E-Mails von Bendito Closet zu erhalten. Abmeldung jederzeit möglich.","nlb":"Mein Horoskop, bitte","nlneed":"Gib deine E-Mail ein.","nlok_k":"Du bist dabei","nlok_h":"Bis Montag!","nlok_p":"Deine Vorschau für {s} kommt jede Woche per E-Mail.",
   "sun":"Sonne {s}","moon":"Mond {s}","asc":"Aszendent {s}","ven":"Venus {s}","rmoon":"Mond {s}: {t}","rasc":"Aszendent {s}: {t}","rven":"Venus {s}, der Planet des Stils: {t}",
   "note1":"Ohne Geburtszeit oder Geburtsort konnte der Aszendent nicht berechnet werden: Die Deutung ist ungenauer.","note2":"Ohne Geburtszeit konnten Aszendent und Mond nicht berechnet werden: Die Deutung ist ungenauer.",
   "today":"Der Rat für heute","week":"Die Wochenvorschau · {w}","wk1":"{a}.–{b}. {m}","wk2":"{a}. {ma} – {b}. {mb}",
   "look":"Für diese Woche haben die Sterne Teile von {l} ausgewählt.","and":" und ","citynf":"Stadt nicht gefunden: Die Deutung erscheint ohne Aszendenten.","sky":"dein Himmel",
-  "cvbrand":"DAS ORAKEL VON DONA BENDITA","cvtoday":"DER RAT FÜR HEUTE","cvcta":"Entdecke deins auf benditocloset.pt/signos","file":"mein-bendito-orakel.png",
+  "cvbrand":"DAS ORAKEL VON MADAME BENDITA","cvtoday":"DER RAT FÜR HEUTE","cvcta":"Entdecke deins auf benditocloset.pt/signos","file":"mein-bendito-orakel.png",
   "saved":"Bild fertig! Poste es in deiner Story und markiere @benditocloset.pt","sharetxt":"Ich habe mein Horoskop bei Bendito Closet gemacht: {c}. Mein Stil ist „{t}“. Und deiner?","copied":"Link kopiert. Füge ihn in den Chat mit deiner Freundin ein.","aria":"Mein Stil nach den Sternen"
  }
 }
@@ -168,18 +168,18 @@ SIGNOS["it"] = {
  "daily": ["Inizia la giornata facendo qualcosa solo per te, anche solo cinque minuti.","Di' di no a qualcosa che non vuoi fare. Anche il tuo tempo è prezioso.","Bevi più acqua di ieri e prendi un po' di sole.","Manda un messaggio a qualcuno che ti manca.","Riordina un cassetto. La tua testa ringrazierà.","Indossa oggi il capo che conservi per un'occasione speciale: l'occasione è oggi.","Prima di rispondere di fretta, fai tre respiri profondi.","Fai un complimento sincero a qualcuno. L'energia torna a te.","Fai di mattina il compito che continui a rimandare e il resto della giornata sarà leggero.","Spegni il telefono per un'ora e nota cosa cambia.","Scrivi tre cose per cui oggi sei grata.","Cammina un po' più del solito, meglio se senza meta.","Chiedi aiuto: non devi portare tutto da sola.","Oggi vale la pena ascoltare di più e parlare di meno.","Scegli un colore che ti dà energia e indossalo in un dettaglio.","Perdonati un errore. Nessuno ci azzecca sempre.","Organizza qualcosa di bello per il weekend e aspettalo con gioia.","Prenditi cura di pelle e capelli con calma: anche il rituale è riposo.","Di' ad alta voce cosa vuoi per questo mese.","Fai una piccola scelta con il cuore, non con la testa.","Allontanati da una conversazione che ti toglie solo energia.","Prova una strada diversa per tornare a casa.","Conserva un momento della giornata in una foto solo per te.","Sorridi a uno sconosciuto. È contagioso.","Rendi la casa un po' più bella: fiori, una candela, della musica.","Riprendi un vecchio obiettivo e fai un passo, anche piccolo.","Regala un capo che non metti più: ciò che esce fa spazio a ciò che arriva.","Vai a dormire mezz'ora prima.","Chiama qualcuno che ti fa ridere.","Oggi vestiti per te e non per gli altri.","Fidati: ciò che è tuo sta arrivando."],
  "months": ["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"],
  "ui": {
-  "title":"L'oracolo di Dona Bendita · Bendito Closet","nav":"Tarocchi","eyebrow":"Gioco · Novità","h1a":"L'oracolo di","h1b":"Dona Bendita",
+  "title":"L'oracolo di Madame Bendita · Bendito Closet","nav":"Tarocchi","eyebrow":"Gioco · Novità","h1a":"L'oracolo di","h1b":"Madame Bendita",
   "lead":"Fai il tuo tema natale: dicci la data, l'ora e la città in cui sei nata e scopri il tuo Sole, la tua Luna, il tuo Ascendente e la tua Venere, l'oroscopo della settimana, il consiglio del giorno e il look migliore per te.",
   "dob":"Data di nascita","day":"Giorno","month":"Mese","year":"Anno","hour":"Ora","city":"Città di nascita","cityph":"Scrivi la città","nohour":"Non so l'ora in cui sono nata","submit":"Vedi la mia lettura →",
   "priv1":"Per un tema preciso, inserisci l'ora esatta e scegli la città dall'elenco che compare. Senza l'ora o la città, l'Ascendente non appare e la lettura è meno precisa.",
   "priv2":"I tuoi dati restano solo sul tuo telefono: non vengono inviati né salvati.","fun":"Solo per gioco: gli astri suggeriscono, tu decidi.",
   "mymap":"Il tuo tema","lookweek":"Il look della settimana","save":"Salva per la story","share":"Sfida un'amica","again":"Fai un altro tema","best":"Il look migliore per te",
-  "nlk":"Gratis · ogni lunedì","nlh":"Ricevi il tuo oroscopo settimanale","nlp":"L'oroscopo della settimana per il tuo segno e i consigli di look di Dona Bendita, nella tua e-mail.","nlph":"La tua e-mail","nlc":"Toccando «Voglio il mio oroscopo», accetti di ricevere e-mail da Bendito Closet. Puoi disiscriverti quando vuoi.","nlb":"Voglio il mio oroscopo","nlneed":"Scrivi la tua e-mail.","nlok_k":"Sei iscritta","nlok_h":"A lunedì!","nlok_p":"Il tuo oroscopo del {s} arriva nella tua e-mail ogni settimana.",
+  "nlk":"Gratis · ogni lunedì","nlh":"Ricevi il tuo oroscopo settimanale","nlp":"L'oroscopo della settimana per il tuo segno e i consigli di look di Madame Bendita, nella tua e-mail.","nlph":"La tua e-mail","nlc":"Toccando «Voglio il mio oroscopo», accetti di ricevere e-mail da Bendito Closet. Puoi disiscriverti quando vuoi.","nlb":"Voglio il mio oroscopo","nlneed":"Scrivi la tua e-mail.","nlok_k":"Sei iscritta","nlok_h":"A lunedì!","nlok_p":"Il tuo oroscopo del {s} arriva nella tua e-mail ogni settimana.",
   "sun":"Sole in {s}","moon":"Luna in {s}","asc":"Ascendente {s}","ven":"Venere in {s}","rmoon":"Luna in {s}: {t}","rasc":"Ascendente {s}: {t}","rven":"Venere in {s}, il pianeta dello stile: {t}",
   "note1":"Senza l'ora o la città di nascita non è stato possibile calcolare l'Ascendente: la lettura è meno precisa.","note2":"Senza l'ora di nascita non è stato possibile calcolare l'Ascendente e la Luna: la lettura è meno precisa.",
   "today":"Il consiglio di oggi","week":"L'oroscopo della settimana · {w}","wk1":"dal {a} al {b} {m}","wk2":"dal {a} {ma} al {b} {mb}",
   "look":"Per questa settimana gli astri hanno scelto capi di {l}.","and":" e ","citynf":"Città non trovata: la lettura esce senza l'Ascendente.","sky":"il tuo cielo",
-  "cvbrand":"L'ORACOLO DI DONA BENDITA","cvtoday":"IL CONSIGLIO DI OGGI","cvcta":"Scopri il tuo su benditocloset.pt/signos","file":"il-mio-oracolo-bendito.png",
+  "cvbrand":"L'ORACOLO DI MADAME BENDITA","cvtoday":"IL CONSIGLIO DI OGGI","cvcta":"Scopri il tuo su benditocloset.pt/signos","file":"il-mio-oracolo-bendito.png",
   "saved":"Immagine pronta! Pubblicala nella story e tagga @benditocloset.pt","sharetxt":"Ho fatto il mio tema natale su Bendito Closet: {c}. Il mio stile è \"{t}\". E il tuo?","copied":"Link copiato. Incollalo nella chat con la tua amica.","aria":"Il mio stile secondo gli astri"
  }
 }
@@ -202,16 +202,16 @@ TAROT["en"] = {
   "sol": ["The Sun","Joy","What makes you smile effortlessly?","The Sun brings light, clarity and joy. It's a good moment to celebrate, show yourself and share your best. Let yourself be seen: your glow warms everyone around you."],
  },
  "ui": {
-  "title":"Ask the cards · Dona Bendita's tarot","nav":"Horoscope","eyebrow":"Game · New","h1a":"Ask the","h1b":"cards",
-  "lead":"Take a deep breath, think of your question and draw three cards from Dona Bendita's tarot: the moment you're living, what needs your attention and the cards' advice.",
+  "title":"Ask the cards · Madame Bendita's tarot","nav":"Horoscope","eyebrow":"Game · New","h1a":"Ask the","h1b":"cards",
+  "lead":"Take a deep breath, think of your question and draw three cards from Madame Bendita's tarot: the moment you're living, what needs your attention and the cards' advice.",
   "qlabel":"Your question","qph":"For example: what do I need to know this week?","shuffle":"Shuffle the cards →","priv":"Your question stays with you: it is not sent or stored.","fun":"Just for fun: the cards suggest, you decide.",
   "choose_a":"Choose","choose_b":"three cards.","left1":"1 card left.","leftn":"{n} cards left.","spoke":"The cards have spoken…","yourq":"Your question","spread":"Your reading",
   "pos":["The moment","What needs attention","The advice"],"cardn":"Card 0{n} · {p}","save":"Save for your story","share":"Challenge a friend","again":"Ask another question","wear":"To wear this energy",
   "ansq":"Your question","ansr":"The cards' answer",
   "vlot":"The cards don't read draws.","mlot":"Lucky numbers don't come out in tarot: gambling is pure luck. But the cards do say where your luck is right now: read the message below.","llot":"If you play, do it just for fun and with an amount you won't miss.",
   "v2":"Yes.","m2":"The cards are on your side. The third card's advice tells you how to get there.","v1":"Everything points to yes.","m1":"The way is opening, but it needs your part. See the third card's advice.","v0":"Maybe.","m0":"The answer still depends on you. The cards' advice shows where to start.","vn":"Not yet.","mn":"The cards ask for patience. It isn't a no forever: it's a no for now.",
-  "and":"and","cvbrand":"DONA BENDITA'S TAROT","cvtitle":"My cards","cvcta":"Ask the cards at benditocloset.pt/tarot","file":"my-bendito-cards.png",
-  "saved":"Image ready! Post it on your story and tag @benditocloset.pt","sharetxt":"I asked Dona Bendita's cards and got: {c}. What's your message?","copied":"Link copied. Paste it in the chat with your friend.","aria":"My cards","flipped":"Face-down card"
+  "and":"and","cvbrand":"MADAME BENDITA'S TAROT","cvtitle":"My cards","cvcta":"Ask the cards at benditocloset.pt/tarot","file":"my-bendito-cards.png",
+  "saved":"Image ready! Post it on your story and tag @benditocloset.pt","sharetxt":"I asked Madame Bendita's cards and got: {c}. What's your message?","copied":"Link copied. Paste it in the chat with your friend.","aria":"My cards","flipped":"Face-down card"
  }
 }
 
@@ -231,16 +231,16 @@ TAROT["es"] = {
   "sol": ["El Sol","Alegría","¿Qué te hace sonreír sin esfuerzo?","El Sol trae luz, claridad y alegría. Es buen momento para celebrar, mostrarte y compartir lo mejor de ti. Déjate ver: tu brillo calienta a quien está a tu alrededor."],
  },
  "ui": {
-  "title":"Pregunta a las cartas · El tarot de Dona Bendita","nav":"Horóscopo","eyebrow":"Juego · Nuevo","h1a":"Pregunta a las","h1b":"cartas",
-  "lead":"Respira hondo, piensa en tu pregunta y saca tres cartas del tarot de Dona Bendita: el momento que estás viviendo, lo que pide tu atención y el consejo de las cartas.",
+  "title":"Pregunta a las cartas · El tarot de Madame Bendita","nav":"Horóscopo","eyebrow":"Juego · Nuevo","h1a":"Pregunta a las","h1b":"cartas",
+  "lead":"Respira hondo, piensa en tu pregunta y saca tres cartas del tarot de Madame Bendita: el momento que estás viviendo, lo que pide tu atención y el consejo de las cartas.",
   "qlabel":"Tu pregunta","qph":"Por ejemplo: ¿qué necesito saber esta semana?","shuffle":"Barajar las cartas →","priv":"Tu pregunta se queda contigo: no se envía ni se guarda.","fun":"Solo por diversión: las cartas sugieren, tú decides.",
   "choose_a":"Elige","choose_b":"tres cartas.","left1":"Falta 1 carta.","leftn":"Faltan {n} cartas.","spoke":"Las cartas han hablado…","yourq":"Tu pregunta","spread":"Tu tirada",
   "pos":["El momento","Lo que pide atención","El consejo"],"cardn":"Carta 0{n} · {p}","save":"Guardar para el story","share":"Retar a una amiga","again":"Hacer otra pregunta","wear":"Para vestir esta energía",
   "ansq":"Tu pregunta","ansr":"La respuesta de las cartas",
   "vlot":"Las cartas no leen sorteos.","mlot":"Los números de la suerte no salen en el tarot: el juego es pura suerte. Pero las cartas dicen dónde está tu suerte ahora: lee el mensaje de abajo.","llot":"Si juegas, que sea solo por diversión y con una cantidad que no te haga falta.",
   "v2":"Sí.","m2":"Las cartas están a tu favor. El consejo de la tercera carta te dice cómo llegar.","v1":"Todo indica que sí.","m1":"El camino se abre, pero pide tu parte. Mira el consejo de la tercera carta.","v0":"Quizás.","m0":"La respuesta todavía depende de ti. El consejo de las cartas dice por dónde empezar.","vn":"Todavía no.","mn":"Las cartas piden paciencia. No es un no para siempre: es un no por ahora.",
-  "and":"y","cvbrand":"EL TAROT DE DONA BENDITA","cvtitle":"Mis cartas","cvcta":"Pregunta a las cartas en benditocloset.pt/tarot","file":"mis-cartas-bendito.png",
-  "saved":"¡Imagen lista! Publícala en tu story y etiqueta a @benditocloset.pt","sharetxt":"Pregunté a las cartas de Dona Bendita y salió: {c}. ¿Cuál es tu mensaje?","copied":"Enlace copiado. Pégalo en la conversación con tu amiga.","aria":"Mis cartas","flipped":"Carta boca abajo"
+  "and":"y","cvbrand":"EL TAROT DE MADAME BENDITA","cvtitle":"Mis cartas","cvcta":"Pregunta a las cartas en benditocloset.pt/tarot","file":"mis-cartas-bendito.png",
+  "saved":"¡Imagen lista! Publícala en tu story y etiqueta a @benditocloset.pt","sharetxt":"Pregunté a las cartas de Madame Bendita y salió: {c}. ¿Cuál es tu mensaje?","copied":"Enlace copiado. Pégalo en la conversación con tu amiga.","aria":"Mis cartas","flipped":"Carta boca abajo"
  }
 }
 
@@ -260,16 +260,16 @@ TAROT["fr"] = {
   "sol": ["Le Soleil","Joie","Qu'est-ce qui vous fait sourire sans effort ?","Le Soleil apporte lumière, clarté et joie. C'est le bon moment pour célébrer, vous montrer et partager le meilleur de vous. Laissez-vous voir : votre éclat réchauffe tout votre entourage."],
  },
  "ui": {
-  "title":"Interrogez les cartes · Le tarot de Dona Bendita","nav":"Horoscope","eyebrow":"Jeu · Nouveau","h1a":"Interrogez les","h1b":"cartes",
-  "lead":"Respirez profondément, pensez à votre question et tirez trois cartes du tarot de Dona Bendita : le moment que vous vivez, ce qui demande votre attention et le conseil des cartes.",
+  "title":"Interrogez les cartes · Le tarot de Madame Bendita","nav":"Horoscope","eyebrow":"Jeu · Nouveau","h1a":"Interrogez les","h1b":"cartes",
+  "lead":"Respirez profondément, pensez à votre question et tirez trois cartes du tarot de Madame Bendita : le moment que vous vivez, ce qui demande votre attention et le conseil des cartes.",
   "qlabel":"Votre question","qph":"Par exemple : que dois-je savoir cette semaine ?","shuffle":"Mélanger les cartes →","priv":"Votre question reste avec vous : elle n'est ni envoyée ni enregistrée.","fun":"Juste pour s'amuser : les cartes suggèrent, vous décidez.",
   "choose_a":"Choisissez","choose_b":"trois cartes.","left1":"Plus qu'une carte.","leftn":"Encore {n} cartes.","spoke":"Les cartes ont parlé…","yourq":"Votre question","spread":"Votre tirage",
   "pos":["Le moment","Ce qui demande attention","Le conseil"],"cardn":"Carte 0{n} · {p}","save":"Enregistrer pour la story","share":"Défier une amie","again":"Poser une autre question","wear":"Pour porter cette énergie",
   "ansq":"Votre question","ansr":"La réponse des cartes",
   "vlot":"Les cartes ne lisent pas les tirages au sort.","mlot":"Les numéros gagnants ne sortent pas dans le tarot : le jeu, c'est le pur hasard. Mais les cartes disent où se trouve votre chance en ce moment : lisez le message ci-dessous.","llot":"Si vous jouez, que ce soit juste pour le plaisir et avec une somme qui ne vous manquera pas.",
   "v2":"Oui.","m2":"Les cartes sont de votre côté. Le conseil de la troisième carte vous dit comment y arriver.","v1":"Tout indique que oui.","m1":"Le chemin s'ouvre, mais il demande votre part. Voyez le conseil de la troisième carte.","v0":"Peut-être.","m0":"La réponse dépend encore de vous. Le conseil des cartes vous dit par où commencer.","vn":"Pas encore.","mn":"Les cartes demandent de la patience. Ce n'est pas un non pour toujours : c'est un non pour l'instant.",
-  "and":"et","cvbrand":"LE TAROT DE DONA BENDITA","cvtitle":"Mes cartes","cvcta":"Interrogez les cartes sur benditocloset.pt/tarot","file":"mes-cartes-bendito.png",
-  "saved":"Image prête ! Publiez-la en story et identifiez @benditocloset.pt","sharetxt":"J'ai interrogé les cartes de Dona Bendita et j'ai tiré : {c}. Quel est votre message ?","copied":"Lien copié. Collez-le dans la conversation avec votre amie.","aria":"Mes cartes","flipped":"Carte retournée"
+  "and":"et","cvbrand":"LE TAROT DE MADAME BENDITA","cvtitle":"Mes cartes","cvcta":"Interrogez les cartes sur benditocloset.pt/tarot","file":"mes-cartes-bendito.png",
+  "saved":"Image prête ! Publiez-la en story et identifiez @benditocloset.pt","sharetxt":"J'ai interrogé les cartes de Madame Bendita et j'ai tiré : {c}. Quel est votre message ?","copied":"Lien copié. Collez-le dans la conversation avec votre amie.","aria":"Mes cartes","flipped":"Carte retournée"
  }
 }
 
@@ -289,16 +289,16 @@ TAROT["de"] = {
   "sol": ["Die Sonne","Freude","Was bringt dich mühelos zum Lächeln?","Die Sonne bringt Licht, Klarheit und Freude. Ein guter Moment, um zu feiern, dich zu zeigen und dein Bestes zu teilen. Lass dich sehen: Dein Strahlen wärmt alle um dich herum."],
  },
  "ui": {
-  "title":"Frag die Karten · Das Tarot von Dona Bendita","nav":"Horoskop","eyebrow":"Spiel · Neu","h1a":"Frag die","h1b":"Karten",
-  "lead":"Atme tief durch, denk an deine Frage und zieh drei Karten aus dem Tarot von Dona Bendita: den Moment, den du gerade erlebst, was deine Aufmerksamkeit braucht und den Rat der Karten.",
+  "title":"Frag die Karten · Das Tarot von Madame Bendita","nav":"Horoskop","eyebrow":"Spiel · Neu","h1a":"Frag die","h1b":"Karten",
+  "lead":"Atme tief durch, denk an deine Frage und zieh drei Karten aus dem Tarot von Madame Bendita: den Moment, den du gerade erlebst, was deine Aufmerksamkeit braucht und den Rat der Karten.",
   "qlabel":"Deine Frage","qph":"Zum Beispiel: Was muss ich diese Woche wissen?","shuffle":"Karten mischen →","priv":"Deine Frage bleibt bei dir: Sie wird weder gesendet noch gespeichert.","fun":"Nur zum Spaß: Die Karten schlagen vor, du entscheidest.",
   "choose_a":"Wähle","choose_b":"drei Karten.","left1":"Noch 1 Karte.","leftn":"Noch {n} Karten.","spoke":"Die Karten haben gesprochen…","yourq":"Deine Frage","spread":"Deine Legung",
   "pos":["Der Moment","Was Aufmerksamkeit braucht","Der Rat"],"cardn":"Karte 0{n} · {p}","save":"Für die Story speichern","share":"Eine Freundin herausfordern","again":"Neue Frage stellen","wear":"Um diese Energie zu tragen",
   "ansq":"Deine Frage","ansr":"Die Antwort der Karten",
   "vlot":"Die Karten lesen keine Ziehungen.","mlot":"Glückszahlen kommen im Tarot nicht vor: Glücksspiel ist reiner Zufall. Aber die Karten sagen dir, wo dein Glück gerade liegt: Lies die Botschaft unten.","llot":"Wenn du spielst, dann nur zum Spaß und mit einem Betrag, der dir nicht fehlt.",
   "v2":"Ja.","m2":"Die Karten stehen auf deiner Seite. Der Rat der dritten Karte zeigt dir, wie du dorthin kommst.","v1":"Alles spricht für ein Ja.","m1":"Der Weg öffnet sich, aber er braucht deinen Beitrag. Lies den Rat der dritten Karte.","v0":"Vielleicht.","m0":"Die Antwort hängt noch von dir ab. Der Rat der Karten zeigt, wo du anfangen kannst.","vn":"Noch nicht.","mn":"Die Karten bitten um Geduld. Es ist kein Nein für immer, sondern ein Nein für jetzt.",
-  "and":"und","cvbrand":"DAS TAROT VON DONA BENDITA","cvtitle":"Meine Karten","cvcta":"Frag die Karten auf benditocloset.pt/tarot","file":"meine-bendito-karten.png",
-  "saved":"Bild fertig! Poste es in deiner Story und markiere @benditocloset.pt","sharetxt":"Ich habe die Karten von Dona Bendita gefragt und bekam: {c}. Was ist deine Botschaft?","copied":"Link kopiert. Füge ihn in den Chat mit deiner Freundin ein.","aria":"Meine Karten","flipped":"Verdeckte Karte"
+  "and":"und","cvbrand":"DAS TAROT VON MADAME BENDITA","cvtitle":"Meine Karten","cvcta":"Frag die Karten auf benditocloset.pt/tarot","file":"meine-bendito-karten.png",
+  "saved":"Bild fertig! Poste es in deiner Story und markiere @benditocloset.pt","sharetxt":"Ich habe die Karten von Madame Bendita gefragt und bekam: {c}. Was ist deine Botschaft?","copied":"Link kopiert. Füge ihn in den Chat mit deiner Freundin ein.","aria":"Meine Karten","flipped":"Verdeckte Karte"
  }
 }
 
@@ -318,47 +318,47 @@ TAROT["it"] = {
   "sol": ["Il Sole","Gioia","Cosa ti fa sorridere senza sforzo?","Il Sole porta luce, chiarezza e gioia. È un buon momento per festeggiare, mostrarti e condividere il meglio di te. Lasciati vedere: la tua luce scalda chi ti sta intorno."],
  },
  "ui": {
-  "title":"Chiedi alle carte · I tarocchi di Dona Bendita","nav":"Oroscopo","eyebrow":"Gioco · Novità","h1a":"Chiedi alle","h1b":"carte",
-  "lead":"Fai un respiro profondo, pensa alla tua domanda e pesca tre carte dei tarocchi di Dona Bendita: il momento che stai vivendo, ciò che chiede la tua attenzione e il consiglio delle carte.",
+  "title":"Chiedi alle carte · I tarocchi di Madame Bendita","nav":"Oroscopo","eyebrow":"Gioco · Novità","h1a":"Chiedi alle","h1b":"carte",
+  "lead":"Fai un respiro profondo, pensa alla tua domanda e pesca tre carte dei tarocchi di Madame Bendita: il momento che stai vivendo, ciò che chiede la tua attenzione e il consiglio delle carte.",
   "qlabel":"La tua domanda","qph":"Per esempio: cosa devo sapere questa settimana?","shuffle":"Mescola le carte →","priv":"La tua domanda resta con te: non viene inviata né salvata.","fun":"Solo per gioco: le carte suggeriscono, tu decidi.",
   "choose_a":"Scegli","choose_b":"tre carte.","left1":"Manca 1 carta.","leftn":"Mancano {n} carte.","spoke":"Le carte hanno parlato…","yourq":"La tua domanda","spread":"La tua stesa",
   "pos":["Il momento","Ciò che chiede attenzione","Il consiglio"],"cardn":"Carta 0{n} · {p}","save":"Salva per la story","share":"Sfida un'amica","again":"Fai un'altra domanda","wear":"Per indossare questa energia",
   "ansq":"La tua domanda","ansr":"La risposta delle carte",
   "vlot":"Le carte non leggono le estrazioni.","mlot":"I numeri fortunati non escono nei tarocchi: il gioco è pura fortuna. Ma le carte dicono dov'è la tua fortuna adesso: leggi il messaggio qui sotto.","llot":"Se giochi, fallo solo per divertimento e con una cifra che non ti manchi.",
   "v2":"Sì.","m2":"Le carte sono dalla tua parte. Il consiglio della terza carta ti dice come arrivarci.","v1":"Tutto fa pensare di sì.","m1":"La strada si apre, ma chiede la tua parte. Guarda il consiglio della terza carta.","v0":"Forse.","m0":"La risposta dipende ancora da te. Il consiglio delle carte dice da dove cominciare.","vn":"Non ancora.","mn":"Le carte chiedono pazienza. Non è un no per sempre: è un no per adesso.",
-  "and":"e","cvbrand":"I TAROCCHI DI DONA BENDITA","cvtitle":"Le mie carte","cvcta":"Chiedi alle carte su benditocloset.pt/tarot","file":"le-mie-carte-bendito.png",
-  "saved":"Immagine pronta! Pubblicala nella story e tagga @benditocloset.pt","sharetxt":"Ho chiesto alle carte di Dona Bendita ed è uscito: {c}. Qual è il tuo messaggio?","copied":"Link copiato. Incollalo nella chat con la tua amica.","aria":"Le mie carte","flipped":"Carta coperta"
+  "and":"e","cvbrand":"I TAROCCHI DI MADAME BENDITA","cvtitle":"Le mie carte","cvcta":"Chiedi alle carte su benditocloset.pt/tarot","file":"le-mie-carte-bendito.png",
+  "saved":"Immagine pronta! Pubblicala nella story e tagga @benditocloset.pt","sharetxt":"Ho chiesto alle carte di Madame Bendita ed è uscito: {c}. Qual è il tuo messaggio?","copied":"Link copiato. Incollalo nella chat con la tua amica.","aria":"Le mie carte","flipped":"Carta coperta"
  }
 }
 
 # ---------------- PORTUGUÊS (PT-PT): textos da interface ----------------
 PT_UI_SIGNOS = {
- "title":"O oráculo da Dona Bendita · Bendito Closet","nav":"Tarô","eyebrow":"Jogo · Novo","h1a":"O oráculo da","h1b":"Dona Bendita",
+ "title":"O oráculo da Madame Bendita · Bendito Closet","nav":"Tarô","eyebrow":"Jogo · Novo","h1a":"O oráculo da","h1b":"Madame Bendita",
  "lead":"Faça o seu mapa astral: diga-nos a data, a hora e a cidade onde nasceu e descubra o seu Sol, a sua Lua, o seu Ascendente e a sua Vénus, a previsão da semana, o conselho do dia e o melhor look para si.",
  "dob":"Data de nascimento","day":"Dia","month":"Mês","year":"Ano","hour":"Hora","city":"Cidade onde nasceu","cityph":"Escreva a cidade","nohour":"Não sei a hora em que nasci","submit":"Ver a minha leitura →",
  "priv1":"Para um mapa certinho, ponha a hora exata e escolha a cidade da lista que aparece. Sem a hora ou sem a cidade, o Ascendente não aparece e a leitura fica menos precisa.",
  "priv2":"Os seus dados ficam só no seu telemóvel: não são enviados nem guardados.","fun":"Só por diversão: os astros sugerem, quem escolhe é você.",
  "mymap":"O seu mapa","lookweek":"O look da semana","save":"Guardar para o story","share":"Desafiar uma amiga","again":"Fazer outro mapa","best":"O melhor look para si",
- "nlk":"Grátis · toda a segunda-feira","nlh":"Receba a sua previsão astral semanal","nlp":"A previsão da semana para o seu signo e as dicas de look da Dona Bendita, no seu e-mail.","nlph":"O seu e-mail","nlc":"Ao tocar em «Quero a minha previsão», aceita receber e-mails do Bendito Closet. Pode cancelar quando quiser.","nlb":"Quero a minha previsão","nlneed":"Escreva o seu e-mail.","nlok_k":"Está inscrita","nlok_h":"Até segunda-feira!","nlok_p":"A sua previsão de {s} chega ao seu e-mail toda a semana.",
+ "nlk":"Grátis · toda a segunda-feira","nlh":"Receba a sua previsão astral semanal","nlp":"A previsão da semana para o seu signo e as dicas de look da Madame Bendita, no seu e-mail.","nlph":"O seu e-mail","nlc":"Ao tocar em «Quero a minha previsão», aceita receber e-mails do Bendito Closet. Pode cancelar quando quiser.","nlb":"Quero a minha previsão","nlneed":"Escreva o seu e-mail.","nlok_k":"Está inscrita","nlok_h":"Até segunda-feira!","nlok_p":"A sua previsão de {s} chega ao seu e-mail toda a semana.",
  "sun":"Sol em {s}","moon":"Lua em {s}","asc":"Ascendente em {s}","ven":"Vénus em {s}","rmoon":"Lua em {s}: {t}","rasc":"Ascendente em {s}: {t}","rven":"Vénus em {s}, o planeta do estilo: {t}",
  "note1":"Sem a hora ou a cidade de nascimento, não foi possível calcular o Ascendente: a leitura fica menos precisa.","note2":"Sem a hora de nascimento, não foi possível calcular o Ascendente e a Lua: a leitura fica menos precisa.",
  "today":"O conselho de hoje","week":"A previsão da semana · {w}","wk1":"{a} a {b} de {m}","wk2":"{a} de {ma} a {b} de {mb}",
  "look":"Para esta semana, os astros escolheram: {l}.","and":" e ","citynf":"Não encontrámos a cidade: a leitura sai sem o Ascendente.","sky":"o seu céu",
- "cvbrand":"O ORÁCULO DA DONA BENDITA","cvtoday":"O CONSELHO DE HOJE","cvcta":"Descubra o seu em benditocloset.pt/signos","file":"o-meu-oraculo-bendito.png",
+ "cvbrand":"O ORÁCULO DA MADAME BENDITA","cvtoday":"O CONSELHO DE HOJE","cvcta":"Descubra o seu em benditocloset.pt/signos","file":"o-meu-oraculo-bendito.png",
  "saved":"Imagem pronta! Publique no story e marque @benditocloset.pt","sharetxt":"Fiz o meu mapa astral no Bendito Closet: {c}. O meu estilo é \"{t}\". E o seu?","copied":"Link copiado. Cole na conversa com a sua amiga.","aria":"O meu estilo pelos astros"
 }
 PT_MONTHS = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"]
 PT_UI_TAROT = {
- "title":"Pergunte às cartas · O tarô da Dona Bendita","nav":"Mapa astral","eyebrow":"Jogo · Novo","h1a":"Pergunte às","h1b":"cartas",
- "lead":"Respire fundo, pense na sua pergunta e tire três cartas do tarô da Dona Bendita: o momento que está a viver, o que pede a sua atenção e o conselho das cartas.",
+ "title":"Pergunte às cartas · O tarô da Madame Bendita","nav":"Mapa astral","eyebrow":"Jogo · Novo","h1a":"Pergunte às","h1b":"cartas",
+ "lead":"Respire fundo, pense na sua pergunta e tire três cartas do tarô da Madame Bendita: o momento que está a viver, o que pede a sua atenção e o conselho das cartas.",
  "qlabel":"A sua pergunta","qph":"Por exemplo: o que preciso de saber esta semana?","shuffle":"Baralhar as cartas →","priv":"A sua pergunta fica só consigo: não é enviada nem guardada.","fun":"Só por diversão: as cartas sugerem, quem decide é você.",
  "choose_a":"Escolha","choose_b":"três cartas.","left1":"Falta 1 carta.","leftn":"Faltam {n} cartas.","spoke":"As cartas falaram…","yourq":"A sua pergunta","spread":"A sua tiragem",
  "pos":["O momento","O que pede atenção","O conselho"],"cardn":"Carta 0{n} · {p}","save":"Guardar para o story","share":"Desafiar uma amiga","again":"Fazer outra pergunta","wear":"Para vestir esta energia",
  "ansq":"A sua pergunta","ansr":"A resposta das cartas",
  "vlot":"As cartas não leem sorteios.","mlot":"Números da sorte não saem no tarô: o jogo é sorte pura. Mas as cartas dizem onde está a sua sorte agora: leia a mensagem abaixo.","llot":"Se jogar, que seja só por diversão e com um valor que não lhe faça falta.",
  "v2":"Sim.","m2":"As cartas estão a seu favor. O conselho da terceira carta diz como chegar lá.","v1":"Tudo indica que sim.","m1":"O caminho abre-se, mas pede a sua parte. Veja o conselho da terceira carta.","v0":"Talvez.","m0":"A resposta ainda depende de si. O conselho das cartas diz por onde começar.","vn":"Ainda não.","mn":"As cartas pedem paciência. Não é um não para sempre: é um não para já.",
- "and":"e","cvbrand":"O TARÔ DA DONA BENDITA","cvtitle":"As minhas cartas","cvcta":"Pergunte às cartas em benditocloset.pt/tarot","file":"as-minhas-cartas-bendito.png",
- "saved":"Imagem pronta! Publique no story e marque @benditocloset.pt","sharetxt":"Perguntei às cartas da Dona Bendita e saiu: {c}. Qual é a sua mensagem?","copied":"Link copiado. Cole na conversa com a sua amiga.","aria":"As minhas cartas","flipped":"Carta virada"
+ "and":"e","cvbrand":"O TARÔ DA MADAME BENDITA","cvtitle":"As minhas cartas","cvcta":"Pergunte às cartas em benditocloset.pt/tarot","file":"as-minhas-cartas-bendito.png",
+ "saved":"Imagem pronta! Publique no story e marque @benditocloset.pt","sharetxt":"Perguntei às cartas da Madame Bendita e saiu: {c}. Qual é a sua mensagem?","copied":"Link copiado. Cole na conversa com a sua amiga.","aria":"As minhas cartas","flipped":"Carta virada"
 }
 
 # ---------------- PORTUGUÊS DO BRASIL ----------------
@@ -408,12 +408,12 @@ TAROT["br"] = {
   "sol": ["O Sol","Alegria","O que te faz sorrir sem esforço?","O Sol traz luz, clareza e alegria. É um bom momento para celebrar, se mostrar e compartilhar o que você tem de melhor. Deixe-se ver: seu brilho aquece quem está por perto."],
  },
  "ui": dict(PT_UI_TAROT, **{
-  "lead":"Respire fundo, pense na sua pergunta e tire três cartas do tarô da Dona Bendita: o momento que você está vivendo, o que pede a sua atenção e o conselho das cartas.",
+  "lead":"Respire fundo, pense na sua pergunta e tire três cartas do tarô da Madame Bendita: o momento que você está vivendo, o que pede a sua atenção e o conselho das cartas.",
   "qlabel":"Sua pergunta","qph":"Por exemplo: o que eu preciso saber esta semana?","shuffle":"Embaralhar as cartas →","priv":"Sua pergunta fica só com você: não é enviada nem guardada.",
   "yourq":"Sua pergunta","spread":"Sua tiragem","save":"Salvar para o story","ansq":"Sua pergunta",
   "mlot":"Números da sorte não saem no tarô: jogo é sorte pura. Mas as cartas dizem onde está a sua sorte agora: leia a mensagem abaixo.","llot":"Se jogar, que seja só por diversão e com um valor que não te faça falta.",
   "m1":"O caminho se abre, mas pede a sua parte. Veja o conselho da terceira carta.","m0":"A resposta ainda depende de você. O conselho das cartas diz por onde começar.","mn":"As cartas pedem paciência. Não é um não para sempre: é um não por enquanto.",
-  "cvtitle":"Minhas cartas","file":"minhas-cartas-bendito.png","sharetxt":"Perguntei às cartas da Dona Bendita e saiu: {c}. Qual é a sua mensagem?","aria":"Minhas cartas"})
+  "cvtitle":"Minhas cartas","file":"minhas-cartas-bendito.png","sharetxt":"Perguntei às cartas da Madame Bendita e saiu: {c}. Qual é a sua mensagem?","aria":"Minhas cartas"})
 }
 LANGS = [("pt","PT"),("br","BR"),("en","EN"),("es","ES"),("fr","FR"),("de","DE"),("it","IT")]
 LOCALE = {"pt":"pt-PT","br":"pt-BR","en":"en-GB","es":"es-ES","fr":"fr-FR","de":"de-DE","it":"it-IT"}
