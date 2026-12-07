@@ -73,6 +73,15 @@ footer a{color:var(--rose)}
 
 .signs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px}
 @media(min-width:620px){.signs{grid-template-columns:repeat(4,1fr)}}
+.form{display:grid;gap:14px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:6px}
+.form label{display:grid;gap:6px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;font-weight:600;color:var(--muted)}
+.form input,.form select{font:400 16px "DM Sans",sans-serif;padding:12px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%}
+.form .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form .chk{display:flex;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font-weight:500;font-size:14px}
+.form .chk input{width:auto}
+.priv{font-size:12.5px;color:var(--muted);margin:0}
+.sky{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 0}
+.sky span{border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 12px;font-size:13px}
 .sg{border:1px solid var(--line);background:#fff;border-radius:14px;padding:14px 8px 12px;cursor:pointer;font:inherit;color:var(--ink);display:grid;justify-items:center;gap:2px;transition:transform .15s,border-color .15s}
 .sg:hover{transform:translateY(-2px);border-color:var(--ink)}
 .sg .gl{font-size:30px;line-height:1;color:var(--rose);font-family:"Segoe UI Symbol","Apple Symbols",serif}
@@ -110,23 +119,35 @@ footer a{color:var(--rose)}
   <section id="intro">
     <div class="eyebrow">Jogo · Novo</div>
     <h1>O oráculo da <em>Dona Bendita</em></h1>
-    <p class="lead">Faça a sua leitura astral: escolha o seu signo, tire uma carta do tarô e descubra, além de uma dica do universo, qual é o melhor look para si.</p>
-    <div class="signs" id="signs"></div>
+    <p class="lead">Faça a sua leitura astral: diga-nos a data, a hora e o local onde nasceu, tire uma carta do tarô e descubra, além da previsão da semana e de uma dica do universo, qual é o melhor look para si.</p>
+    <form class="form" id="fm">
+      <label>Data de nascimento<input type="date" id="fd" required min="1930-01-01" max="2015-12-31"></label>
+      <div class="row2">
+        <label>Hora<input type="time" id="fh"></label>
+        <label>Local<select id="fc"></select></label>
+      </div>
+      <label class="chk"><input type="checkbox" id="fnh"> Não sei a hora em que nasci</label>
+      <button class="btn rose" type="submit">Ver a minha leitura →</button>
+      <p class="priv">Os seus dados ficam só no seu telemóvel: não são enviados nem guardados.</p>
+    </form>
     <p class="fun">Só por diversão: os astros sugerem, quem escolhe é você.</p>
   </section>
   <section id="draw" hidden>
-    <div class="eyebrow" id="dsg"></div>
+    <div class="eyebrow">O seu céu</div>
+    <div class="sky" id="sky"></div>
     <h2>Concentre-se no seu closet… <em>e escolha uma carta.</em></h2>
     <div class="deck" id="deck"></div>
     <p class="hint" id="hint">Toque numa das cartas.</p>
-    <button class="back" type="button" id="back">← Outro signo</button>
+    <button class="back" type="button" id="back">← Mudar os dados</button>
   </section>
   <section id="res" hidden>
     <div class="eyebrow" id="rey"></div>
     <h1 id="rname"></h1>
     <div class="read">
-      <div class="k" id="rk1"></div><p id="rtxt"></p>
+      <h3 id="rsun"></h3><p id="rtxt"></p><p id="rmoon"></p><p id="rasc"></p>
       <div class="k" id="rk2"></div><h3 id="rcard"></h3><p id="rmsg"></p>
+      <div class="k" id="rk3"></div><p id="rweek"></p>
+      <div class="k">O look da semana</div><p id="rlook"></p>
     </div>
     <canvas class="res-card st" id="cv" width="1080" height="1920" aria-label="O meu estilo pelos astros"></canvas>
     <div class="acts">
@@ -145,8 +166,8 @@ footer a{color:var(--rose)}
 (function(){
 const $=s=>document.querySelector(s);
 const qs=new URLSearchParams(location.search);
-const S={"carneiro": {"n": "Carneiro", "g": "♈", "d": "21/3 a 19/4", "e": "Fogo", "t": ["A", "pioneira"], "r": "Chega primeiro e decide depressa. O seu guarda-roupa pede cor forte, couro e botas que aguentam o ritmo.", "p": ["zara-casaco-vermelho", "moschino-coturnos-bordo", "guess-biker", "seaside-botas-verniz"]}, "touro": {"n": "Touro", "g": "♉", "d": "20/4 a 20/5", "e": "Terra", "t": ["Luxo", "confortável"], "r": "Toque macio, qualidade que se sente e peças para a vida toda. Não compra muito: compra bem.", "p": ["pelo-camel", "rl-camisola-azul", "gucci-gframe", "zara-botas-camurca"]}, "gemeos": {"n": "Gémeos", "g": "♊", "d": "21/5 a 20/6", "e": "Ar", "t": ["Duas", "em uma"], "r": "Muda de ideias e de look no mesmo dia, e ainda bem. Peças que se transformam são a sua cara.", "p": ["salsa-dupla-face", "shein-slingback-tricolor", "ck-bolsa-prata", "zara-bomber-organza"]}, "caranguejo": {"n": "Caranguejo", "g": "♋", "d": "21/6 a 22/7", "e": "Água", "t": ["Romântica", "de alma"], "r": "Flores, pérolas e tecidos que abraçam. O seu estilo tem memória e muito coração.", "p": ["natura-vestido-floral", "shein-blusa-rosa", "zara-slingback-perolas", "primark-bolsa-brocado"]}, "leao": {"n": "Leão", "g": "♌", "d": "23/7 a 22/8", "e": "Fogo", "t": ["Feita para", "o holofote"], "r": "Dourado, brilho e óculos de diva. Quando entra, a sala repara, e você gosta disso.", "p": ["shein-body-dourado", "golden-goose-superstar", "versace-oculos", "pelo-rosa"]}, "virgem": {"n": "Virgem", "g": "♍", "d": "23/8 a 22/9", "e": "Terra", "t": ["Impecável", "sempre"], "r": "Linhas limpas, tons neutros e nada fora do sítio. A elegância está nos detalhes que só você vê.", "p": ["zara-gabardina", "guess-casaco-1", "guess-bolsa-aba", "aboutyou-botins-camurca"]}, "balanca": {"n": "Balança", "g": "♎", "d": "23/9 a 22/10", "e": "Ar", "t": ["Harmonia", "chique"], "r": "Tudo combina, tudo tem proporção. Gosta de beleza em cada peça, do sapato aos óculos.", "p": ["vestido-lantejoulas-nude", "sandalia-prata", "gucci-oculos-web", "guess-bolsa-laranja"]}, "escorpiao": {"n": "Escorpião", "g": "♏", "d": "23/10 a 21/11", "e": "Água", "t": ["Mistério", "magnético"], "r": "Tons escuros, um toque de animal print e um olhar que diz tudo. Ninguém lhe fica indiferente.", "p": ["guess-casaco-2", "body-leopardo", "guess-bolsa-preta", "primark-botas-atacadores"]}, "sagitario": {"n": "Sagitário", "g": "♐", "d": "22/11 a 21/12", "e": "Fogo", "t": ["Sempre", "de malas feitas"], "r": "Neve hoje, praia amanhã. O seu closet é um passaporte: peças para ir longe e voltar com histórias.", "p": ["siroko-oculos-esqui", "moschino-botas-neve", "blueman-saida-praia", "vestido-rio"]}, "capricornio": {"n": "Capricórnio", "g": "♑", "d": "22/12 a 19/1", "e": "Terra", "t": ["Clássica", "com poder"], "r": "Escolhe peças que trabalham tanto quanto você. Discretas, de marca e feitas para durar.", "p": ["prada-oculos-pr-c05s", "pepe-parka", "valentino-mala-tachas", "zara-botas-camurca"]}, "aquario": {"n": "Aquário", "g": "♒", "d": "20/1 a 18/2", "e": "Ar", "t": ["Original", "do futuro"], "r": "Mistura o que ninguém mistura e fica bem. Ténis com tecnologia, cor inesperada, zero regras.", "p": ["versace-casaco", "nike-mind-002", "shein-body-azul", "adidas-bolsa"]}, "peixes": {"n": "Peixes", "g": "♓", "d": "19/2 a 20/3", "e": "Água", "t": ["Sonhadora", "e brilhante"], "r": "Seda, franjas e lantejoulas que parecem água. Veste-se como quem vive dentro de um filme.", "p": ["sarong-bali-seda", "kimono-dourado-ibiza", "shein-bomber-lantejoulas", "pullbear-pantalona-lantejoulas"]}};
-const C={"imperatriz": {"num": "III", "n": "A Imperatriz", "k": "Abundância", "m": "É tempo de investir em si. Escolha uma peça que vai usar durante anos.", "p": ["gucci-gframe", "prada-oculos-pr-c05s", "valentino-mala-tachas", "guess-casaco-1"], "svg": "<svg viewBox=\"0 0 100 100\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\"><path d=\"M18 70 L24 34 L38 52 L50 26 L62 52 L76 34 L82 70 Z\"/><path d=\"M18 78 H82\"/><circle cx=\"24\" cy=\"30\" r=\"4\"/><circle cx=\"50\" cy=\"22\" r=\"4\"/><circle cx=\"76\" cy=\"30\" r=\"4\"/></svg>"}, "estrela": {"num": "XVII", "n": "A Estrela", "k": "Brilho", "m": "Vem aí uma fase luminosa. Não esconda o brilho: use-o.", "p": ["shein-body-dourado", "vestido-lantejoulas-nude", "golden-goose-superstar", "sandalia-prata"], "svg": "<svg viewBox=\"0 0 100 100\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\"><path d=\"M50 12 L59 40 L88 40 L64 57 L73 86 L50 68 L27 86 L36 57 L12 40 L41 40 Z\"/></svg>"}, "sol": {"num": "XIX", "n": "O Sol", "k": "Alegria", "m": "Dias leves e muita cor. Saia de casa com algo que a faça sorrir.", "p": ["ch-espadrilles-tartan", "vestido-rio", "kimono-dourado-ibiza", "asics-noosa"], "svg": "<svg viewBox=\"0 0 100 100\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\"><circle cx=\"50\" cy=\"50\" r=\"18\"/><path d=\"M50 10V22M50 78V90M10 50H22M78 50H90M22 22L30 30M70 70L78 78M78 22L70 30M30 70L22 78\"/></svg>"}, "lua": {"num": "XVIII", "n": "A Lua", "k": "Intuição", "m": "Confie no que sente ao primeiro olhar. Aquela peça que não lhe sai da cabeça? É essa.", "p": ["guess-bolsa-preta", "zara-bomber-organza", "body-leopardo", "guess-casaco-2"], "svg": "<svg viewBox=\"0 0 100 100\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\"><path d=\"M62 14 A36 36 0 1 0 86 62 A28 28 0 1 1 62 14 Z\"/></svg>"}, "roda": {"num": "X", "n": "A Roda da Fortuna", "k": "Mudança", "m": "A sorte gira a seu favor. Experimente o que nunca usou.", "p": ["salsa-dupla-face", "shein-slingback-tricolor", "nike-mind-002", "zara-casaco-vermelho"], "svg": "<svg viewBox=\"0 0 100 100\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\"><circle cx=\"50\" cy=\"50\" r=\"34\"/><circle cx=\"50\" cy=\"50\" r=\"8\"/><path d=\"M50 16V84M16 50H84M26 26L74 74M74 26L26 74\"/></svg>"}, "mundo": {"num": "XXI", "n": "O Mundo", "k": "Viagem", "m": "Há uma viagem no seu caminho. Faça a mala com peças que contam histórias.", "p": ["siroko-oculos-esqui", "moschino-botas-neve", "zara-gabardina", "pepe-parka"], "svg": "<svg viewBox=\"0 0 100 100\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\"><circle cx=\"50\" cy=\"50\" r=\"34\"/><ellipse cx=\"50\" cy=\"50\" rx=\"14\" ry=\"34\"/><path d=\"M16 50H84M22 32H78M22 68H78\"/></svg>"}};
+const S={"carneiro": {"n": "Carneiro", "g": "♈", "d": "21/3 a 19/4", "e": "Fogo", "t": ["A", "pioneira"], "r": "Chega primeiro e decide depressa. O seu guarda-roupa pede cor forte, couro e botas que aguentam o ritmo.", "p": ["zara-casaco-vermelho", "moschino-coturnos-bordo", "guess-biker", "seaside-botas-verniz"], "i": "Carneiro, nasceu para abrir caminho.", "mo": "veste-se depressa e por impulso, e acerta quase sempre.", "as": "à primeira vista, parece decidida e cheia de energia."}, "touro": {"n": "Touro", "g": "♉", "d": "20/4 a 20/5", "e": "Terra", "t": ["Luxo", "confortável"], "r": "Toque macio, qualidade que se sente e peças para a vida toda. Não compra muito: compra bem.", "p": ["pelo-camel", "rl-camisola-azul", "gucci-gframe", "zara-botas-camurca"], "i": "Touro, nasceu para o que é bom e dura.", "mo": "precisa de sentir o tecido: se não for macio, não é para si.", "as": "passa calma e uma elegância natural."}, "gemeos": {"n": "Gémeos", "g": "♊", "d": "21/5 a 20/6", "e": "Ar", "t": ["Duas", "em uma"], "r": "Muda de ideias e de look no mesmo dia, e ainda bem. Peças que se transformam são a sua cara.", "p": ["salsa-dupla-face", "shein-slingback-tricolor", "ck-bolsa-prata", "zara-bomber-organza"], "i": "Gémeos, nasceu para ser duas, ou mais.", "mo": "o humor muda e o look acompanha. Ter opções acalma-a.", "as": "parece leve, curiosa e sempre com boa conversa."}, "caranguejo": {"n": "Caranguejo", "g": "♋", "d": "21/6 a 22/7", "e": "Água", "t": ["Romântica", "de alma"], "r": "Flores, pérolas e tecidos que abraçam. O seu estilo tem memória e muito coração.", "p": ["natura-vestido-floral", "shein-blusa-rosa", "zara-slingback-perolas", "primark-bolsa-brocado"], "i": "Caranguejo, nasceu para cuidar, e para ser cuidada.", "mo": "as peças com história são as que mais a fazem feliz.", "as": "transmite doçura e confiança logo de início."}, "leao": {"n": "Leão", "g": "♌", "d": "23/7 a 22/8", "e": "Fogo", "t": ["Feita para", "o holofote"], "r": "Dourado, brilho e óculos de diva. Quando entra, a sala repara, e você gosta disso.", "p": ["shein-body-dourado", "golden-goose-superstar", "versace-oculos", "pelo-rosa"], "i": "Leão, nasceu para brilhar.", "mo": "sente-se bem quando é notada. Um detalhe que brilha chega.", "as": "entra e a sala repara. É inevitável."}, "virgem": {"n": "Virgem", "g": "♍", "d": "23/8 a 22/9", "e": "Terra", "t": ["Impecável", "sempre"], "r": "Linhas limpas, tons neutros e nada fora do sítio. A elegância está nos detalhes que só você vê.", "p": ["zara-gabardina", "guess-casaco-1", "guess-bolsa-aba", "aboutyou-botins-camurca"], "i": "Virgem, nasceu para a perfeição dos detalhes.", "mo": "fica tranquila quando tudo está no sítio, do botão à bainha.", "as": "impecável à primeira vista, sem esforço aparente."}, "balanca": {"n": "Balança", "g": "♎", "d": "23/9 a 22/10", "e": "Ar", "t": ["Harmonia", "chique"], "r": "Tudo combina, tudo tem proporção. Gosta de beleza em cada peça, do sapato aos óculos.", "p": ["vestido-lantejoulas-nude", "sandalia-prata", "gucci-oculos-web", "guess-bolsa-laranja"], "i": "Balança, nasceu para a beleza.", "mo": "precisa de um look em harmonia para se sentir em paz.", "as": "encanta pela graça e pela simpatia."}, "escorpiao": {"n": "Escorpião", "g": "♏", "d": "23/10 a 21/11", "e": "Água", "t": ["Mistério", "magnético"], "r": "Tons escuros, um toque de animal print e um olhar que diz tudo. Ninguém lhe fica indiferente.", "p": ["guess-casaco-2", "body-leopardo", "guess-bolsa-preta", "primark-botas-atacadores"], "i": "Escorpião, nasceu para intrigar.", "mo": "gosta de guardar um segredo no look, só para si.", "as": "tem um olhar intenso que ninguém esquece."}, "sagitario": {"n": "Sagitário", "g": "♐", "d": "22/11 a 21/12", "e": "Fogo", "t": ["Sempre", "de malas feitas"], "r": "Neve hoje, praia amanhã. O seu closet é um passaporte: peças para ir longe e voltar com histórias.", "p": ["siroko-oculos-esqui", "moschino-botas-neve", "blueman-saida-praia", "vestido-rio"], "i": "Sagitário, nasceu para ir longe.", "mo": "liberdade acima de tudo: nada que aperte ou prenda.", "as": "parece sempre pronta para uma aventura."}, "capricornio": {"n": "Capricórnio", "g": "♑", "d": "22/12 a 19/1", "e": "Terra", "t": ["Clássica", "com poder"], "r": "Escolhe peças que trabalham tanto quanto você. Discretas, de marca e feitas para durar.", "p": ["prada-oculos-pr-c05s", "pepe-parka", "valentino-mala-tachas", "zara-botas-camurca"], "i": "Capricórnio, nasceu para chegar ao topo.", "mo": "sente-se segura com peças clássicas e bem feitas.", "as": "impõe respeito antes de dizer uma palavra."}, "aquario": {"n": "Aquário", "g": "♒", "d": "20/1 a 18/2", "e": "Ar", "t": ["Original", "do futuro"], "r": "Mistura o que ninguém mistura e fica bem. Ténis com tecnologia, cor inesperada, zero regras.", "p": ["versace-casaco", "nike-mind-002", "shein-body-azul", "adidas-bolsa"], "i": "Aquário, nasceu para inventar o futuro.", "mo": "sente-se em casa quando ninguém tem um look igual ao seu.", "as": "tem um ar diferente que ninguém consegue copiar."}, "peixes": {"n": "Peixes", "g": "♓", "d": "19/2 a 20/3", "e": "Água", "t": ["Sonhadora", "e brilhante"], "r": "Seda, franjas e lantejoulas que parecem água. Veste-se como quem vive dentro de um filme.", "p": ["sarong-bali-seda", "kimono-dourado-ibiza", "shein-bomber-lantejoulas", "pullbear-pantalona-lantejoulas"], "i": "Peixes, nasceu para sonhar acordada.", "mo": "veste o que sente, e o que sente muda como as marés.", "as": "parece saída de um sonho, suave e misteriosa."}};
+const C={"imperatriz": {"num": "III", "n": "A Imperatriz", "k": "Abundância", "m": "É tempo de investir em si. Escolha uma peça que vai usar durante anos.", "p": ["gucci-gframe", "prada-oculos-pr-c05s", "valentino-mala-tachas", "guess-casaco-1"], "svg": "<svg viewBox=\"0 0 100 100\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\"><path d=\"M18 70 L24 34 L38 52 L50 26 L62 52 L76 34 L82 70 Z\"/><path d=\"M18 78 H82\"/><circle cx=\"24\" cy=\"30\" r=\"4\"/><circle cx=\"50\" cy=\"22\" r=\"4\"/><circle cx=\"76\" cy=\"30\" r=\"4\"/></svg>", "w": "A Imperatriz chega para lembrar que merece o melhor. Esta semana pede abundância e cuidado consigo: um convite inesperado pode pedir um look à altura. Invista numa peça que vai usar durante anos."}, "estrela": {"num": "XVII", "n": "A Estrela", "k": "Brilho", "m": "Vem aí uma fase luminosa. Não esconda o brilho: use-o.", "p": ["shein-body-dourado", "vestido-lantejoulas-nude", "golden-goose-superstar", "sandalia-prata"], "svg": "<svg viewBox=\"0 0 100 100\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\"><path d=\"M50 12 L59 40 L88 40 L64 57 L73 86 L50 68 L27 86 L36 57 L12 40 L41 40 Z\"/></svg>", "w": "A Estrela anuncia uma semana luminosa. As atenções viram-se para si, e não há razão para se esconder. Escolha o brilho: um dourado, uma lantejoula, um sapato que reflita a luz."}, "sol": {"num": "XIX", "n": "O Sol", "k": "Alegria", "m": "Dias leves e muita cor. Saia de casa com algo que a faça sorrir.", "p": ["ch-espadrilles-tartan", "vestido-rio", "kimono-dourado-ibiza", "asics-noosa"], "svg": "<svg viewBox=\"0 0 100 100\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\"><circle cx=\"50\" cy=\"50\" r=\"18\"/><path d=\"M50 10V22M50 78V90M10 50H22M78 50H90M22 22L30 30M70 70L78 78M78 22L70 30M30 70L22 78\"/></svg>", "w": "O Sol traz dias leves e boa disposição. É uma semana para sair, rir e dizer sim aos planos de última hora. Cor e conforto vão ser os seus melhores amigos."}, "lua": {"num": "XVIII", "n": "A Lua", "k": "Intuição", "m": "Confie no que sente ao primeiro olhar. Aquela peça que não lhe sai da cabeça? É essa.", "p": ["guess-bolsa-preta", "zara-bomber-organza", "body-leopardo", "guess-casaco-2"], "svg": "<svg viewBox=\"0 0 100 100\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\"><path d=\"M62 14 A36 36 0 1 0 86 62 A28 28 0 1 1 62 14 Z\"/></svg>", "w": "A Lua pede que confie na sua intuição. Esta semana, a resposta está no que sente ao primeiro olhar. Tons escuros e um toque de mistério vão dar-lhe força."}, "roda": {"num": "X", "n": "A Roda da Fortuna", "k": "Mudança", "m": "A sorte gira a seu favor. Experimente o que nunca usou.", "p": ["salsa-dupla-face", "shein-slingback-tricolor", "nike-mind-002", "zara-casaco-vermelho"], "svg": "<svg viewBox=\"0 0 100 100\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\"><circle cx=\"50\" cy=\"50\" r=\"34\"/><circle cx=\"50\" cy=\"50\" r=\"8\"/><path d=\"M50 16V84M16 50H84M26 26L74 74M74 26L26 74\"/></svg>", "w": "A Roda da Fortuna gira a seu favor e traz mudanças boas. É a semana certa para experimentar o que nunca usou e sair da rotina. Arrisque: a sorte gosta de quem ousa."}, "mundo": {"num": "XXI", "n": "O Mundo", "k": "Viagem", "m": "Há uma viagem no seu caminho. Faça a mala com peças que contam histórias.", "p": ["siroko-oculos-esqui", "moschino-botas-neve", "zara-gabardina", "pepe-parka"], "svg": "<svg viewBox=\"0 0 100 100\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\"><circle cx=\"50\" cy=\"50\" r=\"34\"/><ellipse cx=\"50\" cy=\"50\" rx=\"14\" ry=\"34\"/><path d=\"M16 50H84M22 32H78M22 68H78\"/></svg>", "w": "O Mundo abre-lhe caminhos, e pode haver uma viagem ou um passeio especial à vista. Esta semana, pense em peças práticas que contam histórias e vão consigo a qualquer lado."}};
 const CK=Object.keys(C);
 let P={},SG=null,CD=null,HAND=[];
 const fmt=v=>(Math.round(v*100)/100).toLocaleString("pt-PT",{minimumFractionDigits:v%1?2:0})+" €";
@@ -156,26 +177,52 @@ const IMG={},READY=new Set();
 function img(src){if(IMG[src])return IMG[src];const i=new Image();IMG[src]=i;i.src="/"+src;return i}
 function ready(src){const i=img(src);if(READY.has(src))return Promise.resolve();const p=i.decode?i.decode():new Promise((r,j)=>{if(i.complete&&i.naturalWidth)r();else{i.onload=r;i.onerror=j}});return p.then(()=>READY.add(src)).catch(()=>{})}
 
-$("#signs").innerHTML=Object.entries(S).map(([k,s])=>`<button type="button" class="sg" data-s="${k}"><span class="gl">${s.g}&#xFE0E;</span><b>${s.n}</b><small>${s.d}</small></button>`).join("");
-$("#signs").addEventListener("click",e=>{const b=e.target.closest(".sg");if(b)pick(b.dataset.s)});
+const CITIES=[["Lisboa", 38.72, -9.14, 0, "eu"], ["Porto", 41.15, -8.61, 0, "eu"], ["Braga", 41.55, -8.42, 0, "eu"], ["Coimbra", 40.21, -8.43, 0, "eu"], ["Aveiro", 40.64, -8.65, 0, "eu"], ["Faro", 37.02, -7.93, 0, "eu"], ["Funchal", 32.65, -16.91, 0, "eu"], ["Ponta Delgada", 37.74, -25.67, -1, "eu"], ["Rio de Janeiro", -22.91, -43.17, -3, "br"], ["São Paulo", -23.55, -46.63, -3, "br"], ["Belo Horizonte", -19.92, -43.94, -3, "br"], ["Brasília", -15.79, -47.88, -3, "br"], ["Curitiba", -25.43, -49.27, -3, "br"], ["Porto Alegre", -30.03, -51.23, -3, "br"], ["Salvador", -12.97, -38.5, -3, "no"], ["Recife", -8.05, -34.9, -3, "no"], ["Fortaleza", -3.73, -38.52, -3, "no"], ["Luanda", -8.84, 13.23, 1, "no"], ["Maputo", -25.97, 32.57, 2, "no"], ["Madrid", 40.42, -3.7, 1, "eu"], ["Paris", 48.86, 2.35, 1, "eu"], ["Londres", 51.51, -0.13, 0, "eu"]];
+const ORD=["carneiro","touro","gemeos","caranguejo","leao","virgem","balanca","escorpiao","sagitario","capricornio","aquario","peixes"];
+let MO=null,AS=null;
+$("#fc").innerHTML=CITIES.map((c,i)=>`<option value="${i}">${c[0]}</option>`).join("")+`<option value="-1">Outra cidade</option>`;
+$("#fnh").addEventListener("change",e=>{$("#fh").disabled=e.target.checked});
+function sunSign(m,d){const lim=[20,19,21,20,21,21,23,23,23,23,22,22];const i=(d>=lim[m-1])?m:m-1;return ORD[(i+9)%12]}
+function lastSun(y,m){const d=new Date(Date.UTC(y,m,0));return d.getUTCDate()-d.getUTCDay()}
+function offset(city,y,m,d,h){let o=city[3];if(city[4]==="eu"){const a=lastSun(y,3),b=lastSun(y,10);const t=m*100+d;if(t>300+a&&t<1000+b||t===300+a&&h>=1||t===1000+b&&h<1)o+=1}
+  else if(city[4]==="br"&&y>=1985&&y<=2019&&(m>=11||m<=2))o+=1;return o}
+const rad=x=>x*Math.PI/180,norm=x=>((x%360)+360)%360,signOf=l=>ORD[Math.floor(norm(l)/30)];
+function moonLon(D){return 218.316+13.176396*D+6.289*Math.sin(rad(134.963+13.064993*D))}
+function sky(ds,hs,ci){const [y,m,d]=ds.split("-").map(Number);const sun=sunSign(m,d);let moon=null,asc=null;
+  const city=ci>=0?CITIES[ci]:null;let hh=12,mm=0;if(hs){[hh,mm]=hs.split(":").map(Number)}
+  const off=city?offset(city,y,m,d,hh):0;const ut=Date.UTC(y,m-1,d,hh,mm)-off*3600000;const D=(ut-Date.UTC(2000,0,1,12))/86400000;
+  if(hs||signOf(moonLon(D-.5))===signOf(moonLon(D+.5)))moon=signOf(moonLon(D));
+  if(hs&&city){const ram=norm(280.46061837+360.98564736629*D+city[2]),e=rad(23.4393),la=rad(city[1]);
+    asc=signOf(Math.atan2(Math.cos(rad(ram)),-(Math.sin(rad(ram))*Math.cos(e)+Math.tan(la)*Math.sin(e)))*180/Math.PI)}
+  return {sun,moon,asc}}
+window.__sky=sky;
+$("#fm").addEventListener("submit",e=>{e.preventDefault();const ds=$("#fd").value;if(!ds)return;const hs=$("#fnh").checked?"":$("#fh").value;
+  const r=sky(ds,hs,+$("#fc").value);MO=r.moon;AS=r.asc;pick(r.sun)});
+function skyChips(){const s=S[SG];return [`Sol em ${s.n}`,MO?`Lua em ${S[MO].n}`:null,AS?`Ascendente em ${S[AS].n}`:null].filter(Boolean)}
+function weekLbl(){const t=new Date(),dw=(t.getDay()+6)%7,a=new Date(t);a.setDate(t.getDate()-dw);const b=new Date(a);b.setDate(a.getDate()+6);
+  const M=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+  return a.getMonth()===b.getMonth()?`${a.getDate()} a ${b.getDate()} de ${M[b.getMonth()]}`:`${a.getDate()} de ${M[a.getMonth()]} a ${b.getDate()} de ${M[b.getMonth()]}`}
 function show(id){["intro","draw","res"].forEach(x=>$("#"+x).hidden=x!==id);scrollTo({top:0})}
-function pick(k){SG=k;HAND=shuffle(CK).slice(0,3);$("#dsg").textContent=S[k].g+"︎  "+S[k].n+" · "+S[k].e;
+function pick(k){SG=k;CD=null;HAND=shuffle(CK).slice(0,3);$("#sky").innerHTML=skyChips().map(t=>`<span>${t}</span>`).join("");
   $("#deck").innerHTML=HAND.map(c=>`<button type="button" class="card" data-c="${c}" aria-label="Carta virada"><div class="b"><span>DB</span></div><div class="f"><i>${C[c].num}</i>${C[c].svg}<em>${C[c].n}</em></div></button>`).join("");
   $("#hint").textContent="Toque numa das cartas.";show("draw")}
 $("#deck").addEventListener("click",e=>{const b=e.target.closest(".card");if(!b||CD)return;CD=b.dataset.c;
   document.querySelectorAll(".card").forEach(x=>x.classList.add(x===b?"up":"out"));
   $("#hint").textContent=C[CD].n+"…";
-  setTimeout(()=>{history.replaceState(null,"","?s="+SG+"&c="+CD);result()},1500)});
+  setTimeout(()=>{history.replaceState(null,"","?s="+SG+"&c="+CD+(MO?"&m="+MO:"")+(AS?"&a="+AS:""));result()},1500)});
 $("#back").addEventListener("click",()=>{CD=null;history.replaceState(null,"",location.pathname);show("intro")});
-$("#again").addEventListener("click",()=>{CD=null;pick(SG)});
+$("#again").addEventListener("click",()=>{pick(SG)});
 
 function pieces(){const base=S[SG].p.filter(id=>P[id]).slice(0,3);const luck=C[CD].p.find(id=>P[id]&&!base.includes(id));return {base,luck}}
 function result(){const s=S[SG],c=C[CD];
-  $("#rey").textContent=s.g+"︎  "+s.n+" + "+c.n;
+  $("#rey").textContent=skyChips().join(" · ");
   $("#rname").innerHTML=`${s.t[0]} <em>${s.t[1]}</em>`;
-  $("#rk1").textContent="O seu signo · "+s.n;$("#rtxt").textContent=s.r;
+  $("#rsun").textContent=s.i;$("#rtxt").textContent=s.r;
+  $("#rmoon").textContent=MO?`Lua em ${S[MO].n}: ${S[MO].mo}`:"";$("#rasc").textContent=AS?`Ascendente em ${S[AS].n}: ${S[AS].as}`:"";
+  $("#rk3").textContent="A previsão da semana · "+weekLbl();$("#rweek").textContent=c.w+" "+({"Fogo": "Com o seu fogo, não tenha medo de exagerar um bocadinho.", "Terra": "Com os pés na terra, escolha qualidade antes de quantidade.", "Ar": "Com a leveza do ar, brinque com as combinações.", "Água": "Com a sensibilidade da água, vista o que a faz sentir bem."})[s.e];
   $("#rk2").textContent="A dica do universo · "+c.k;$("#rcard").textContent=c.n;$("#rmsg").textContent=c.m;
   const {base,luck}=pieces();const ids=luck?[...base,luck]:base;
+  const nm=ids.map(id=>P[id].nome.replace(/ · nel[ae]$/,"").replace(/^./,x=>x.toLowerCase())+" "+P[id].marca);$("#rlook").textContent="Para esta semana, os astros escolheram: "+(nm.length>1?nm.slice(0,-1).join(", ")+" e "+nm[nm.length-1]:nm[0])+".";
   $("#pcs").innerHTML=ids.map(id=>{const p=P[id];return `<a href="/?peca=${id}&utm_source=signos"${id===luck?' class="luck"':''}><img src="/${p.foto}" alt="${(p.marca+" "+p.nome).replace(/"/g,"")}" loading="lazy"><small>${p.marca}</small><b>${fmt(p.preco)}</b></a>`}).join("");
   show("res");draw();Promise.all(ids.map(id=>ready(P[id].foto))).then(()=>requestAnimationFrame(draw))}
 
@@ -187,8 +234,8 @@ function draw(){if(!SG||!CD)return;const c=$("#cv").getContext("2d"),s=S[SG],cd=
   c.strokeStyle=G;c.lineWidth=3;c.strokeRect(40,40,1000,1840);c.lineWidth=1;c.strokeRect(54,54,972,1812);
   c.fillStyle=G;c.font='400 34px "Bodoni Moda", serif';spaced(c,"BENDITO CLOSET",540,130,14);
   c.font='600 28px "DM Sans", sans-serif';spaced(c,"O ORÁCULO DA DONA BENDITA",540,190,8);
-  c.textAlign="center";c.fillStyle="#F6E9D2";c.font='400 120px "Segoe UI Symbol","Apple Symbols",serif';c.fillText(s.g+"︎",540,350);
-  c.font='400 44px "DM Sans", sans-serif';c.fillText(s.n.toUpperCase()+"  ·  "+cd.n.toUpperCase(),540,430);
+  c.textAlign="center";c.fillStyle="#F6E9D2";c.font='400 120px "Segoe UI Symbol","Apple Symbols",serif';c.fillText(s.g+"\uFE0E",540,350);
+  c.font='400 32px "DM Sans", sans-serif';{const ch=skyChips().map(x=>x.toUpperCase()),one=ch.join("  ·  ");if(c.measureText(one).width<940)c.fillText(one,540,430);else{c.fillText(ch.slice(0,2).join("  ·  "),540,415);c.fillText(ch.slice(2).join("  ·  "),540,458)}}
   c.font='400 118px "Bodoni Moda", serif';c.fillText(s.t[0],540,590);
   c.font='italic 400 128px "Bodoni Moda", serif';c.fillStyle=G;c.fillText(s.t[1],540,730);
   const {base,luck}=pieces();const ids=(luck?[...base,luck]:base).slice(0,3);
@@ -204,14 +251,14 @@ async function blob(){return new Promise(r=>$("#cv").toBlob(r,"image/png"))}
 $("#save").addEventListener("click",async()=>{const {base,luck}=pieces();await Promise.all([...base,luck].filter(Boolean).map(id=>ready(P[id].foto)));draw();const b=await blob();const f=new File([b],"o-meu-oraculo-bendito.png",{type:"image/png"});
   if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});toast("Imagem pronta! Publique no story e marque @benditocloset.pt");return}catch(e){if(e.name==="AbortError")return}}
   const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast("Imagem pronta! Publique no story e marque @benditocloset.pt")});
-$("#share").addEventListener("click",async()=>{const s=S[SG],u="https://benditocloset.pt/signos/",txt=`Sou ${s.n} e tirei ${C[CD].n}: o meu estilo é "${s.t[0]} ${s.t[1]}". E o seu?`;
+$("#share").addEventListener("click",async()=>{const s=S[SG],u="https://benditocloset.pt/signos/",txt=`Fiz a minha leitura astral no Bendito Closet: ${skyChips().join(", ")}, e a carta ${C[CD].n}. O meu estilo é "${s.t[0]} ${s.t[1]}". E o seu?`;
   if(navigator.share){try{await navigator.share({text:txt,url:u});return}catch(e){if(e.name==="AbortError")return}}
   try{await navigator.clipboard.writeText(txt+" "+u);toast("Link copiado. Cole na conversa com a sua amiga.")}catch(e){}});
 
 fetch("/",{cache:"no-cache"}).then(r=>r.text()).then(h=>{
   const m=h.match(/const PECAS = (\[[\s\S]*?\n\]);/);const all=m?Function('"use strict";return '+m[1])():[];
   all.filter(p=>p.status==="disponivel"&&!p.mesma&&(p.foto||(p.fotos&&p.fotos[0]))).forEach(p=>P[p.id]={id:p.id,marca:p.marca,nome:p.nome,preco:p.preco,foto:(p.foto||p.fotos[0]).replace(/^\//,"")});
-  const s=qs.get("s"),c=qs.get("c");if(S[s]&&C[c]){SG=s;CD=c;result()}
+  const s=qs.get("s"),c=qs.get("c");if(S[s]&&C[c]){SG=s;CD=c;MO=S[qs.get("m")]?qs.get("m"):null;AS=S[qs.get("a")]?qs.get("a"):null;result()}
   document.fonts&&document.fonts.ready.then(()=>{if(CD)draw()});
 });
 })();
