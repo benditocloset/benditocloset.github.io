@@ -121,6 +121,7 @@ T["it"] = {
  "fun":"Solo per gioco: Dona Bendita consiglia, tu decidi.","aria":"Il mio permesso di Dona Bendita",
  "daily":["Oggi la prima della lista sei tu.","Indossa il capo bello in un giorno qualunque. Anche i giorni normali lo meritano.","Di' sì a un piccolo desiderio, senza chiedere scusa.","Smetti di conservare il profumo per le occasioni speciali.","Datti appuntamento per un caffè con te stessa.","Cambia un «un giorno» con una data.","Vestiti per la donna che vuoi essere, non per quella che ha fretta.","Fai qualcosa solo perché ti va.","Il tuo desiderio non ha bisogno di giustificazioni.","Prenditi cura di te come ti prendi cura degli altri.","Scegli con calma. Oggi non c'è fretta.","Fatti un complimento prima di uscire di casa.","Non aspettare il momento giusto: crealo.","Oggi lo specchio è dalla tua parte."]
 }
+for k in T: T[k].update({'pt': {'nlk': 'Grátis · toda a segunda-feira', 'nlh': 'Receba o conselho da Dona Bendita no seu e-mail', 'nlp': 'Um conselho por semana para se priorizar, e as peças novas do closet antes de todos.', 'nlph': 'O seu e-mail', 'nlc': 'Aceito receber e-mails do Bendito Closet. Posso cancelar quando quiser.', 'nlgo': 'Continuar →', 'nlskip': 'Continuar sem e-mail', 'nlneed': 'Escreva o seu e-mail e marque a caixa, ou continue sem e-mail.', 'nlok': 'Está inscrita! O conselho da Dona Bendita chega ao seu e-mail toda a segunda-feira.'}, 'br': {'nlk': 'Grátis · toda segunda-feira', 'nlh': 'Receba o conselho da Dona Bendita no seu e-mail', 'nlp': 'Um conselho por semana para você se priorizar, e as peças novas do closet antes de todo mundo.', 'nlph': 'Seu e-mail', 'nlc': 'Aceito receber e-mails do Bendito Closet. Posso cancelar quando quiser.', 'nlgo': 'Continuar →', 'nlskip': 'Continuar sem e-mail', 'nlneed': 'Digite seu e-mail e marque a caixa, ou continue sem e-mail.', 'nlok': 'Inscrição feita! O conselho da Dona Bendita chega no seu e-mail toda segunda-feira.'}, 'en': {'nlk': 'Free · every Monday', 'nlh': "Get Dona Bendita's advice in your inbox", 'nlp': 'One piece of advice a week to put yourself first, plus new pieces from the closet before anyone else.', 'nlph': 'Your e-mail', 'nlc': 'I agree to receive e-mails from Bendito Closet. I can unsubscribe at any time.', 'nlgo': 'Continue →', 'nlskip': 'Continue without e-mail', 'nlneed': 'Enter your e-mail and tick the box, or continue without e-mail.', 'nlok': "You're in! Dona Bendita's advice arrives in your inbox every Monday."}, 'es': {'nlk': 'Gratis · cada lunes', 'nlh': 'Recibe el consejo de Dona Bendita en tu e-mail', 'nlp': 'Un consejo a la semana para priorizarte, y las prendas nuevas del closet antes que nadie.', 'nlph': 'Tu e-mail', 'nlc': 'Acepto recibir e-mails de Bendito Closet. Puedo darme de baja cuando quiera.', 'nlgo': 'Continuar →', 'nlskip': 'Continuar sin e-mail', 'nlneed': 'Escribe tu e-mail y marca la casilla, o continúa sin e-mail.', 'nlok': '¡Ya estás inscrita! El consejo de Dona Bendita llega a tu e-mail cada lunes.'}, 'fr': {'nlk': 'Gratuit · chaque lundi', 'nlh': 'Recevez le conseil de Dona Bendita par e-mail', 'nlp': 'Un conseil par semaine pour penser à vous, et les nouvelles pièces du dressing en avant-première.', 'nlph': 'Votre e-mail', 'nlc': "J'accepte de recevoir des e-mails de Bendito Closet. Désinscription à tout moment.", 'nlgo': 'Continuer →', 'nlskip': 'Continuer sans e-mail', 'nlneed': 'Indiquez votre e-mail et cochez la case, ou continuez sans e-mail.', 'nlok': 'Vous êtes inscrite ! Le conseil de Dona Bendita arrive par e-mail chaque lundi.'}, 'de': {'nlk': 'Gratis · jeden Montag', 'nlh': 'Der Rat von Dona Bendita per E-Mail', 'nlp': 'Ein Rat pro Woche, um an dich zu denken, und die neuen Teile aus dem Closet vor allen anderen.', 'nlph': 'Deine E-Mail', 'nlc': 'Ich möchte E-Mails von Bendito Closet erhalten. Abmeldung jederzeit möglich.', 'nlgo': 'Weiter →', 'nlskip': 'Ohne E-Mail weiter', 'nlneed': 'Gib deine E-Mail ein und setze das Häkchen, oder mach ohne E-Mail weiter.', 'nlok': 'Du bist dabei! Der Rat von Dona Bendita kommt jeden Montag per E-Mail.'}, 'it': {'nlk': 'Gratis · ogni lunedì', 'nlh': 'Ricevi il consiglio di Dona Bendita via e-mail', 'nlp': 'Un consiglio a settimana per metterti al primo posto, e i nuovi capi del closet in anteprima.', 'nlph': 'La tua e-mail', 'nlc': 'Accetto di ricevere e-mail da Bendito Closet. Posso disiscrivermi quando voglio.', 'nlgo': 'Continua →', 'nlskip': 'Continua senza e-mail', 'nlneed': 'Scrivi la tua e-mail e spunta la casella, oppure continua senza e-mail.', 'nlok': 'Sei iscritta! Il consiglio di Dona Bendita arriva nella tua e-mail ogni lunedì.'}}[k])
 for k, v in T.items():
     assert set(v) == set(T["pt"]), (k, set(v) ^ set(T["pt"]))
     assert len(v["daily"]) == 14 and len(v["t"]) == 4 and len(v["o"]) == 4 and len(v["ti"]) == 4 and len(v["oa"]) == 4, k
@@ -148,6 +149,15 @@ html.maison .day p{color:#fff!important}
 .res-card.st{aspect-ratio:9/16;max-width:360px;width:100%;display:block;margin:16px auto;border-radius:12px;box-shadow:0 20px 40px -20px rgba(28,21,23,.6)}
 .acts{display:grid;gap:10px;margin:14px 0}
 .fun{font-size:12px;color:var(--muted);margin-top:14px}
+.nl{margin:6px 0 0;background:#5A0F24;color:#FBF3E6;border-radius:16px;padding:20px 18px;display:grid;gap:10px}
+.nl .k{font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:#E9CF94;font-weight:600}
+.nl h3{font-family:"Bodoni Moda",serif;font-weight:400;font-size:24px;margin:0;color:#FBF3E6}
+.nl p{margin:0;font-size:14.5px;color:#F3E2CC}
+.nl input[type=email]{font:400 16px "DM Sans",sans-serif;padding:12px;border:1px solid #C9A45C;border-radius:10px;background:#FBF6EC;color:#1C1517;width:100%;box-sizing:border-box}
+.nl label{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;color:#F3E2CC}
+.nl button{background:#E9CF94;color:#3A0A17;border:0;border-radius:999px;padding:14px 18px;font:600 14px "DM Sans";letter-spacing:.04em;cursor:pointer}
+.nl .msg{font-size:13px;color:#F3DFA8;min-height:1em}
+html.maison .nl h3{color:#FBF3E6!important}html.maison .nl .k{color:#E9CF94!important}html.maison .nl p,html.maison .nl label{color:#F3E2CC!important}html.maison .nl button{background:#E9CF94!important;color:#3A0A17!important;border:0!important}
 '''
 
 PAGE = '''<!DOCTYPE html>
@@ -179,6 +189,17 @@ __HEADTAIL__
     <div class="day"><div class="k" data-t="todayk"></div><p id="today"></p></div>
     <button class="btn rose" type="button" id="go" data-t="start"></button>
     <p class="fun" data-t="fun"></p>
+  </section>
+  <section id="s0" class="step" hidden>
+    <button class="backb" type="button" data-back="intro" data-t="back"></button>
+    <form class="nl" id="nl">
+      <div class="k" data-t="nlk"></div><h3 data-t="nlh"></h3><p data-t="nlp"></p>
+      <input type="email" id="nle" autocomplete="email" data-tp="nlph">
+      <label><input type="checkbox" id="nlc"> <span data-t="nlc"></span></label>
+      <button type="submit" data-t="nlgo"></button>
+      <div class="msg" id="nlm" role="status"></div>
+    </form>
+    <button class="none" type="button" id="skip" data-t="nlskip"></button>
   </section>
   <section id="s1" class="step" hidden>
     <button class="backb" type="button" data-back="intro" data-t="back"></button>
@@ -226,7 +247,7 @@ document.querySelectorAll("[data-ta]").forEach(e=>e.setAttribute("aria-label",U[
 const dayNo=()=>{const t=new Date();return Math.floor((Date.UTC(t.getFullYear(),t.getMonth(),t.getDate())-Date.UTC(t.getFullYear(),0,0))/86400000)};
 $("#today").textContent=U.daily[dayNo()%U.daily.length];
 function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("on"),3200)}
-function show(id){["intro","s1","s2","s3","res"].forEach(x=>$("#"+x).hidden=x!==id);scrollTo({top:0})}
+function show(id){["intro","s0","s1","s2","s3","res"].forEach(x=>$("#"+x).hidden=x!==id);scrollTo({top:0})}
 document.querySelectorAll("[data-back]").forEach(b=>b.addEventListener("click",()=>show(b.dataset.back)));
 let P={},ALL=[],PC=null,TI=0,OB=0;
 const IMG={},READY=new Set();
@@ -234,7 +255,13 @@ function img(src){if(IMG[src])return IMG[src];const i=new Image();IMG[src]=i;i.s
 function ready(src){const i=img(src);if(READY.has(src))return Promise.resolve();const p=i.decode?i.decode():new Promise((r,j)=>{if(i.complete&&i.naturalWidth)r();else{i.onload=r;i.onerror=j}});return p.then(()=>READY.add(src)).catch(()=>{})}
 const nm=p=>p.nome.replace(/ · nel[ae]$/,"");
 const tile=p=>`<button type="button" data-id="${p.id}"><img src="/${p.foto}" alt="" loading="lazy"><small>${p.marca}</small></button>`;
-$("#go").addEventListener("click",()=>show("s1"));
+let SUB=false;try{SUB=localStorage.getItem("bc-conselho-nl")==="1"}catch(e){}
+document.querySelectorAll("[data-tp]").forEach(e=>e.placeholder=U[e.dataset.tp]);
+$("#go").addEventListener("click",()=>show(SUB?"s1":"s0"));
+$("#skip").addEventListener("click",()=>show("s1"));
+$("#nl").addEventListener("submit",e=>{e.preventDefault();const em=$("#nle").value.trim();if(!/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(em)||!$("#nlc").checked){$("#nlm").textContent=U.nlneed;return}
+  try{fetch("https://formsubmit.co/ajax/ola@benditocloset.pt",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({email:em,lingua:LANG,origem:"Conselho da Dona Bendita",consentimento:"Sim",_subject:"Nova inscrição no conselho semanal da Dona Bendita",_template:"table",_captcha:"false"}),keepalive:true}).catch(()=>{})}catch(x){}
+  try{window.bcEv&&bcEv("conselhonl")}catch(x){}try{localStorage.setItem("bc-conselho-nl","1")}catch(x){}SUB=true;toast(U.nlok);show("s1")});
 $("#nonep").addEventListener("click",()=>{PC=null;show("s2")});
 document.addEventListener("click",e=>{const b=e.target.closest(".grid button");if(!b)return;PC=b.dataset.id;show("s2")});
 $("#o2").innerHTML=U.t.map((t,i)=>`<button type="button" data-i="${i}">${t}</button>`).join("");
