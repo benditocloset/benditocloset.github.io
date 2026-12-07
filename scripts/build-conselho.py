@@ -13,7 +13,7 @@ T["pt"] = {
  "title":"O conselho da Dona Bendita · Bendito Closet","nav":"Oráculo","eyebrow":"Novo · O conselho da Dona Bendita","h1a":"Já se priorizou","h1b":"hoje?",
  "lead":"Há quanto tempo namora aquela peça? Conte à Dona Bendita e receba o seu conselho, com uma autorização oficial para deixar de esperar pelo momento certo.",
  "todayk":"O conselho de hoje","start":"Pedir o meu conselho →",
- "q1":"Qual é a peça que anda a namorar?","q1fav":"As suas favoritas","q1bags":"Malas e bolsas","q1all":"Todas as peças","q1none":"Ainda não escolhi: quero só o conselho",
+ "q1":"Qual é a peça que anda a namorar?","q1fav":"As suas favoritas","q1bags":"Malas e bolsas","q1ele":"Unissex · nele","q1all":"Todas as peças","q1none":"Ainda não escolhi: quero só o conselho",
  "q2":"Há quanto tempo a namora?","t":["Há dias","Há semanas","Há meses","Há anos"],
  "q3":"O que a faz esperar?","o":["O preço","A culpa","O que os outros vão dizer","O momento certo"],
  "ti":["Há dias? Ainda está no início do namoro.","Há semanas? Já não é capricho, é desejo.","Há meses? Esse namoro já merece ficar oficial.","Há anos? Chega de namorar a vitrine."],
@@ -28,7 +28,7 @@ T["pt"] = {
 }
 T["br"] = dict(T["pt"], **{
  "lead":"Há quanto tempo você namora aquela peça? Conte para a Dona Bendita e receba o seu conselho, com uma autorização oficial para parar de esperar o momento certo.",
- "q1":"Qual é a peça que você está namorando?","q1fav":"Suas favoritas","q1all":"Todas as peças","q1none":"Ainda não escolhi: quero só o conselho",
+ "q1":"Qual é a peça que você está namorando?","q1fav":"Suas favoritas","q1ele":"Unissex · nele","q1all":"Todas as peças","q1none":"Ainda não escolhi: quero só o conselho",
  "q2":"Há quanto tempo você namora essa peça?","q3":"O que faz você esperar?",
  "ti":["Há dias? Ainda está no começo do namoro.","Há semanas? Já não é capricho, é desejo.","Há meses? Esse namoro já merece ficar oficial.","Há anos? Chega de namorar a vitrine."],
  "oa":["O preço assusta? De segunda mão, a mesma marca custa uma fração. Faça as contas com calma: se cabe no bolso sem apertar o mês, não é loucura, é escolha.","A culpa veste mal. Quantas vezes você já disse sim para todo mundo menos para você? Uma peça que vai usar por anos não é capricho: é cuidado com você.","Quem vai usar é você. A opinião dos outros não entra no seu armário: escolha o que te faz se sentir bem no espelho.","O momento certo é só uma desculpa bem vestida. Ele não chega sozinho: é você que escolhe."],
@@ -40,7 +40,7 @@ T["en"] = {
  "title":"Dona Bendita's advice · Bendito Closet","nav":"Oracle","eyebrow":"New · Dona Bendita's advice","h1a":"Have you put yourself first","h1b":"today?",
  "lead":"How long have you been eyeing that piece? Tell Dona Bendita and get her advice, plus an official permission to stop waiting for the right moment.",
  "todayk":"Today's advice","start":"Get my advice →",
- "q1":"Which piece have you been eyeing?","q1fav":"Your favourites","q1bags":"Bags","q1all":"All pieces","q1none":"I haven't chosen yet: just the advice",
+ "q1":"Which piece have you been eyeing?","q1fav":"Your favourites","q1bags":"Bags","q1ele":"Unisex · on him","q1all":"All pieces","q1none":"I haven't chosen yet: just the advice",
  "q2":"How long have you been eyeing it?","t":["For days","For weeks","For months","For years"],
  "q3":"What's holding you back?","o":["The price","Guilt","What others will say","The right moment"],
  "ti":["For days? The romance is just starting.","For weeks? It's no longer a whim, it's desire.","For months? This romance deserves to go official.","For years? Time to stop staring at the window."],
@@ -57,7 +57,7 @@ T["es"] = {
  "title":"El consejo de Dona Bendita · Bendito Closet","nav":"Oráculo","eyebrow":"Nuevo · El consejo de Dona Bendita","h1a":"¿Ya te has priorizado","h1b":"hoy?",
  "lead":"¿Cuánto tiempo llevas mirando esa prenda? Cuéntaselo a Dona Bendita y recibe su consejo, con un permiso oficial para dejar de esperar el momento perfecto.",
  "todayk":"El consejo de hoy","start":"Pedir mi consejo →",
- "q1":"¿Qué prenda llevas tiempo mirando?","q1fav":"Tus favoritas","q1bags":"Bolsos","q1all":"Todas las prendas","q1none":"Aún no he elegido: solo quiero el consejo",
+ "q1":"¿Qué prenda llevas tiempo mirando?","q1fav":"Tus favoritas","q1bags":"Bolsos","q1ele":"Unisex · en él","q1all":"Todas las prendas","q1none":"Aún no he elegido: solo quiero el consejo",
  "q2":"¿Desde cuándo la miras?","t":["Desde hace días","Desde hace semanas","Desde hace meses","Desde hace años"],
  "q3":"¿Qué te hace esperar?","o":["El precio","La culpa","Lo que dirán","El momento perfecto"],
  "ti":["¿Días? El romance acaba de empezar.","¿Semanas? Ya no es capricho, es deseo.","¿Meses? Este romance merece hacerse oficial.","¿Años? Se acabó mirar el escaparate."],
@@ -74,7 +74,7 @@ T["fr"] = {
  "title":"Le conseil de Dona Bendita · Bendito Closet","nav":"Oracle","eyebrow":"Nouveau · Le conseil de Dona Bendita","h1a":"Vous êtes-vous fait passer en premier","h1b":"aujourd'hui ?",
  "lead":"Depuis combien de temps lorgnez-vous cette pièce ? Confiez-vous à Dona Bendita et recevez son conseil, avec une autorisation officielle d'arrêter d'attendre le bon moment.",
  "todayk":"Le conseil du jour","start":"Recevoir mon conseil →",
- "q1":"Quelle pièce lorgnez-vous ?","q1fav":"Vos favoris","q1bags":"Sacs","q1all":"Toutes les pièces","q1none":"Je n'ai pas encore choisi : juste le conseil",
+ "q1":"Quelle pièce lorgnez-vous ?","q1fav":"Vos favoris","q1bags":"Sacs","q1ele":"Unisexe · sur lui","q1all":"Toutes les pièces","q1none":"Je n'ai pas encore choisi : juste le conseil",
  "q2":"Depuis combien de temps ?","t":["Quelques jours","Quelques semaines","Quelques mois","Des années"],
  "q3":"Qu'est-ce qui vous fait attendre ?","o":["Le prix","La culpabilité","Le regard des autres","Le bon moment"],
  "ti":["Quelques jours ? L'histoire ne fait que commencer.","Quelques semaines ? Ce n'est plus un caprice, c'est un désir.","Quelques mois ? Cette histoire mérite de devenir officielle.","Des années ? Il est temps d'arrêter de lécher la vitrine."],
@@ -91,7 +91,7 @@ T["de"] = {
  "title":"Der Rat von Dona Bendita · Bendito Closet","nav":"Orakel","eyebrow":"Neu · Der Rat von Dona Bendita","h1a":"Hast du heute an","h1b":"dich gedacht?",
  "lead":"Wie lange schaust du schon nach diesem einen Teil? Erzähl es Dona Bendita und hol dir ihren Rat, mit einer offiziellen Erlaubnis, nicht länger auf den richtigen Moment zu warten.",
  "todayk":"Der Rat für heute","start":"Meinen Rat holen →",
- "q1":"Nach welchem Teil schaust du schon so lange?","q1fav":"Deine Favoriten","q1bags":"Taschen","q1all":"Alle Teile","q1none":"Noch nichts ausgesucht: nur den Rat",
+ "q1":"Nach welchem Teil schaust du schon so lange?","q1fav":"Deine Favoriten","q1bags":"Taschen","q1ele":"Unisex · an ihm","q1all":"Alle Teile","q1none":"Noch nichts ausgesucht: nur den Rat",
  "q2":"Seit wann?","t":["Seit Tagen","Seit Wochen","Seit Monaten","Seit Jahren"],
  "q3":"Was hält dich zurück?","o":["Der Preis","Das schlechte Gewissen","Was die anderen sagen","Der richtige Moment"],
  "ti":["Seit Tagen? Die Romanze fängt gerade erst an.","Seit Wochen? Das ist keine Laune mehr, das ist Sehnsucht.","Seit Monaten? Diese Romanze darf offiziell werden.","Seit Jahren? Schluss mit dem Schaufensterbummel."],
@@ -108,7 +108,7 @@ T["it"] = {
  "title":"Il consiglio di Dona Bendita · Bendito Closet","nav":"Oracolo","eyebrow":"Novità · Il consiglio di Dona Bendita","h1a":"Ti sei messa al primo posto","h1b":"oggi?",
  "lead":"Da quanto tempo guardi quel capo? Raccontalo a Dona Bendita e ricevi il suo consiglio, con un permesso ufficiale per smettere di aspettare il momento giusto.",
  "todayk":"Il consiglio di oggi","start":"Chiedi il mio consiglio →",
- "q1":"Quale capo guardi da tempo?","q1fav":"I tuoi preferiti","q1bags":"Borse","q1all":"Tutti i capi","q1none":"Non ho ancora scelto: voglio solo il consiglio",
+ "q1":"Quale capo guardi da tempo?","q1fav":"I tuoi preferiti","q1bags":"Borse","q1ele":"Unisex · su di lui","q1all":"Tutti i capi","q1none":"Non ho ancora scelto: voglio solo il consiglio",
  "q2":"Da quanto tempo?","t":["Da giorni","Da settimane","Da mesi","Da anni"],
  "q3":"Cosa ti fa aspettare?","o":["Il prezzo","Il senso di colpa","Cosa diranno gli altri","Il momento giusto"],
  "ti":["Da giorni? La storia è appena cominciata.","Da settimane? Non è più un capriccio, è desiderio.","Da mesi? Questa storia merita di diventare ufficiale.","Da anni? Basta guardare la vetrina."],
@@ -209,6 +209,7 @@ __HEADTAIL__
     <h2 data-t="q1"></h2>
     <div id="favs" hidden><div class="lbl2" data-t="q1fav"></div><div class="grid" id="gf"></div></div>
     <div class="lbl2" data-t="q1bags"></div><div class="grid" id="gb"></div>
+    <div id="eles" hidden><div class="lbl2" data-t="q1ele"></div><div class="grid" id="ge"></div></div>
     <div class="lbl2" data-t="q1all"></div><div class="grid" id="ga"></div>
     <button class="none" type="button" id="nonep" data-t="q1none"></button>
   </section>
@@ -310,11 +311,13 @@ $("#share").addEventListener("click",async()=>{const u="https://benditocloset.pt
   try{await navigator.clipboard.writeText(txt+" "+u);toast(U.copied)}catch(e){}});
 fetch("/",{cache:"no-cache"}).then(r=>r.text()).then(h=>{
   const m=h.match(/const PECAS = (\\[[\\s\\S]*?\\n\\]);/);const all=m?Function('"use strict";return '+m[1])():[];
-  all.filter(p=>p.status==="disponivel"&&!p.mesma&&(p.foto||(p.fotos&&p.fotos[0]))).forEach(p=>{P[p.id]={id:p.id,marca:p.marca,nome:p.nome,cat:p.cat,foto:(p.foto||p.fotos[0]).replace(/^\\//,"")};ALL.push(P[p.id])});
+  const ST={};all.forEach(p=>{if(!p.mesma)ST[p.id]=p.status});
+  all.filter(p=>(p.mesma?ST[p.mesma]:p.status)==="disponivel"&&(p.foto||(p.fotos&&p.fotos[0]))).forEach(p=>{P[p.id]={id:p.id,marca:p.marca,nome:p.nome,cat:p.cat,ele:!!p.mesma,foto:(p.foto||p.fotos[0]).replace(/^\\//,"")};ALL.push(P[p.id])});
   let fav=[];try{fav=JSON.parse(localStorage.getItem("bc-fav")||"[]").filter(id=>P[id])}catch(e){}
   if(fav.length){$("#favs").hidden=false;$("#gf").innerHTML=fav.map(id=>tile(P[id])).join("")}
-  $("#gb").innerHTML=ALL.filter(p=>p.cat==="bolsas").map(tile).join("");
-  $("#ga").innerHTML=ALL.filter(p=>p.cat!=="bolsas").map(tile).join("");
+  $("#gb").innerHTML=ALL.filter(p=>p.cat==="bolsas"&&!p.ele).map(tile).join("");
+  const EL=ALL.filter(p=>p.ele);if(EL.length){$("#eles").hidden=false;$("#ge").innerHTML=EL.map(tile).join("")}
+  $("#ga").innerHTML=ALL.filter(p=>p.cat!=="bolsas"&&!p.ele).map(tile).join("");
   document.fonts&&document.fonts.ready.then(()=>{if(!$("#res").hidden)draw()});
 });
 })();
