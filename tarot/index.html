@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pergunte às cartas · O tarô da Dona Bendita</title>
+<meta name="description" content="Faça uma pergunta, tire três cartas do tarô da Dona Bendita e receba a sua mensagem, com a peça do closet para vestir essa energia.">
+<meta property="og:title" content="Pergunte às cartas · O tarô da Dona Bendita">
+<meta property="og:description" content="Faça uma pergunta, tire três cartas e receba a sua mensagem.">
+<meta property="og:image" content="https://benditocloset.pt/estilo/og.jpg">
+<meta name="theme-color" content="#1C1517">
+<link rel="icon" href="/favicon.ico">
+<link rel="canonical" href="https://benditocloset.pt/tarot/">
+<style>
+@font-face{font-family:"Bodoni Moda";src:url(/fonts/bodoni-moda-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Bodoni Moda";src:url(/fonts/bodoni-moda-latin-400-italic.woff2) format("woff2");font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:"Bodoni Moda";src:url(/fonts/bodoni-moda-latin-500-italic.woff2) format("woff2");font-weight:500;font-style:italic;font-display:swap}
+@font-face{font-family:"DM Sans";src:url(/fonts/dm-sans-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"DM Sans";src:url(/fonts/dm-sans-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"DM Sans";src:url(/fonts/dm-sans-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
+:root{--bg:#FAF6F0;--ink:#1C1517;--muted:#6F625C;--line:#E9DFD3;--rose:#9E1B3F;--pink:#E7A6B8}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 "DM Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.top{display:flex;align-items:center;gap:12px;padding:14px 18px;background:var(--ink);color:#fff}
+.top a{text-decoration:none;font-size:13px;letter-spacing:.14em;text-transform:uppercase}
+.top a b{font-family:"Bodoni Moda",serif;font-weight:400;letter-spacing:.18em}
+.top .sp{margin-left:auto}
+.lang{display:flex;border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:2px}
+.lang button{border:0;background:none;color:#fff;font:600 12px "DM Sans";letter-spacing:.08em;padding:6px 11px;border-radius:999px;cursor:pointer}
+.lang button[aria-pressed=true]{background:var(--pink);color:var(--ink)}
+main{max-width:720px;margin:0 auto;padding:28px 18px 60px}
+.eyebrow{font-size:11.5px;letter-spacing:.28em;text-transform:uppercase;color:var(--rose);font-weight:600}
+h1{font-family:"Bodoni Moda",serif;font-weight:400;font-size:clamp(46px,11vw,84px);line-height:.95;margin:10px 0 14px;letter-spacing:-.01em}
+h1 em,h2 em{font-style:italic;color:var(--rose)}
+.lead{color:var(--muted);margin:0 0 22px;max-width:520px;font-size:16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:999px;padding:15px 22px;font:600 14px "DM Sans";letter-spacing:.04em;cursor:pointer;border:1px solid var(--ink);background:transparent;color:var(--ink);text-decoration:none}
+.btn.dark{background:var(--ink);color:#fff}
+.btn.rose{background:var(--rose);border-color:var(--rose);color:#fff}
+.teaser{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:28px 0 8px}
+.teaser img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:8px;background:#eee;display:block}
+.teaser img:nth-child(odd){transform:rotate(-2deg)}.teaser img:nth-child(even){transform:rotate(2deg) translateY(8px)}
+.prog{display:flex;gap:6px;margin-bottom:18px}
+.prog i{flex:1;height:4px;border-radius:4px;background:var(--line)}
+.prog i.on{background:var(--rose)}
+h2{font-family:"Bodoni Moda",serif;font-weight:400;font-size:clamp(30px,7vw,46px);line-height:1.05;margin:6px 0 20px}
+.opts{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(min-width:620px){.opts{grid-template-columns:repeat(3,1fr)}}
+.opt{border:1px solid var(--line);background:#fff;border-radius:14px;padding:0;overflow:hidden;cursor:pointer;text-align:left;font:inherit;color:var(--ink);display:flex;flex-direction:column;transition:transform .15s,border-color .15s,box-shadow .15s}
+.opt:hover{transform:translateY(-2px);border-color:var(--ink);box-shadow:0 14px 26px -18px rgba(28,21,23,.6)}
+.opt img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block;background:#eee}
+.opt span{padding:10px 12px 12px;font-size:14px;line-height:1.3;font-weight:500}
+.opt.pick{border-color:var(--rose);outline:2px solid var(--rose)}
+.back{border:0;background:none;color:var(--muted);font:500 13px "DM Sans";cursor:pointer;padding:0;margin-top:18px}
+.res-card{width:100%;max-width:460px;aspect-ratio:4/5;border-radius:8px;box-shadow:0 30px 60px -28px rgba(28,21,23,.5);display:block;margin:6px 0 18px;background:#eee}
+.desc{font-size:16px;color:var(--ink);max-width:560px}
+.acts{display:grid;gap:10px;margin:20px 0}
+@media(min-width:560px){.acts{grid-template-columns:1fr 1fr}}
+.pcs{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:10px 0 4px}
+@media(min-width:620px){.pcs{grid-template-columns:repeat(4,1fr)}}
+.pcs a{text-decoration:none;color:var(--ink)}
+.pcs img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:8px;display:block;background:#eee}
+.pcs small{display:block;margin-top:6px;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pcs b{font-size:14px}
+.lbl{font-size:11px;letter-spacing:.24em;text-transform:uppercase;font-weight:600;color:var(--muted);margin-top:26px}
+.more{margin-top:28px;padding:16px;border:1px solid var(--rose);border-radius:16px;background:#fff;display:grid;gap:10px}
+.more a{color:var(--rose);font-weight:600}
+.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,150%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;transition:transform .3s;z-index:9;max-width:calc(100vw - 32px)}
+.toast{visibility:hidden}.toast.on{transform:translate(-50%,0);visibility:visible}
+footer{text-align:center;padding:24px 18px 40px;font-size:12.5px;color:var(--muted)}
+footer a{color:var(--rose)}
+[hidden]{display:none!important}
+
+.form{display:grid;gap:14px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:6px}
+.form label{display:grid;gap:6px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;font-weight:600;color:var(--muted)}
+.form textarea{font:400 16px "DM Sans",sans-serif;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:90px;resize:vertical}
+.priv{font-size:12.5px;color:var(--muted);margin:0}
+.fan{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:22px 0 8px;perspective:1200px}
+.card{width:clamp(70px,21vw,120px);aspect-ratio:7/12;position:relative;cursor:pointer;border:0;padding:0;background:none;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.2,.7,.2,1),opacity .4s}
+.card:hover{translate:0 -6px}
+.card .f,.card .b{position:absolute;inset:0;border-radius:10px;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 14px 24px -14px rgba(28,21,23,.7)}
+.card .b{background:#5A0F24;border:2px solid #C9A45C;display:grid;place-items:center;background-image:radial-gradient(circle at 50% 50%,rgba(201,164,92,.22) 0 22%,transparent 23%),repeating-linear-gradient(45deg,rgba(201,164,92,.12) 0 2px,transparent 2px 12px)}
+.card .b span{font-family:"Bodoni Moda",serif;font-style:italic;color:#E9CF94;font-size:clamp(16px,4.5vw,26px)}
+.card .f{transform:rotateY(180deg);background:#FBF6EC;border:2px solid #C9A45C;display:grid;grid-template-rows:auto 1fr auto;justify-items:center;padding:8px 4px;color:#5A0F24}
+.card .f i{font-style:normal;font-family:"Bodoni Moda",serif;font-size:12px;letter-spacing:.1em}
+.card .f svg{width:70%;align-self:center}
+.card .f em{font-family:"Bodoni Moda",serif;font-size:clamp(10px,2.8vw,14px);text-align:center;line-height:1.1}
+.card.up{transform:rotateY(180deg)}
+.card.gone{opacity:0;pointer-events:none;transform:scale(.8)}
+.hint{text-align:center;color:var(--muted);font-size:14px;margin:6px 0 0}
+.spread{display:grid;gap:16px;margin:18px 0}
+.rd{display:grid;grid-template-columns:96px 1fr;gap:14px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px}
+.rd .card{width:96px;cursor:default}.rd .card:hover{translate:none}
+.rd .k{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--rose);font-weight:600}
+.rd h3{font-family:"Bodoni Moda",serif;font-weight:400;font-size:22px;margin:4px 0 6px}
+.rd .q{font-style:italic;margin:0 0 6px}
+.rd p{margin:0;font-size:15px}
+.fun{font-size:12px;color:var(--muted);margin-top:14px}
+.res-card.st{aspect-ratio:9/16;max-width:360px}
+
+</style>
+<link rel="stylesheet" href="/maison.css?v=99">
+<script>(function(){var H=document.documentElement,on=true;try{var q=location.search;if(/[?&]estilo=maison/.test(q)){localStorage.removeItem('bc-estilo');}if(/[?&]estilo=0/.test(q)){localStorage.setItem('bc-estilo','antigo');}if(localStorage.getItem('bc-estilo')==='antigo'){on=false;}}catch(e){}if(!on)return;H.classList.add('maison');document.addEventListener('DOMContentLoaded',function(){document.querySelectorAll('img[src*="logo.jpg"],img[src*="14-logo-bendito"],img[src*="logo-bc"]').forEach(function(i){if(i.closest('main article,.grid,.fotos'))return;i.src='/img/logo-maison-cor.png';i.removeAttribute('width');i.removeAttribute('height');i.classList.add('mlogo');});});})();</script>
+</head>
+<body>
+<div class="top"><a href="/">← <b>BENDITO</b> CLOSET</a><a class="sp" href="/signos/">Leitura astral</a></div>
+<main>
+  <section id="intro">
+    <div class="eyebrow">Jogo · Novo</div>
+    <h1>Pergunte às <em>cartas</em></h1>
+    <p class="lead">Respire fundo, pense na sua pergunta e tire três cartas do tarô da Dona Bendita: o momento que está a viver, o que pede a sua atenção e o conselho das cartas.</p>
+    <form class="form" id="fm">
+      <label>A sua pergunta<textarea id="fq" maxlength="200" placeholder="Por exemplo: o que preciso de saber esta semana?"></textarea></label>
+      <button class="btn rose" type="submit">Baralhar as cartas →</button>
+      <p class="priv">A sua pergunta fica só consigo: não é enviada nem guardada.</p>
+    </form>
+    <p class="fun">Só por diversão: as cartas sugerem, quem decide é você.</p>
+  </section>
+  <section id="draw" hidden>
+    <div class="eyebrow" id="qshow"></div>
+    <h2>Escolha <em>três cartas.</em></h2>
+    <div class="fan" id="fan"></div>
+    <p class="hint" id="hint">Faltam 3 cartas.</p>
+  </section>
+  <section id="res" hidden>
+    <div class="eyebrow">A sua tiragem</div>
+    <h1 id="rname"></h1>
+    <div class="spread" id="spread"></div>
+    <canvas class="res-card st" id="cv" width="1080" height="1920" aria-label="As minhas cartas"></canvas>
+    <div class="acts">
+      <button class="btn dark" type="button" id="save">Guardar para o story</button>
+      <button class="btn" type="button" id="share">Desafiar uma amiga</button>
+      <button class="btn" type="button" id="again">Fazer outra pergunta</button>
+    </div>
+    <div class="lbl">Para vestir esta energia</div>
+    <div class="pcs" id="pcs"></div>
+    <p class="fun">Só por diversão: as cartas sugerem, quem decide é você.</p>
+  </section>
+</main>
+<footer><span data-t="foot">Bendito Closet · moda de marca em segunda mão, em Portugal</span> · <a href="https://www.instagram.com/benditocloset.pt/">@benditocloset.pt</a><span class="copy" style="display:block;width:100%;font-size:11px;opacity:.75;margin-top:8px">© 2026 Bendito Closet · Todos os direitos reservados. Site, textos e conteúdos criados por Marianna Werneck. Proibida a reprodução sem autorização. · <a href="/privacidade/">Privacidade</a></span></footer>
+<div class="toast" id="toast" role="status"></div>
+<script>
+(function(){
+const $=s=>document.querySelector(s);
+const qs=new URLSearchParams(location.search);
+const C={"louco": {"num": "0", "n": "O Louco", "k": "Novo começo", "q": "Há quanto tempo não faz algo pela primeira vez?", "m": "O Louco pede coragem para dar o primeiro passo, mesmo sem saber o caminho todo. Largue o que já não lhe serve e abra espaço para o novo. O que parece um risco pode ser a melhor história da sua vida.", "p": ["pelo-rosa", "shein-slingback-tricolor", "versace-casaco"], "svg": "<svg viewBox=\"0 0 100 100\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\"><path d=\"M50 14 a10 10 0 1 1 0.1 0\"/><path d=\"M50 34 V62 M50 44 L32 56 M50 44 L70 34 M50 62 L36 86 M50 62 L64 86\"/><path d=\"M70 34 l10-12\"/></svg>"}, "mago": {"num": "I", "n": "O Mago", "k": "Poder pessoal", "q": "Já reparou em tudo o que consegue fazer com o que já tem?", "m": "O Mago lembra que as ferramentas estão todas nas suas mãos. Não espere pelo momento perfeito: comece com o que tem, onde está. A sua palavra e a sua presença têm mais força do que imagina.", "p": ["gucci-gframe", "guess-bolsa-aba", "zara-gabardina"], "svg": "<svg viewBox=\"0 0 100 100\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\"><path d=\"M30 30 c10-14 30-14 40 0 c-10 14-30 14-40 0 Z\"/><path d=\"M50 50 V88 M38 88 H62\"/><circle cx=\"50\" cy=\"30\" r=\"5\"/></svg>"}, "imperatriz": {"num": "III", "n": "A Imperatriz", "k": "Abundância", "q": "Quando foi a última vez que se colocou em primeiro lugar?", "m": "A Imperatriz fala de cuidado, beleza e prosperidade. É tempo de nutrir os seus projetos e de se tratar com o mesmo carinho que dá aos outros. O que semear agora vai florescer.", "p": ["pelo-camel", "valentino-mala-tachas", "natura-vestido-floral"], "svg": "<svg viewBox=\"0 0 100 100\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\"><path d=\"M18 70 L24 34 L38 52 L50 26 L62 52 L76 34 L82 70 Z\"/><path d=\"M18 78 H82\"/></svg>"}, "imperador": {"num": "IV", "n": "O Imperador", "k": "Estrutura", "q": "As suas bases estão firmes ou anda a construir sobre areia?", "m": "O Imperador pede ordem, foco e decisão. Organize a rotina, defina limites e assuma o comando da sua vida. A disciplina de hoje é a liberdade de amanhã.", "p": ["guess-casaco-1", "prada-oculos-pr-c05s", "moschino-coturnos-bordo"], "svg": "<svg viewBox=\"0 0 100 100\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\"><rect x=\"28\" y=\"40\" width=\"44\" height=\"44\"/><path d=\"M28 40 L50 18 L72 40\"/><path d=\"M42 84 V62 H58 V84\"/></svg>"}, "enamorados": {"num": "VI", "n": "Os Enamorados", "k": "Escolhas", "q": "Está a escolher com o coração ou com medo?", "m": "Os Enamorados trazem uma escolha importante. Ouça o que sente de verdade e escolha o que está de acordo com quem é. Quando a decisão vem do coração, o caminho aparece.", "p": ["vestido-vermelho-longo", "zara-slingback-perolas", "shein-blusa-rosa"], "svg": "<svg viewBox=\"0 0 100 100\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\"><path d=\"M50 84 C20 62 14 44 26 32 C36 22 48 28 50 38 C52 28 64 22 74 32 C86 44 80 62 50 84 Z\"/></svg>"}, "carro": {"num": "VII", "n": "O Carro", "k": "Avanço", "q": "O que a está a impedir de seguir em frente?", "m": "O Carro anuncia movimento e vitória. Pegue nas rédeas, alinhe o que pensa com o que faz e avance sem olhar para trás. A estrada está aberta para si.", "p": ["guess-biker", "nike-mind-002", "seaside-botas-verniz"], "svg": "<svg viewBox=\"0 0 100 100\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\"><path d=\"M16 66 H84 L76 46 H24 Z\"/><circle cx=\"30\" cy=\"72\" r=\"8\"/><circle cx=\"70\" cy=\"72\" r=\"8\"/><path d=\"M40 46 L46 32 H62 L66 46\"/></svg>"}, "forca": {"num": "VIII", "n": "A Força", "k": "Coragem serena", "q": "Tem sido gentil consigo nos dias difíceis?", "m": "A Força não é gritar mais alto: é ter calma quando tudo à volta treme. A sua delicadeza é a sua maior força. Respire, confie e siga com doçura e firmeza.", "p": ["guess-casaco-2", "body-leopardo", "guess-bolsa-preta"], "svg": "<svg viewBox=\"0 0 100 100\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\"><path d=\"M24 50 C24 22 76 22 76 50 C76 78 24 78 24 50 Z\"/><path d=\"M14 50 C30 36 70 64 86 50\"/></svg>"}, "eremita": {"num": "IX", "n": "O Eremita", "k": "Pausa", "q": "Quando foi a última vez que ficou em silêncio consigo?", "m": "O Eremita pede uma pausa para olhar para dentro. Nem todas as respostas estão lá fora: algumas só aparecem no silêncio. Tire um tempo só seu e a luz vai mostrar o caminho.", "p": ["rl-camisola-azul", "zara-botas-camurca", "pepe-parka"], "svg": "<svg viewBox=\"0 0 100 100\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\"><path d=\"M50 14 L62 34 H38 Z\"/><rect x=\"40\" y=\"34\" width=\"20\" height=\"26\"/><path d=\"M50 60 V88\"/><path d=\"M44 46 h12\"/></svg>"}, "roda": {"num": "X", "n": "A Roda da Fortuna", "k": "Mudança", "q": "Está pronta para deixar a vida surpreendê-la?", "m": "A Roda gira e traz viragens a seu favor. O que parecia parado começa a mexer-se. Esteja atenta às oportunidades e diga sim ao inesperado.", "p": ["salsa-dupla-face", "ch-espadrilles-tartan", "zara-casaco-vermelho"], "svg": "<svg viewBox=\"0 0 100 100\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\"><circle cx=\"50\" cy=\"50\" r=\"34\"/><circle cx=\"50\" cy=\"50\" r=\"8\"/><path d=\"M50 16V84M16 50H84M26 26L74 74M74 26L26 74\"/></svg>"}, "estrela": {"num": "XVII", "n": "A Estrela", "k": "Esperança", "q": "Ainda acredita nos sonhos que guardou na gaveta?", "m": "A Estrela traz esperança e renovação depois de uma fase difícil. É hora de voltar a sonhar e de mostrar o seu brilho sem pedir licença. O universo está a conspirar a seu favor.", "p": ["shein-body-dourado", "vestido-lantejoulas-nude", "golden-goose-superstar"], "svg": "<svg viewBox=\"0 0 100 100\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\"><path d=\"M50 12 L59 40 L88 40 L64 57 L73 86 L50 68 L27 86 L36 57 L12 40 L41 40 Z\"/></svg>"}, "lua": {"num": "XVIII", "n": "A Lua", "k": "Intuição", "q": "O que é que a sua intuição já lhe disse e ainda não ouviu?", "m": "A Lua fala do que está escondido e do que se sente sem explicar. Nem tudo está claro agora, e está tudo bem. Confie no que sente e deixe que o tempo revele o resto.", "p": ["zara-bomber-organza", "shein-sapatos-lantejoulas", "pullbear-pantalona-lantejoulas"], "svg": "<svg viewBox=\"0 0 100 100\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\"><path d=\"M62 14 A36 36 0 1 0 86 62 A28 28 0 1 1 62 14 Z\"/></svg>"}, "sol": {"num": "XIX", "n": "O Sol", "k": "Alegria", "q": "O que a faz sorrir sem esforço?", "m": "O Sol traz luz, clareza e alegria. É um bom momento para celebrar, mostrar-se e partilhar o que tem de melhor. Deixe-se ver: o seu brilho aquece quem está à volta.", "p": ["vestido-rio", "kimono-dourado-ibiza", "asics-noosa"], "svg": "<svg viewBox=\"0 0 100 100\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\"><circle cx=\"50\" cy=\"50\" r=\"18\"/><path d=\"M50 10V22M50 78V90M10 50H22M78 50H90M22 22L30 30M70 70L78 78M78 22L70 30M30 70L22 78\"/></svg>"}};
+const CK=Object.keys(C),POS=["O momento","O que pede atenção","O conselho"];
+let P={},PICK=[],DECK=[];
+const fmt=v=>(Math.round(v*100)/100).toLocaleString("pt-PT",{minimumFractionDigits:v%1?2:0})+" €";
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("on"),3200)}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+const IMG={},READY=new Set();
+function img(src){if(IMG[src])return IMG[src];const i=new Image();IMG[src]=i;i.src=src.startsWith("data:")?src:"/"+src;return i}
+function ready(src){const i=img(src);if(READY.has(src))return Promise.resolve();const p=i.decode?i.decode():new Promise((r,j)=>{if(i.complete&&i.naturalWidth)r();else{i.onload=r;i.onerror=j}});return p.then(()=>READY.add(src)).catch(()=>{})}
+function show(id){["intro","draw","res"].forEach(x=>$("#"+x).hidden=x!==id);scrollTo({top:0})}
+const face=(c,up)=>`<div class="b"><span>DB</span></div><div class="f"><i>${C[c].num}</i>${C[c].svg}<em>${C[c].n}</em></div>`;
+
+$("#fm").addEventListener("submit",e=>{e.preventDefault();const q=$("#fq").value.trim();$("#qshow").textContent=q?"«"+q+"»":"A sua pergunta";
+  PICK=[];DECK=shuffle(CK);$("#fan").innerHTML=DECK.map(c=>`<button type="button" class="card" data-c="${c}" aria-label="Carta virada">${face(c)}</button>`).join("");
+  $("#hint").textContent="Faltam 3 cartas.";show("draw")});
+$("#fan").addEventListener("click",e=>{const b=e.target.closest(".card");if(!b||PICK.length>=3||b.classList.contains("up"))return;
+  PICK.push(b.dataset.c);b.classList.add("up");const f=3-PICK.length;$("#hint").textContent=f?`Falta${f>1?"m":""} ${f} carta${f>1?"s":""}.`:"As cartas falaram…";
+  if(!f){document.querySelectorAll("#fan .card:not(.up)").forEach(x=>x.classList.add("gone"));setTimeout(()=>{history.replaceState(null,"","?t="+PICK.join("."));result()},1600)}});
+$("#again").addEventListener("click",()=>{history.replaceState(null,"",location.pathname);$("#fq").value="";show("intro")});
+
+function lucky(){const out=[];PICK.forEach(c=>{const id=C[c].p.find(x=>P[x]&&!out.includes(x));if(id)out.push(id)});return out}
+function result(){
+  $("#rname").innerHTML=`${C[PICK[0]].k}, ${C[PICK[1]].k.toLowerCase()} <em>e ${C[PICK[2]].k.toLowerCase()}</em>`;
+  $("#spread").innerHTML=PICK.map((c,i)=>`<div class="rd"><div class="card up">${face(c)}</div><div><div class="k">Carta 0${i+1} · ${POS[i]}</div><h3>${C[c].n}</h3><p class="q">${C[c].q}</p><p>${C[c].m}</p></div></div>`).join("");
+  const ids=lucky();
+  $("#pcs").innerHTML=ids.map(id=>{const p=P[id];return `<a href="/?peca=${id}&utm_source=tarot"><img src="/${p.foto}" alt="${(p.marca+" "+p.nome).replace(/"/g,"")}" loading="lazy"><small>${p.marca}</small><b>${fmt(p.preco)}</b></a>`}).join("");
+  show("res");draw();Promise.all(ids.map(id=>ready(P[id].foto))).then(()=>requestAnimationFrame(draw))}
+
+function spaced(c,t,x,y,sp){let w=0;for(const ch of t)w+=c.measureText(ch).width+sp;w-=sp;let sx=x-w/2;c.textAlign="left";for(const ch of t){c.fillText(ch,sx,y);sx+=c.measureText(ch).width+sp}}
+function cover(c,i,x,y,w,h){const r=Math.max(w/i.naturalWidth,h/i.naturalHeight),iw=i.naturalWidth*r,ih=i.naturalHeight*r;c.drawImage(i,x+(w-iw)/2,y+(h-ih)*0.25,iw,ih)}
+function svgImg(c){const s=C[c].svg.replace('stroke="currentColor"','stroke="#5A0F24"').replace("<svg ",'<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" ');return img("data:image/svg+xml;charset=utf-8,"+encodeURIComponent(s))}
+function draw(){if(PICK.length<3)return;const c=$("#cv").getContext("2d"),G="#D9B76A";
+  const g=c.createLinearGradient(0,0,0,1920);g.addColorStop(0,"#2A0710");g.addColorStop(1,"#5A0F24");c.fillStyle=g;c.fillRect(0,0,1080,1920);
+  c.fillStyle="rgba(217,183,106,.55)";for(let k=0;k<70;k++){const x=(k*397)%1080,y=(k*613)%1920,r=k%5?1.6:3;c.beginPath();c.arc(x,y,r,0,7);c.fill()}
+  c.strokeStyle=G;c.lineWidth=3;c.strokeRect(40,40,1000,1840);c.lineWidth=1;c.strokeRect(54,54,972,1812);
+  c.fillStyle=G;c.font='400 34px "Bodoni Moda", serif';spaced(c,"BENDITO CLOSET",540,130,14);
+  c.font='600 28px "DM Sans", sans-serif';spaced(c,"O TARÔ DA DONA BENDITA",540,190,8);
+  c.textAlign="center";c.fillStyle="#F6E9D2";c.font='italic 400 96px "Bodoni Moda", serif';c.fillText("As minhas cartas",540,330);
+  let pend=false;
+  PICK.forEach((k,n)=>{const x=130+n*290,y=430,w=240,h=410;c.save();c.translate(x+w/2,y+h/2);c.rotate((n-1)*4*Math.PI/180);
+    c.shadowColor="rgba(0,0,0,.5)";c.shadowBlur=30;c.shadowOffsetY=14;c.fillStyle="#FBF6EC";c.fillRect(-w/2,-h/2,w,h);c.shadowColor="transparent";
+    c.strokeStyle="#C9A45C";c.lineWidth=4;c.strokeRect(-w/2+10,-h/2+10,w-20,h-20);
+    c.fillStyle="#5A0F24";c.font='400 30px "Bodoni Moda", serif';c.textAlign="center";c.fillText(C[k].num,0,-h/2+60);
+    const si=svgImg(k);if(si.complete&&si.naturalWidth)c.drawImage(si,-80,-90,160,160);else{pend=true;si.onload=()=>requestAnimationFrame(draw)}
+    c.font='400 30px "Bodoni Moda", serif';const nm=C[k].n;if(c.measureText(nm).width>w-30){const p=nm.split(" ");const m=Math.ceil(p.length/2);c.fillText(p.slice(0,m).join(" "),0,h/2-70);c.fillText(p.slice(m).join(" "),0,h/2-34)}else c.fillText(nm,0,h/2-46);
+    c.restore();
+    c.fillStyle=G;c.font='600 22px "DM Sans", sans-serif';spaced(c,POS[n].toUpperCase(),x+w/2,y+h+80,3);c.textAlign="center"});
+  c.fillStyle="#F6E9D2";c.font='italic 400 64px "Bodoni Moda", serif';c.fillText(PICK.map(k=>C[k].k).join(" · "),540,1080);
+  const ids=lucky();const L=[[150,1170,230,300,-4],[425,1150,230,300,1],[700,1175,230,300,4]];
+  ids.slice(0,3).forEach((id,n)=>{const p=P[id],i=img(p.foto),[x,y,w,h,r]=L[n];c.save();c.translate(x+w/2,y+h/2);c.rotate(r*Math.PI/180);
+    c.shadowColor="rgba(0,0,0,.5)";c.shadowBlur=24;c.shadowOffsetY=10;c.fillStyle="#FBF6EC";c.fillRect(-w/2-10,-h/2-10,w+20,h+64);c.shadowColor="transparent";
+    if(READY.has(p.foto)&&i.naturalWidth){c.save();c.beginPath();c.rect(-w/2,-h/2,w,h);c.clip();cover(c,i,-w/2,-h/2,w,h);c.restore()}else{c.fillStyle="#ddd";c.fillRect(-w/2,-h/2,w,h)}
+    c.fillStyle="#5A0F24";c.font='600 18px "DM Sans", sans-serif';c.textAlign="center";let lab=(p.marca||"").toUpperCase();while(c.measureText(lab).width>w-8&&lab.length>4)lab=lab.slice(0,-2)+"…";c.fillText(lab,0,h/2+36);c.restore()});
+  c.fillStyle=G;c.textAlign="center";c.font='500 34px "DM Sans", sans-serif';c.fillText("Pergunte às cartas em benditocloset.pt/tarot",540,1780)}
+async function blob(){return new Promise(r=>$("#cv").toBlob(r,"image/png"))}
+$("#save").addEventListener("click",async()=>{await Promise.all(lucky().map(id=>ready(P[id].foto)));draw();const b=await blob();const f=new File([b],"as-minhas-cartas-bendito.png",{type:"image/png"});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});toast("Imagem pronta! Publique no story e marque @benditocloset.pt");return}catch(e){if(e.name==="AbortError")return}}
+  const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast("Imagem pronta! Publique no story e marque @benditocloset.pt")});
+$("#share").addEventListener("click",async()=>{const u="https://benditocloset.pt/tarot/",txt=`Perguntei às cartas da Dona Bendita e saiu: ${PICK.map(k=>C[k].n).join(", ")}. Qual é a sua mensagem?`;
+  if(navigator.share){try{await navigator.share({text:txt,url:u});return}catch(e){if(e.name==="AbortError")return}}
+  try{await navigator.clipboard.writeText(txt+" "+u);toast("Link copiado. Cole na conversa com a sua amiga.")}catch(e){}});
+
+fetch("/",{cache:"no-cache"}).then(r=>r.text()).then(h=>{
+  const m=h.match(/const PECAS = (\[[\s\S]*?\n\]);/);const all=m?Function('"use strict";return '+m[1])():[];
+  all.filter(p=>p.status==="disponivel"&&!p.mesma&&(p.foto||(p.fotos&&p.fotos[0]))).forEach(p=>P[p.id]={id:p.id,marca:p.marca,nome:p.nome,preco:p.preco,foto:(p.foto||p.fotos[0]).replace(/^\//,"")});
+  const t=(qs.get("t")||"").split(".").filter(k=>C[k]);if(t.length===3){PICK=t;result()}
+  document.fonts&&document.fonts.ready.then(()=>{if(PICK.length===3)draw()});
+});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,203 @@
+# Gera tarot/index.html: "Pergunte às cartas" (3 cartas: o momento, o que pede atenção, o conselho)
+import re, json
+src = open('estilo/index.html', encoding='utf-8').read()
+css = re.search(r'(@font-face[\s\S]*?\[hidden\]\{display:none!important\})', src).group(1)
+headtail = re.search(r'(<link rel="stylesheet" href="/maison.css[^\n]*\n<script>\(function\(\)\{var H[^\n]*</script>)', src).group(1)
+foot = re.search(r'(<footer>[^\n]*</footer>)', src).group(1)
+
+I = {  # ícones em traço
+ "louco": '<path d="M50 14 a10 10 0 1 1 0.1 0"/><path d="M50 34 V62 M50 44 L32 56 M50 44 L70 34 M50 62 L36 86 M50 62 L64 86"/><path d="M70 34 l10-12"/>',
+ "mago": '<path d="M30 30 c10-14 30-14 40 0 c-10 14-30 14-40 0 Z"/><path d="M50 50 V88 M38 88 H62"/><circle cx="50" cy="30" r="5"/>',
+ "imperatriz": '<path d="M18 70 L24 34 L38 52 L50 26 L62 52 L76 34 L82 70 Z"/><path d="M18 78 H82"/>',
+ "imperador": '<rect x="28" y="40" width="44" height="44"/><path d="M28 40 L50 18 L72 40"/><path d="M42 84 V62 H58 V84"/>',
+ "enamorados": '<path d="M50 84 C20 62 14 44 26 32 C36 22 48 28 50 38 C52 28 64 22 74 32 C86 44 80 62 50 84 Z"/>',
+ "carro": '<path d="M16 66 H84 L76 46 H24 Z"/><circle cx="30" cy="72" r="8"/><circle cx="70" cy="72" r="8"/><path d="M40 46 L46 32 H62 L66 46"/>',
+ "forca": '<path d="M24 50 C24 22 76 22 76 50 C76 78 24 78 24 50 Z"/><path d="M14 50 C30 36 70 64 86 50"/>',
+ "eremita": '<path d="M50 14 L62 34 H38 Z"/><rect x="40" y="34" width="20" height="26"/><path d="M50 60 V88"/><path d="M44 46 h12"/>',
+ "roda": '<circle cx="50" cy="50" r="34"/><circle cx="50" cy="50" r="8"/><path d="M50 16V84M16 50H84M26 26L74 74M74 26L26 74"/>',
+ "estrela": '<path d="M50 12 L59 40 L88 40 L64 57 L73 86 L50 68 L27 86 L36 57 L12 40 L41 40 Z"/>',
+ "lua": '<path d="M62 14 A36 36 0 1 0 86 62 A28 28 0 1 1 62 14 Z"/>',
+ "sol": '<circle cx="50" cy="50" r="18"/><path d="M50 10V22M50 78V90M10 50H22M78 50H90M22 22L30 30M70 70L78 78M78 22L70 30M30 70L22 78"/>',
+}
+CARDS = [
+ ("louco","0","O Louco","Novo começo","Há quanto tempo não faz algo pela primeira vez?","O Louco pede coragem para dar o primeiro passo, mesmo sem saber o caminho todo. Largue o que já não lhe serve e abra espaço para o novo. O que parece um risco pode ser a melhor história da sua vida.",["pelo-rosa","shein-slingback-tricolor","versace-casaco"]),
+ ("mago","I","O Mago","Poder pessoal","Já reparou em tudo o que consegue fazer com o que já tem?","O Mago lembra que as ferramentas estão todas nas suas mãos. Não espere pelo momento perfeito: comece com o que tem, onde está. A sua palavra e a sua presença têm mais força do que imagina.",["gucci-gframe","guess-bolsa-aba","zara-gabardina"]),
+ ("imperatriz","III","A Imperatriz","Abundância","Quando foi a última vez que se colocou em primeiro lugar?","A Imperatriz fala de cuidado, beleza e prosperidade. É tempo de nutrir os seus projetos e de se tratar com o mesmo carinho que dá aos outros. O que semear agora vai florescer.",["pelo-camel","valentino-mala-tachas","natura-vestido-floral"]),
+ ("imperador","IV","O Imperador","Estrutura","As suas bases estão firmes ou anda a construir sobre areia?","O Imperador pede ordem, foco e decisão. Organize a rotina, defina limites e assuma o comando da sua vida. A disciplina de hoje é a liberdade de amanhã.",["guess-casaco-1","prada-oculos-pr-c05s","moschino-coturnos-bordo"]),
+ ("enamorados","VI","Os Enamorados","Escolhas","Está a escolher com o coração ou com medo?","Os Enamorados trazem uma escolha importante. Ouça o que sente de verdade e escolha o que está de acordo com quem é. Quando a decisão vem do coração, o caminho aparece.",["vestido-vermelho-longo","zara-slingback-perolas","shein-blusa-rosa"]),
+ ("carro","VII","O Carro","Avanço","O que a está a impedir de seguir em frente?","O Carro anuncia movimento e vitória. Pegue nas rédeas, alinhe o que pensa com o que faz e avance sem olhar para trás. A estrada está aberta para si.",["guess-biker","nike-mind-002","seaside-botas-verniz"]),
+ ("forca","VIII","A Força","Coragem serena","Tem sido gentil consigo nos dias difíceis?","A Força não é gritar mais alto: é ter calma quando tudo à volta treme. A sua delicadeza é a sua maior força. Respire, confie e siga com doçura e firmeza.",["guess-casaco-2","body-leopardo","guess-bolsa-preta"]),
+ ("eremita","IX","O Eremita","Pausa","Quando foi a última vez que ficou em silêncio consigo?","O Eremita pede uma pausa para olhar para dentro. Nem todas as respostas estão lá fora: algumas só aparecem no silêncio. Tire um tempo só seu e a luz vai mostrar o caminho.",["rl-camisola-azul","zara-botas-camurca","pepe-parka"]),
+ ("roda","X","A Roda da Fortuna","Mudança","Está pronta para deixar a vida surpreendê-la?","A Roda gira e traz viragens a seu favor. O que parecia parado começa a mexer-se. Esteja atenta às oportunidades e diga sim ao inesperado.",["salsa-dupla-face","ch-espadrilles-tartan","zara-casaco-vermelho"]),
+ ("estrela","XVII","A Estrela","Esperança","Ainda acredita nos sonhos que guardou na gaveta?","A Estrela traz esperança e renovação depois de uma fase difícil. É hora de voltar a sonhar e de mostrar o seu brilho sem pedir licença. O universo está a conspirar a seu favor.",["shein-body-dourado","vestido-lantejoulas-nude","golden-goose-superstar"]),
+ ("lua","XVIII","A Lua","Intuição","O que é que a sua intuição já lhe disse e ainda não ouviu?","A Lua fala do que está escondido e do que se sente sem explicar. Nem tudo está claro agora, e está tudo bem. Confie no que sente e deixe que o tempo revele o resto.",["zara-bomber-organza","shein-sapatos-lantejoulas","pullbear-pantalona-lantejoulas"]),
+ ("sol","XIX","O Sol","Alegria","O que a faz sorrir sem esforço?","O Sol traz luz, clareza e alegria. É um bom momento para celebrar, mostrar-se e partilhar o que tem de melhor. Deixe-se ver: o seu brilho aquece quem está à volta.",["vestido-rio","kimono-dourado-ibiza","asics-noosa"]),
+]
+C = {c[0]: {"num": c[1], "n": c[2], "k": c[3], "q": c[4], "m": c[5], "p": c[6], "svg": '<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3">' + I[c[0]] + '</svg>'} for c in CARDS}
+
+EXTRA = r'''
+.form{display:grid;gap:14px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:6px}
+.form label{display:grid;gap:6px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;font-weight:600;color:var(--muted)}
+.form textarea{font:400 16px "DM Sans",sans-serif;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:90px;resize:vertical}
+.priv{font-size:12.5px;color:var(--muted);margin:0}
+.fan{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:22px 0 8px;perspective:1200px}
+.card{width:clamp(70px,21vw,120px);aspect-ratio:7/12;position:relative;cursor:pointer;border:0;padding:0;background:none;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.2,.7,.2,1),opacity .4s}
+.card:hover{translate:0 -6px}
+.card .f,.card .b{position:absolute;inset:0;border-radius:10px;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 14px 24px -14px rgba(28,21,23,.7)}
+.card .b{background:#5A0F24;border:2px solid #C9A45C;display:grid;place-items:center;background-image:radial-gradient(circle at 50% 50%,rgba(201,164,92,.22) 0 22%,transparent 23%),repeating-linear-gradient(45deg,rgba(201,164,92,.12) 0 2px,transparent 2px 12px)}
+.card .b span{font-family:"Bodoni Moda",serif;font-style:italic;color:#E9CF94;font-size:clamp(16px,4.5vw,26px)}
+.card .f{transform:rotateY(180deg);background:#FBF6EC;border:2px solid #C9A45C;display:grid;grid-template-rows:auto 1fr auto;justify-items:center;padding:8px 4px;color:#5A0F24}
+.card .f i{font-style:normal;font-family:"Bodoni Moda",serif;font-size:12px;letter-spacing:.1em}
+.card .f svg{width:70%;align-self:center}
+.card .f em{font-family:"Bodoni Moda",serif;font-size:clamp(10px,2.8vw,14px);text-align:center;line-height:1.1}
+.card.up{transform:rotateY(180deg)}
+.card.gone{opacity:0;pointer-events:none;transform:scale(.8)}
+.hint{text-align:center;color:var(--muted);font-size:14px;margin:6px 0 0}
+.spread{display:grid;gap:16px;margin:18px 0}
+.rd{display:grid;grid-template-columns:96px 1fr;gap:14px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px}
+.rd .card{width:96px;cursor:default}.rd .card:hover{translate:none}
+.rd .k{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--rose);font-weight:600}
+.rd h3{font-family:"Bodoni Moda",serif;font-weight:400;font-size:22px;margin:4px 0 6px}
+.rd .q{font-style:italic;margin:0 0 6px}
+.rd p{margin:0;font-size:15px}
+.fun{font-size:12px;color:var(--muted);margin-top:14px}
+.res-card.st{aspect-ratio:9/16;max-width:360px}
+'''
+
+html = rf'''<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pergunte às cartas · O tarô da Dona Bendita</title>
+<meta name="description" content="Faça uma pergunta, tire três cartas do tarô da Dona Bendita e receba a sua mensagem, com a peça do closet para vestir essa energia.">
+<meta property="og:title" content="Pergunte às cartas · O tarô da Dona Bendita">
+<meta property="og:description" content="Faça uma pergunta, tire três cartas e receba a sua mensagem.">
+<meta property="og:image" content="https://benditocloset.pt/estilo/og.jpg">
+<meta name="theme-color" content="#1C1517">
+<link rel="icon" href="/favicon.ico">
+<link rel="canonical" href="https://benditocloset.pt/tarot/">
+<style>
+{css}
+{EXTRA}
+</style>
+{headtail}
+</head>
+<body>
+<div class="top"><a href="/">← <b>BENDITO</b> CLOSET</a><a class="sp" href="/signos/">Leitura astral</a></div>
+<main>
+  <section id="intro">
+    <div class="eyebrow">Jogo · Novo</div>
+    <h1>Pergunte às <em>cartas</em></h1>
+    <p class="lead">Respire fundo, pense na sua pergunta e tire três cartas do tarô da Dona Bendita: o momento que está a viver, o que pede a sua atenção e o conselho das cartas.</p>
+    <form class="form" id="fm">
+      <label>A sua pergunta<textarea id="fq" maxlength="200" placeholder="Por exemplo: o que preciso de saber esta semana?"></textarea></label>
+      <button class="btn rose" type="submit">Baralhar as cartas →</button>
+      <p class="priv">A sua pergunta fica só consigo: não é enviada nem guardada.</p>
+    </form>
+    <p class="fun">Só por diversão: as cartas sugerem, quem decide é você.</p>
+  </section>
+  <section id="draw" hidden>
+    <div class="eyebrow" id="qshow"></div>
+    <h2>Escolha <em>três cartas.</em></h2>
+    <div class="fan" id="fan"></div>
+    <p class="hint" id="hint">Faltam 3 cartas.</p>
+  </section>
+  <section id="res" hidden>
+    <div class="eyebrow">A sua tiragem</div>
+    <h1 id="rname"></h1>
+    <div class="spread" id="spread"></div>
+    <canvas class="res-card st" id="cv" width="1080" height="1920" aria-label="As minhas cartas"></canvas>
+    <div class="acts">
+      <button class="btn dark" type="button" id="save">Guardar para o story</button>
+      <button class="btn" type="button" id="share">Desafiar uma amiga</button>
+      <button class="btn" type="button" id="again">Fazer outra pergunta</button>
+    </div>
+    <div class="lbl">Para vestir esta energia</div>
+    <div class="pcs" id="pcs"></div>
+    <p class="fun">Só por diversão: as cartas sugerem, quem decide é você.</p>
+  </section>
+</main>
+{foot}
+<div class="toast" id="toast" role="status"></div>
+<script>
+(function(){{
+const $=s=>document.querySelector(s);
+const qs=new URLSearchParams(location.search);
+const C={json.dumps(C, ensure_ascii=False)};
+const CK=Object.keys(C),POS=["O momento","O que pede atenção","O conselho"];
+let P={{}},PICK=[],DECK=[];
+const fmt=v=>(Math.round(v*100)/100).toLocaleString("pt-PT",{{minimumFractionDigits:v%1?2:0}})+" €";
+function toast(m){{const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("on"),3200)}}
+function shuffle(a){{a=a.slice();for(let i=a.length-1;i>0;i--){{const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}}return a}}
+const IMG={{}},READY=new Set();
+function img(src){{if(IMG[src])return IMG[src];const i=new Image();IMG[src]=i;i.src=src.startsWith("data:")?src:"/"+src;return i}}
+function ready(src){{const i=img(src);if(READY.has(src))return Promise.resolve();const p=i.decode?i.decode():new Promise((r,j)=>{{if(i.complete&&i.naturalWidth)r();else{{i.onload=r;i.onerror=j}}}});return p.then(()=>READY.add(src)).catch(()=>{{}})}}
+function show(id){{["intro","draw","res"].forEach(x=>$("#"+x).hidden=x!==id);scrollTo({{top:0}})}}
+const face=(c,up)=>`<div class="b"><span>DB</span></div><div class="f"><i>${{C[c].num}}</i>${{C[c].svg}}<em>${{C[c].n}}</em></div>`;
+
+$("#fm").addEventListener("submit",e=>{{e.preventDefault();const q=$("#fq").value.trim();$("#qshow").textContent=q?"«"+q+"»":"A sua pergunta";
+  PICK=[];DECK=shuffle(CK);$("#fan").innerHTML=DECK.map(c=>`<button type="button" class="card" data-c="${{c}}" aria-label="Carta virada">${{face(c)}}</button>`).join("");
+  $("#hint").textContent="Faltam 3 cartas.";show("draw")}});
+$("#fan").addEventListener("click",e=>{{const b=e.target.closest(".card");if(!b||PICK.length>=3||b.classList.contains("up"))return;
+  PICK.push(b.dataset.c);b.classList.add("up");const f=3-PICK.length;$("#hint").textContent=f?`Falta${{f>1?"m":""}} ${{f}} carta${{f>1?"s":""}}.`:"As cartas falaram…";
+  if(!f){{document.querySelectorAll("#fan .card:not(.up)").forEach(x=>x.classList.add("gone"));setTimeout(()=>{{history.replaceState(null,"","?t="+PICK.join("."));result()}},1600)}}}});
+$("#again").addEventListener("click",()=>{{history.replaceState(null,"",location.pathname);$("#fq").value="";show("intro")}});
+
+function lucky(){{const out=[];PICK.forEach(c=>{{const id=C[c].p.find(x=>P[x]&&!out.includes(x));if(id)out.push(id)}});return out}}
+function result(){{
+  $("#rname").innerHTML=`${{C[PICK[0]].k}}, ${{C[PICK[1]].k.toLowerCase()}} <em>e ${{C[PICK[2]].k.toLowerCase()}}</em>`;
+  $("#spread").innerHTML=PICK.map((c,i)=>`<div class="rd"><div class="card up">${{face(c)}}</div><div><div class="k">Carta 0${{i+1}} · ${{POS[i]}}</div><h3>${{C[c].n}}</h3><p class="q">${{C[c].q}}</p><p>${{C[c].m}}</p></div></div>`).join("");
+  const ids=lucky();
+  $("#pcs").innerHTML=ids.map(id=>{{const p=P[id];return `<a href="/?peca=${{id}}&utm_source=tarot"><img src="/${{p.foto}}" alt="${{(p.marca+" "+p.nome).replace(/"/g,"")}}" loading="lazy"><small>${{p.marca}}</small><b>${{fmt(p.preco)}}</b></a>`}}).join("");
+  show("res");draw();Promise.all(ids.map(id=>ready(P[id].foto))).then(()=>requestAnimationFrame(draw))}}
+
+function spaced(c,t,x,y,sp){{let w=0;for(const ch of t)w+=c.measureText(ch).width+sp;w-=sp;let sx=x-w/2;c.textAlign="left";for(const ch of t){{c.fillText(ch,sx,y);sx+=c.measureText(ch).width+sp}}}}
+function cover(c,i,x,y,w,h){{const r=Math.max(w/i.naturalWidth,h/i.naturalHeight),iw=i.naturalWidth*r,ih=i.naturalHeight*r;c.drawImage(i,x+(w-iw)/2,y+(h-ih)*0.25,iw,ih)}}
+function svgImg(c){{const s=C[c].svg.replace('stroke="currentColor"','stroke="#5A0F24"').replace("<svg ",'<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" ');return img("data:image/svg+xml;charset=utf-8,"+encodeURIComponent(s))}}
+function draw(){{if(PICK.length<3)return;const c=$("#cv").getContext("2d"),G="#D9B76A";
+  const g=c.createLinearGradient(0,0,0,1920);g.addColorStop(0,"#2A0710");g.addColorStop(1,"#5A0F24");c.fillStyle=g;c.fillRect(0,0,1080,1920);
+  c.fillStyle="rgba(217,183,106,.55)";for(let k=0;k<70;k++){{const x=(k*397)%1080,y=(k*613)%1920,r=k%5?1.6:3;c.beginPath();c.arc(x,y,r,0,7);c.fill()}}
+  c.strokeStyle=G;c.lineWidth=3;c.strokeRect(40,40,1000,1840);c.lineWidth=1;c.strokeRect(54,54,972,1812);
+  c.fillStyle=G;c.font='400 34px "Bodoni Moda", serif';spaced(c,"BENDITO CLOSET",540,130,14);
+  c.font='600 28px "DM Sans", sans-serif';spaced(c,"O TARÔ DA DONA BENDITA",540,190,8);
+  c.textAlign="center";c.fillStyle="#F6E9D2";c.font='italic 400 96px "Bodoni Moda", serif';c.fillText("As minhas cartas",540,330);
+  let pend=false;
+  PICK.forEach((k,n)=>{{const x=130+n*290,y=430,w=240,h=410;c.save();c.translate(x+w/2,y+h/2);c.rotate((n-1)*4*Math.PI/180);
+    c.shadowColor="rgba(0,0,0,.5)";c.shadowBlur=30;c.shadowOffsetY=14;c.fillStyle="#FBF6EC";c.fillRect(-w/2,-h/2,w,h);c.shadowColor="transparent";
+    c.strokeStyle="#C9A45C";c.lineWidth=4;c.strokeRect(-w/2+10,-h/2+10,w-20,h-20);
+    c.fillStyle="#5A0F24";c.font='400 30px "Bodoni Moda", serif';c.textAlign="center";c.fillText(C[k].num,0,-h/2+60);
+    const si=svgImg(k);if(si.complete&&si.naturalWidth)c.drawImage(si,-80,-90,160,160);else{{pend=true;si.onload=()=>requestAnimationFrame(draw)}}
+    c.font='400 30px "Bodoni Moda", serif';const nm=C[k].n;if(c.measureText(nm).width>w-30){{const p=nm.split(" ");const m=Math.ceil(p.length/2);c.fillText(p.slice(0,m).join(" "),0,h/2-70);c.fillText(p.slice(m).join(" "),0,h/2-34)}}else c.fillText(nm,0,h/2-46);
+    c.restore();
+    c.fillStyle=G;c.font='600 22px "DM Sans", sans-serif';spaced(c,POS[n].toUpperCase(),x+w/2,y+h+80,3);c.textAlign="center"}});
+  c.fillStyle="#F6E9D2";c.font='italic 400 64px "Bodoni Moda", serif';c.fillText(PICK.map(k=>C[k].k).join(" · "),540,1080);
+  const ids=lucky();const L=[[150,1170,230,300,-4],[425,1150,230,300,1],[700,1175,230,300,4]];
+  ids.slice(0,3).forEach((id,n)=>{{const p=P[id],i=img(p.foto),[x,y,w,h,r]=L[n];c.save();c.translate(x+w/2,y+h/2);c.rotate(r*Math.PI/180);
+    c.shadowColor="rgba(0,0,0,.5)";c.shadowBlur=24;c.shadowOffsetY=10;c.fillStyle="#FBF6EC";c.fillRect(-w/2-10,-h/2-10,w+20,h+64);c.shadowColor="transparent";
+    if(READY.has(p.foto)&&i.naturalWidth){{c.save();c.beginPath();c.rect(-w/2,-h/2,w,h);c.clip();cover(c,i,-w/2,-h/2,w,h);c.restore()}}else{{c.fillStyle="#ddd";c.fillRect(-w/2,-h/2,w,h)}}
+    c.fillStyle="#5A0F24";c.font='600 18px "DM Sans", sans-serif';c.textAlign="center";let lab=(p.marca||"").toUpperCase();while(c.measureText(lab).width>w-8&&lab.length>4)lab=lab.slice(0,-2)+"…";c.fillText(lab,0,h/2+36);c.restore()}});
+  c.fillStyle=G;c.textAlign="center";c.font='500 34px "DM Sans", sans-serif';c.fillText("Pergunte às cartas em benditocloset.pt/tarot",540,1780)}}
+async function blob(){{return new Promise(r=>$("#cv").toBlob(r,"image/png"))}}
+$("#save").addEventListener("click",async()=>{{await Promise.all(lucky().map(id=>ready(P[id].foto)));draw();const b=await blob();const f=new File([b],"as-minhas-cartas-bendito.png",{{type:"image/png"}});
+  if(navigator.canShare&&navigator.canShare({{files:[f]}})){{try{{await navigator.share({{files:[f]}});toast("Imagem pronta! Publique no story e marque @benditocloset.pt");return}}catch(e){{if(e.name==="AbortError")return}}}}
+  const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast("Imagem pronta! Publique no story e marque @benditocloset.pt")}});
+$("#share").addEventListener("click",async()=>{{const u="https://benditocloset.pt/tarot/",txt=`Perguntei às cartas da Dona Bendita e saiu: ${{PICK.map(k=>C[k].n).join(", ")}}. Qual é a sua mensagem?`;
+  if(navigator.share){{try{{await navigator.share({{text:txt,url:u}});return}}catch(e){{if(e.name==="AbortError")return}}}}
+  try{{await navigator.clipboard.writeText(txt+" "+u);toast("Link copiado. Cole na conversa com a sua amiga.")}}catch(e){{}}}});
+
+fetch("/",{{cache:"no-cache"}}).then(r=>r.text()).then(h=>{{
+  const m=h.match(/const PECAS = (\[[\s\S]*?\n\]);/);const all=m?Function('"use strict";return '+m[1])():[];
+  all.filter(p=>p.status==="disponivel"&&!p.mesma&&(p.foto||(p.fotos&&p.fotos[0]))).forEach(p=>P[p.id]={{id:p.id,marca:p.marca,nome:p.nome,preco:p.preco,foto:(p.foto||p.fotos[0]).replace(/^\//,"")}});
+  const t=(qs.get("t")||"").split(".").filter(k=>C[k]);if(t.length===3){{PICK=t;result()}}
+  document.fonts&&document.fonts.ready.then(()=>{{if(PICK.length===3)draw()}});
+}});
+}})();
+</script>
+</body>
+</html>
+'''
+import os
+os.makedirs('tarot', exist_ok=True)
+open('tarot/index.html', 'w', encoding='utf-8').write(html)
+print(len(html))

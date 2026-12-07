@@ -104,7 +104,7 @@ html = rf'''<!DOCTYPE html>
 {headtail}
 </head>
 <body>
-<div class="top"><a href="/">← <b>BENDITO</b> CLOSET</a><a class="sp" href="/estilo/">Quiz de estilo</a></div>
+<div class="top"><a href="/">← <b>BENDITO</b> CLOSET</a><a class="sp" href="/tarot/">Pergunte às cartas</a></div>
 <main>
   <section id="intro">
     <div class="eyebrow">Jogo · Novo</div>
