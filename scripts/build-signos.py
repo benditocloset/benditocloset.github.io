@@ -42,7 +42,19 @@ EXTRA = r'''
 .read .k{font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--rose);font-weight:600}
 .fun{font-size:12px;color:var(--muted);margin-top:14px}
 .res-card.st{aspect-ratio:9/16;max-width:360px}
-.pcs .luck{position:relative}.pcs .luck::after{content:"Peça da sorte";position:absolute;top:8px;left:8px;background:#5A0F24;color:#F3DFA8;font-size:10px;letter-spacing:.12em;text-transform:uppercase;padding:4px 8px;border-radius:99px}
+.pcs .luck{position:relative}.pcs .luck::after{content:"Peça da sorte";position:absolute;top:18px;left:18px;z-index:1;background:#5A0F24;color:#F3DFA8;font-size:10px;letter-spacing:.12em;text-transform:uppercase;padding:4px 8px;border-radius:99px}
+
+.pcs{display:grid;grid-template-columns:repeat(2,1fr);gap:22px 16px;margin-top:16px}
+@media(min-width:620px){.pcs{grid-template-columns:repeat(4,1fr)}}
+.pcs a{display:block;background:#FFFDF8;padding:10px 10px 14px;box-shadow:0 16px 28px -16px rgba(28,21,23,.55),0 1px 3px rgba(28,21,23,.15);text-decoration:none;color:var(--ink);transition:transform .2s;position:relative}
+.pcs a:nth-child(4n+1){transform:rotate(-3deg)}.pcs a:nth-child(4n+2){transform:rotate(2.5deg) translateY(6px)}.pcs a:nth-child(4n+3){transform:rotate(2deg)}.pcs a:nth-child(4n){transform:rotate(-2deg) translateY(6px)}
+.pcs a:hover{transform:rotate(0) scale(1.03);z-index:2}
+.pcs a::before{content:"";position:absolute;top:-9px;left:50%;width:70px;height:20px;margin-left:-35px;background:rgba(214,190,150,.6);transform:rotate(-3deg)}
+.pcs img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block;border-radius:0;background:#eee}
+.pcs small{display:block;margin-top:10px;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);text-align:center}
+.pcs .nm{display:block;font-family:"Bodoni Moda",serif;font-style:italic;font-size:15px;line-height:1.2;text-align:center;margin-top:2px}
+.pcs b{display:block;text-align:center;font-size:14px;margin-top:4px;color:var(--rose)}
+/*POL_DONE*/
 '''
 
 SIGNS = [
@@ -213,7 +225,7 @@ function result(){{const s=S[SG],c=C[CD];
   $("#rk2").textContent="A dica do universo · "+c.k;$("#rcard").textContent=c.n;$("#rmsg").textContent=c.m;
   const {{base,luck}}=pieces();const ids=luck?[...base,luck]:base;
   const nm=ids.map(id=>P[id].nome.replace(/ · nel[ae]$/,"").replace(/^./,x=>x.toLowerCase())+" "+P[id].marca);$("#rlook").textContent="Para esta semana, os astros escolheram: "+(nm.length>1?nm.slice(0,-1).join(", ")+" e "+nm[nm.length-1]:nm[0])+".";
-  $("#pcs").innerHTML=ids.map(id=>{{const p=P[id];return `<a href="/?peca=${{id}}&utm_source=signos"${{id===luck?' class="luck"':''}}><img src="/${{p.foto}}" alt="${{(p.marca+" "+p.nome).replace(/"/g,"")}}" loading="lazy"><small>${{p.marca}}</small><b>${{fmt(p.preco)}}</b></a>`}}).join("");
+  $("#pcs").innerHTML=ids.map(id=>{{const p=P[id];return `<a href="/?peca=${{id}}&utm_source=signos"${{id===luck?' class="luck"':''}}><img src="/${{p.foto}}" alt="${{(p.marca+" "+p.nome).replace(/"/g,"")}}" loading="lazy"><small>${{p.marca}}</small><span class="nm">${{p.nome.replace(/ · nel[ae]$/,"")}}</span><b>${{fmt(p.preco)}}</b></a>`}}).join("");
   show("res");draw();Promise.all(ids.map(id=>ready(P[id].foto))).then(()=>requestAnimationFrame(draw))}}
 
 function cover(c,i,x,y,w,h){{const r=Math.max(w/i.naturalWidth,h/i.naturalHeight),iw=i.naturalWidth*r,ih=i.naturalHeight*r;c.drawImage(i,x+(w-iw)/2,y+(h-ih)*0.25,iw,ih)}}
