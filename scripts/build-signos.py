@@ -11,7 +11,7 @@ EXTRA = r'''
 .form{display:grid;gap:14px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:6px}
 .form label{display:grid;gap:6px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;font-weight:600;color:var(--muted)}
 .form input,.form select{font:400 16px "DM Sans",sans-serif;padding:12px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%}
-.form .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form .row2{display:grid;grid-template-columns:1fr 1.4fr;gap:12px}
 .form .chk{display:flex;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font-weight:500;font-size:14px}
 .form .chk input{width:auto}
 .priv{font-size:12.5px;color:var(--muted);margin:0}
@@ -101,7 +101,7 @@ MOON = {"carneiro":"veste-se depressa e por impulso, e acerta quase sempre.","to
 ASC = {"carneiro":"à primeira vista, parece decidida e cheia de energia.","touro":"passa calma e uma elegância natural.","gemeos":"parece leve, curiosa e sempre com boa conversa.","caranguejo":"transmite doçura e confiança logo de início.","leao":"entra e a sala repara. É inevitável.","virgem":"impecável à primeira vista, sem esforço aparente.","balanca":"encanta pela graça e pela simpatia.","escorpiao":"tem um olhar intenso que ninguém esquece.","sagitario":"parece sempre pronta para uma aventura.","capricornio":"impõe respeito antes de dizer uma palavra.","aquario":"tem um ar diferente que ninguém consegue copiar.","peixes":"parece saída de um sonho, suave e misteriosa."}
 WEEK = {"imperatriz":"A Imperatriz chega para lembrar que merece o melhor. Esta semana pede abundância e cuidado consigo: um convite inesperado pode pedir um look à altura. Invista numa peça que vai usar durante anos.","estrela":"A Estrela anuncia uma semana luminosa. As atenções viram-se para si, e não há razão para se esconder. Escolha o brilho: um dourado, uma lantejoula, um sapato que reflita a luz.","sol":"O Sol traz dias leves e boa disposição. É uma semana para sair, rir e dizer sim aos planos de última hora. Cor e conforto vão ser os seus melhores amigos.","lua":"A Lua pede que confie na sua intuição. Esta semana, a resposta está no que sente ao primeiro olhar. Tons escuros e um toque de mistério vão dar-lhe força.","roda":"A Roda da Fortuna gira a seu favor e traz mudanças boas. É a semana certa para experimentar o que nunca usou e sair da rotina. Arrisque: a sorte gosta de quem ousa.","mundo":"O Mundo abre-lhe caminhos, e pode haver uma viagem ou um passeio especial à vista. Esta semana, pense em peças práticas que contam histórias e vão consigo a qualquer lado."}
 ELEM = {"Fogo":"Com o seu fogo, não tenha medo de exagerar um bocadinho.","Terra":"Com os pés na terra, escolha qualidade antes de quantidade.","Ar":"Com a leveza do ar, brinque com as combinações.","Água":"Com a sensibilidade da água, vista o que a faz sentir bem."}
-CITIES = [("Lisboa",38.72,-9.14,0,"eu"),("Porto",41.15,-8.61,0,"eu"),("Braga",41.55,-8.42,0,"eu"),("Coimbra",40.21,-8.43,0,"eu"),("Aveiro",40.64,-8.65,0,"eu"),("Faro",37.02,-7.93,0,"eu"),("Funchal",32.65,-16.91,0,"eu"),("Ponta Delgada",37.74,-25.67,-1,"eu"),("Rio de Janeiro",-22.91,-43.17,-3,"br"),("São Paulo",-23.55,-46.63,-3,"br"),("Belo Horizonte",-19.92,-43.94,-3,"br"),("Brasília",-15.79,-47.88,-3,"br"),("Curitiba",-25.43,-49.27,-3,"br"),("Porto Alegre",-30.03,-51.23,-3,"br"),("Salvador",-12.97,-38.5,-3,"no"),("Recife",-8.05,-34.9,-3,"no"),("Fortaleza",-3.73,-38.52,-3,"no"),("Luanda",-8.84,13.23,1,"no"),("Maputo",-25.97,32.57,2,"no"),("Madrid",40.42,-3.7,1,"eu"),("Paris",48.86,2.35,1,"eu"),("Londres",51.51,-0.13,0,"eu")]
+CITIES = [("Lisboa, Portugal",38.72,-9.14,"Europe/Lisbon"),("Porto, Portugal",41.15,-8.61,"Europe/Lisbon"),("Braga, Portugal",41.55,-8.42,"Europe/Lisbon"),("Coimbra, Portugal",40.21,-8.43,"Europe/Lisbon"),("Aveiro, Portugal",40.64,-8.65,"Europe/Lisbon"),("Faro, Portugal",37.02,-7.93,"Europe/Lisbon"),("Funchal, Madeira",32.65,-16.91,"Atlantic/Madeira"),("Ponta Delgada, Açores",37.74,-25.67,"Atlantic/Azores"),("Rio de Janeiro, Brasil",-22.91,-43.17,"America/Sao_Paulo"),("São Paulo, Brasil",-23.55,-46.63,"America/Sao_Paulo"),("Belo Horizonte, Brasil",-19.92,-43.94,"America/Sao_Paulo"),("Brasília, Brasil",-15.79,-47.88,"America/Sao_Paulo"),("Salvador, Brasil",-12.97,-38.5,"America/Bahia"),("Recife, Brasil",-8.05,-34.9,"America/Recife"),("Luanda, Angola",-8.84,13.23,"Africa/Luanda"),("Madrid, Espanha",40.42,-3.7,"Europe/Madrid"),("Paris, França",48.86,2.35,"Europe/Paris"),("Londres, Reino Unido",51.51,-0.13,"Europe/London")]
 S = {s[0]: {"n": s[1], "g": s[2], "d": s[3], "e": s[4], "t": s[5], "r": s[6], "p": s[7], "i": SUNI[s[0]], "mo": MOON[s[0]], "as": ASC[s[0]]} for s in SIGNS}
 C = {c[0]: {"num": c[1], "n": c[2], "k": c[3], "m": c[4], "p": c[5], "svg": c[6], "w": WEEK[c[0]]} for c in CARDS}
 
@@ -135,7 +135,7 @@ html = rf'''<!DOCTYPE html>
       <label>Data de nascimento<input type="date" id="fd" required min="1930-01-01" max="2015-12-31"></label>
       <div class="row2">
         <label>Hora<input type="time" id="fh"></label>
-        <label>Local<select id="fc"></select></label>
+        <label>Cidade onde nasceu<input id="fc" list="fcl" autocomplete="off" placeholder="Escreva a cidade"><datalist id="fcl"></datalist></label>
       </div>
       <label class="chk"><input type="checkbox" id="fnh"> Não sei a hora em que nasci</label>
       <button class="btn rose" type="submit">Ver a minha leitura →</button>
@@ -200,24 +200,31 @@ function ready(src){{const i=img(src);if(READY.has(src))return Promise.resolve()
 const CITIES={json.dumps(CITIES, ensure_ascii=False)};
 const ORD=["carneiro","touro","gemeos","caranguejo","leao","virgem","balanca","escorpiao","sagitario","capricornio","aquario","peixes"];
 let MO=null,AS=null;
-$("#fc").innerHTML=CITIES.map((c,i)=>`<option value="${{i}}">${{c[0]}}</option>`).join("")+`<option value="-1">Outra cidade</option>`;
+const PLACES={{}};CITIES.forEach(c=>PLACES[c[0]]={{lat:c[1],lon:c[2],tz:c[3]}});
+function fillList(names){{$("#fcl").innerHTML=names.map(n=>`<option value="${{n.replace(/"/g,"&quot;")}}"></option>`).join("")}}
+fillList(CITIES.map(c=>c[0]));
+async function geo(q){{try{{const r=await fetch("https://geocoding-api.open-meteo.com/v1/search?count=6&language=pt&format=json&name="+encodeURIComponent(q));const j=await r.json();
+  return (j.results||[]).filter(x=>x.timezone).map(x=>{{const n=[x.name,x.admin1&&x.admin1!==x.name?x.admin1:null,x.country].filter(Boolean).join(", ");PLACES[n]={{lat:x.latitude,lon:x.longitude,tz:x.timezone}};return n}})}}catch(e){{return []}}}}
+let gT=null;$("#fc").addEventListener("input",e=>{{const q=e.target.value.trim();clearTimeout(gT);if(q.length<3||PLACES[q])return;gT=setTimeout(async()=>{{const n=await geo(q.split(",")[0]);if(n.length)fillList(n)}},300)}});
 $("#fnh").addEventListener("change",e=>{{$("#fh").disabled=e.target.checked}});
 function sunSign(m,d){{const lim=[20,19,21,20,21,21,23,23,23,23,22,22];const i=(d>=lim[m-1])?m:m-1;return ORD[(i+9)%12]}}
-function lastSun(y,m){{const d=new Date(Date.UTC(y,m,0));return d.getUTCDate()-d.getUTCDay()}}
-function offset(city,y,m,d,h){{let o=city[3];if(city[4]==="eu"){{const a=lastSun(y,3),b=lastSun(y,10);const t=m*100+d;if(t>300+a&&t<1000+b||t===300+a&&h>=1||t===1000+b&&h<1)o+=1}}
-  else if(city[4]==="br"&&y>=1985&&y<=2019&&(m>=11||m<=2))o+=1;return o}}
+function tzOff(tz,y,m,d,hh,mm){{try{{const f=new Intl.DateTimeFormat("en-US",{{timeZone:tz,hourCycle:"h23",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}});
+  let ut=Date.UTC(y,m-1,d,hh,mm);for(let k=0;k<2;k++){{const p={{}};f.formatToParts(new Date(ut)).forEach(x=>p[x.type]=x.value);const loc=Date.UTC(+p.year,+p.month-1,+p.day,+p.hour%24,+p.minute);ut=Date.UTC(y,m-1,d,hh,mm)-(loc-ut)}}
+  return (Date.UTC(y,m-1,d,hh,mm)-ut)/3600000}}catch(e){{return 0}}}}
 const rad=x=>x*Math.PI/180,norm=x=>((x%360)+360)%360,signOf=l=>ORD[Math.floor(norm(l)/30)];
 function moonLon(D){{return 218.316+13.176396*D+6.289*Math.sin(rad(134.963+13.064993*D))}}
-function sky(ds,hs,ci){{const [y,m,d]=ds.split("-").map(Number);const sun=sunSign(m,d);let moon=null,asc=null;
-  const city=ci>=0?CITIES[ci]:null;let hh=12,mm=0;if(hs){{[hh,mm]=hs.split(":").map(Number)}}
-  const off=city?offset(city,y,m,d,hh):0;const ut=Date.UTC(y,m-1,d,hh,mm)-off*3600000;const D=(ut-Date.UTC(2000,0,1,12))/86400000;
+function sky(ds,hs,city){{const [y,m,d]=ds.split("-").map(Number);const sun=sunSign(m,d);let moon=null,asc=null;
+  let hh=12,mm=0;if(hs){{[hh,mm]=hs.split(":").map(Number)}}
+  const off=city?tzOff(city.tz,y,m,d,hh,mm):0;const ut=Date.UTC(y,m-1,d,hh,mm)-off*3600000;const D=(ut-Date.UTC(2000,0,1,12))/86400000;
   if(hs||signOf(moonLon(D-.5))===signOf(moonLon(D+.5)))moon=signOf(moonLon(D));
-  if(hs&&city){{const ram=norm(280.46061837+360.98564736629*D+city[2]),e=rad(23.4393),la=rad(city[1]);
+  if(hs&&city){{const ram=norm(280.46061837+360.98564736629*D+city.lon),e=rad(23.4393),la=rad(city.lat);
     asc=signOf(Math.atan2(Math.cos(rad(ram)),-(Math.sin(rad(ram))*Math.cos(e)+Math.tan(la)*Math.sin(e)))*180/Math.PI)}}
   return {{sun,moon,asc}}}}
-window.__sky=sky;
-$("#fm").addEventListener("submit",e=>{{e.preventDefault();const ds=$("#fd").value;if(!ds)return;const hs=$("#fnh").checked?"":$("#fh").value;
-  const r=sky(ds,hs,+$("#fc").value);MO=r.moon;AS=r.asc;pick(r.sun)}});
+window.__sky=sky;window.__tz=tzOff;
+$("#fm").addEventListener("submit",async e=>{{e.preventDefault();const ds=$("#fd").value;if(!ds)return;const hs=$("#fnh").checked?"":$("#fh").value;
+  const q=$("#fc").value.trim();let city=PLACES[q]||null;
+  if(!city&&q){{const n=await geo(q.split(",")[0]);city=n.length?PLACES[n[0]]:null;if(n.length)$("#fc").value=n[0]}}
+  const r=sky(ds,hs,city);MO=r.moon;AS=r.asc;pick(r.sun);if(hs&&q&&!city)toast("Não encontrámos a cidade: a leitura sai sem o Ascendente.")}});
 function skyChips(){{const s=S[SG];return [`Sol em ${{s.n}}`,MO?`Lua em ${{S[MO].n}}`:null,AS?`Ascendente em ${{S[AS].n}}`:null].filter(Boolean)}}
 function weekLbl(){{const t=new Date(),dw=(t.getDay()+6)%7,a=new Date(t);a.setDate(t.getDate()-dw);const b=new Date(a);b.setDate(a.getDate()+6);
   const M=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
