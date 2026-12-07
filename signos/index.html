@@ -120,6 +120,15 @@ footer a{color:var(--rose)}
 .pcs .nm{display:block;font-family:"Bodoni Moda",serif;font-style:italic;font-size:15px;line-height:1.2;text-align:center;margin-top:2px}
 .pcs b{display:block;text-align:center;font-size:14px;margin-top:4px;color:var(--rose)}
 /*POL_DONE*/
+.nl{margin:22px 0;background:#5A0F24;color:#FBF3E6;border-radius:16px;padding:20px 18px;display:grid;gap:10px}
+.nl .k{font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:#E9CF94;font-weight:600}
+.nl h3{font-family:"Bodoni Moda",serif;font-weight:400;font-size:24px;margin:0;color:#FBF3E6}
+.nl p{margin:0;font-size:14.5px;color:#F3E2CC}
+.nl input[type=email]{font:400 16px "DM Sans",sans-serif;padding:12px;border:1px solid #C9A45C;border-radius:10px;background:#FBF6EC;color:#1C1517;width:100%}
+.nl label{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;color:#F3E2CC}
+.nl button{background:#E9CF94;color:#3A0A17;border:0;border-radius:999px;padding:14px 18px;font:600 14px "DM Sans";letter-spacing:.04em;cursor:pointer}
+.nl .msg{font-size:13px;color:#F3DFA8;min-height:1em}
+html.maison .nl h3,.nl h3{color:#FBF3E6!important}html.maison .nl .k,.nl .k{color:#E9CF94!important}html.maison .nl p,.nl p{color:#F3E2CC!important}html.maison .nl button,.nl button{background:#E9CF94!important;color:#3A0A17!important;border:0!important}
 
 </style>
 <link rel="stylesheet" href="/maison.css?v=99">
@@ -167,6 +176,15 @@ footer a{color:var(--rose)}
       <button class="btn" type="button" id="share">Desafiar uma amiga</button>
       <button class="btn" type="button" id="again">Tirar outra carta</button>
     </div>
+    <form class="nl" id="nl">
+      <div class="k">Grátis · toda a segunda-feira</div>
+      <h3>Receba a sua previsão astral semanal</h3>
+      <p>A previsão da semana para o seu signo e as dicas de look da Dona Bendita, no seu e-mail.</p>
+      <input type="email" id="nle" placeholder="O seu e-mail" required>
+      <label><input type="checkbox" id="nlc"> Aceito receber e-mails do Bendito Closet. Posso cancelar quando quiser.</label>
+      <button type="submit">Quero a minha previsão</button>
+      <div class="msg" id="nlm" role="status"></div>
+    </form>
     <div class="lbl">O melhor look para si</div>
     <div class="pcs" id="pcs"></div>
     <p class="fun">Só por diversão: os astros sugerem, quem escolhe é você.</p>
@@ -259,6 +277,9 @@ function draw(){if(!SG||!CD)return;const c=$("#cv").getContext("2d"),s=S[SG],cd=
   c.fillStyle="#F6E9D2";c.textAlign="center";c.font='italic 400 46px "Bodoni Moda", serif';
   const words=cd.m.split(" ");let line="",y=1420;for(const w of words){const t=line?line+" "+w:w;if(c.measureText(t).width>860){c.fillText(line,540,y);line=w;y+=62}else line=t}c.fillText(line,540,y);
   c.fillStyle=G;c.font='500 34px "DM Sans", sans-serif';c.fillText("Descubra o seu em benditocloset.pt/signos",540,1780)}
+$("#nl").addEventListener("submit",e=>{e.preventDefault();const em=$("#nle").value.trim();if(!em||!$("#nlc").checked){$("#nlm").textContent="Escreva o seu e-mail e marque a caixa.";return}
+  try{fetch("https://formsubmit.co/ajax/ola@benditocloset.pt",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({email:em,signo:S[SG].n,lua:MO?S[MO].n:"",ascendente:AS?S[AS].n:"",origem:"Oráculo da Dona Bendita",consentimento:"Sim",_subject:"Nova inscrição na previsão astral semanal",_template:"table",_captcha:"false"}),keepalive:true}).catch(()=>{})}catch(x){}
+  $("#nl").innerHTML='<div class="k">Está inscrita</div><h3>Até segunda-feira!</h3><p>A sua previsão de '+S[SG].n+' chega ao seu e-mail toda a semana.</p>'});
 async function blob(){return new Promise(r=>$("#cv").toBlob(r,"image/png"))}
 $("#save").addEventListener("click",async()=>{const {base,luck}=pieces();await Promise.all([...base,luck].filter(Boolean).map(id=>ready(P[id].foto)));draw();const b=await blob();const f=new File([b],"o-meu-oraculo-bendito.png",{type:"image/png"});
   if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});toast("Imagem pronta! Publique no story e marque @benditocloset.pt");return}catch(e){if(e.name==="AbortError")return}}
