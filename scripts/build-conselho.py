@@ -237,7 +237,7 @@ __HEADTAIL__
 </main>
 __FOOT__
 <div class="toast" id="toast" role="status"></div>
-<script src="/cookies.js" defer></script>
+<script src="/cookies.js" defer></script><script src="/lg.js" defer></script>
 <script src="/som.js?v=8" defer></script>
 <script>
 (function(){
