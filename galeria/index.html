@@ -184,9 +184,67 @@ function art(c,x,y,w,h){const r=rng(SEED),pal=SW[S],R=(a,b)=>a+r()*(b-a);c.save(
   if(S===0){c.fillStyle="#F3EEE4";c.fillRect(x,y,w,h);for(let k=0;k<26;k++){c.globalAlpha=R(.55,.95);c.strokeStyle=pal[k%3];c.lineCap="round";c.lineWidth=R(10,70);c.beginPath();const sx=x+R(0,w),sy=y+R(0,h);c.moveTo(sx,sy);c.bezierCurveTo(sx+R(-260,260),sy+R(-260,260),sx+R(-260,260),sy+R(-260,260),sx+R(-300,300),sy+R(-300,300));c.stroke()}
     for(let k=0;k<40;k++){c.globalAlpha=R(.5,1);c.fillStyle=k%5?"#111":pal[k%3];c.beginPath();c.arc(x+R(0,w),y+R(0,h),R(3,14),0,7);c.fill()}}
   else if(S===1){c.fillStyle="#F4EFE6";c.fillRect(x,y,w,h);c.fillStyle="#D8C8AE";c.fillRect(x+R(.1,.3)*w,y+R(.45,.6)*h,w*R(.35,.5),h*.32);c.fillStyle="#1C1A1A";c.beginPath();c.arc(x+R(.55,.75)*w,y+R(.22,.38)*h,w*R(.07,.11),0,7);c.fill();c.strokeStyle="#1C1A1A";c.lineWidth=4;c.beginPath();const ly=y+R(.4,.5)*h;c.moveTo(x+w*.08,ly);c.lineTo(x+w*.92,ly);c.stroke()}
-  else if(S===2){const cols=["#FF3EA5","#19C3C9","#E8F03A","#FF7A00"];const n=2;for(let i=0;i<n;i++)for(let j=0;j<n;j++){const bx=x+i*w/n,by=y+j*h/n;c.fillStyle=cols[(i+j*2+Math.floor(r()*4))%4];c.fillRect(bx,by,w/n,h/n);c.fillStyle="rgba(0,0,0,.18)";for(let u=0;u<w/n;u+=22)for(let v=0;v<h/n;v+=22){c.beginPath();c.arc(bx+u+11,by+v+11,4+((u+v)%3),0,7);c.fill()}}
-    c.strokeStyle="#111";c.lineWidth=10;c.strokeRect(x+5,y+5,w-10,h-10);c.beginPath();c.moveTo(x+w/2,y);c.lineTo(x+w/2,y+h);c.moveTo(x,y+h/2);c.lineTo(x+w,y+h/2);c.stroke();
-    c.fillStyle="#fff";c.strokeStyle="#111";c.lineWidth=6;const bx=x+w*.12,by=y+h*.1,bw=w*.42,bh=h*.16;c.beginPath();c.ellipse(bx+bw/2,by+bh/2,bw/2,bh/2,0,0,7);c.fill();c.stroke();c.fillStyle="#111";c.font='700 46px "DM Sans", sans-serif';c.textAlign="center";c.fillText("WOW!",bx+bw/2,by+bh/2+16)}
+  else if(S===2){/* pop art em serigrafia: o mesmo objeto de moda repetido em 4 quadros, cada um com as suas cores e a tinta preta desacertada */
+    for(let q=0;q<5;q++)r();
+    if(r()<.5){/* banda desenhada: duas mulheres de perfil numa conversa cult, balões e pontos Ben-Day */
+      const PD={pt:[["Moda é arte que se veste.","Então hoje sou uma galeria."],["Isto é Bauhaus?","É o meu casaco de 1987."],["Menos é mais.","Vintage é sempre mais."],["Viste a exposição?","Querida, eu sou a exposição."],["O que é arte?","Tudo o que tem história."],["Leste o livro?","Li a capa. Era de época."]],
+        br:[["Moda é arte que se veste.","Então hoje sou uma galeria."],["Isso é Bauhaus?","É meu casaco de 1987."],["Menos é mais.","Vintage é sempre mais."],["Você viu a exposição?","Querida, eu sou a exposição."],["O que é arte?","Tudo o que tem história."],["Leu o livro?","Li a capa. Era de época."]],
+        en:[["Fashion is art you wear.","Then today I'm a gallery."],["Is that Bauhaus?","It's my 1987 coat."],["Less is more.","Vintage is always more."],["Did you see the show?","Darling, I am the show."],["What is art?","Anything with a story."],["Did you read the book?","I read the cover. It was vintage."]],
+        es:[["La moda es arte que se viste.","Entonces hoy soy una galería."],["¿Eso es Bauhaus?","Es mi abrigo de 1987."],["Menos es más.","Lo vintage siempre es más."],["¿Viste la exposición?","Querida, yo soy la exposición."],["¿Qué es el arte?","Todo lo que tiene historia."],["¿Leíste el libro?","Leí la portada. Era de época."]],
+        fr:[["La mode, c'est de l'art qu'on porte.","Alors aujourd'hui, je suis une galerie."],["C'est du Bauhaus ?","C'est mon manteau de 1987."],["Moins, c'est mieux.","Le vintage, c'est toujours plus."],["Tu as vu l'expo ?","Chérie, l'expo, c'est moi."],["L'art, c'est quoi ?","Tout ce qui a une histoire."],["Tu as lu le livre ?","J'ai lu la couverture. Elle était vintage."]],
+        de:[["Mode ist Kunst zum Anziehen.","Dann bin ich heute eine Galerie."],["Ist das Bauhaus?","Das ist mein Mantel von 1987."],["Weniger ist mehr.","Vintage ist immer mehr."],["Hast du die Ausstellung gesehen?","Darling, ich bin die Ausstellung."],["Was ist Kunst?","Alles, was eine Geschichte hat."],["Hast du das Buch gelesen?","Nur das Cover. Es war vintage."]],
+        it:[["La moda è arte da indossare.","Allora oggi sono una galleria."],["È Bauhaus?","È il mio cappotto del 1987."],["Meno è meglio.","Il vintage è sempre di più."],["Hai visto la mostra?","Cara, la mostra sono io."],["Cos'è l'arte?","Tutto ciò che ha una storia."],["Hai letto il libro?","Ho letto la copertina. Era vintage."]]};
+      const CAP={pt:"Mais tarde, na galeria…",br:"Mais tarde, na galeria…",en:"Later, at the gallery…",es:"Más tarde, en la galería…",fr:"Plus tard, à la galerie…",de:"Später, in der Galerie…",it:"Più tardi, in galleria…"};
+      const hs=Math.imul(SEED,2654435761)>>>0,lg=(typeof LANG!=="undefined"&&PD[LANG])?LANG:"pt",dl=PD[lg][(hs>>>5)%6];
+      const BG=[["#FFE23D","#F2B800"],["#7FD6E8","#3AA9C9"],["#FF9EC4","#F0609A"],["#B9F18C","#7CC94E"]][hs%4];
+      c.fillStyle=BG[0];c.fillRect(x,y,w,h);c.fillStyle=BG[1];const dd=w/48;for(let u=0;u<w+dd;u+=dd)for(let v=0,row=0;v<h+dd;v+=dd*.87,row++){c.beginPath();c.arc(x+u+(row%2)*dd/2,y+v,dd*.26,0,7);c.fill()}
+      c.globalAlpha=.25;c.strokeStyle="#fff";c.lineWidth=w*.02;for(let a=0;a<24;a++){const an=a/24*6.283;c.beginPath();c.moveTo(x+w/2,y+h*.62);c.lineTo(x+w/2+Math.cos(an)*w,y+h*.62+Math.sin(an)*w);c.stroke()}c.globalAlpha=1;
+      const FACE="M40 18Q58 12 63 28Q64 36 66 40L72 48Q73 50.5 68 51.5Q69 54 67 56Q70 58 68.5 61Q66 63 67 66Q66 72 58 74L57 100H22L30 72Q18 62 18 44Q18 24 40 18Z",
+        LIPS="M66.6 56Q71.5 56.6 70.4 58.6Q71.4 60.4 67.6 61.2Q65.6 59 66.6 56Z",EAR="M30 48a4 4 0 1 0 0.1 0z",
+        HAIR=["M12 50Q8 12 42 9Q68 8 67 31Q60 24 49 26Q44 40 35 45L38 76Q14 74 12 50Z","M14 44Q12 14 42 10Q66 8 66 30Q58 22 46 24Q40 30 34 34Q26 38 24 46Q4 52 2 70Q0 82 8 88Q-6 70 14 44Z"];
+      const hairC=[["#111","#2E4DD8"],["#FFD400","#E0A800"]];
+      const person=(px,flip,hi,hc,sc)=>{c.save();c.translate(px,y+h*.38);c.scale(flip*sc,sc);c.translate(-45,0);
+        const skin=new Path2D(FACE);c.fillStyle="#FFD9C7";c.fill(skin);c.save();c.clip(skin);c.fillStyle="#F59AA0";for(let u=0;u<100;u+=3.2)for(let v=0;v<100;v+=3.2){c.beginPath();c.arc(u,v,.75,0,7);c.fill()}c.restore();
+        c.fillStyle=hc[0];c.fill(new Path2D(HAIR[hi]));c.strokeStyle=hc[1];c.lineWidth=1.6;for(let q=0;q<4;q++){c.beginPath();c.moveTo(24+q*7,16+q*2);c.quadraticCurveTo(18+q*6,40,22+q*5,62);c.stroke()}
+        c.fillStyle="#E8132B";c.fill(new Path2D(LIPS));c.beginPath();c.arc(31,58,3.4,0,7);c.fill();
+        c.strokeStyle="#111";c.lineWidth=2.2;c.lineJoin="round";c.stroke(skin);c.stroke(new Path2D(HAIR[hi]));c.lineWidth=1.6;c.stroke(new Path2D(LIPS));
+        c.lineWidth=2;c.beginPath();c.moveTo(52,34);c.quadraticCurveTo(57,31,61,35);c.stroke();c.lineWidth=1.4;for(let q=0;q<3;q++){c.beginPath();c.moveTo(57+q*1.8,32.6+q*.3);c.lineTo(59.5+q*2.4,30+q*.6);c.stroke()}
+        c.lineWidth=1.8;c.beginPath();c.moveTo(51,25);c.quadraticCurveTo(56,22,61,25);c.stroke();c.restore()};
+      const sc=w/100*.62,h0=(hs>>>3)%2;person(x+w*.2,1,h0,hairC[h0],sc);person(x+w*.8,-1,1-h0,hairC[1-h0],sc);
+      /* balões */
+      const balloon=(bx,by,bw,txt,tx,ty)=>{c.font=`700 ${Math.round(w*.042)}px "DM Sans", sans-serif`;const words=txt.toUpperCase().split(" "),lines=[];let cur="";words.forEach(wd=>{const t=cur?cur+" "+wd:wd;if(c.measureText(t).width>bw*.78&&cur){lines.push(cur);cur=wd}else cur=t});lines.push(cur);
+        const lh=w*.05,bh=lines.length*lh+w*.06;c.fillStyle="#fff";c.strokeStyle="#111";c.lineWidth=w*.007;c.beginPath();c.ellipse(bx,by,bw/2,bh/2+w*.02,0,0,7);c.fill();c.stroke();
+        c.beginPath();c.moveTo(bx-bw*.08,by+bh*.4);c.lineTo(tx,ty);c.lineTo(bx+bw*.08,by+bh*.45);c.fill();c.stroke();c.fillStyle="#fff";c.fillRect(bx-bw*.09,by+bh*.3,bw*.18,bh*.12);
+        c.fillStyle="#111";c.textAlign="center";c.textBaseline="middle";lines.forEach((l,i)=>c.fillText(l,bx,by-(lines.length-1)*lh/2+i*lh));c.textBaseline="alphabetic"};
+      balloon(x+w*.3,y+h*.2,w*.5,dl[0],x+w*.33,y+h*.38+33*sc);balloon(x+w*.7,y+h*.36,w*.5,dl[1],x+w*.67,y+h*.38+40*sc);
+      c.font=`700 ${Math.round(w*.03)}px "DM Sans", sans-serif`;const cap=CAP[lg].toUpperCase(),cw=c.measureText(cap).width+w*.05;c.fillStyle="#FFF4B0";c.strokeStyle="#111";c.lineWidth=w*.006;c.fillRect(x+w*.03,y+w*.03,cw,w*.065);c.strokeRect(x+w*.03,y+w*.03,cw,w*.065);c.fillStyle="#111";c.textAlign="left";c.fillText(cap,x+w*.055,y+w*.074);
+      c.lineWidth=w*.014;c.strokeRect(x+w*.007,y+w*.007,w-w*.014,h-w*.014);c.restore();return}
+    const MOT=[
+      [["M38 56h24v34h-24z",0],["M35 50h30v7h-30z",2],["M41 50V28Q41 18 50 11L59 19V50z",1]],
+      [["M8 74Q9 64 24 61Q42 58 56 46Q64 39 73 40L86 43Q91 46 88 54L84 70Q60 67 40 73Q22 78 9 76z",0],["M40 63Q55 52 71 47Q78 47 81 51Q69 57 59 61Q49 65 40 63z",2],["M79 67L86 67L84 93L81 93z",1]],
+      [["M7 37Q7 31 13 31H87Q93 31 93 37V40H7z",1],["M11 41Q12 37 17 37H42Q47 37 46 42L44 56Q42 65 32 65H24Q14 65 13 56z",0],["M89 41Q88 37 83 37H58Q53 37 54 42L56 56Q58 65 68 65H76Q86 65 87 56z",0],["M46 40Q50 35 54 40V44Q50 40 46 44z",1]],
+      [["M24 47Q24 41 30 41H70Q76 41 76 47V86Q76 92 70 92H30Q24 92 24 86z",0],["M28 63H72V86Q72 88 70 88H30Q28 88 28 86z",2],["M42 33H58V41H42z",1],["M37 13H63V33H37z",1],["M36 68H64V80H36z",3]],
+      [["M8 52Q21 35 34 35Q42 35 50 42Q58 35 66 35Q79 35 92 52Q71 54 50 54Q29 54 8 52z",0],["M8 52Q29 57 50 57Q71 57 92 52Q81 77 50 79Q19 77 8 52z",0],["M14 53Q32 56 50 56Q68 56 86 53Q68 61 50 61Q32 61 14 53z",3]],
+      [["M17 44H83L89 88Q89 93 84 93H16Q11 93 11 88z",0],["M17 44H83L81 60Q50 72 19 60z",2],["M47 60a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0z",1]]];
+    const HANDLE="M31 44Q31 15 50 15Q69 15 69 44",SHADOW=[["M56 57h6v33h-6zM55 21L59 19V50h-4z"],["M60 69Q74 66 84 70L83 64Q70 62 60 66z"],["M30 58Q36 62 44 50L44 56Q42 65 32 65zM70 58Q76 62 84 50L86 56Q84 65 74 65z"],["M66 47H76V86Q76 92 70 92H66z"],["M44 66Q50 70 56 66Q50 76 44 66z"],["M70 60H83L89 88Q89 93 84 93H74z"]];
+    const PALS=[["#FF4FA3","#FFE23D","#2BC4D8","#FF7A1A"],["#2BC4D8","#FF4FA3","#FFE23D","#7A3CFF"],["#FFE23D","#E8132B","#FF4FA3","#1E7BFF"],["#FF7A1A","#7A3CFF","#9BF04B","#FFE23D"],["#9BF04B","#FF2FA0","#1E7BFF","#FFE23D"],["#7A3CFF","#FFE23D","#FF7A1A","#2BC4D8"],["#E8132B","#2BC4D8","#FFE23D","#FFFFFF"],["#1E7BFF","#FF7A1A","#FF4FA3","#9BF04B"]];
+    const mi=[0,2,3,4,5][(Math.imul(SEED,2654435761)>>>7)%5],order=PALS.map((p,i)=>[r(),i]).sort((a,b)=>a[0]-b[0]).map(v=>v[1]),rot=R(-.18,.18);
+    c.fillStyle="#F6F1E8";c.fillRect(x,y,w,h);const gut=w*.012,pw=(w-gut*3)/2,ph=(h-gut*3)/2;
+    for(let k=0;k<4;k++){const P=PALS[order[k]],px=x+gut+(k%2)*(pw+gut),py=y+gut+Math.floor(k/2)*(ph+gut),s=Math.min(pw,ph)/100*.86;
+      c.save();c.beginPath();c.rect(px,py,pw,ph);c.clip();c.fillStyle=P[0];c.fillRect(px,py,pw,ph);
+      const place=(dx,dy)=>{c.setTransform(1,0,0,1,0,0);c.translate(px+pw/2+dx,py+ph/2+dy);c.rotate(rot);c.scale(s,s);c.translate(-50,-52)};
+      const T=c.getTransform();
+      /* cores, desacertadas */
+      place(R(-5,5)*s,R(-4,4)*s);if(mi===5){c.strokeStyle=P[1];c.lineWidth=7;c.lineCap="round";c.stroke(new Path2D(HANDLE))}
+      MOT[mi].forEach(([d,ci])=>{c.fillStyle=ci===3?"#FFFFFF":P[1+((ci+k)%3)];c.fill(new Path2D(d))});
+      /* tinta preta: contornos e sombras */
+      place(0,0);c.globalAlpha=.92;c.fillStyle="#111";SHADOW[mi].forEach(d=>c.fill(new Path2D(d)));c.globalAlpha=1;
+      c.strokeStyle="#111";c.lineJoin="round";c.lineWidth=2.6;MOT[mi].forEach(([d])=>c.stroke(new Path2D(d)));if(mi===5){c.lineWidth=2.4;c.stroke(new Path2D(HANDLE))}
+      c.setTransform(T);
+      /* grão da serigrafia */
+      for(let q=0;q<140;q++){c.globalAlpha=R(.05,.18);c.fillStyle=q%4?"#111":"#fff";c.fillRect(px+R(0,pw),py+R(0,ph),R(1,3),R(1,3))}
+      for(let q=0;q<5;q++){c.globalAlpha=R(.04,.09);c.fillStyle="#111";c.fillRect(px,py+R(0,ph),pw,R(1,4))}
+      c.globalAlpha=1;c.restore()}}
   else if(S===3){const g=c.createLinearGradient(x,y,x,y+h);g.addColorStop(0,"#FBE7D9");g.addColorStop(.45,"#F6D6E2");g.addColorStop(.55,"#BFE0E6");g.addColorStop(1,"#7FB7B0");c.fillStyle=g;c.fillRect(x,y,w,h);
     c.globalAlpha=.85;c.fillStyle="#FFE9A8";c.beginPath();c.arc(x+w*R(.3,.7),y+h*.3,w*.09,0,7);c.fill();
     const sky=["#F6C6D0","#FFF3C4","#C9B6E4","#FBE0C8"],water=["#9FD8CB","#8CB8D8","#C9B6E4","#FFF3C4","#B7D9A8"],lily=["#F6C6D0","#FFFFFF","#E89AB0"];
@@ -303,7 +361,7 @@ function grid(){const g=$("#gal");g.innerHTML="";const order=["moda","pinturas",
   Object.entries(ACERVO).forEach(([m,list])=>{m=+m;const h=document.createElement("div");h.className="lbl2";h.style.gridColumn="1/-1";h.textContent=U.names[m]+U.acervo;g.appendChild(h);
   list.forEach(s=>{const b=document.createElement("button");b.type="button";b.innerHTML=`<div class="fr"><canvas width="300" height="424"></canvas></div><span class="nm">${title(m,s)}</span><small>${U.from}</small>`;
     paint(b.querySelector("canvas"),m,s);b.addEventListener("click",()=>open(m,s,false));g.appendChild(b)})})}
-let CUR=null,SZ=1;const ACERVO={"0": [311, 1904, 2718, 5150, 6174, 7351, 8420, 9632, 1618, 2468, 3579, 5813], "1": [512, 808, 4096, 9001, 1618, 2468, 3579, 5813, 77, 1234, 3030, 7777]};
+let CUR=null,SZ=1;const ACERVO={"0": [311, 1904, 2718, 5150, 6174, 7351, 8420, 9632, 1618, 2468, 3579, 5813], "1": [512, 808, 4096, 9001, 1618, 2468, 3579, 5813, 77, 1234, 3030, 7777], "2": [5, 11, 23, 42, 77, 101, 202, 303, 404, 505, 606, 707]};
 function sizes(){$("#sizes").innerHTML=SIZES.map((z,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===SZ}"><span><b>${z[0]}</b><em>${z[2]}</em></span><b>${z[1]} €</b></button>`).join("")}
 $("#sizes").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;SZ=+b.dataset.i;sizes();room()});
 function pvShow(){const cv=$("#pv"),c=cv.getContext("2d");c.fillStyle="#FCFBF8";c.fillRect(0,0,cv.width,cv.height);if(CUR.o){const im=imgOf(CUR.o);const go=()=>{c.fillStyle="#FCFBF8";c.fillRect(0,0,cv.width,cv.height);drawImg(c,im,0,0,cv.width,cv.height,true);room()};im.complete?go():im.addEventListener("load",go,{once:true})}else paint(cv,CUR.m,CUR.s)}
