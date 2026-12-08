@@ -668,7 +668,7 @@ document.addEventListener('DOMContentLoaded',function(){
     <span class="k" data-i18n="plK">Novo · A playlist do Bendito</span>
     <h2 id="pl-title" data-i18n="plT">Ouça enquanto escolhe o look</h2>
     <p data-i18n="plP">A nossa playlist no Spotify, com os clássicos que tocam no Bendito.</p>
-    <div class="pl-row" id="pl-row"><button type="button" id="pl-play" data-i18n="plB">▶ Ouvir aqui</button><a class="pl-open" href="https://open.spotify.com/playlist/05112Y6hsyB2Iguc5K39K8" target="_blank" rel="noopener" data-i18n="plO">Seguir no Spotify</a></div>
+    <div class="pl-row" id="pl-row"><button type="button" id="pl-play" data-i18n="plB">▶ Ouvir aqui</button><a class="pl-open" href="https://open.spotify.com/playlist/1mVNnpJoXd5F99ibv7jDgl" target="_blank" rel="noopener" data-i18n="plO">Seguir no Spotify</a></div>
     <div id="pl-box"></div>
     <small data-i18n="plS">O leitor do Spotify só abre quando toca em «Ouvir aqui».</small>
   </section>
@@ -1487,7 +1487,7 @@ const ORC_TX = {
 };
 Object.keys(ORC_TX).forEach(l => { if (UI[l]) Object.assign(UI[l], ORC_TX[l]); });
 
-document.getElementById("pl-play")?.addEventListener("click",()=>{const b=document.getElementById("pl-box");if(b.firstChild)return;const f=document.createElement("iframe");f.src="https://open.spotify.com/embed/playlist/05112Y6hsyB2Iguc5K39K8?utm_source=generator&theme=0";f.allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture";f.loading="lazy";f.title="Bendito Closet · Spotify";b.appendChild(f);document.getElementById("pl-play").hidden=true;try{window.bcEv&&bcEv("playlist")}catch(e){}});
+document.getElementById("pl-play")?.addEventListener("click",()=>{const b=document.getElementById("pl-box");if(b.firstChild)return;const f=document.createElement("iframe");f.src="https://open.spotify.com/embed/playlist/1mVNnpJoXd5F99ibv7jDgl?utm_source=generator&theme=0";f.allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture";f.loading="lazy";f.title="Bendito Closet · Spotify";b.appendChild(f);document.getElementById("pl-play").hidden=true;try{window.bcEv&&bcEv("playlist")}catch(e){}});
 const T = () => UI[LANG];
 const nomeDe = p => (TR[LANG] && TR[LANG][p.id]) ? TR[LANG][p.id][0] : p.nome;
 const detDe  = p => (TR[LANG] && TR[LANG][p.id]) ? TR[LANG][p.id][1] : p.detalhe;
