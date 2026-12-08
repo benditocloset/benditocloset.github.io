@@ -241,6 +241,10 @@ async function paid(id){show("paid");
       deliver(printFile(o.t,w.t,(c,x,y,ww,hh)=>drawImg(c,im,x,y,ww,hh,false)),"bendita-galeria-"+o.o+"-"+o.t+".jpg",w.t+" · "+o.t)}
     else deliver(printFile(o.t,title(o.m,o.s),(c,x,y,ww,hh)=>{S=o.m;SEED=o.s;const k=ww/760;c.save();c.beginPath();c.rect(x,y,ww,hh);c.clip();c.translate(x,y);c.scale(k,k);art(c,0,0,760,hh/k);c.restore()}),"bendita-galeria-"+num(o.s)+"-"+o.t+".jpg",title(o.m,o.s)+" · "+o.t)}
   catch(e){$("#pst").textContent=U.notpaid}}
+/* ligação de configuração da dona: grava as chaves das obras no servidor (só a primeira gravação vale) */
+if(location.hash.startsWith("#chaves=")){(async()=>{let ok=0,n=0,err="";try{const K=JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(8).replace(/-/g,"+").replace(/_/g,"/")))));
+  for(const [o,k] of Object.entries(K)){n++;try{const r=await fetch(API+"/galeria/chave",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({o,k})});const j=await r.json();if(j.ok||j.existe)ok++;else err=JSON.stringify(j)}catch(e){err=String(e)}}}catch(e){err=String(e)}
+  history.replaceState(null,"",location.pathname);alert("Bendita Galeria: "+ok+" de "+n+" obras prontas a vender."+(err?" Erro: "+err:""))})()}
 const pid=qs.get("pago");
 if(pid&&/^cs_(live|test)_[A-Za-z0-9]{20,}$/.test(pid))paid(pid);
 else{grid();const oo=qs.get("o"),mm=qs.get("m"),ss=+qs.get("s");if(oo)openO(oo);else if(mm!==null&&+mm>=0&&+mm<6&&ss>0)open(+mm,ss,qs.get("meu")==="1")}
