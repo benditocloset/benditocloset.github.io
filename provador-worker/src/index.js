@@ -386,34 +386,37 @@ async function confirmar(req, env, j) {
 
 // ===== Bendita Galeria: obras digitais do jogo da arte, vendidas em ficheiro (sem envio) =====
 const GAL_T = { "A4": 9, "A3": 14, "50x70": 19 };
+const GAL_OBRAS = {"cafe-em-lisboa": "Café em Lisboa", "chapeu-terracota": "O chapéu terracota", "capa-bendito-01": "Capa Bendito nº 01", "maos-de-ouro": "Mãos de ouro", "flamingos": "Flamingos", "flores-na-toalha": "Flores na toalha às riscas", "guarda-sois": "Guarda-sóis", "calcada-copacabana": "Calçada de Copacabana", "mar-e-calcada": "Mar e calçada", "coqueiros": "Coqueiros ao pôr do sol", "aquarela-organica": "Aquarela orgânica", "formas-pastel": "Formas em pastel", "laco": "Laço", "formas-da-terra": "Formas da terra"};
 const GAL_N = ["Abstrata", "Minimalista", "Pop Art", "Impressionista", "Surrealista", "Contemporânea"];
 async function galeriaComprar(req, env, j) {
   if (!env.STRIPE_KEY) return j({ error: "sem_chave" }, 503);
   let b = {}; try { b = await req.json(); } catch (e) { return j({ error: "pedido" }, 400); }
-  const m = +b.m, s = Math.floor(+b.s), t = String(b.t || ""), lang = LOCAIS.includes(b.lang) ? b.lang : "pt";
-  if (!(m >= 0 && m < 6) || !(s > 0 && s < 1e9) || !GAL_T[t]) return j({ error: "dados" }, 400);
+  const o = String(b.o || ""), m = +b.m, s = Math.floor(+b.s), t = String(b.t || ""), lang = LOCAIS.includes(b.lang) ? b.lang : "pt";
+  const fixa = !!GAL_OBRAS[o];
+  if (!GAL_T[t] || (!fixa && (!(m >= 0 && m < 6) || !(s > 0 && s < 1e9)))) return j({ error: "dados" }, 400);
   const ip = req.headers.get("CF-Connecting-IP") || "x", day = new Date().toISOString().slice(0, 10), k = `gal:${day}:${ip}`, n = +((await env.LIMITS.get(k)) || 0);
   if (n >= 40) return j({ error: "limite" }, 429);
   await env.LIMITS.put(k, String(n + 1), { expirationTtl: 172800 });
-  const nome = `Bendita Galeria · ${GAL_N[m]} nº ${String(s).padStart(4, "0")} · ficheiro digital ${t}`;
+  const nome = fixa ? `Bendita Galeria · ${GAL_OBRAS[o]} · ficheiro digital ${t}` : `Bendita Galeria · ${GAL_N[m]} nº ${String(s).padStart(4, "0")} · ficheiro digital ${t}`;
   const f = new URLSearchParams();
   f.set("mode", "payment");
   f.set("line_items[0][quantity]", "1");
   f.set("line_items[0][price_data][currency]", "eur");
   f.set("line_items[0][price_data][unit_amount]", String(GAL_T[t] * 100));
   f.set("line_items[0][price_data][product_data][name]", nome);
-  f.set("line_items[0][price_data][product_data][metadata][galeria]", `${m}-${s}-${t}`);
+  f.set("line_items[0][price_data][product_data][metadata][galeria]", fixa ? `${o}-${t}` : `${m}-${s}-${t}`);
   f.set("success_url", "https://benditocloset.pt/galeria/?pago={CHECKOUT_SESSION_ID}");
-  f.set("cancel_url", `https://benditocloset.pt/galeria/?m=${m}&s=${s}`);
+  f.set("cancel_url", fixa ? `https://benditocloset.pt/galeria/?o=${o}` : `https://benditocloset.pt/galeria/?m=${m}&s=${s}`);
   f.set("locale", { pt: "pt", br: "pt-BR", en: "en", es: "es", fr: "fr", de: "de", it: "it" }[lang] || "auto");
   f.set("custom_text[submit][message]", lang === "pt" || lang === "br" ? "Ficheiro digital entregue logo após o pagamento. Ao pagar, pede a entrega imediata e deixa de ter o direito de livre resolução de 14 dias." : "Digital file delivered right after payment. By paying, you ask for immediate delivery and lose the 14-day right of withdrawal.");
-  f.set("metadata[tipo]", "galeria"); f.set("metadata[m]", String(m)); f.set("metadata[s]", String(s)); f.set("metadata[t]", t);
+  f.set("metadata[tipo]", "galeria"); f.set("metadata[t]", t);
+  if (fixa) f.set("metadata[o]", o); else { f.set("metadata[m]", String(m)); f.set("metadata[s]", String(s)); }
   f.set("payment_intent_data[description]", nome);
   f.set("payment_intent_data[metadata][tipo]", "galeria");
   const r = await fetch("https://api.stripe.com/v1/checkout/sessions", { method: "POST", headers: { "Authorization": "Bearer " + env.STRIPE_KEY, "Content-Type": "application/x-www-form-urlencoded" }, body: f.toString() });
-  const o = await r.json();
-  if (!r.ok || !o.url) return j({ error: "stripe", detail: o.error && o.error.message }, 502);
-  return j({ url: o.url });
+  const res = await r.json();
+  if (!r.ok || !res.url) return j({ error: "stripe", detail: res.error && res.error.message }, 502);
+  return j({ url: res.url });
 }
 async function galeriaFicheiro(req, env, j) {
   let b = {}; try { b = await req.json(); } catch (e) { return j({ error: "pedido" }, 400); }
@@ -422,19 +425,29 @@ async function galeriaFicheiro(req, env, j) {
   let ses; try { ses = await stp(env, "checkout/sessions/" + id); } catch (e) { return j({ error: "stripe" }, 502); }
   const md = ses.metadata || {};
   if (md.tipo !== "galeria" || ses.payment_status !== "paid") return j({ ok: false });
-  const m = +md.m, s = +md.s, t = md.t;
+  const o = GAL_OBRAS[md.o] ? md.o : "", m = +md.m, s = +md.s, t = md.t;
+  const chave = o ? await env.LIMITS.get("galkey:" + o) : null;
   const k = "galconf:" + id;
   if (!(await env.LIMITS.get(k))) {
     await env.LIMITS.put(k, "1", { expirationTtl: 400 * 86400 });
     try { await somar(env, "galeriaVenda"); } catch (e) {}
-    const email = ses.customer_details && ses.customer_details.email, nome = `${GAL_N[m]} nº ${String(s).padStart(4, "0")} · ${t}`;
+    const email = ses.customer_details && ses.customer_details.email, nome = (o ? GAL_OBRAS[o] : `${GAL_N[m]} nº ${String(s).padStart(4, "0")}`) + ` · ${t}`;
     const link = "https://benditocloset.pt/galeria/?pago=" + id, total = ((ses.amount_total || 0) / 100).toFixed(2).replace(".", ",");
     try {
       if (email) await mail(env, email, "A sua obra da Bendita Galeria", moldura("A sua obra está pronta", `<p>Obrigada pela compra da obra <b>${esc(nome)}</b>.</p><p>Pode descarregar o ficheiro em alta resolução sempre que quiser neste link:</p>${botao(link, "Descarregar a obra")}<p style="font-size:13px;color:#6B5E57">Obra original da Bendita Galeria. Todos os direitos reservados: o ficheiro é para uso pessoal e não pode ser revendido.</p>`), "A sua obra " + nome + " está pronta: " + link);
       await mail(env, "ola@benditocloset.pt", "Venda na Bendita Galeria · " + total + " €", moldura("Venda na Bendita Galeria", `<p><b>${esc(email || "")}</b> comprou <b>${esc(nome)}</b> por ${total} €.</p><p>O ficheiro foi entregue no site e o link seguiu por e-mail.</p>`), (email || "") + " comprou " + nome + " por " + total + " €");
     } catch (e) {}
   }
-  return j({ ok: true, m, s, t });
+  return o ? j({ ok: true, o, t, k: chave }) : j({ ok: true, m, s, t });
+}
+// a chave de cada obra é gravada uma única vez (a primeira gravação ganha) e nunca é mostrada antes do pagamento
+async function galeriaChave(req, env, j) {
+  let b = {}; try { b = await req.json(); } catch (e) { return j({ error: "pedido" }, 400); }
+  const o = String(b.o || ""), kk = String(b.k || "");
+  if (!GAL_OBRAS[o] || !/^[A-Za-z0-9_-]{43}$/.test(kk)) return j({ error: "dados" }, 400);
+  if (await env.LIMITS.get("galkey:" + o)) return j({ ok: false, existe: true });
+  await env.LIMITS.put("galkey:" + o, kk);
+  return j({ ok: true });
 }
 // ===== E-mails do site pelo Resend, de ola@benditocloset.pt (segredo RESEND_KEY na Cloudflare) =====
 const W = "https://bendito-provador-ia.nn45hn9bvr.workers.dev";
@@ -983,6 +996,7 @@ async function tratar(req, env, ctx) {
     if (url.pathname === "/comprar" && req.method === "POST") return comprar(req, env, j);
     if (url.pathname === "/galeria/comprar" && req.method === "POST") return galeriaComprar(req, env, j);
     if (url.pathname === "/galeria/ficheiro" && req.method === "POST") return galeriaFicheiro(req, env, j);
+    if (url.pathname === "/galeria/chave" && req.method === "POST") return galeriaChave(req, env, j);
     if (url.pathname === "/assinatura" && req.method === "POST") return guardarContrato(req, env, j);
     if (url.pathname === "/ajuda" && req.method === "POST") return ajuda(req, env, j);
     if (url.pathname === "/lojas/pedido" && req.method === "POST") return lojaPedido(req, env, j);
