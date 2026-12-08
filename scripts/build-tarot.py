@@ -160,6 +160,7 @@ html = rf'''<!DOCTYPE html>
 {foot}
 <div class="toast" id="toast" role="status"></div>
 <script src="/cookies.js" defer></script>
+<script src="/som.js?v=4" defer></script>
 <script>
 (function(){{
 const $=s=>document.querySelector(s);
@@ -202,8 +203,8 @@ $("#fm").addEventListener("submit",e=>{{e.preventDefault();const q=$("#fq").valu
   PICK=[];DECK=shuffle(CK);$("#fan").innerHTML=DECK.map(c=>`<button type="button" class="card" data-c="${{c}}" aria-label="${{U.flipped}}">${{face(c)}}</button>`).join("");
   $("#hint").textContent=F(U.leftn,{{n:3}});show("draw")}});
 $("#fan").addEventListener("click",e=>{{const b=e.target.closest(".card");if(!b||PICK.length>=3||b.classList.contains("up"))return;
-  PICK.push(b.dataset.c);b.classList.add("up");const f=3-PICK.length;$("#hint").textContent=f?(f>1?F(U.leftn,{{n:f}}):U.left1):U.spoke;
-  if(!f){{document.querySelectorAll("#fan .card:not(.up)").forEach(x=>x.classList.add("gone"));setTimeout(()=>{{history.replaceState(null,"","?t="+PICK.join("."));result();try{{window.bcEv&&bcEv("tarot")}}catch(x){{}}}},1600)}}}});
+  PICK.push(b.dataset.c);b.classList.add("up");try{{window.bcSom&&bcSom.chime()}}catch(e){{}}const f=3-PICK.length;$("#hint").textContent=f?(f>1?F(U.leftn,{{n:f}}):U.left1):U.spoke;
+  if(!f){{document.querySelectorAll("#fan .card:not(.up)").forEach(x=>x.classList.add("gone"));setTimeout(()=>{{history.replaceState(null,"","?t="+PICK.join("."));result();try{{window.bcSom&&bcSom.sparkle()}}catch(e){{}};try{{window.bcEv&&bcEv("tarot")}}catch(x){{}}}},1600)}}}});
 $("#again").addEventListener("click",()=>{{history.replaceState(null,"",location.pathname);$("#fq").value="";Q="";show("intro")}});
 
 function lucky(){{const out=[];PICK.forEach(c=>{{const id=C[c].p.find(x=>P[x]&&!out.includes(x));if(id)out.push(id)}});return out}}

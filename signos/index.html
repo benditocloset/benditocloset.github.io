@@ -192,6 +192,7 @@ html.maison .nl h3,.nl h3{color:#FBF3E6!important}html.maison .nl .k,.nl .k{colo
 <footer><span data-t="foot">Bendito Closet · moda de marca em segunda mão, em Portugal</span> · <a href="https://www.instagram.com/benditocloset.pt/">@benditocloset.pt</a><span class="copy" style="display:block;width:100%;font-size:11px;opacity:.75;margin-top:8px">© 2026 Bendito Closet · Todos os direitos reservados. Site, textos e conteúdos criados por Marianna Werneck. Proibida a reprodução sem autorização. · <a href="/privacidade/">Privacidade</a></span></footer>
 <div class="toast" id="toast" role="status"></div>
 <script src="/cookies.js" defer></script>
+<script src="/som.js?v=4" defer></script>
 <script>
 (function(){
 const $=s=>document.querySelector(s);
@@ -254,7 +255,7 @@ window.__sky=sky;window.__tz=tzOff;
 $("#fm").addEventListener("submit",async e=>{e.preventDefault();const dd=+$("#fdd").value,dm=+$("#fdm").value,dy=+$("#fdy").value;if(!dd||!dm||!dy)return;const ds=`${dy}-${String(dm).padStart(2,"0")}-${String(dd).padStart(2,"0")}`;const hs=$("#fnh").checked?"":$("#fh").value;
   const q=$("#fc").value.trim();let city=PLACES[q]||null;
   if(!city&&q){const n=await geo(q.split(",")[0]);city=n.length?PLACES[n[0]]:null;if(n.length)$("#fc").value=n[0]}
-  const r=sky(ds,hs,city);MO=r.moon;AS=r.asc;VE=r.ven;SG=r.sun;history.replaceState(null,"","?s="+SG+(MO?"&m="+MO:"")+(AS?"&a="+AS:"")+"&v="+VE);result();try{window.bcEv&&bcEv("mapa")}catch(x){}if(hs&&q&&!city)toast(U.citynf)});
+  const r=sky(ds,hs,city);MO=r.moon;AS=r.asc;VE=r.ven;SG=r.sun;history.replaceState(null,"","?s="+SG+(MO?"&m="+MO:"")+(AS?"&a="+AS:"")+"&v="+VE);result();try{window.bcSom&&bcSom.sparkle()}catch(e){};try{window.bcEv&&bcEv("mapa")}catch(x){}if(hs&&q&&!city)toast(U.citynf)});
 function skyChips(){const s=S[SG];return [F(U.sun,{s:s.n}),MO?F(U.moon,{s:S[MO].n}):null,AS?F(U.asc,{s:S[AS].n}):null,VE?F(U.ven,{s:S[VE].n}):null].filter(Boolean)}
 function weekLbl(){const t=new Date(),dw=(t.getDay()+6)%7,a=new Date(t);a.setDate(t.getDate()-dw);const b=new Date(a);b.setDate(a.getDate()+6);
   const M=D.months;
