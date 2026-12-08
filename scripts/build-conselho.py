@@ -238,6 +238,7 @@ __HEADTAIL__
 __FOOT__
 <div class="toast" id="toast" role="status"></div>
 <script src="/cookies.js" defer></script>
+<script src="/som.js?v=6" defer></script>
 <script>
 (function(){
 const $=s=>document.querySelector(s),qs=new URLSearchParams(location.search);
@@ -278,7 +279,7 @@ function result(){
   $("#rti").textContent=U.ti[TI];$("#roa").textContent=U.oa[OB];
   const p=PC&&P[PC];$("#rpc").textContent=p?F(U.piece,{p:nm(p).replace(/^./,x=>x.toLowerCase())+" "+p.marca}):"";$("#rpc").hidden=!p;
   const a=$("#see");if(p){a.href="/?peca="+p.id+"&utm_source=conselho";a.hidden=false}else{a.href="/#loja";a.hidden=false}
-  show("res");draw();if(p)ready(p.foto).then(()=>requestAnimationFrame(draw))}
+  show("res");try{window.bcSom&&bcSom.musica(["pop","dance","rock","dance"][OB]||"dance",document.querySelector("#res .adv"),String(PC)+TI+OB)}catch(e){}draw();if(p)ready(p.foto).then(()=>requestAnimationFrame(draw))}
 function spaced(c,t,x,y,sp){let w=0;for(const ch of t)w+=c.measureText(ch).width+sp;w-=sp;let sx=x-w/2;c.textAlign="left";for(const ch of t){c.fillText(ch,sx,y);sx+=c.measureText(ch).width+sp}c.textAlign="center"}
 function cover(c,i,x,y,w,h){const r=Math.max(w/i.naturalWidth,h/i.naturalHeight),iw=i.naturalWidth*r,ih=i.naturalHeight*r;c.drawImage(i,x+(w-iw)/2,y+(h-ih)*0.3,iw,ih)}
 function wrap(c,t,x,y,mw,lh){const ws=t.split(" ");let line="",n=0;for(const w of ws){const tt=line?line+" "+w:w;if(c.measureText(tt).width>mw&&line){c.fillText(line,x,y+n*lh);line=w;n++}else line=tt}c.fillText(line,x,y+n*lh);return n+1}

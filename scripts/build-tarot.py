@@ -160,7 +160,7 @@ html = rf'''<!DOCTYPE html>
 {foot}
 <div class="toast" id="toast" role="status"></div>
 <script src="/cookies.js" defer></script>
-<script src="/som.js?v=5" defer></script>
+<script src="/som.js?v=6" defer></script>
 <script>
 (function(){{
 const $=s=>document.querySelector(s);
@@ -213,7 +213,7 @@ function result(){{
   answer();$("#spread").innerHTML=PICK.map((c,i)=>`<div class="rd"><div class="card up">${{face(c)}}</div><div><div class="k">${{F(U.cardn,{{n:i+1,p:POS[i]}})}}</div><h3>${{C[c].n}}</h3><p class="q">${{C[c].q}}</p><p>${{C[c].m}}</p></div></div>`).join("");
   const ids=lucky();
   $("#pcs").innerHTML=ids.map(id=>{{const p=P[id];return `<a href="/?peca=${{id}}&utm_source=tarot"><img src="/${{p.foto}}" alt="${{(p.marca+" "+p.nome).replace(/"/g,"")}}" loading="lazy"><small>${{p.marca}}</small><span class="nm">${{p.nome.replace(/ · nel[ae]$/,"")}}</span><b>${{fmt(p.preco)}}</b></a>`}}).join("");
-  show("res");draw();Promise.all(ids.map(id=>ready(P[id].foto))).then(()=>requestAnimationFrame(draw))}}
+  show("res");try{{const sc=PICK.reduce((t,k)=>t+(Y[k]||0),0);window.bcSom&&bcSom.musica(sc>=2?"dance":sc===1?"pop":sc===0?"dream":"mystic",$("#ans"),PICK.join("."))}}catch(e){{}}draw();Promise.all(ids.map(id=>ready(P[id].foto))).then(()=>requestAnimationFrame(draw))}}
 
 function spaced(c,t,x,y,sp){{let w=0;for(const ch of t)w+=c.measureText(ch).width+sp;w-=sp;let sx=x-w/2;c.textAlign="left";for(const ch of t){{c.fillText(ch,sx,y);sx+=c.measureText(ch).width+sp}}}}
 function cover(c,i,x,y,w,h){{const r=Math.max(w/i.naturalWidth,h/i.naturalHeight),iw=i.naturalWidth*r,ih=i.naturalHeight*r;c.drawImage(i,x+(w-iw)/2,y+(h-ih)*0.25,iw,ih)}}

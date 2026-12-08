@@ -193,7 +193,7 @@ html = rf'''<!DOCTYPE html>
 {foot}
 <div class="toast" id="toast" role="status"></div>
 <script src="/cookies.js" defer></script>
-<script src="/som.js?v=5" defer></script>
+<script src="/som.js?v=6" defer></script>
 <script>
 (function(){{
 const $=s=>document.querySelector(s);
@@ -287,7 +287,7 @@ function result(){{const s=S[SG];
   const {{base,luck}}=pieces();const ids=luck?[...base,luck]:base;
   const nm=(LANG==="pt"||LANG==="br")?ids.map(id=>P[id].nome.replace(/ · nel[ae]$/,"").replace(/^./,x=>x.toLowerCase())+" "+P[id].marca):[...new Set(ids.map(id=>P[id].marca))];$("#rlook").textContent=F(U.look,{{l:(nm.length>1?nm.slice(0,-1).join(", ")+U.and+nm[nm.length-1]:nm[0])}});
   $("#pcs").innerHTML=ids.map(id=>{{const p=P[id];return `<a href="/?peca=${{id}}&utm_source=signos"${{id===luck?' class="luck"':''}}><img src="/${{p.foto}}" alt="${{(p.marca+" "+p.nome).replace(/"/g,"")}}" loading="lazy"><small>${{p.marca}}</small><span class="nm">${{p.nome.replace(/ · nel[ae]$/,"")}}</span><b>${{fmt(p.preco)}}</b></a>`}}).join("");
-  show("res");draw();Promise.all(ids.map(id=>ready(P[id].foto))).then(()=>requestAnimationFrame(draw))}}
+  show("res");try{{window.bcSom&&bcSom.musica({{"Fogo":"dance","Terra":"calm","Ar":"pop","Água":"dream"}}[s.e]||"dance",document.querySelector("#res .read"),SG+MO+AS)}}catch(e){{}}draw();Promise.all(ids.map(id=>ready(P[id].foto))).then(()=>requestAnimationFrame(draw))}}
 
 function cover(c,i,x,y,w,h){{const r=Math.max(w/i.naturalWidth,h/i.naturalHeight),iw=i.naturalWidth*r,ih=i.naturalHeight*r;c.drawImage(i,x+(w-iw)/2,y+(h-ih)*0.25,iw,ih)}}
 function spaced(c,t,x,y,sp){{let w=0;for(const ch of t)w+=c.measureText(ch).width+sp;w-=sp;let sx=x-w/2;c.textAlign="left";for(const ch of t){{c.fillText(ch,sx,y);sx+=c.measureText(ch).width+sp}}}}
