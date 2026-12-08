@@ -544,11 +544,11 @@ function resumoHtml(r) {
   const EVK = { "Oráculo: mapas astrais feitos": "mapa", "Oráculo: tiragens de tarô feitas": "tarot", "Oráculo: inscrições na previsão semanal": "previsao", "Conselho da Dona Bendita: conselhos pedidos": "conselho", "Conselho da Dona Bendita: inscrições por e-mail": "conselhonl", "Jogo do mood de arte: jogos terminados": "arte", "Jogo do mood de arte: inscrições por e-mail": "artenl", "Playlist: leitor do Spotify aberto no site": "playlist", "Música de hoje: ouvida a partir de um resultado": "musica", "Bendita Galeria: pagamentos abertos": "galeria", "Peças adicionadas ao saco": "saco", "Peças marcadas como favoritas": "fav", "Cliques no WhatsApp": "whatsapp", "Cliques em pagar com cartão": "cartao", "Inscrições no pop-up dos 10%": "popup", "Jogo da memória: jogos terminados": "jogo" };
   const uu = r.u || {};
   for (const l of linhas) { const k = EVK[l[0]]; if (k && typeof l[1] === "number" && l[1] > 0) { const n = uu[k] || 0; l[1] = l[1] + (n ? " · " + n + (n === 1 ? " pessoa" : " pessoas") : ""); } }
+  const ins = (r.insc || []).map(x => `${x.email} · ${x.origem} · ${x.h}`);
+  const insH = ins.length ? `<p style="font-size:14px;margin-top:14px"><b>Inscrições de hoje</b><br>${ins.map(esc).join("<br>")}</p>` : "";
   const tab = linhas.map(([a, b]) => `<tr><td style="padding:6px 12px 6px 0;border-bottom:1px solid #EFE7DD">${esc(a)}</td><td style="padding:6px 0;border-bottom:1px solid #EFE7DD;text-align:right"><b>${esc(String(b))}</b></td></tr>`).join("");
   const html = `<table style="width:100%;border-collapse:collapse;font-size:15px">${tab}</table>` + insH + (top ? `<p style="font-size:13px;color:#6F625C">Páginas mais vistas: ${esc(top)}</p>` : "") +
     `<p style="font-size:12px;color:#8a7d76">Visitantes e cliques contam todas as pessoas, aceitem ou não os cookies (contagem anónima, sem dados pessoais).</p>`;
-  const ins = (r.insc || []).map(x => `${x.email} · ${x.origem} · ${x.h}`);
-  const insH = ins.length ? `<p style="font-size:14px;margin-top:14px"><b>Inscrições de hoje</b><br>${ins.map(esc).join("<br>")}</p>` : "";
   const txt = linhas.map(([a, b]) => a + ": " + b).join("\n") + (top ? "\nPáginas mais vistas: " + top : "") + (ins.length ? "\n\nInscrições de hoje:\n" + ins.join("\n") : "");
   return { html, txt };
 }
@@ -557,6 +557,7 @@ async function enviarResumo(env, dia, parcial) {
   const d = r.dia.split("-").reverse().join("/");
   const tit = parcial === "m" ? "Resumo da manhã (até às 12h), " + d : parcial === "t" ? "Resumo da tarde (até às 17h), " + d : "Resumo do dia " + d;
   await mail(env, "ola@benditocloset.pt", `${tit}: ${r.vis} visitantes · ${r.pagos} vendas`, moldura(esc(tit), h.html), tit + "\n\n" + h.txt);
+  await env.LIMITS.put("resumo-ok:" + (parcial || "d") + ":" + r.dia, "1", { expirationTtl: 60 * 60 * 24 * 10 });
   return r;
 }
 function moldura(titulo, corpo) {
@@ -991,6 +992,11 @@ ${faq}`;
 export default {
   async scheduled(ev, env, ctx) { ctx.waitUntil(enviarResumo(env, undefined, ev.cron === "0 12 * * *" ? "m" : ev.cron === "0 17 * * *" ? "t" : "")); },
   async fetch(req, env, ctx) {
+    /* rede de segurança: se o resumo das 21h não saiu, o primeiro pedido depois das 21h15 (hora de Lisboa) envia-o */
+    try {
+      const hLx = +new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Lisbon", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date()).replace(":", "");
+      if (hLx >= 2115) { const dia = diaLx(); if (!(await env.LIMITS.get("resumo-ok:d:" + dia)) && !(await env.LIMITS.get("resumo-lock:" + dia))) { await env.LIMITS.put("resumo-lock:" + dia, "1", { expirationTtl: 1800 }); ctx.waitUntil(enviarResumo(env, dia, "").catch(() => {})); } }
+    } catch (e) {}
     try { return await tratar(req, env, ctx); }
     catch (e) {
       const origin = req.headers.get("Origin") || "";
