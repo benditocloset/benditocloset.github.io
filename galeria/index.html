@@ -108,7 +108,7 @@ html.maison .nl h3{color:#FBF3E6!important}html.maison .nl .k{color:#E9CF94!impo
 @media(min-width:700px){.gal{grid-template-columns:repeat(4,1fr)}}
 .gal button{border:0;background:none;padding:0;text-align:left;cursor:pointer;font:inherit;color:inherit}
 .fr{background:linear-gradient(135deg,#C9A45C,#F1DBA0 50%,#A8843E);padding:7px;box-shadow:0 14px 24px -14px rgba(28,21,23,.7)}
-.fr canvas{display:block;width:100%;aspect-ratio:1/1;background:#FBF6EC;border:5px solid #FBF6EC}
+.fr canvas{display:block;width:100%;height:auto;background:#FBF6EC;border:5px solid #FBF6EC}
 .gal .nm{display:block;font-family:"Bodoni Moda",serif;font-size:18px;margin:9px 0 1px}
 .gal small{color:var(--muted);font-size:12px;letter-spacing:.04em}
 .pv{max-width:280px;margin:10px auto 18px}
@@ -141,9 +141,9 @@ html.maison .nl h3{color:#FBF3E6!important}html.maison .nl .k{color:#E9CF94!impo
     <div class="eyebrow" id="oney"></div>
     <div class="rname" id="onen"></div>
     <p class="rtag" id="onet"></p>
-    <div class="fr pv"><canvas id="pv" width="520" height="520"></canvas></div>
+    <div class="fr pv"><canvas id="pv" width="520" height="735"></canvas></div>
     <div class="lbl2" data-t="wall"></div>
-    <canvas id="room" width="900" height="560" style="width:100%;display:block;border-radius:14px"></canvas>
+    <canvas id="room" width="1000" height="1000" style="width:100%;display:block;border-radius:14px"></canvas>
     <p class="legal" data-t="walln"></p>
     <div class="lbl2" data-t="pick"></div>
     <div class="sizes" id="sizes"></div>
@@ -202,24 +202,41 @@ function spaced(c,t,x,y,sp){let w=0;for(const ch of t)w+=c.measureText(ch).width
 function cover(c,i,x,y,w,h){const r=Math.max(w/i.naturalWidth,h/i.naturalHeight),iw=i.naturalWidth*r,ih=i.naturalHeight*r;c.drawImage(i,x+(w-iw)/2,y+(h-ih)*0.3,iw,ih)}
 function fit(c,t,style,size,mw){let f=size;c.font=style.replace("#",f);while(c.measureText(t).width>mw&&f>24){f-=2;c.font=style.replace("#",f)}return f}
 
-function paint(cv,m,s){const c=cv.getContext("2d"),k=cv.width/760;S=m;SEED=s;c.save();c.setTransform(k,0,0,k,0,0);art(c,0,0,760,760);c.restore();
+function paint(cv,m,s){const c=cv.getContext("2d"),k=cv.width/760;S=m;SEED=s;c.save();c.setTransform(k,0,0,k,0,0);art(c,0,0,760,760*cv.height/cv.width);c.restore();
   c.save();c.globalAlpha=.32;c.fillStyle="#fff";c.font=`600 ${Math.round(cv.width*.045)}px "DM Sans", sans-serif`;c.textAlign="center";c.translate(cv.width/2,cv.height/2);c.rotate(-Math.PI/7);
   for(let y=-cv.height;y<=cv.height;y+=cv.height*.22)c.fillText("BENDITO CLOSET · BENDITO CLOSET",0,y);c.restore()}
-/* a sala: parede, sofá e o quadro no tamanho real escolhido (sofá de 150 cm de largura) */
-function room(){if(!CUR)return;const cv=$("#room"),c=cv.getContext("2d"),W=cv.width,H=cv.height,cm=W/330;
-  c.fillStyle="#EFE6DA";c.fillRect(0,0,W,H);c.fillStyle="#D9CBB8";c.fillRect(0,H*.86,W,H*.14);c.fillStyle="#C8B79F";c.fillRect(0,H*.86,W,4);
-  const sw=150*cm,sx=(W-sw)/2,sy=H*.86-62*cm;c.fillStyle="#7E5A48";
-  const rr=(x,y,w,h,r)=>{c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.fill()};
-  rr(sx,sy,sw,45*cm,10*cm);c.fillStyle="#8E6A56";rr(sx-8*cm,sy+18*cm,18*cm,40*cm,7*cm);rr(sx+sw-10*cm,sy+18*cm,18*cm,40*cm,7*cm);rr(sx+4*cm,sy+26*cm,sw-8*cm,28*cm,7*cm);
-  c.fillStyle="#3B2A22";c.fillRect(sx+6*cm,sy+54*cm,4*cm,8*cm);c.fillRect(sx+sw-10*cm,sy+54*cm,4*cm,8*cm);
-  const z=SIZES[SZ][0],dim={"A4":[21,29.7],"A3":[29.7,42],"50x70":[50,70]}[z],fw=(dim[0]+4)*cm,fh=(dim[1]+4)*cm,fx=(W-fw)/2,fy=sy-28*cm-fh;
-  c.save();c.shadowColor="rgba(0,0,0,.35)";c.shadowBlur=18;c.shadowOffsetY=8;c.fillStyle="#B8944F";c.fillRect(fx,fy,fw,fh);c.restore();
-  c.fillStyle="#FBF8F2";c.fillRect(fx+2*cm,fy+2*cm,fw-4*cm,fh-4*cm);
-  const side=(dim[0])*.76*cm,ax=fx+2*cm+(dim[0]*cm-side)/2,ay=fy+2*cm+dim[1]*.12*cm;S=CUR[0];SEED=CUR[1];c.save();c.translate(ax,ay);c.scale(side/760,side/760);art(c,0,0,760,760);c.restore();
-  c.fillStyle="#6B5E57";c.font="500 22px 'DM Sans', sans-serif";c.textAlign="left";c.fillText(SIZES[SZ][2],18,34)}
+/* a sala: parede com luz, chão de madeira, sofá de 2 lugares (150 cm), mesinha com planta e o quadro no tamanho real */
+function room(){if(!CUR)return;const cv=$("#room"),c=cv.getContext("2d"),W=cv.width,H=cv.height,cm=W/260,fy0=H*.82;
+  let g=c.createLinearGradient(0,0,0,fy0);g.addColorStop(0,"#F3EBDF");g.addColorStop(1,"#E2D3C0");c.fillStyle=g;c.fillRect(0,0,W,fy0);
+  g=c.createRadialGradient(W*.2,-H*.1,10,W*.2,-H*.1,W*.9);g.addColorStop(0,"rgba(255,248,232,.75)");g.addColorStop(1,"rgba(255,248,232,0)");c.fillStyle=g;c.fillRect(0,0,W,fy0);
+  g=c.createLinearGradient(0,fy0,0,H);g.addColorStop(0,"#B8916B");g.addColorStop(1,"#8E6A4C");c.fillStyle=g;c.fillRect(0,fy0,W,H-fy0);
+  c.strokeStyle="rgba(70,45,25,.25)";c.lineWidth=2;for(let k=-12;k<=12;k++){c.beginPath();c.moveTo(W/2+k*18,fy0);c.lineTo(W/2+k*150,H);c.stroke()}
+  c.fillStyle="#F7F2EA";c.fillRect(0,fy0-9*cm,W,9*cm);c.fillStyle="rgba(0,0,0,.08)";c.fillRect(0,fy0-1.5*cm,W,1.5*cm);
+  const rr=(x,y,w,h,r,f)=>{c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.fillStyle=f;c.fill()};
+  const sw=150*cm,sx=(W-sw)/2-20*cm,sb=fy0+4*cm,st=sb-78*cm;
+  c.save();c.filter="blur(10px)";c.fillStyle="rgba(40,25,15,.35)";c.beginPath();c.ellipse(sx+sw/2,sb,sw*.55,6*cm,0,0,7);c.fill();c.restore();
+  const vg=(y0,y1,a,b)=>{const q=c.createLinearGradient(0,y0,0,y1);q.addColorStop(0,a);q.addColorStop(1,b);return q};
+  rr(sx+6*cm,st,sw-12*cm,42*cm,9*cm,vg(st,st+42*cm,"#9A7563","#6E4F41"));
+  rr(sx+10*cm,st+6*cm,sw/2-12*cm,34*cm,8*cm,vg(st,st+40*cm,"#A9826F","#7C5A4A"));rr(sx+sw/2+2*cm,st+6*cm,sw/2-12*cm,34*cm,8*cm,vg(st,st+40*cm,"#A9826F","#7C5A4A"));
+  rr(sx+8*cm,st+38*cm,sw-16*cm,22*cm,7*cm,vg(st+38*cm,st+60*cm,"#A27C69","#74543F"));
+  rr(sx,st+26*cm,16*cm,42*cm,7*cm,vg(st+26*cm,st+68*cm,"#8C6857","#5E4236"));rr(sx+sw-16*cm,st+26*cm,16*cm,42*cm,7*cm,vg(st+26*cm,st+68*cm,"#8C6857","#5E4236"));
+  rr(sx+4*cm,st+58*cm,sw-8*cm,12*cm,5*cm,"#5E4236");c.fillStyle="#2E2018";c.fillRect(sx+10*cm,sb-8*cm,3*cm,8*cm);c.fillRect(sx+sw-13*cm,sb-8*cm,3*cm,8*cm);
+  const tx=sx+sw+18*cm;c.save();c.filter="blur(6px)";c.fillStyle="rgba(40,25,15,.3)";c.beginPath();c.ellipse(tx+18*cm,sb,22*cm,4*cm,0,0,7);c.fill();c.restore();
+  rr(tx,sb-50*cm,36*cm,4*cm,2*cm,"#C9A27A");c.fillStyle="#9C7A58";c.fillRect(tx+16*cm,sb-46*cm,4*cm,46*cm);
+  rr(tx+9*cm,sb-72*cm,18*cm,22*cm,4*cm,vg(sb-72*cm,sb-50*cm,"#EFE7DB","#CDBFAE"));
+  [[0,-95,26],[-14,-86,20],[14,-84,21],[-6,-108,18],[9,-104,17]].forEach(([dx,dy,r])=>{c.fillStyle=dy<-100?"#5F8A55":"#4B7444";c.beginPath();c.ellipse(tx+18*cm+dx*cm,sb+dy*cm,r*cm*.7,r*cm*.45,dx/40,0,7);c.fill()});
+  const z=SIZES[SZ][0],dim={"A4":[21,29.7],"A3":[29.7,42],"50x70":[50,70]}[z],fr=3,mat=dim[0]*.07,fw=(dim[0]+2*fr)*cm,fh=(dim[1]+2*fr)*cm,fx=sx+sw/2-fw/2,fyy=st-22*cm-fh;
+  c.save();c.shadowColor="rgba(40,25,15,.45)";c.shadowBlur=30;c.shadowOffsetX=10;c.shadowOffsetY=16;c.fillStyle="#7A5A30";c.fillRect(fx,fyy,fw,fh);c.restore();
+  g=c.createLinearGradient(fx,fyy,fx+fw,fyy+fh);g.addColorStop(0,"#E3C57F");g.addColorStop(.5,"#B8914B");g.addColorStop(1,"#8C6A32");c.fillStyle=g;c.fillRect(fx,fyy,fw,fh);
+  c.fillStyle="rgba(255,255,255,.35)";c.fillRect(fx,fyy,fw,.5*cm);c.fillRect(fx,fyy,.5*cm,fh);
+  const ix=fx+fr*cm,iy=fyy+fr*cm,iw=dim[0]*cm,ih=dim[1]*cm;c.fillStyle="#FBF8F2";c.fillRect(ix,iy,iw,ih);
+  const ax=ix+mat*cm,ay=iy+mat*cm,aw=iw-2*mat*cm,ah=ih-2*mat*cm;S=CUR[0];SEED=CUR[1];c.save();c.beginPath();c.rect(ax,ay,aw,ah);c.clip();c.translate(ax,ay);c.scale(aw/760,aw/760);art(c,0,0,760,760*ah/aw);c.restore();
+  g=c.createLinearGradient(ix,iy,ix,iy+2*cm);g.addColorStop(0,"rgba(0,0,0,.22)");g.addColorStop(1,"rgba(0,0,0,0)");c.fillStyle=g;c.fillRect(ix,iy,iw,2*cm);
+  g=c.createLinearGradient(ix,iy,ix+2*cm,iy);g.addColorStop(0,"rgba(0,0,0,.15)");g.addColorStop(1,"rgba(0,0,0,0)");c.fillStyle=g;c.fillRect(ix,iy,2*cm,ih);
+  c.fillStyle="rgba(28,21,23,.75)";c.font="600 24px 'DM Sans', sans-serif";c.textAlign="left";c.fillText(SIZES[SZ][2],22,40)}
 const num=s=>String(s).padStart(4,"0"),title=(m,s)=>U.names[m]+" "+U.no+" "+num(s);
 function grid(){const g=$("#gal");g.innerHTML="";SEEDS.forEach((ss,m)=>ss.forEach(s=>{const b=document.createElement("button");b.type="button";
-  b.innerHTML=`<div class="fr"><canvas width="380" height="380"></canvas></div><span class="nm">${title(m,s)}</span><small>${U.from}</small>`;
+  b.innerHTML=`<div class="fr"><canvas width="380" height="537"></canvas></div><span class="nm">${title(m,s)}</span><small>${U.from}</small>`;
   b.addEventListener("click",()=>open(m,s));g.appendChild(b);paint(b.querySelector("canvas"),m,s)}))}
 let CUR=null,SZ=1;
 function sizes(){$("#sizes").innerHTML=SIZES.map((z,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===SZ}"><span><b>${z[0]}</b><em>${z[2]}</em></span><b>${z[1]} €</b></button>`).join("")}
@@ -232,11 +249,9 @@ $("#buy").addEventListener("click",async()=>{const b=$("#buy");b.disabled=true;
 /* ficheiro para imprimir: papel creme, obra ao centro, legenda por baixo */
 const PX={"A4":[2480,3508],"A3":[2923,4134],"50x70":[2953,4134]};
 function printFile(m,s,t){const [W,H]=PX[t]||PX.A3,cv=document.createElement("canvas");cv.width=W;cv.height=H;const c=cv.getContext("2d");
-  c.fillStyle="#FBF8F2";c.fillRect(0,0,W,H);const side=Math.round(W*.76),x=Math.round((W-side)/2),y=Math.round(H*.12);
-  S=m;SEED=s;const k=side/760;c.save();c.translate(x,y);c.scale(k,k);art(c,0,0,760,760);c.restore();
-  c.fillStyle="#1C1517";c.textAlign="center";c.font=`400 ${Math.round(W*.05)}px "Bodoni Moda", serif`;c.fillText(U.names[m],W/2,y+side+W*.12);
-  c.fillStyle="#9E1420";c.font=`italic 400 ${Math.round(W*.026)}px "Bodoni Moda", serif`;c.fillText(U.tags[m],W/2,y+side+W*.165);
-  c.fillStyle="#6B5E57";c.font=`500 ${Math.round(W*.0135)}px "DM Sans", sans-serif`;c.fillText(("Bendita Galeria · Bendito Closet · "+U.no+" "+num(s)+" · "+new Date().getFullYear()).toUpperCase(),W/2,H-W*.07);
+  c.fillStyle="#FBF8F2";c.fillRect(0,0,W,H);const mg=Math.round(W*.06),bt=Math.round(W*.09),aw=W-2*mg,ah=H-mg-bt;
+  S=m;SEED=s;const k=aw/760;c.save();c.beginPath();c.rect(mg,mg,aw,ah);c.clip();c.translate(mg,mg);c.scale(k,k);art(c,0,0,760,ah/k);c.restore();
+  c.fillStyle="#6B5E57";c.textAlign="center";c.font=`500 ${Math.round(W*.0125)}px "DM Sans", sans-serif`;c.fillText((U.names[m]+" · "+U.no+" "+num(s)+" · Bendita Galeria · Bendito Closet · "+new Date().getFullYear()).toUpperCase(),W/2,H-bt*.42);
   return cv}
 async function paid(id){show("paid");
   try{const r=await fetch(API+"/galeria/ficheiro",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({s:id,lang:LANG})});const o=await r.json();
