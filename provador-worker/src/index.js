@@ -481,6 +481,22 @@ async function evento(req, env) {
 async function creditosFashn(env) {
   try { const r = await fetch("https://api.fashn.ai/v1/credits", { headers: { "Authorization": "Bearer " + env.FASHN_KEY } }); const o = await r.json(); return o && o.credits ? o.credits.total : null; } catch (e) { return null; }
 }
+// Inscrições por e-mail (conselho, previsão, mood de arte, pop-up, revista): guarda a lista do dia e avisa a Marianna
+async function inscricao(req, env, j) {
+  let b = {}; try { b = await req.json(); } catch (e) { return j({ error: "json" }, 400); }
+  const email = String(b.email || "").trim().toLowerCase(), origem = String(b.origem || "site").slice(0, 80), lingua = String(b.lingua || "pt").slice(0, 8);
+  if (!/^[^@\s]{1,64}@[^@\s]{1,120}\.[^@\s]{2,24}$/.test(email)) return j({ error: "email" }, 400);
+  const ip = req.headers.get("cf-connecting-ip") || "x", dia = diaLx(), rk = "insc-ip:" + dia + ":" + ip;
+  const n = +((await env.LIMITS.get(rk)) || 0); if (n >= 10) return j({ ok: true });
+  await env.LIMITS.put(rk, String(n + 1), { expirationTtl: 172800 });
+  const lk = "insc:" + dia; let lista = []; try { lista = JSON.parse((await env.LIMITS.get(lk)) || "[]"); } catch (e) {}
+  if (!lista.some(x => x.email === email && x.origem === origem)) {
+    lista.push({ email, origem, lingua, h: new Date().toISOString().slice(11, 16) });
+    await env.LIMITS.put(lk, JSON.stringify(lista.slice(-300)), { expirationTtl: 60 * 60 * 24 * 400 });
+    try { await mail(env, "ola@benditocloset.pt", "Nova inscrição: " + email + " (" + origem + ")", moldura("Nova inscrição", `<p><b>${esc(email)}</b></p><p>Onde: ${esc(origem)}<br>Língua: ${esc(lingua)}</p><p style="font-size:13px;color:#6F625C">A pessoa marcou que aceita receber e-mails.</p>`), "Nova inscrição: " + email + " (" + origem + ")"); } catch (e) {}
+  }
+  return j({ ok: true });
+}
 async function contasTotal(env) {
   let n = 0, cursor; try { do { const l = await env.LIMITS.list({ prefix: "cli:", cursor }); n += l.keys.length; cursor = l.list_complete ? null : l.cursor; } while (cursor); } catch (e) { return null; }
   return n;
@@ -508,7 +524,7 @@ async function resumoDia(env, dia) {
   } catch (e) {}
   return { dia, vis: o.vis || 0, pv: o.pv || 0, pg: o.pg || {}, provador, provadorClick: o.provador || 0, jogo: o.jogo || 0, saco: o.saco || 0, fav: o.fav || 0,
     whatsapp: o.whatsapp || 0, cartao: o.cartao || 0, popup: o.popup || 0, mapa: o.mapa || 0, tarot: o.tarot || 0, previsao: o.previsao || 0, conselho: o.conselho || 0, conselhonl: o.conselhonl || 0, arte: o.arte || 0, artenl: o.artenl || 0, playlist: o.playlist || 0, musica: o.musica || 0, galeria: o.galeria || 0, galeriaVenda: o.galeriaVenda || 0, checkout: o.checkout || 0, contaNova: o.conta_nova || 0,
-    pagos, valor, abertos, creditos: await creditosFashn(env), contas: await contasTotal(env) };
+    pagos, valor, abertos, creditos: await creditosFashn(env), contas: await contasTotal(env), insc: await (async () => { try { return JSON.parse((await env.LIMITS.get("insc:" + dia)) || "[]"); } catch (e) { return []; } })() };
 }
 function resumoHtml(r) {
   const eur = v => v.toFixed(2).replace(".", ",") + " €";
@@ -524,9 +540,11 @@ function resumoHtml(r) {
   ];
   const top = Object.entries(r.pg).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([p, n]) => `${p}: ${n}`).join(" · ");
   const tab = linhas.map(([a, b]) => `<tr><td style="padding:6px 12px 6px 0;border-bottom:1px solid #EFE7DD">${esc(a)}</td><td style="padding:6px 0;border-bottom:1px solid #EFE7DD;text-align:right"><b>${esc(String(b))}</b></td></tr>`).join("");
-  const html = `<table style="width:100%;border-collapse:collapse;font-size:15px">${tab}</table>` + (top ? `<p style="font-size:13px;color:#6F625C">Páginas mais vistas: ${esc(top)}</p>` : "") +
+  const html = `<table style="width:100%;border-collapse:collapse;font-size:15px">${tab}</table>` + insH + (top ? `<p style="font-size:13px;color:#6F625C">Páginas mais vistas: ${esc(top)}</p>` : "") +
     `<p style="font-size:12px;color:#8a7d76">Visitantes e cliques contam todas as pessoas, aceitem ou não os cookies (contagem anónima, sem dados pessoais).</p>`;
-  const txt = linhas.map(([a, b]) => a + ": " + b).join("\n") + (top ? "\nPáginas mais vistas: " + top : "");
+  const ins = (r.insc || []).map(x => `${x.email} · ${x.origem} · ${x.h}`);
+  const insH = ins.length ? `<p style="font-size:14px;margin-top:14px"><b>Inscrições de hoje</b><br>${ins.map(esc).join("<br>")}</p>` : "";
+  const txt = linhas.map(([a, b]) => a + ": " + b).join("\n") + (top ? "\nPáginas mais vistas: " + top : "") + (ins.length ? "\n\nInscrições de hoje:\n" + ins.join("\n") : "");
   return { html, txt };
 }
 async function enviarResumo(env, dia, parcial) {
@@ -1003,6 +1021,7 @@ async function tratar(req, env, ctx) {
     if (url.pathname === "/encomenda/procurar" && req.method === "POST") return encontrar(req, env, j);
     if (url.pathname === "/encomenda/acao" && req.method === "POST") return acaoCliente(req, env, j);
     if (url.pathname === "/ev" && req.method === "POST") return evento(req, env);
+    if (url.pathname === "/inscricao" && req.method === "POST") return inscricao(req, env, j);
     if (url.pathname === "/resumo") {
       if (!env.OWNER_TOKEN || url.searchParams.get("t") !== env.OWNER_TOKEN) return new Response("Sem acesso", { status: 403 });
       const dia = /^\d{4}-\d{2}-\d{2}$/.test(url.searchParams.get("dia") || "") ? url.searchParams.get("dia") : undefined;
