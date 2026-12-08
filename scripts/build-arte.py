@@ -120,7 +120,7 @@ __HEADTAIL__
 __FOOT__
 <div class="toast" id="toast" role="status"></div>
 <script src="/cookies.js" defer></script>
-<script src="/som.js?v=7" defer></script>
+<script src="/som.js?v=8" defer></script>
 <script>
 (function(){
 const $=s=>document.querySelector(s),qs=new URLSearchParams(location.search);
