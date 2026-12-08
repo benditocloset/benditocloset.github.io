@@ -96,6 +96,14 @@ ADD3 = {'pt': ('Descarregar só a obra (até 3000 px)','Sem margem, para sites q
  'de': ('Nur das Werk herunterladen (bis 3000 px)','Ohne Rand, für Online-Druck- und Rahmendienste, die Bilder bis 3000 × 3000 px verlangen. Für 50 × 70 in der Druckerei die große Datei nehmen.'),
  'it': ('Scarica solo l’opera (fino a 3000 px)','Senza margine, per i siti che stampano e incorniciano online e chiedono immagini fino a 3000 × 3000 px. Per il 50 × 70 in tipografia, usa il file grande.')}
 for _k,(_a,_b) in ADD3.items(): G[_k].update(dl2=_a, dl2help=_b)
+ADD4 = {'pt': ('Descarregar para moldura 25 × 30 cm','Já na proporção das molduras de 25 × 30 cm dos sites de quadros online (como a Sticker Mule): escolha «Retrato» e nada fica cortado.'),
+ 'br': ('Baixar para moldura 25 × 30 cm','Já na proporção das molduras de 25 × 30 cm dos sites de quadros online (como a Sticker Mule): escolha «Retrato» e nada fica cortado.'),
+ 'en': ('Download for a 25 × 30 cm frame','Already in the proportion of the 25 × 30 cm frames sold by online framing sites (such as Sticker Mule): choose "Portrait" and nothing gets cropped.'),
+ 'es': ('Descargar para marco de 25 × 30 cm','Ya en la proporción de los marcos de 25 × 30 cm de las webs de cuadros online (como Sticker Mule): elige «Vertical» y no se corta nada.'),
+ 'fr': ('Télécharger pour un cadre 25 × 30 cm','Déjà au format des cadres 25 × 30 cm des sites d’encadrement en ligne (comme Sticker Mule) : choisissez « Portrait » et rien n’est coupé.'),
+ 'de': ('Für einen 25 × 30 cm Rahmen herunterladen','Schon im Format der 25 × 30 cm Rahmen von Online-Rahmendiensten (wie Sticker Mule): „Hochformat“ wählen, dann wird nichts abgeschnitten.'),
+ 'it': ('Scarica per cornice 25 × 30 cm','Già nella proporzione delle cornici 25 × 30 cm dei siti di quadri online (come Sticker Mule): scegli «Verticale» e non si taglia nulla.')}
+for _k,(_a,_b) in ADD4.items(): G[_k].update(dl3=_a, dl3help=_b)
 EXTRA = EXTRA_ARTE + r'''
 .gal{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}
 @media(min-width:700px){.gal{grid-template-columns:repeat(4,1fr)}}
@@ -171,6 +179,8 @@ __HEADTAIL__
     <a class="btn rose" id="pdl" hidden data-t="dl"></a>
     <a class="btn" id="pdl2" hidden data-t="dl2" style="margin-top:10px"></a>
     <p class="legal" id="pdl2h" hidden data-t="dl2help"></p>
+    <a class="btn" id="pdl3" hidden data-t="dl3" style="margin-top:10px"></a>
+    <p class="legal" id="pdl3h" hidden data-t="dl3help"></p>
     <p class="legal" data-t="dlhelp"></p>
     <p class="legal" data-t="mail"></p>
     <div class="tips"><h3 data-t="frame"></h3><p data-t="frameT"></p><p data-t="canvas"></p></div>
@@ -309,6 +319,9 @@ const b64=s=>{s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";re
 async function unlock(id,k){const buf=new Uint8Array(await (await fetch("/galeria/obras/"+id+".bin",{cache:"no-cache"})).arrayBuffer());
   const key=await crypto.subtle.importKey("raw",b64(k),"AES-GCM",false,["decrypt"]);const plain=await crypto.subtle.decrypt({name:"AES-GCM",iv:buf.slice(0,12)},key,buf.slice(12));
   const im=new Image();im.src=URL.createObjectURL(new Blob([plain],{type:"image/jpeg"}));await im.decode();return im}
+function deliver3(draw,iw,ih,name){const cv=document.createElement("canvas");cv.width=2500;cv.height=3000;const c=cv.getContext("2d");c.fillStyle="#FBF8F2";c.fillRect(0,0,2500,3000);
+  const k=Math.min(2340/iw,2840/ih),w=Math.round(iw*k),h=Math.round(ih*k);c.save();c.translate((2500-w)/2,(3000-h)/2);draw(c,w,h);c.restore();
+  cv.toBlob(b=>{const a=$("#pdl3");a.href=URL.createObjectURL(b);a.download=name;a.hidden=false;$("#pdl3h").hidden=false},"image/jpeg",.95)}
 function deliver2(draw,iw,ih,name){const k=3000/Math.max(iw,ih),cv=document.createElement("canvas");cv.width=Math.round(iw*k);cv.height=Math.round(ih*k);const c=cv.getContext("2d");c.fillStyle="#FCFBF8";c.fillRect(0,0,cv.width,cv.height);draw(c,cv.width,cv.height);
   cv.toBlob(b=>{const a=$("#pdl2");a.href=URL.createObjectURL(b);a.download=name;a.hidden=false;$("#pdl2h").hidden=false},"image/jpeg",.95)}
 function deliver(cv,name,label){cv.toBlob(b=>{const u=URL.createObjectURL(b),a=$("#pdl");a.href=u;a.download=name;a.hidden=false;const im=$("#pimg");im.src=u;im.hidden=false;$("#pst").textContent=label},"image/jpeg",.95)}
@@ -318,9 +331,11 @@ async function paid(id){show("paid");
     await (document.fonts?document.fonts.ready:Promise.resolve());
     if(o.o){const w=OBRAS.find(x=>x.id===o.o);if(!o.k){$("#pst").textContent=U.notpaid;return}const im=await unlock(o.o,o.k);
       deliver(printFile(o.t,w.t,(c,x,y,ww,hh)=>drawImg(c,im,x,y,ww,hh,false)),"bendita-galeria-"+o.o+"-"+o.t+".jpg",w.t+" · "+o.t);
-      deliver2((c,ww,hh)=>c.drawImage(im,0,0,ww,hh),im.naturalWidth,im.naturalHeight,"bendita-galeria-"+o.o+"-3000px.jpg")}
+      deliver2((c,ww,hh)=>c.drawImage(im,0,0,ww,hh),im.naturalWidth,im.naturalHeight,"bendita-galeria-"+o.o+"-3000px.jpg");
+      deliver3((c,ww,hh)=>c.drawImage(im,0,0,ww,hh),im.naturalWidth,im.naturalHeight,"bendita-galeria-"+o.o+"-moldura-25x30.jpg")}
     else{deliver(printFile(o.t,title(o.m,o.s),(c,x,y,ww,hh)=>{S=o.m;SEED=o.s;const d=Math.min(ww,hh),k=d/760;c.save();c.translate(x+(ww-d)/2,y+(hh-d)/2);c.scale(k,k);art(c,0,0,760,760);c.restore()}),"bendita-galeria-"+num(o.s)+"-"+o.t+".jpg",title(o.m,o.s)+" · "+o.t);
-      deliver2((c,ww)=>{S=o.m;SEED=o.s;const k=ww/760;c.save();c.scale(k,k);art(c,0,0,760,760);c.restore()},3000,3000,"bendita-galeria-"+num(o.s)+"-3000px.jpg")}}
+      deliver2((c,ww)=>{S=o.m;SEED=o.s;const k=ww/760;c.save();c.scale(k,k);art(c,0,0,760,760);c.restore()},3000,3000,"bendita-galeria-"+num(o.s)+"-3000px.jpg");
+      deliver3((c,ww)=>{S=o.m;SEED=o.s;const k=ww/760;c.save();c.scale(k,k);art(c,0,0,760,760);c.restore()},3000,3000,"bendita-galeria-"+num(o.s)+"-moldura-25x30.jpg")}}
   catch(e){$("#pst").textContent=U.notpaid}}
 /* ligação de configuração da dona: grava as chaves das obras no servidor (só a primeira gravação vale) */
 if(location.hash.startsWith("#chaves=")){(async()=>{let ok=0,n=0,err="";try{const K=JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(8).replace(/-/g,"+").replace(/_/g,"/")))));
