@@ -14,6 +14,7 @@ LANGLINE = re.search(r'\nlet LANG=.*\n', arte_src).group(0).strip()
 EXTRA_ARTE = re.search(r"EXTRA = r'''([\s\S]*?)'''", arte_src).group(1)
 
 # 4 obras por estilo, sempre as mesmas (a pessoa também pode trazer a sua: ?m=&s=)
+ACERVO = {'0': [311, 1904, 2718, 5150, 6174, 7351, 8420, 9632, 1618, 2468, 3579, 5813], '1': [512, 808, 4096, 9001, 1618, 2468, 3579, 5813, 77, 1234, 3030, 7777]}
 SEEDS = [[311, 1904, 2718, 5150, 6174, 7351, 8420, 9632], [512, 808, 4096, 9001, 1618, 2468, 3579, 5813], [77, 1234, 3030, 7777, 1950, 2911, 4404, 6886], [905, 2024, 6060, 8128, 1121, 3712, 5432, 7070], [4242, 1313, 2600, 9393, 1001, 3456, 5678, 8765], [1717, 3141, 6502, 8086, 1357, 2580, 4711, 9119]]
 OBRAS_META = json.load(open('galeria/obras.json', encoding='utf-8'))
 SIZES = [["A4", 9, "21 × 29,7 cm"], ["A3", 14, "29,7 × 42 cm"], ["50x70", 19, "50 × 70 cm"]]
@@ -79,6 +80,14 @@ G = {
 
 ADD = {'pt': ('Obra original da Bendita Galeria, com curadoria de Marianna Werneck. Todos os direitos reservados: o ficheiro é para uso pessoal e não pode ser revendido.', 'Como fica na parede', 'Banco de galeria de 120 cm, para ter noção do tamanho.'), 'br': ('Obra original da Bendita Galeria, com curadoria de Marianna Werneck. Todos os direitos reservados: o arquivo é para uso pessoal e não pode ser revendido.', 'Como fica na parede', 'Banco de galeria de 120 cm, para ter noção do tamanho.'), 'en': ('An original Bendita Gallery work, curated by Marianna Werneck. All rights reserved: the file is for personal use and may not be resold.', 'How it looks on the wall', 'A 120 cm gallery bench, for a sense of scale.'), 'es': ('Obra original de la Bendita Galería, con curaduría de Marianna Werneck. Todos los derechos reservados: el archivo es para uso personal y no se puede revender.', 'Cómo queda en la pared', 'Banco de galería de 120 cm, para hacerse una idea del tamaño.'), 'fr': ('Œuvre originale de la Bendita Galerie, sélectionnée par Marianna Werneck. Tous droits réservés : le fichier est réservé à un usage personnel et ne peut pas être revendu.', 'Le rendu au mur', 'Un banc de galerie de 120 cm, pour se faire une idée de la taille.'), 'de': ('Ein Originalwerk der Bendita Galerie, kuratiert von Marianna Werneck. Alle Rechte vorbehalten: Die Datei ist für den privaten Gebrauch und darf nicht weiterverkauft werden.', 'So wirkt es an der Wand', 'Eine 120 cm lange Galeriebank, damit du die Größe einschätzen kannst.'), 'it': ('Opera originale della Bendita Galleria, a cura di Marianna Werneck. Tutti i diritti riservati: il file è per uso personale e non può essere rivenduto.', 'Come sta sulla parete', 'Una panca da galleria di 120 cm, per capire le dimensioni.')}
 for _k,(_r,_w,_wn) in ADD.items(): G[_k].update(rights=_r, wall=_w, walln=_wn)
+ADD2 = {'pt': ('Na sala','Na galeria','Sofá de 220 cm, para ter noção do tamanho.',' · acervo do Mood de Arte'),
+ 'br': ('Na sala','Na galeria','Sofá de 220 cm, para ter noção do tamanho.',' · acervo do Mood de Arte'),
+ 'en': ('In the living room','In the gallery','A 220 cm sofa, for a sense of scale.',' · Art Mood collection'),
+ 'es': ('En el salón','En la galería','Sofá de 220 cm, para hacerse una idea del tamaño.',' · colección Mood de Arte'),
+ 'fr': ('Au salon','En galerie','Un canapé de 220 cm, pour se faire une idée de la taille.',' · collection Mood d’Art'),
+ 'de': ('Im Wohnzimmer','In der Galerie','Ein 220 cm langes Sofa, damit du die Größe einschätzen kannst.',' · Kunst-Mood-Sammlung'),
+ 'it': ('In salotto','In galleria','Un divano di 220 cm, per capire le dimensioni.',' · collezione Mood d’Arte')}
+for _k,(_a,_b,_c,_d) in ADD2.items(): G[_k].update(vsala=_a, vgal=_b, sofan=_c, acervo=_d)
 EXTRA = EXTRA_ARTE + r'''
 .gal{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}
 @media(min-width:700px){.gal{grid-template-columns:repeat(4,1fr)}}
@@ -92,6 +101,7 @@ EXTRA = EXTRA_ARTE + r'''
 .sizes button{display:flex;justify-content:space-between;align-items:center;border:1px solid var(--line);background:#fff;border-radius:14px;padding:15px 16px;font:500 15px "DM Sans",sans-serif;color:var(--ink);cursor:pointer}
 .sizes button[aria-pressed="true"]{border-color:#5A0F24;box-shadow:0 0 0 2px #5A0F24 inset}
 .sizes b{font-weight:600}.sizes em{font-style:normal;color:var(--muted);font-size:13px;margin-left:8px}
+.vw{display:flex;gap:8px;margin:0 0 10px}.vw button{flex:1;border:1px solid var(--line);background:#fff;border-radius:999px;padding:10px 12px;font:600 13px "DM Sans",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--ink);cursor:pointer}.vw button[aria-pressed="true"]{background:#1C1517;color:#fff;border-color:#1C1517}
 .legal{font-size:12.5px;color:var(--muted);margin:10px 0 0}
 .tips{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:16px 0;font-size:15px}
 .tips h3{font-family:"Bodoni Moda",serif;font-weight:400;font-size:21px;margin:0 0 6px}
@@ -135,8 +145,9 @@ __HEADTAIL__
     <p class="rtag" id="onet"></p>
     <div class="fr pv"><canvas id="pv" width="520" height="735"></canvas></div>
     <div class="lbl2" data-t="wall"></div>
+    <div class="vw" id="vw"><button type="button" data-v="sala" aria-pressed="true" data-t="vsala"></button><button type="button" data-v="gal" aria-pressed="false" data-t="vgal"></button></div>
     <canvas id="room" width="1000" height="1000" style="width:100%;display:block;border-radius:14px"></canvas>
-    <p class="legal" data-t="walln"></p>
+    <p class="legal" id="walln" data-t="sofan"></p>
     <div class="lbl2" data-t="pick"></div>
     <div class="sizes" id="sizes"></div>
     <button class="btn rose" type="button" id="buy" data-t="buy"></button>
@@ -170,11 +181,13 @@ const lg=$("#lg");lg.value=LANG;lg.addEventListener("change",()=>{try{localStora
 function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("on"),3200)}
 function show(id){["list","one","paid"].forEach(x=>$("#"+x).hidden=x!==id);scrollTo({top:0})}
 __ART__
-function paint(cv,m,s){const c=cv.getContext("2d"),k=cv.width/760;S=m;SEED=s;c.save();c.setTransform(k,0,0,k,0,0);art(c,0,0,760,760*cv.height/cv.width);c.restore();
+/* as obras do jogo são quadradas (como no cartão do resultado): ficam ao centro do papel, com margem creme */
+function sq(c,x,y,w,h){const d=Math.min(w,h),k=d/760;c.fillStyle="#FCFBF8";c.fillRect(x,y,w,h);c.save();c.translate(x+(w-d)/2,y+(h-d)/2);c.scale(k,k);art(c,0,0,760,760);c.restore()}
+function paint(cv,m,s){const c=cv.getContext("2d");S=m;SEED=s;sq(c,0,0,cv.width,cv.height);
   c.save();c.globalAlpha=.32;c.fillStyle="#fff";c.font=`600 ${Math.round(cv.width*.045)}px "DM Sans", sans-serif`;c.textAlign="center";c.translate(cv.width/2,cv.height/2);c.rotate(-Math.PI/7);
   for(let y=-cv.height;y<=cv.height;y+=cv.height*.22)c.fillText("BENDITO CLOSET · BENDITO CLOSET",0,y);c.restore()}
 /* a parede da galeria: parede branca, foco de luz, chão de cimento, banco de madeira (120 cm) e o quadro no tamanho real, com placa de museu */
-function room(){if(!CUR)return;const cv=$("#room"),c=cv.getContext("2d"),W=cv.width,H=cv.height,cm=W/280,fy0=H*.8;
+function room(){if(!CUR)return;if(VIEW==="sala")return sala();const cv=$("#room"),c=cv.getContext("2d"),W=cv.width,H=cv.height,cm=W/280,fy0=H*.8;
   let g=c.createLinearGradient(0,0,0,fy0);g.addColorStop(0,"#F4F3F0");g.addColorStop(1,"#E4E2DD");c.fillStyle=g;c.fillRect(0,0,W,fy0);
   g=c.createLinearGradient(0,fy0,0,H);g.addColorStop(0,"#B9B6B0");g.addColorStop(1,"#8F8C87");c.fillStyle=g;c.fillRect(0,fy0,W,H-fy0);
   for(let k=0;k<1800;k++){c.fillStyle=`rgba(${Math.random()<.5?255:60},${Math.random()<.5?255:60},${Math.random()<.5?255:60},.05)`;c.fillRect(Math.random()*W,fy0+Math.random()*(H-fy0),2,2)}
@@ -201,19 +214,73 @@ function room(){if(!CUR)return;const cv=$("#room"),c=cv.getContext("2d"),W=cv.wi
   g=c.createLinearGradient(0,bt,0,bt+6*cm);g.addColorStop(0,"#C49A6C");g.addColorStop(1,"#9C7550");c.fillStyle=g;c.fillRect(bx,bt,bw,6*cm);
   c.fillStyle="#1A1A1A";c.fillRect(bx+8*cm,bt+6*cm,2.5*cm,39*cm);c.fillRect(bx+bw-10.5*cm,bt+6*cm,2.5*cm,39*cm);c.fillRect(bx+8*cm,fy0-14*cm,bw-16*cm,2*cm);
   c.fillStyle="rgba(17,17,17,.7)";c.font="600 22px 'DM Sans', sans-serif";c.textAlign="left";c.fillText("BENDITA GALERIA",22,H-24);c.textAlign="right";c.fillText(SIZES[SZ][2],W-22,H-24)}
+let VIEW="sala";
+$("#vw").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;VIEW=b.dataset.v;document.querySelectorAll("#vw button").forEach(x=>x.setAttribute("aria-pressed",x===b));$("#walln").textContent=U[VIEW==="sala"?"sofan":"walln"];room()});
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+function grad(c,x0,y0,x1,y1,a,b){const g=c.createLinearGradient(x0,y0,x1,y1);g.addColorStop(0,a);g.addColorStop(1,b);return g}
+/* a sala: parede de cal quente, chão de carvalho, sofá de linho de 220 cm, mesa de apoio e oliveira; o quadro no tamanho real, 25 cm acima do sofá */
+function sala(){const cv=$("#room"),c=cv.getContext("2d"),W=cv.width,H=cv.height,cm=W/320,fy0=H*.84;
+  c.fillStyle=grad(c,0,0,0,fy0,"#EFE8DE","#E2D8CB");c.fillRect(0,0,W,fy0);
+  for(let k=0;k<2600;k++){c.fillStyle=`rgba(${Math.random()<.5?255:120},${Math.random()<.5?250:110},${Math.random()<.5?240:100},.045)`;c.fillRect(Math.random()*W,Math.random()*fy0,2,2)}
+  /* luz da janela, da esquerda */
+  let g=c.createRadialGradient(W*.1,fy0*.25,10,W*.1,fy0*.25,W*.9);g.addColorStop(0,"rgba(255,250,238,.55)");g.addColorStop(1,"rgba(255,250,238,0)");c.fillStyle=g;c.fillRect(0,0,W,fy0);
+  /* rodapé e chão de carvalho */
+  c.fillStyle="#F4EFE7";c.fillRect(0,fy0-10*cm,W,10*cm);c.fillStyle="rgba(0,0,0,.08)";c.fillRect(0,fy0-10*cm,W,2);
+  c.fillStyle=grad(c,0,fy0,0,H,"#B88B5E","#8E6542");c.fillRect(0,fy0,W,H-fy0);
+  c.strokeStyle="rgba(60,35,15,.18)";c.lineWidth=1.5;for(let i=-20;i<40;i++){const x0=W/2+i*60;c.beginPath();c.moveTo(W/2+(x0-W/2)*.45,fy0);c.lineTo(x0+(x0-W/2)*.6,H);c.stroke()}
+  for(let k=0;k<900;k++){c.fillStyle="rgba(70,40,15,.06)";c.fillRect(Math.random()*W,fy0+Math.random()*(H-fy0),Math.random()*30+6,1.2)}
+  const cx=W*.5;
+  /* quadro */
+  const z=SIZES[SZ][0],dim={"A4":[21,29.7],"A3":[29.7,42],"50x70":[50,70]}[z],fr=1.6,mat=Math.max(5,dim[0]*.14);
+  const fw=(dim[0]+2*fr+2*mat)*cm,fh=(dim[1]+2*fr+2*mat)*cm,backTop=fy0-86*cm,fx=cx-fw/2,fyy=backTop-25*cm-fh;
+  c.save();c.shadowColor="rgba(60,40,20,.30)";c.shadowBlur=22;c.shadowOffsetX=5;c.shadowOffsetY=12;c.fillStyle="#141414";c.fillRect(fx,fyy,fw,fh);c.restore();
+  c.fillStyle="#141414";c.fillRect(fx,fyy,fw,fh);c.fillStyle="rgba(255,255,255,.18)";c.fillRect(fx,fyy,fw,1.5);
+  const ix=fx+fr*cm,iy=fyy+fr*cm,iw=fw-2*fr*cm,ih=fh-2*fr*cm;c.fillStyle="#FCFBF8";c.fillRect(ix,iy,iw,ih);
+  g=c.createLinearGradient(ix,iy,ix,iy+1.5*cm);g.addColorStop(0,"rgba(0,0,0,.18)");g.addColorStop(1,"rgba(0,0,0,0)");c.fillStyle=g;c.fillRect(ix,iy,iw,1.5*cm);
+  const ax=ix+mat*cm,ay=iy+mat*cm,aw=dim[0]*cm,ah=dim[1]*cm;c.fillStyle="rgba(0,0,0,.25)";c.fillRect(ax-1,ay-1,aw+2,ah+2);drawWork(c,ax,ay,aw,ah);
+  /* oliveira num vaso de barro, à esquerda */
+  const px=cx-138*cm,pb=fy0;c.fillStyle=grad(c,px-16*cm,0,px+16*cm,0,"#B5643E","#8A4529");rr(c,px-17*cm,pb-38*cm,34*cm,38*cm,5*cm);c.fill();
+  c.strokeStyle="#5A4632";c.lineWidth=2.2*cm;c.lineCap="round";c.beginPath();c.moveTo(px,pb-38*cm);c.bezierCurveTo(px-6*cm,pb-80*cm,px+8*cm,pb-110*cm,px+2*cm,pb-150*cm);c.stroke();
+  c.lineWidth=1*cm;[[-1,120],[1,100],[-1,140],[1,135],[0,160]].forEach(([d,h])=>{c.beginPath();c.moveTo(px+2*cm,pb-h*cm+20*cm);c.quadraticCurveTo(px+d*18*cm,pb-h*cm,px+d*30*cm,pb-h*cm-8*cm);c.stroke()});
+  const rs=n=>{let x=Math.sin(n*99.7)*1e4;return x-Math.floor(x)};
+  for(let i=0;i<260;i++){const a=rs(i)*6.283,r=rs(i+7)*27*cm,lx=px+2*cm+Math.cos(a)*r*1.1,ly=pb-140*cm+Math.sin(a)*r*.9;c.save();c.translate(lx,ly);c.rotate(a);c.fillStyle=["#7C8B5E","#94A273","#6A7A50","#A9B28A"][i%4];c.beginPath();c.ellipse(0,0,3.6*cm,1*cm,0,0,7);c.fill();c.restore()}
+  /* sofá de linho */
+  const sw=220*cm,sx=cx-sw/2,arm=18*cm,seatY=fy0-44*cm,legH=10*cm;
+  c.save();c.filter="blur(14px)";c.fillStyle="rgba(50,30,10,.38)";c.fillRect(sx+8*cm,fy0-6*cm,sw-16*cm,9*cm);c.restore();
+  c.save();c.filter="blur(20px)";c.fillStyle="rgba(60,40,20,.18)";c.fillRect(sx+10*cm,backTop+4*cm,sw-20*cm,30*cm);c.restore();
+  c.fillStyle="#6B4A2E";[sx+10*cm,sx+sw-14*cm].forEach(x=>{c.fillRect(x,fy0-legH,4*cm,legH)});
+  const lin1="#E7DCCB",lin2="#CDBFA9";
+  c.fillStyle=grad(c,0,backTop,0,seatY,lin1,lin2);rr(c,sx+arm-4*cm,backTop,sw-2*arm+8*cm,seatY-backTop+10*cm,6*cm);c.fill();
+  for(let k=0;k<3;k++){const bw=(sw-2*arm)/3,bx=sx+arm+k*bw;c.fillStyle=grad(c,0,backTop+4*cm,0,seatY,"#EDE3D3","#D3C5AF");rr(c,bx+1.5*cm,backTop+5*cm,bw-3*cm,seatY-backTop-2*cm,7*cm);c.fill();c.strokeStyle="rgba(120,95,60,.25)";c.lineWidth=2;c.stroke()}
+  c.fillStyle=grad(c,0,seatY,0,fy0-legH,"#D9CCB6","#BBAA90");rr(c,sx+4*cm,seatY+6*cm,sw-8*cm,fy0-legH-seatY-6*cm,6*cm);c.fill();
+  for(let k=0;k<3;k++){const bw=(sw-2*arm)/3,bx=sx+arm+k*bw;c.fillStyle=grad(c,0,seatY-4*cm,0,seatY+12*cm,"#F1E8DA","#D6C8B1");rr(c,bx+1*cm,seatY-4*cm,bw-2*cm,16*cm,5*cm);c.fill();c.strokeStyle="rgba(120,95,60,.22)";c.lineWidth=2;c.stroke()}
+  [sx,sx+sw-arm].forEach((x,i)=>{c.fillStyle=grad(c,x,0,x+arm,0,i?"#D2C4AE":"#EAE0D0",i?"#E6DBC9":"#CDBFA8");rr(c,x,seatY-22*cm,arm,fy0-legH-seatY+22*cm,8*cm);c.fill();c.fillStyle="rgba(255,255,255,.25)";rr(c,x+2*cm,seatY-21*cm,arm-4*cm,4*cm,3*cm);c.fill()});
+  /* almofadas */
+  [[sx+arm+8*cm,-7,"#B5643E",36],[sx+arm+40*cm,4,"#EFE7DA",33],[sx+sw-arm-44*cm,-4,"#6E7A57",35]].forEach(([x,rot,col,s])=>{c.save();c.translate(x+s*cm/2,seatY-s*cm*.30);c.rotate(rot*Math.PI/180);c.shadowColor="rgba(0,0,0,.22)";c.shadowBlur=12;c.shadowOffsetY=5;c.fillStyle=col;rr(c,-s*cm/2,-s*cm/2,s*cm,s*cm*.9,9*cm);c.fill();c.shadowColor="transparent";c.strokeStyle="rgba(0,0,0,.10)";c.lineWidth=1.5;c.beginPath();c.moveTo(-s*cm*.25,s*cm*.05);c.quadraticCurveTo(0,s*cm*.12,s*cm*.25,s*cm*.02);c.stroke();c.restore()});
+  /* mesa de apoio com jarra e livros, à direita */
+  const tx=cx+134*cm,tt=fy0-55*cm;c.fillStyle="#3B2A1E";c.fillRect(tx-2*cm,tt,4*cm,55*cm);c.fillRect(tx-14*cm,fy0-3*cm,28*cm,3*cm);
+  c.fillStyle=grad(c,0,tt-3*cm,0,tt+2*cm,"#6E4E36","#4A3324");c.beginPath();c.ellipse(tx,tt,18*cm,3.5*cm,0,0,7);c.fill();
+  c.fillStyle="#9E1420";c.fillRect(tx-15*cm,tt-6*cm,20*cm,3*cm);c.fillStyle="#E9E1D4";c.fillRect(tx-14*cm,tt-9*cm,18*cm,3*cm);
+  c.fillStyle=grad(c,tx+4*cm,0,tx+16*cm,0,"#F7F3EC","#D9D2C6");c.beginPath();c.ellipse(tx+10*cm,tt-10*cm,7*cm,10*cm,0,0,7);c.fill();
+  c.strokeStyle="#6B5A44";c.lineWidth=.6*cm;[[-9,-38],[3,-46],[12,-34]].forEach(([dx,dy])=>{c.beginPath();c.moveTo(tx+10*cm,tt-18*cm);c.quadraticCurveTo(tx+(10+dx/2)*cm,tt+(dy/2-18)*cm,tx+(10+dx)*cm,tt+(dy-10)*cm);c.stroke()});
+  c.fillStyle="rgba(17,17,17,.7)";c.font="600 22px 'DM Sans', sans-serif";c.textAlign="left";c.fillText("BENDITA GALERIA",22,H-24);c.textAlign="right";c.fillStyle="rgba(255,255,255,.85)";c.fillText(SIZES[SZ][2],W-22,H-24)}
 const num=s=>String(s).padStart(4,"0"),title=(m,s)=>U.names[m]+" "+U.no+" "+num(s);
 const OBRAS=__OBRAS__,CATS={pinturas:{pt:"Cenas e cores",en:"Scenes & colour",es:"Escenas y color",fr:"Scènes et couleurs",de:"Szenen & Farben",it:"Scene e colori"},moda:{pt:"Moda",en:"Fashion",es:"Moda",fr:"Mode",de:"Mode",it:"Moda"},rio:{pt:"Rio de Janeiro",en:"Rio de Janeiro",es:"Río de Janeiro",fr:"Rio de Janeiro",de:"Rio de Janeiro",it:"Rio de Janeiro"},abstratos:{pt:"Abstratos",en:"Abstract",es:"Abstractos",fr:"Abstraits",de:"Abstrakt",it:"Astratti"}};
 const catName=c=>(CATS[c]||{})[LANG==="br"?"pt":LANG]||CATS[c].pt;
 const IMGS={};function imgOf(id){if(!IMGS[id]){const im=new Image();im.src="/galeria/obras/"+id+".jpg";IMGS[id]=im}return IMGS[id]}
 function drawImg(c,im,x,y,w,h,cover){if(!im.naturalWidth)return;const r=(cover?Math.max:Math.min)(w/im.naturalWidth,h/im.naturalHeight),iw=im.naturalWidth*r,ih=im.naturalHeight*r;c.drawImage(im,x+(w-iw)/2,y+(h-ih)/2,iw,ih)}
 /* a obra dentro da moldura: imagem fixa ou obra gerada pelo jogo */
-function drawWork(c,x,y,w,h){if(CUR.o){c.save();c.beginPath();c.rect(x,y,w,h);c.clip();drawImg(c,imgOf(CUR.o),x,y,w,h,true);c.restore()}else{S=CUR.m;SEED=CUR.s;c.save();c.beginPath();c.rect(x,y,w,h);c.clip();c.translate(x,y);c.scale(w/760,w/760);art(c,0,0,760,760*h/w);c.restore()}}
+function drawWork(c,x,y,w,h){if(CUR.o){c.save();c.beginPath();c.rect(x,y,w,h);c.clip();drawImg(c,imgOf(CUR.o),x,y,w,h,true);c.restore()}else{S=CUR.m;SEED=CUR.s;sq(c,x,y,w,h)}}
 function grid(){const g=$("#gal");g.innerHTML="";const order=["moda","pinturas","rio","abstratos"];
   order.forEach(cat=>{const h=document.createElement("div");h.className="lbl2";h.style.gridColumn="1/-1";h.textContent=catName(cat);g.appendChild(h);
     OBRAS.filter(o=>o.c===cat).forEach(o=>{const b=document.createElement("button");b.type="button";
       b.innerHTML=`<div class="fr"><img src="/galeria/obras/${o.id}.jpg" alt="${o.t}" loading="lazy" style="display:block;width:100%;aspect-ratio:${o.w}/${o.h};object-fit:cover;background:#FCFBF8;border:14px solid #FCFBF8;box-sizing:border-box"></div><span class="nm">${o.t}</span><small>${U.from}</small>`;
-      b.addEventListener("click",()=>openO(o.id));g.appendChild(b)})})}
-let CUR=null,SZ=1;
+      b.addEventListener("click",()=>openO(o.id));g.appendChild(b)})});
+  /* acervo: obras abstratas geradas pelo jogo, numeradas */
+  Object.entries(ACERVO).forEach(([m,list])=>{m=+m;const h=document.createElement("div");h.className="lbl2";h.style.gridColumn="1/-1";h.textContent=U.names[m]+U.acervo;g.appendChild(h);
+  list.forEach(s=>{const b=document.createElement("button");b.type="button";b.innerHTML=`<div class="fr"><canvas width="300" height="424"></canvas></div><span class="nm">${title(m,s)}</span><small>${U.from}</small>`;
+    paint(b.querySelector("canvas"),m,s);b.addEventListener("click",()=>open(m,s,false));g.appendChild(b)})})}
+let CUR=null,SZ=1;const ACERVO=__ACERVO__;
 function sizes(){$("#sizes").innerHTML=SIZES.map((z,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===SZ}"><span><b>${z[0]}</b><em>${z[2]}</em></span><b>${z[1]} €</b></button>`).join("")}
 $("#sizes").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;SZ=+b.dataset.i;sizes();room()});
 function pvShow(){const cv=$("#pv"),c=cv.getContext("2d");c.fillStyle="#FCFBF8";c.fillRect(0,0,cv.width,cv.height);if(CUR.o){const im=imgOf(CUR.o);const go=()=>{c.fillStyle="#FCFBF8";c.fillRect(0,0,cv.width,cv.height);drawImg(c,im,0,0,cv.width,cv.height,true);room()};im.complete?go():im.addEventListener("load",go,{once:true})}else paint(cv,CUR.m,CUR.s)}
@@ -239,7 +306,7 @@ async function paid(id){show("paid");
     await (document.fonts?document.fonts.ready:Promise.resolve());
     if(o.o){const w=OBRAS.find(x=>x.id===o.o);if(!o.k){$("#pst").textContent=U.notpaid;return}const im=await unlock(o.o,o.k);
       deliver(printFile(o.t,w.t,(c,x,y,ww,hh)=>drawImg(c,im,x,y,ww,hh,false)),"bendita-galeria-"+o.o+"-"+o.t+".jpg",w.t+" · "+o.t)}
-    else deliver(printFile(o.t,title(o.m,o.s),(c,x,y,ww,hh)=>{S=o.m;SEED=o.s;const k=ww/760;c.save();c.beginPath();c.rect(x,y,ww,hh);c.clip();c.translate(x,y);c.scale(k,k);art(c,0,0,760,hh/k);c.restore()}),"bendita-galeria-"+num(o.s)+"-"+o.t+".jpg",title(o.m,o.s)+" · "+o.t)}
+    else deliver(printFile(o.t,title(o.m,o.s),(c,x,y,ww,hh)=>{S=o.m;SEED=o.s;const d=Math.min(ww,hh),k=d/760;c.save();c.translate(x+(ww-d)/2,y+(hh-d)/2);c.scale(k,k);art(c,0,0,760,760);c.restore()}),"bendita-galeria-"+num(o.s)+"-"+o.t+".jpg",title(o.m,o.s)+" · "+o.t)}
   catch(e){$("#pst").textContent=U.notpaid}}
 /* ligação de configuração da dona: grava as chaves das obras no servidor (só a primeira gravação vale) */
 if(location.hash.startsWith("#chaves=")){(async()=>{let ok=0,n=0,err="";try{const K=JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(8).replace(/-/g,"+").replace(/_/g,"/")))));
@@ -257,7 +324,7 @@ document.fonts&&document.fonts.ready.then(()=>{if(CUR&&!$("#one").hidden){pvShow
 html = (PAGE.replace("__CSS__", css).replace("__EXTRA__", EXTRA).replace("__HEADTAIL__", headtail).replace("__FOOT__", foot)
         .replace("__LANGSEL__", LANGSEL).replace("__L__", json.dumps(G, ensure_ascii=False)).replace("__LOC__", json.dumps(oi.LOCALE))
         .replace("__SW__", json.dumps(ai.SW)).replace("__SEEDS__", json.dumps(SEEDS)).replace("__SIZES__", json.dumps(SIZES, ensure_ascii=False))
-        .replace("__LANGLINE__", LANGLINE).replace("__OBRAS__", json.dumps(OBRAS_META, ensure_ascii=False)).replace("__ART__", ART))
+        .replace("__LANGLINE__", LANGLINE).replace("__OBRAS__", json.dumps(OBRAS_META, ensure_ascii=False)).replace("__ART__", ART).replace("__ACERVO__", json.dumps(ACERVO)))
 os.makedirs("galeria", exist_ok=True)
 open("galeria/index.html", "w", encoding="utf-8").write(html)
 print(len(html))

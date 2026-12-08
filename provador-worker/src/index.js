@@ -386,7 +386,7 @@ async function confirmar(req, env, j) {
 
 // ===== Bendita Galeria: obras digitais do jogo da arte, vendidas em ficheiro (sem envio) =====
 const GAL_T = { "A4": 9, "A3": 14, "50x70": 19 };
-const GAL_OBRAS = {"cafe-em-lisboa": "Café em Lisboa", "chapeu-terracota": "O chapéu terracota", "capa-bendito-01": "Capa Bendito nº 01", "maos-de-ouro": "Mãos de ouro", "flamingos": "Flamingos", "flores-na-toalha": "Flores na toalha às riscas", "guarda-sois": "Guarda-sóis", "calcada-copacabana": "Calçada de Copacabana", "mar-e-calcada": "Mar e calçada", "coqueiros": "Coqueiros ao pôr do sol", "aquarela-organica": "Aquarela orgânica", "formas-pastel": "Formas em pastel", "laco": "Laço", "formas-da-terra": "Formas da terra"};
+const GAL_OBRAS = {"cafe-em-lisboa": "Café em Lisboa", "chapeu-terracota": "O chapéu terracota", "maos-de-ouro": "Mãos de ouro", "flamingos": "Flamingos", "flores-na-toalha": "Flores na toalha às riscas", "guarda-sois": "Guarda-sóis", "calcada-copacabana": "Calçada de Copacabana", "mar-e-calcada": "Mar e calçada", "coqueiros": "Coqueiros ao pôr do sol", "aquarela-organica": "Aquarela orgânica", "formas-pastel": "Formas em pastel", "laco": "Laço", "formas-da-terra": "Formas da terra"};
 const GAL_N = ["Abstrata", "Minimalista", "Pop Art", "Impressionista", "Surrealista", "Contemporânea"];
 async function galeriaComprar(req, env, j) {
   if (!env.STRIPE_KEY) return j({ error: "sem_chave" }, 503);
