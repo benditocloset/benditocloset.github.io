@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bendita Galeria · Bendito Closet</title>
+<meta name="description" content="Obras únicas criadas pelo jogo do mood de arte do Bendito Closet, em ficheiro digital para imprimir em A4, A3 ou 50 × 70.">
+<meta property="og:title" content="Bendita Galeria · Bendito Closet">
+<meta property="og:description" content="Obras únicas, prontas a imprimir, desde 9 €.">
+<meta property="og:image" content="https://benditocloset.pt/estilo/og.jpg">
+<meta name="theme-color" content="#1C1517">
+<link rel="icon" href="/favicon.ico">
+<link rel="canonical" href="https://benditocloset.pt/galeria/">
+<style>
+@font-face{font-family:"Bodoni Moda";src:url(/fonts/bodoni-moda-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Bodoni Moda";src:url(/fonts/bodoni-moda-latin-400-italic.woff2) format("woff2");font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:"Bodoni Moda";src:url(/fonts/bodoni-moda-latin-500-italic.woff2) format("woff2");font-weight:500;font-style:italic;font-display:swap}
+@font-face{font-family:"DM Sans";src:url(/fonts/dm-sans-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"DM Sans";src:url(/fonts/dm-sans-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"DM Sans";src:url(/fonts/dm-sans-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
+:root{--bg:#FAF6F0;--ink:#1C1517;--muted:#6F625C;--line:#E9DFD3;--rose:#9E1B3F;--pink:#E7A6B8}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 "DM Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.top{display:flex;align-items:center;gap:12px;padding:14px 18px;background:var(--ink);color:#fff}
+.top a{text-decoration:none;font-size:13px;letter-spacing:.14em;text-transform:uppercase}
+.top a b{font-family:"Bodoni Moda",serif;font-weight:400;letter-spacing:.18em}
+.top .sp{margin-left:auto}
+.lang{display:flex;border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:2px}
+.lang button{border:0;background:none;color:#fff;font:600 12px "DM Sans";letter-spacing:.08em;padding:6px 11px;border-radius:999px;cursor:pointer}
+.lang button[aria-pressed=true]{background:var(--pink);color:var(--ink)}
+main{max-width:720px;margin:0 auto;padding:28px 18px 60px}
+.eyebrow{font-size:11.5px;letter-spacing:.28em;text-transform:uppercase;color:var(--rose);font-weight:600}
+h1{font-family:"Bodoni Moda",serif;font-weight:400;font-size:clamp(46px,11vw,84px);line-height:.95;margin:10px 0 14px;letter-spacing:-.01em}
+h1 em,h2 em{font-style:italic;color:var(--rose)}
+.lead{color:var(--muted);margin:0 0 22px;max-width:520px;font-size:16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:999px;padding:15px 22px;font:600 14px "DM Sans";letter-spacing:.04em;cursor:pointer;border:1px solid var(--ink);background:transparent;color:var(--ink);text-decoration:none}
+.btn.dark{background:var(--ink);color:#fff}
+.btn.rose{background:var(--rose);border-color:var(--rose);color:#fff}
+.teaser{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:28px 0 8px}
+.teaser img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:8px;background:#eee;display:block}
+.teaser img:nth-child(odd){transform:rotate(-2deg)}.teaser img:nth-child(even){transform:rotate(2deg) translateY(8px)}
+.prog{display:flex;gap:6px;margin-bottom:18px}
+.prog i{flex:1;height:4px;border-radius:4px;background:var(--line)}
+.prog i.on{background:var(--rose)}
+h2{font-family:"Bodoni Moda",serif;font-weight:400;font-size:clamp(30px,7vw,46px);line-height:1.05;margin:6px 0 20px}
+.opts{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(min-width:620px){.opts{grid-template-columns:repeat(3,1fr)}}
+.opt{border:1px solid var(--line);background:#fff;border-radius:14px;padding:0;overflow:hidden;cursor:pointer;text-align:left;font:inherit;color:var(--ink);display:flex;flex-direction:column;transition:transform .15s,border-color .15s,box-shadow .15s}
+.opt:hover{transform:translateY(-2px);border-color:var(--ink);box-shadow:0 14px 26px -18px rgba(28,21,23,.6)}
+.opt img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block;background:#eee}
+.opt span{padding:10px 12px 12px;font-size:14px;line-height:1.3;font-weight:500}
+.opt.pick{border-color:var(--rose);outline:2px solid var(--rose)}
+.back{border:0;background:none;color:var(--muted);font:500 13px "DM Sans";cursor:pointer;padding:0;margin-top:18px}
+.res-card{width:100%;max-width:460px;aspect-ratio:4/5;border-radius:8px;box-shadow:0 30px 60px -28px rgba(28,21,23,.5);display:block;margin:6px 0 18px;background:#eee}
+.desc{font-size:16px;color:var(--ink);max-width:560px}
+.acts{display:grid;gap:10px;margin:20px 0}
+@media(min-width:560px){.acts{grid-template-columns:1fr 1fr}}
+.pcs{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:10px 0 4px}
+@media(min-width:620px){.pcs{grid-template-columns:repeat(4,1fr)}}
+.pcs a{text-decoration:none;color:var(--ink)}
+.pcs img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:8px;display:block;background:#eee}
+.pcs small{display:block;margin-top:6px;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pcs b{font-size:14px}
+.lbl{font-size:11px;letter-spacing:.24em;text-transform:uppercase;font-weight:600;color:var(--muted);margin-top:26px}
+.more{margin-top:28px;padding:16px;border:1px solid var(--rose);border-radius:16px;background:#fff;display:grid;gap:10px}
+.more a{color:var(--rose);font-weight:600}
+.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,150%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;transition:transform .3s;z-index:9;max-width:calc(100vw - 32px)}
+.toast{visibility:hidden}.toast.on{transform:translate(-50%,0);visibility:visible}
+footer{text-align:center;padding:24px 18px 40px;font-size:12.5px;color:var(--muted)}
+footer a{color:var(--rose)}
+[hidden]{display:none!important}
+
+.top a{white-space:nowrap}.top .lg,html.maison .top .lg{background:transparent!important;color:inherit!important;border:1px solid currentColor!important;opacity:.85;border-radius:999px!important;padding:5px 8px!important;font:600 12px "DM Sans",sans-serif!important;letter-spacing:.06em;margin-left:6px;width:auto!important}.top .lg option{color:#111}
+.day{background:#1C1517;color:#F6E9D2;border-radius:16px;padding:18px;margin:16px 0}
+.day .k{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:#D9B76A;font-weight:600}
+.day p{font-family:"Bodoni Moda",serif;font-style:italic;font-size:24px;line-height:1.25;margin:8px 0 0;color:#fff}
+html.maison .day p{color:#fff!important}
+.step h2{font-family:"Bodoni Moda",serif;font-weight:400;font-size:26px;margin:6px 0 12px}
+.lbl2{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--rose);font-weight:600;margin:18px 0 8px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(min-width:620px){.grid{grid-template-columns:repeat(5,1fr)}}
+.grid button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:0 0 6px;cursor:pointer;text-align:center;font:500 11px "DM Sans",sans-serif;color:var(--ink);overflow:hidden}
+.grid button img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block;margin-bottom:5px;background:#eee}
+.grid button small{display:block;padding:0 4px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-size:9.5px}
+.opts{display:grid;gap:10px}
+.opts button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:15px 18px;font:500 16px "DM Sans",sans-serif;color:var(--ink);cursor:pointer;text-align:left}
+.opts button:hover,.grid button:hover{border-color:var(--rose)}
+.none{margin-top:12px;background:none;border:0;text-decoration:underline;color:var(--muted);font:500 14px "DM Sans",sans-serif;cursor:pointer;padding:6px 0}
+.backb{background:none;border:0;color:var(--muted);font:500 13px "DM Sans",sans-serif;cursor:pointer;padding:0;margin-bottom:6px}
+.adv{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0;display:grid;gap:10px}
+.adv p{margin:0;font-size:16px}.adv .ti{font-family:"Bodoni Moda",serif;font-size:22px;font-style:italic}.adv .rule{font-size:13px;color:var(--muted)}
+.res-card.st{aspect-ratio:9/16;max-width:360px;width:100%;display:block;margin:16px auto;border-radius:12px;box-shadow:0 20px 40px -20px rgba(28,21,23,.6)}
+.acts{display:grid;gap:10px;margin:14px 0}
+.fun{font-size:12px;color:var(--muted);margin-top:14px}
+.nl{margin:6px 0 0;background:#5A0F24;color:#FBF3E6;border-radius:16px;padding:20px 18px;display:grid;gap:10px}
+.nl .k{font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:#E9CF94;font-weight:600}
+.nl h3{font-family:"Bodoni Moda",serif;font-weight:400;font-size:24px;margin:0;color:#FBF3E6}
+.nl p{margin:0;font-size:14.5px;color:#F3E2CC}
+.nl input[type=email]{font:400 16px "DM Sans",sans-serif;padding:12px;border:1px solid #C9A45C;border-radius:10px;background:#FBF6EC;color:#1C1517;width:100%;box-sizing:border-box}
+.nl label{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;color:#F3E2CC}
+.nl button{background:#E9CF94;color:#3A0A17;border:0;border-radius:999px;padding:14px 18px;font:600 14px "DM Sans";letter-spacing:.04em;cursor:pointer}
+.nl .msg{font-size:13px;color:#F3DFA8;min-height:1em}
+.nl .note{font-size:12px!important;color:#E6CFB8!important;margin:0}
+html.maison .nl h3{color:#FBF3E6!important}html.maison .nl .k{color:#E9CF94!important}html.maison .nl p,html.maison .nl label{color:#F3E2CC!important}html.maison .nl button{background:#E9CF94!important;color:#3A0A17!important;border:0!important}
+
+.gal{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}
+@media(min-width:700px){.gal{grid-template-columns:repeat(4,1fr)}}
+.gal button{border:0;background:none;padding:0;text-align:left;cursor:pointer;font:inherit;color:inherit}
+.fr{background:linear-gradient(135deg,#C9A45C,#F1DBA0 50%,#A8843E);padding:7px;box-shadow:0 14px 24px -14px rgba(28,21,23,.7)}
+.fr canvas{display:block;width:100%;aspect-ratio:1/1;background:#FBF6EC;border:5px solid #FBF6EC}
+.gal .nm{display:block;font-family:"Bodoni Moda",serif;font-size:18px;margin:9px 0 1px}
+.gal small{color:var(--muted);font-size:12px;letter-spacing:.04em}
+.pv{max-width:280px;margin:10px auto 18px}
+.sizes{display:grid;gap:10px;margin:10px 0 14px}
+.sizes button{display:flex;justify-content:space-between;align-items:center;border:1px solid var(--line);background:#fff;border-radius:14px;padding:15px 16px;font:500 15px "DM Sans",sans-serif;color:var(--ink);cursor:pointer}
+.sizes button[aria-pressed="true"]{border-color:#5A0F24;box-shadow:0 0 0 2px #5A0F24 inset}
+.sizes b{font-weight:600}.sizes em{font-style:normal;color:var(--muted);font-size:13px;margin-left:8px}
+.legal{font-size:12.5px;color:var(--muted);margin:10px 0 0}
+.tips{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:16px 0;font-size:15px}
+.tips h3{font-family:"Bodoni Moda",serif;font-weight:400;font-size:21px;margin:0 0 6px}
+.tips p{margin:6px 0 0}
+.done img{width:100%;max-width:420px;display:block;margin:14px auto;box-shadow:0 18px 30px -16px rgba(0,0,0,.6)}
+
+</style>
+<link rel="stylesheet" href="/maison.css?v=99">
+<script>(function(){var H=document.documentElement,on=true;try{var q=location.search;if(/[?&]estilo=maison/.test(q)){localStorage.removeItem('bc-estilo');}if(/[?&]estilo=0/.test(q)){localStorage.setItem('bc-estilo','antigo');}if(localStorage.getItem('bc-estilo')==='antigo'){on=false;}}catch(e){}if(!on)return;H.classList.add('maison');document.addEventListener('DOMContentLoaded',function(){document.querySelectorAll('img[src*="logo.jpg"],img[src*="14-logo-bendito"],img[src*="logo-bc"]').forEach(function(i){if(i.closest('main article,.grid,.fotos'))return;i.src='/img/logo-maison-cor.png';i.removeAttribute('width');i.removeAttribute('height');i.classList.add('mlogo');});});})();</script>
+</head>
+<body>
+<div class="top"><a href="/">← <b>BENDITO</b> CLOSET</a><a class="sp" href="/arte/">Arte</a><select class="lg" id="lg" aria-label="Idioma · Language"><option value="pt">PT</option><option value="br">BR</option><option value="en">EN</option><option value="es">ES</option><option value="fr">FR</option><option value="de">DE</option><option value="it">IT</option></select></div>
+<main>
+  <section id="list">
+    <div class="eyebrow" data-t="eyebrow"></div>
+    <h1><span data-t="h1a"></span> <em data-t="h1b"></em></h1>
+    <p class="lead" data-t="lead"></p>
+    <a class="btn" href="/arte/" data-t="play"></a>
+    <div class="gal" id="gal"></div>
+  </section>
+  <section id="one" hidden>
+    <button class="backb" type="button" id="back" data-t="back"></button>
+    <div class="eyebrow" id="oney"></div>
+    <div class="rname" id="onen"></div>
+    <p class="rtag" id="onet"></p>
+    <div class="fr pv"><canvas id="pv" width="520" height="520"></canvas></div>
+    <div class="lbl2" data-t="wall"></div>
+    <canvas id="room" width="900" height="560" style="width:100%;display:block;border-radius:14px"></canvas>
+    <p class="legal" data-t="walln"></p>
+    <div class="lbl2" data-t="pick"></div>
+    <div class="sizes" id="sizes"></div>
+    <button class="btn rose" type="button" id="buy" data-t="buy"></button>
+    <p class="legal" data-t="legal"></p>
+    <p class="legal" data-t="rights"></p>
+    <div class="tips"><h3 data-t="frame"></h3><p data-t="frameT"></p><p data-t="canvas"></p></div>
+  </section>
+  <section id="paid" class="done" hidden>
+    <div class="eyebrow" data-t="eyebrow"></div>
+    <h1 data-t="thanks"></h1>
+    <p id="pst" data-t="dlwait"></p>
+    <img id="pimg" alt="" hidden>
+    <a class="btn rose" id="pdl" hidden data-t="dl"></a>
+    <p class="legal" data-t="dlhelp"></p>
+    <p class="legal" data-t="mail"></p>
+    <div class="tips"><h3 data-t="frame"></h3><p data-t="frameT"></p><p data-t="canvas"></p></div>
+  </section>
+</main>
+<footer><span data-t="foot">Bendito Closet · moda de marca em segunda mão, em Portugal</span> · <a href="https://www.instagram.com/benditocloset.pt/">@benditocloset.pt</a><span class="copy" style="display:block;width:100%;font-size:11px;opacity:.75;margin-top:8px">© 2026 Bendito Closet · Todos os direitos reservados. Site, textos e conteúdos criados por Marianna Werneck. Proibida a reprodução sem autorização. · <a href="/privacidade/">Privacidade</a></span></footer>
+<div class="toast" id="toast" role="status"></div>
+<script src="/cookies.js" defer></script>
+<script>
+(function(){
+const $=s=>document.querySelector(s),qs=new URLSearchParams(location.search),API="https://bendito-provador-ia.nn45hn9bvr.workers.dev";
+const L={"pt": {"title": "Bendita Galeria · Bendito Closet", "eyebrow": "Bendito Closet · Arte", "h1a": "Bendita", "h1b": "Galeria", "lead": "Obras únicas, criadas pelo jogo do mood de arte, prontas a imprimir. Escolha a obra e o tamanho e receba o ficheiro em alta resolução logo depois de pagar.", "play": "Ainda não sabe o seu mood? Jogue aqui", "from": "desde 9 €", "no": "nº", "pick": "Escolha o tamanho", "buy": "Comprar e descarregar", "legal": "Ficheiro digital em PNG, entregue logo após o pagamento. Ao comprar, pede a entrega imediata e deixa de ter o direito de livre resolução de 14 dias.", "frame": "Como emoldurar", "frameT": "A4 cabe numa moldura de 30 × 40 cm com passe-partout. A3 fica lindo numa moldura de 40 × 50 cm, fina, dourada ou de madeira clara. 50 × 70 pede uma moldura simples, sem passe-partout, ou impressão em canvas.", "canvas": "Também pode imprimir em canvas ou papel fotográfico em qualquer loja de impressão: o ficheiro é seu.", "back": "← Ver todas as obras", "thanks": "Obrigada! A sua obra está pronta.", "dl": "Descarregar o ficheiro", "dlwait": "A preparar o ficheiro em alta resolução…", "dlhelp": "No telemóvel, se o ficheiro abrir numa página, toque sem soltar na imagem e escolha guardar.", "mail": "Enviámos também o link por e-mail.", "err": "Não foi possível abrir o pagamento. Tente de novo.", "notpaid": "Ainda não recebemos este pagamento.", "names": ["Abstrata", "Minimalista", "Pop Art", "Impressionista", "Surrealista", "Contemporânea"], "tags": ["Pura emoção.", "Menos, mas melhor.", "Cor sem pedir licença.", "Luz e delicadeza.", "O inesperado é consigo.", "Sempre um passo à frente."], "yours": "A sua obra", "mine": "Leve a sua obra para casa", "rights": "Obra original da Bendita Galeria, com curadoria de Marianna Werneck. Todos os direitos reservados: o ficheiro é para uso pessoal e não pode ser revendido.", "wall": "Como fica na parede", "walln": "Sofá de 2 lugares, para ter noção do tamanho."}, "br": {"title": "Bendita Galeria · Bendito Closet", "eyebrow": "Bendito Closet · Arte", "h1a": "Bendita", "h1b": "Galeria", "lead": "Obras únicas, criadas pelo jogo do mood de arte, prontas para imprimir. Escolha a obra e o tamanho e receba o arquivo em alta resolução assim que pagar.", "play": "Ainda não sabe o seu mood? Jogue aqui", "from": "a partir de 9 €", "no": "nº", "pick": "Escolha o tamanho", "buy": "Comprar e baixar", "legal": "Arquivo digital em PNG, entregue logo após o pagamento. Ao comprar, você pede a entrega imediata e deixa de ter o direito de arrependimento de 14 dias.", "frame": "Como emoldurar", "frameT": "A4 cabe numa moldura de 30 × 40 cm com passe-partout. A3 fica lindo numa moldura de 40 × 50 cm, fina, dourada ou de madeira clara. 50 × 70 pede uma moldura simples, sem passe-partout, ou impressão em canvas.", "canvas": "Também dá para imprimir em canvas ou papel fotográfico em qualquer gráfica: o arquivo é seu.", "back": "← Ver todas as obras", "thanks": "Obrigada! Sua obra está pronta.", "dl": "Baixar o arquivo", "dlwait": "Preparando o arquivo em alta resolução…", "dlhelp": "No celular, se o arquivo abrir numa página, segure o dedo na imagem e escolha salvar.", "mail": "Também mandamos o link por e-mail.", "err": "Não foi possível abrir o pagamento. Tente de novo.", "notpaid": "Ainda não recebemos esse pagamento.", "names": ["Abstrata", "Minimalista", "Pop Art", "Impressionista", "Surrealista", "Contemporânea"], "tags": ["Pura emoção.", "Menos, mas melhor.", "Cor sem pedir licença.", "Luz e delicadeza.", "O inesperado é você.", "Sempre um passo à frente."], "yours": "Sua obra", "mine": "Leve sua obra para casa", "rights": "Obra original da Bendita Galeria, com curadoria de Marianna Werneck. Todos os direitos reservados: o arquivo é para uso pessoal e não pode ser revendido.", "wall": "Como fica na parede", "walln": "Sofá de 2 lugares, para ter noção do tamanho."}, "en": {"title": "Bendita Gallery · Bendito Closet", "eyebrow": "Bendito Closet · Art", "h1a": "Bendita", "h1b": "Gallery", "lead": "One-of-a-kind works created by the art mood game, ready to print. Pick the work and the size and get the high-resolution file right after paying.", "play": "Don't know your mood yet? Play here", "from": "from €9", "no": "no.", "pick": "Choose the size", "buy": "Buy and download", "legal": "Digital PNG file, delivered right after payment. By buying, you ask for immediate delivery and lose the 14-day right of withdrawal.", "frame": "How to frame it", "frameT": "A4 fits a 30 × 40 cm frame with a mount. A3 looks lovely in a slim 40 × 50 cm frame, gold or light wood. 50 × 70 calls for a simple frame with no mount, or a canvas print.", "canvas": "You can also print it on canvas or photo paper at any print shop: the file is yours.", "back": "← See all works", "thanks": "Thank you! Your artwork is ready.", "dl": "Download the file", "dlwait": "Preparing the high-resolution file…", "dlhelp": "On a phone, if the file opens in a page, press and hold the image and choose save.", "mail": "We've also emailed you the link.", "err": "We couldn't open the payment. Please try again.", "notpaid": "We haven't received this payment yet.", "names": ["Abstract", "Minimalist", "Pop Art", "Impressionist", "Surrealist", "Contemporary"], "tags": ["Pure emotion.", "Less, but better.", "Colour, no permission needed.", "Light and delicacy.", "The unexpected is you.", "Always one step ahead."], "yours": "Your artwork", "mine": "Take your artwork home", "rights": "An original Bendita Gallery work, curated by Marianna Werneck. All rights reserved: the file is for personal use and may not be resold.", "wall": "How it looks on the wall", "walln": "A two-seater sofa, for a sense of scale."}, "es": {"title": "Bendita Galería · Bendito Closet", "eyebrow": "Bendito Closet · Arte", "h1a": "Bendita", "h1b": "Galería", "lead": "Obras únicas, creadas por el juego del mood artístico, listas para imprimir. Elige la obra y el tamaño y recibe el archivo en alta resolución nada más pagar.", "play": "¿Aún no sabes tu mood? Juega aquí", "from": "desde 9 €", "no": "n.º", "pick": "Elige el tamaño", "buy": "Comprar y descargar", "legal": "Archivo digital en PNG, entregado justo después del pago. Al comprar, pides la entrega inmediata y pierdes el derecho de desistimiento de 14 días.", "frame": "Cómo enmarcarla", "frameT": "El A4 cabe en un marco de 30 × 40 cm con paspartú. El A3 queda precioso en un marco fino de 40 × 50 cm, dorado o de madera clara. El 50 × 70 pide un marco sencillo, sin paspartú, o impresión en lienzo.", "canvas": "También puedes imprimirla en lienzo o papel fotográfico en cualquier imprenta: el archivo es tuyo.", "back": "← Ver todas las obras", "thanks": "¡Gracias! Tu obra está lista.", "dl": "Descargar el archivo", "dlwait": "Preparando el archivo en alta resolución…", "dlhelp": "En el móvil, si el archivo se abre en una página, mantén pulsada la imagen y elige guardar.", "mail": "También te hemos enviado el enlace por e-mail.", "err": "No se pudo abrir el pago. Inténtalo de nuevo.", "notpaid": "Aún no hemos recibido este pago.", "names": ["Abstracto", "Minimalista", "Pop Art", "Impresionista", "Surrealista", "Contemporáneo"], "tags": ["Pura emoción.", "Menos, pero mejor.", "Color sin pedir permiso.", "Luz y delicadeza.", "Lo inesperado eres tú.", "Siempre un paso por delante."], "yours": "Tu obra", "mine": "Llévate tu obra a casa", "rights": "Obra original de la Bendita Galería, con curaduría de Marianna Werneck. Todos los derechos reservados: el archivo es para uso personal y no se puede revender.", "wall": "Cómo queda en la pared", "walln": "Sofá de dos plazas, para hacerse una idea del tamaño."}, "fr": {"title": "Bendita Galerie · Bendito Closet", "eyebrow": "Bendito Closet · Art", "h1a": "Bendita", "h1b": "Galerie", "lead": "Des œuvres uniques, créées par le jeu du mood artistique, prêtes à imprimer. Choisissez l'œuvre et le format et recevez le fichier haute résolution dès le paiement.", "play": "Vous ne connaissez pas encore votre mood ? Jouez ici", "from": "dès 9 €", "no": "n°", "pick": "Choisissez le format", "buy": "Acheter et télécharger", "legal": "Fichier numérique PNG, livré dès le paiement. En achetant, vous demandez la livraison immédiate et renoncez au droit de rétractation de 14 jours.", "frame": "Comment l'encadrer", "frameT": "L'A4 tient dans un cadre 30 × 40 cm avec passe-partout. L'A3 est superbe dans un cadre fin 40 × 50 cm, doré ou en bois clair. Le 50 × 70 demande un cadre simple, sans passe-partout, ou une impression sur toile.", "canvas": "Vous pouvez aussi l'imprimer sur toile ou papier photo dans n'importe quelle imprimerie : le fichier est à vous.", "back": "← Voir toutes les œuvres", "thanks": "Merci ! Votre œuvre est prête.", "dl": "Télécharger le fichier", "dlwait": "Préparation du fichier haute résolution…", "dlhelp": "Sur téléphone, si le fichier s'ouvre dans une page, appuyez longuement sur l'image et choisissez enregistrer.", "mail": "Nous vous avons aussi envoyé le lien par e-mail.", "err": "Impossible d'ouvrir le paiement. Réessayez.", "notpaid": "Nous n'avons pas encore reçu ce paiement.", "names": ["Abstrait", "Minimaliste", "Pop Art", "Impressionniste", "Surréaliste", "Contemporain"], "tags": ["Pure émotion.", "Moins, mais mieux.", "La couleur sans demander la permission.", "Lumière et délicatesse.", "L'inattendu, c'est vous.", "Toujours un pas d'avance."], "yours": "Votre œuvre", "mine": "Emportez votre œuvre", "rights": "Œuvre originale de la Bendita Galerie, sélectionnée par Marianna Werneck. Tous droits réservés : le fichier est réservé à un usage personnel et ne peut pas être revendu.", "wall": "Le rendu au mur", "walln": "Un canapé deux places, pour se faire une idée de la taille."}, "de": {"title": "Bendita Galerie · Bendito Closet", "eyebrow": "Bendito Closet · Kunst", "h1a": "Bendita", "h1b": "Galerie", "lead": "Einzigartige Werke aus dem Kunst-Mood-Spiel, fertig zum Drucken. Wähle Werk und Größe und erhalte die hochauflösende Datei direkt nach dem Bezahlen.", "play": "Du kennst deinen Mood noch nicht? Hier spielen", "from": "ab 9 €", "no": "Nr.", "pick": "Größe wählen", "buy": "Kaufen und herunterladen", "legal": "Digitale PNG-Datei, direkt nach der Zahlung geliefert. Mit dem Kauf verlangst du die sofortige Lieferung und verlierst das 14-tägige Widerrufsrecht.", "frame": "So rahmst du es", "frameT": "A4 passt in einen Rahmen 30 × 40 cm mit Passepartout. A3 wirkt schön in einem schmalen Rahmen 40 × 50 cm, gold oder helles Holz. 50 × 70 braucht einen schlichten Rahmen ohne Passepartout oder einen Leinwanddruck.", "canvas": "Du kannst es auch in jeder Druckerei auf Leinwand oder Fotopapier drucken: Die Datei gehört dir.", "back": "← Alle Werke ansehen", "thanks": "Danke! Dein Werk ist fertig.", "dl": "Datei herunterladen", "dlwait": "Die hochauflösende Datei wird vorbereitet…", "dlhelp": "Öffnet sich die Datei am Handy auf einer Seite, halte das Bild gedrückt und wähle Speichern.", "mail": "Den Link haben wir dir auch per E-Mail geschickt.", "err": "Die Zahlung konnte nicht geöffnet werden. Bitte versuche es erneut.", "notpaid": "Diese Zahlung ist noch nicht eingegangen.", "names": ["Abstrakt", "Minimalistisch", "Pop Art", "Impressionistisch", "Surrealistisch", "Zeitgenössisch"], "tags": ["Pure Emotion.", "Weniger, aber besser.", "Farbe ohne zu fragen.", "Licht und Zartheit.", "Das Unerwartete bist du.", "Immer einen Schritt voraus."], "yours": "Dein Werk", "mine": "Nimm dein Werk mit nach Hause", "rights": "Ein Originalwerk der Bendita Galerie, kuratiert von Marianna Werneck. Alle Rechte vorbehalten: Die Datei ist für den privaten Gebrauch und darf nicht weiterverkauft werden.", "wall": "So wirkt es an der Wand", "walln": "Ein Zweisitzer-Sofa, damit du die Größe einschätzen kannst."}, "it": {"title": "Bendita Galleria · Bendito Closet", "eyebrow": "Bendito Closet · Arte", "h1a": "Bendita", "h1b": "Galleria", "lead": "Opere uniche, create dal gioco del mood artistico, pronte da stampare. Scegli l'opera e il formato e ricevi il file ad alta risoluzione subito dopo il pagamento.", "play": "Non conosci ancora il tuo mood? Gioca qui", "from": "da 9 €", "no": "n.", "pick": "Scegli il formato", "buy": "Compra e scarica", "legal": "File digitale PNG, consegnato subito dopo il pagamento. Acquistando, chiedi la consegna immediata e rinunci al diritto di recesso di 14 giorni.", "frame": "Come incorniciarla", "frameT": "L'A4 sta in una cornice 30 × 40 cm con passe-partout. L'A3 è bellissimo in una cornice sottile 40 × 50 cm, dorata o in legno chiaro. Il 50 × 70 vuole una cornice semplice, senza passe-partout, o una stampa su tela.", "canvas": "Puoi anche stamparla su tela o carta fotografica in qualsiasi copisteria: il file è tuo.", "back": "← Vedi tutte le opere", "thanks": "Grazie! La tua opera è pronta.", "dl": "Scarica il file", "dlwait": "Preparazione del file ad alta risoluzione…", "dlhelp": "Sul telefono, se il file si apre in una pagina, tieni premuta l'immagine e scegli salva.", "mail": "Ti abbiamo inviato il link anche per e-mail.", "err": "Impossibile aprire il pagamento. Riprova.", "notpaid": "Non abbiamo ancora ricevuto questo pagamento.", "names": ["Astratto", "Minimalista", "Pop Art", "Impressionista", "Surrealista", "Contemporaneo"], "tags": ["Pura emozione.", "Meno, ma meglio.", "Colore senza chiedere il permesso.", "Luce e delicatezza.", "L'inaspettato sei tu.", "Sempre un passo avanti."], "yours": "La tua opera", "mine": "Porta a casa la tua opera", "rights": "Opera originale della Bendita Galleria, a cura di Marianna Werneck. Tutti i diritti riservati: il file è per uso personale e non può essere rivenduto.", "wall": "Come sta sulla parete", "walln": "Un divano a due posti, per capire le dimensioni."}},LOC={"pt": "pt-PT", "br": "pt-BR", "en": "en-GB", "es": "es-ES", "fr": "fr-FR", "de": "de-DE", "it": "it-IT"},LG=Object.keys(L),SW=[["#D7263D", "#1B4DB1", "#F5C518"], ["#F4EFE6", "#D8C8AE", "#1C1A1A"], ["#FF3EA5", "#19C3C9", "#E8F03A"], ["#C9B6E4", "#9FD8CB", "#F6C6D0"], ["#16204A", "#D4AF37", "#3F7D5C"], ["#C0C4C8", "#6E1423", "#111111"]],SEEDS=[[311, 1904, 2718, 5150, 6174, 7351, 8420, 9632], [512, 808, 4096, 9001, 1618, 2468, 3579, 5813], [77, 1234, 3030, 7777, 1950, 2911, 4404, 6886], [905, 2024, 6060, 8128, 1121, 3712, 5432, 7070], [4242, 1313, 2600, 9393, 1001, 3456, 5678, 8765], [1717, 3141, 6502, 8086, 1357, 2580, 4711, 9119]],SIZES=[["A4", 9, "21 × 29,7 cm"], ["A3", 14, "29,7 × 42 cm"], ["50x70", 19, "50 × 70 cm"]];
+let LANG=(()=>{try{const q=qs.get("lang");if(LG.includes(q)){localStorage.setItem("bc-or-lang",q);return q}const o=localStorage.getItem("bc-or-lang");if(LG.includes(o))return o;const nav=(navigator.languages||[navigator.language||"pt"]).map(String);const br=nav.some(l=>/^pt-br/i.test(l));const sv=localStorage.getItem("bc-lang");if(sv==="pt")return br?"br":"pt";if(LG.includes(sv))return sv;if(br)return "br";const h=nav.map(l=>l.slice(0,2).toLowerCase()).find(l=>LG.includes(l));return h||"en"}catch(e){return "pt"}})();
+const U=L[LANG];let S=0,SEED=7;
+document.documentElement.lang=LOC[LANG];document.title=U.title;
+document.querySelectorAll("[data-t]").forEach(e=>e.textContent=U[e.dataset.t]);
+const lg=$("#lg");lg.value=LANG;lg.addEventListener("change",()=>{try{localStorage.setItem("bc-or-lang",lg.value)}catch(e){}location.reload()});
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("on"),3200)}
+function show(id){["list","one","paid"].forEach(x=>$("#"+x).hidden=x!==id);scrollTo({top:0})}
+function rng(s){return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
+function art(c,x,y,w,h){const r=rng(SEED),pal=SW[S],R=(a,b)=>a+r()*(b-a);c.save();c.beginPath();c.rect(x,y,w,h);c.clip();
+  if(S===0){c.fillStyle="#F3EEE4";c.fillRect(x,y,w,h);for(let k=0;k<26;k++){c.globalAlpha=R(.55,.95);c.strokeStyle=pal[k%3];c.lineCap="round";c.lineWidth=R(10,70);c.beginPath();const sx=x+R(0,w),sy=y+R(0,h);c.moveTo(sx,sy);c.bezierCurveTo(sx+R(-260,260),sy+R(-260,260),sx+R(-260,260),sy+R(-260,260),sx+R(-300,300),sy+R(-300,300));c.stroke()}
+    for(let k=0;k<40;k++){c.globalAlpha=R(.5,1);c.fillStyle=k%5?"#111":pal[k%3];c.beginPath();c.arc(x+R(0,w),y+R(0,h),R(3,14),0,7);c.fill()}}
+  else if(S===1){c.fillStyle="#F4EFE6";c.fillRect(x,y,w,h);c.fillStyle="#D8C8AE";c.fillRect(x+R(.1,.3)*w,y+R(.45,.6)*h,w*R(.35,.5),h*.32);c.fillStyle="#1C1A1A";c.beginPath();c.arc(x+R(.55,.75)*w,y+R(.22,.38)*h,w*R(.07,.11),0,7);c.fill();c.strokeStyle="#1C1A1A";c.lineWidth=4;c.beginPath();const ly=y+R(.4,.5)*h;c.moveTo(x+w*.08,ly);c.lineTo(x+w*.92,ly);c.stroke()}
+  else if(S===2){const cols=["#FF3EA5","#19C3C9","#E8F03A","#FF7A00"];const n=2;for(let i=0;i<n;i++)for(let j=0;j<n;j++){const bx=x+i*w/n,by=y+j*h/n;c.fillStyle=cols[(i+j*2+Math.floor(r()*4))%4];c.fillRect(bx,by,w/n,h/n);c.fillStyle="rgba(0,0,0,.18)";for(let u=0;u<w/n;u+=22)for(let v=0;v<h/n;v+=22){c.beginPath();c.arc(bx+u+11,by+v+11,4+((u+v)%3),0,7);c.fill()}}
+    c.strokeStyle="#111";c.lineWidth=10;c.strokeRect(x+5,y+5,w-10,h-10);c.beginPath();c.moveTo(x+w/2,y);c.lineTo(x+w/2,y+h);c.moveTo(x,y+h/2);c.lineTo(x+w,y+h/2);c.stroke();
+    c.fillStyle="#fff";c.strokeStyle="#111";c.lineWidth=6;const bx=x+w*.12,by=y+h*.1,bw=w*.42,bh=h*.16;c.beginPath();c.ellipse(bx+bw/2,by+bh/2,bw/2,bh/2,0,0,7);c.fill();c.stroke();c.fillStyle="#111";c.font='700 46px "DM Sans", sans-serif';c.textAlign="center";c.fillText("WOW!",bx+bw/2,by+bh/2+16)}
+  else if(S===3){const g=c.createLinearGradient(x,y,x,y+h);g.addColorStop(0,"#FBE7D9");g.addColorStop(.45,"#F6D6E2");g.addColorStop(.55,"#BFE0E6");g.addColorStop(1,"#7FB7B0");c.fillStyle=g;c.fillRect(x,y,w,h);
+    c.globalAlpha=.85;c.fillStyle="#FFE9A8";c.beginPath();c.arc(x+w*R(.3,.7),y+h*.3,w*.09,0,7);c.fill();
+    const sky=["#F6C6D0","#FFF3C4","#C9B6E4","#FBE0C8"],water=["#9FD8CB","#8CB8D8","#C9B6E4","#FFF3C4","#B7D9A8"],lily=["#F6C6D0","#FFFFFF","#E89AB0"];
+    for(let k=0;k<900;k++){const py=y+R(0,h),isW=py>y+h*.5;c.globalAlpha=R(.35,.75);c.fillStyle=(isW?water:sky)[Math.floor(r()*4)];c.save();c.translate(x+R(0,w),py);c.rotate(isW?R(-.15,.15):R(0,3));c.beginPath();c.ellipse(0,0,isW?R(16,34):R(10,22),R(3,7),0,0,7);c.fill();c.restore()}
+    for(let k=0;k<9;k++){const lx=x+R(.08,.92)*w,ly=y+R(.6,.95)*h;c.globalAlpha=.9;c.fillStyle="#5E9C6E";c.beginPath();c.ellipse(lx,ly,R(30,52),R(10,16),0,0,7);c.fill();c.fillStyle=lily[k%3];c.beginPath();c.arc(lx+R(-8,8),ly-6,R(7,11),0,7);c.fill()}}
+  else if(S===4){const g=c.createLinearGradient(x,y,x,y+h);g.addColorStop(0,"#0B1030");g.addColorStop(.6,"#16204A");g.addColorStop(1,"#3F7D5C");c.fillStyle=g;c.fillRect(x,y,w,h);
+    c.fillStyle="#F6E9C8";for(let k=0;k<70;k++){c.globalAlpha=R(.3,1);c.beginPath();c.arc(x+R(0,w),y+R(0,h*.6),R(1,3),0,7);c.fill()}c.globalAlpha=1;
+    c.fillStyle="#D4AF37";c.beginPath();c.arc(x+w*R(.6,.75),y+h*R(.18,.28),w*.1,0,7);c.fill();
+    c.fillStyle="#0B1030";c.beginPath();c.moveTo(x,y+h*.72);for(let k=0;k<=10;k++){c.lineTo(x+k*w/10,y+h*(.72+.03*Math.sin(k*1.3+r())))}c.lineTo(x+w,y+h);c.lineTo(x,y+h);c.fill();
+    for(let k=0;k<3;k++){const cx=x+w*R(.15,.85),cy=y+h*R(.35,.6),rr=w*R(.05,.09);const gg=c.createRadialGradient(cx-rr/3,cy-rr/3,2,cx,cy,rr);gg.addColorStop(0,"#FFFFFF");gg.addColorStop(1,"#D4AF37");c.fillStyle=gg;c.beginPath();c.arc(cx,cy,rr,0,7);c.fill();c.fillStyle="rgba(212,175,55,.35)";c.beginPath();c.ellipse(cx,cy+rr*2.2,rr*.4,rr*1.3,0,0,7);c.fill()}}
+  else{c.fillStyle="#141414";c.fillRect(x,y,w,h);for(let k=0;k<6;k++){const g=c.createLinearGradient(x,y,x+w,y+h);g.addColorStop(0,"#E6E8EA");g.addColorStop(.5,"#8D9196");g.addColorStop(1,"#C0C4C8");c.globalAlpha=R(.55,.9);c.fillStyle=k%3===1?"#6E1423":g;c.save();c.translate(x+R(.1,.9)*w,y+R(.1,.9)*h);c.rotate(R(0,3));const s=R(.18,.42)*w;if(k%2)c.fillRect(-s/2,-s/2,s,s*R(.4,1));else{c.beginPath();c.arc(0,0,s/2,0,7);c.fill()}c.restore()}
+    c.globalAlpha=1;c.strokeStyle="#FF2D6F";c.shadowColor="#FF2D6F";c.shadowBlur=24;c.lineWidth=8;c.beginPath();c.moveTo(x+w*.1,y+h*R(.6,.8));c.bezierCurveTo(x+w*.4,y+h*.2,x+w*.6,y+h*.95,x+w*.9,y+h*R(.2,.4));c.stroke();c.shadowBlur=0}
+  c.restore();c.globalAlpha=1}
+function spaced(c,t,x,y,sp){let w=0;for(const ch of t)w+=c.measureText(ch).width+sp;w-=sp;let sx=x-w/2;c.textAlign="left";for(const ch of t){c.fillText(ch,sx,y);sx+=c.measureText(ch).width+sp}c.textAlign="center"}
+function cover(c,i,x,y,w,h){const r=Math.max(w/i.naturalWidth,h/i.naturalHeight),iw=i.naturalWidth*r,ih=i.naturalHeight*r;c.drawImage(i,x+(w-iw)/2,y+(h-ih)*0.3,iw,ih)}
+function fit(c,t,style,size,mw){let f=size;c.font=style.replace("#",f);while(c.measureText(t).width>mw&&f>24){f-=2;c.font=style.replace("#",f)}return f}
+
+function paint(cv,m,s){const c=cv.getContext("2d"),k=cv.width/760;S=m;SEED=s;c.save();c.setTransform(k,0,0,k,0,0);art(c,0,0,760,760);c.restore();
+  c.save();c.globalAlpha=.32;c.fillStyle="#fff";c.font=`600 ${Math.round(cv.width*.045)}px "DM Sans", sans-serif`;c.textAlign="center";c.translate(cv.width/2,cv.height/2);c.rotate(-Math.PI/7);
+  for(let y=-cv.height;y<=cv.height;y+=cv.height*.22)c.fillText("BENDITO CLOSET · BENDITO CLOSET",0,y);c.restore()}
+/* a sala: parede, sofá e o quadro no tamanho real escolhido (sofá de 150 cm de largura) */
+function room(){if(!CUR)return;const cv=$("#room"),c=cv.getContext("2d"),W=cv.width,H=cv.height,cm=W/330;
+  c.fillStyle="#EFE6DA";c.fillRect(0,0,W,H);c.fillStyle="#D9CBB8";c.fillRect(0,H*.86,W,H*.14);c.fillStyle="#C8B79F";c.fillRect(0,H*.86,W,4);
+  const sw=150*cm,sx=(W-sw)/2,sy=H*.86-62*cm;c.fillStyle="#7E5A48";
+  const rr=(x,y,w,h,r)=>{c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.fill()};
+  rr(sx,sy,sw,45*cm,10*cm);c.fillStyle="#8E6A56";rr(sx-8*cm,sy+18*cm,18*cm,40*cm,7*cm);rr(sx+sw-10*cm,sy+18*cm,18*cm,40*cm,7*cm);rr(sx+4*cm,sy+26*cm,sw-8*cm,28*cm,7*cm);
+  c.fillStyle="#3B2A22";c.fillRect(sx+6*cm,sy+54*cm,4*cm,8*cm);c.fillRect(sx+sw-10*cm,sy+54*cm,4*cm,8*cm);
+  const z=SIZES[SZ][0],dim={"A4":[21,29.7],"A3":[29.7,42],"50x70":[50,70]}[z],fw=(dim[0]+4)*cm,fh=(dim[1]+4)*cm,fx=(W-fw)/2,fy=sy-28*cm-fh;
+  c.save();c.shadowColor="rgba(0,0,0,.35)";c.shadowBlur=18;c.shadowOffsetY=8;c.fillStyle="#B8944F";c.fillRect(fx,fy,fw,fh);c.restore();
+  c.fillStyle="#FBF8F2";c.fillRect(fx+2*cm,fy+2*cm,fw-4*cm,fh-4*cm);
+  const side=(dim[0])*.76*cm,ax=fx+2*cm+(dim[0]*cm-side)/2,ay=fy+2*cm+dim[1]*.12*cm;S=CUR[0];SEED=CUR[1];c.save();c.translate(ax,ay);c.scale(side/760,side/760);art(c,0,0,760,760);c.restore();
+  c.fillStyle="#6B5E57";c.font="500 22px 'DM Sans', sans-serif";c.textAlign="left";c.fillText(SIZES[SZ][2],18,34)}
+const num=s=>String(s).padStart(4,"0"),title=(m,s)=>U.names[m]+" "+U.no+" "+num(s);
+function grid(){const g=$("#gal");g.innerHTML="";SEEDS.forEach((ss,m)=>ss.forEach(s=>{const b=document.createElement("button");b.type="button";
+  b.innerHTML=`<div class="fr"><canvas width="380" height="380"></canvas></div><span class="nm">${title(m,s)}</span><small>${U.from}</small>`;
+  b.addEventListener("click",()=>open(m,s));g.appendChild(b);paint(b.querySelector("canvas"),m,s)}))}
+let CUR=null,SZ=1;
+function sizes(){$("#sizes").innerHTML=SIZES.map((z,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===SZ}"><span><b>${z[0]}</b><em>${z[2]}</em></span><b>${z[1]} €</b></button>`).join("")}
+$("#sizes").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;SZ=+b.dataset.i;sizes();room()});
+function open(m,s,mine){CUR=[m,s];$("#oney").textContent=mine?U.yours:U.eyebrow;$("#onen").textContent=title(m,s);$("#onet").textContent=U.tags[m];paint($("#pv"),m,s);sizes();show("one");room();
+  history.replaceState(null,"","?m="+m+"&s="+s)}
+$("#back").addEventListener("click",()=>{history.replaceState(null,"",location.pathname);show("list")});
+$("#buy").addEventListener("click",async()=>{const b=$("#buy");b.disabled=true;
+  try{const r=await fetch(API+"/galeria/comprar",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({m:CUR[0],s:CUR[1],t:SIZES[SZ][0],lang:LANG})});const o=await r.json();if(o.url){try{window.bcEv&&bcEv("galeria")}catch(x){}location.href=o.url;return}toast(U.err)}catch(e){toast(U.err)}b.disabled=false});
+/* ficheiro para imprimir: papel creme, obra ao centro, legenda por baixo */
+const PX={"A4":[2480,3508],"A3":[2923,4134],"50x70":[2953,4134]};
+function printFile(m,s,t){const [W,H]=PX[t]||PX.A3,cv=document.createElement("canvas");cv.width=W;cv.height=H;const c=cv.getContext("2d");
+  c.fillStyle="#FBF8F2";c.fillRect(0,0,W,H);const side=Math.round(W*.76),x=Math.round((W-side)/2),y=Math.round(H*.12);
+  S=m;SEED=s;const k=side/760;c.save();c.translate(x,y);c.scale(k,k);art(c,0,0,760,760);c.restore();
+  c.fillStyle="#1C1517";c.textAlign="center";c.font=`400 ${Math.round(W*.05)}px "Bodoni Moda", serif`;c.fillText(U.names[m],W/2,y+side+W*.12);
+  c.fillStyle="#9E1420";c.font=`italic 400 ${Math.round(W*.026)}px "Bodoni Moda", serif`;c.fillText(U.tags[m],W/2,y+side+W*.165);
+  c.fillStyle="#6B5E57";c.font=`500 ${Math.round(W*.0135)}px "DM Sans", sans-serif`;c.fillText(("Bendita Galeria · Bendito Closet · "+U.no+" "+num(s)+" · "+new Date().getFullYear()).toUpperCase(),W/2,H-W*.07);
+  return cv}
+async function paid(id){show("paid");
+  try{const r=await fetch(API+"/galeria/ficheiro",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({s:id,lang:LANG})});const o=await r.json();
+    if(!o.ok){$("#pst").textContent=U.notpaid;return}
+    await (document.fonts?document.fonts.ready:Promise.resolve());
+    const cv=printFile(o.m,o.s,o.t);cv.toBlob(b=>{const u=URL.createObjectURL(b),a=$("#pdl");a.href=u;a.download="bendita-galeria-"+U.names[o.m].toLowerCase().replace(/[^a-z]+/gi,"-")+"-"+num(o.s)+"-"+o.t+".png";a.hidden=false;
+      const im=$("#pimg");im.src=u;im.hidden=false;$("#pst").textContent=title(o.m,o.s)+" · "+o.t},"image/png")}
+  catch(e){$("#pst").textContent=U.notpaid}}
+const pid=qs.get("pago");
+if(pid&&/^cs_(live|test)_[A-Za-z0-9]{20,}$/.test(pid))paid(pid);
+else{grid();const mm=qs.get("m"),ss=+qs.get("s");if(mm!==null&&+mm>=0&&+mm<6&&ss>0)open(+mm,ss,qs.get("meu")==="1")}
+document.fonts&&document.fonts.ready.then(()=>{if(!pid&&!$("#list").hidden)grid();if(CUR&&!$("#one").hidden)paint($("#pv"),CUR[0],CUR[1])});
+})();
+</script>
+</body>
+</html>

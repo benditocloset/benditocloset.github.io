@@ -96,6 +96,7 @@ __HEADTAIL__
     <div class="rname" id="rn"></div>
     <p class="rtag" id="rt"></p>
     <canvas class="res-card st" id="cv" width="1080" height="1920" data-ta="aria"></canvas>
+    <a class="btn rose" id="galb" href="/galeria/"></a>
     <div class="adv"><p id="rd"></p><p class="rule"><b data-t="tipk"></b> · <span id="rtip"></span></p></div>
     <div class="lbl2" data-t="piecesk"></div>
     <div class="pcs" id="pcs"></div>
@@ -149,6 +150,7 @@ function finish(){const c=[0,0,0,0,0,0];ANS.forEach((a,i)=>c[a]+=(i===4?1.5:1));
 function look(){return(POOL[S]||[]).filter(id=>P[id]).slice(0,4)}
 function result(){$("#rn").textContent=U.n[S];$("#rt").textContent=U.tag[S];$("#rd").textContent=U.d[S];$("#rtip").textContent=U.tip[S];
   $("#pcs").innerHTML=look().map(id=>{const p=P[id];return `<a href="/?peca=${p.id}&utm_source=arte"><img src="/${p.foto}" alt="" loading="lazy"><span>${p.marca}</span><em>${nm(p)} · ${p.preco} €</em></a>`}).join("");
+  {const GT={pt:"Leve a sua obra para casa · desde 9 €",br:"Leve sua obra para casa · a partir de 9 €",en:"Take your artwork home · from €9",es:"Llévate tu obra a casa · desde 9 €",fr:"Emportez votre œuvre · dès 9 €",de:"Nimm dein Werk mit nach Hause · ab 9 €",it:"Porta a casa la tua opera · da 9 €"};const g=$("#galb");g.textContent=GT[LANG]||GT.pt;g.href="/galeria/?m="+S+"&s="+SEED+"&meu=1"}
   show("res");try{window.bcSom&&bcSom.musica(["rock","calm","pop","dream","surreal","dance"][S],document.querySelector("#res .adv"),S+"-"+SEED)}catch(e){}draw();Promise.all(look().map(id=>ready(P[id].foto))).then(()=>requestAnimationFrame(draw))}
 function rng(s){return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
 function art(c,x,y,w,h){const r=rng(SEED),pal=SW[S],R=(a,b)=>a+r()*(b-a);c.save();c.beginPath();c.rect(x,y,w,h);c.clip();

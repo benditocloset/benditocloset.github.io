@@ -383,6 +383,59 @@ async function confirmar(req, env, j) {
       devolucao: links.devolucao, encomenda: links.encomenda });
   } catch (e) { return j({ error: "stripe" }, 502); }
 }
+
+// ===== Bendita Galeria: obras digitais do jogo da arte, vendidas em ficheiro (sem envio) =====
+const GAL_T = { "A4": 9, "A3": 14, "50x70": 19 };
+const GAL_N = ["Abstrata", "Minimalista", "Pop Art", "Impressionista", "Surrealista", "Contemporânea"];
+async function galeriaComprar(req, env, j) {
+  if (!env.STRIPE_KEY) return j({ error: "sem_chave" }, 503);
+  let b = {}; try { b = await req.json(); } catch (e) { return j({ error: "pedido" }, 400); }
+  const m = +b.m, s = Math.floor(+b.s), t = String(b.t || ""), lang = LOCAIS.includes(b.lang) ? b.lang : "pt";
+  if (!(m >= 0 && m < 6) || !(s > 0 && s < 1e9) || !GAL_T[t]) return j({ error: "dados" }, 400);
+  const ip = req.headers.get("CF-Connecting-IP") || "x", day = new Date().toISOString().slice(0, 10), k = `gal:${day}:${ip}`, n = +((await env.LIMITS.get(k)) || 0);
+  if (n >= 40) return j({ error: "limite" }, 429);
+  await env.LIMITS.put(k, String(n + 1), { expirationTtl: 172800 });
+  const nome = `Bendita Galeria · ${GAL_N[m]} nº ${String(s).padStart(4, "0")} · ficheiro digital ${t}`;
+  const f = new URLSearchParams();
+  f.set("mode", "payment");
+  f.set("line_items[0][quantity]", "1");
+  f.set("line_items[0][price_data][currency]", "eur");
+  f.set("line_items[0][price_data][unit_amount]", String(GAL_T[t] * 100));
+  f.set("line_items[0][price_data][product_data][name]", nome);
+  f.set("line_items[0][price_data][product_data][metadata][galeria]", `${m}-${s}-${t}`);
+  f.set("success_url", "https://benditocloset.pt/galeria/?pago={CHECKOUT_SESSION_ID}");
+  f.set("cancel_url", `https://benditocloset.pt/galeria/?m=${m}&s=${s}`);
+  f.set("locale", { pt: "pt", br: "pt-BR", en: "en", es: "es", fr: "fr", de: "de", it: "it" }[lang] || "auto");
+  f.set("custom_text[submit][message]", lang === "pt" || lang === "br" ? "Ficheiro digital entregue logo após o pagamento. Ao pagar, pede a entrega imediata e deixa de ter o direito de livre resolução de 14 dias." : "Digital file delivered right after payment. By paying, you ask for immediate delivery and lose the 14-day right of withdrawal.");
+  f.set("metadata[tipo]", "galeria"); f.set("metadata[m]", String(m)); f.set("metadata[s]", String(s)); f.set("metadata[t]", t);
+  f.set("payment_intent_data[description]", nome);
+  f.set("payment_intent_data[metadata][tipo]", "galeria");
+  const r = await fetch("https://api.stripe.com/v1/checkout/sessions", { method: "POST", headers: { "Authorization": "Bearer " + env.STRIPE_KEY, "Content-Type": "application/x-www-form-urlencoded" }, body: f.toString() });
+  const o = await r.json();
+  if (!r.ok || !o.url) return j({ error: "stripe", detail: o.error && o.error.message }, 502);
+  return j({ url: o.url });
+}
+async function galeriaFicheiro(req, env, j) {
+  let b = {}; try { b = await req.json(); } catch (e) { return j({ error: "pedido" }, 400); }
+  const id = String(b.s || "");
+  if (!/^cs_(live|test)_[A-Za-z0-9]{20,}$/.test(id)) return j({ error: "dados" }, 400);
+  let ses; try { ses = await stp(env, "checkout/sessions/" + id); } catch (e) { return j({ error: "stripe" }, 502); }
+  const md = ses.metadata || {};
+  if (md.tipo !== "galeria" || ses.payment_status !== "paid") return j({ ok: false });
+  const m = +md.m, s = +md.s, t = md.t;
+  const k = "galconf:" + id;
+  if (!(await env.LIMITS.get(k))) {
+    await env.LIMITS.put(k, "1", { expirationTtl: 400 * 86400 });
+    try { await somar(env, "galeriaVenda"); } catch (e) {}
+    const email = ses.customer_details && ses.customer_details.email, nome = `${GAL_N[m]} nº ${String(s).padStart(4, "0")} · ${t}`;
+    const link = "https://benditocloset.pt/galeria/?pago=" + id, total = ((ses.amount_total || 0) / 100).toFixed(2).replace(".", ",");
+    try {
+      if (email) await mail(env, email, "A sua obra da Bendita Galeria", moldura("A sua obra está pronta", `<p>Obrigada pela compra da obra <b>${esc(nome)}</b>.</p><p>Pode descarregar o ficheiro em alta resolução sempre que quiser neste link:</p>${botao(link, "Descarregar a obra")}<p style="font-size:13px;color:#6B5E57">Obra original da Bendita Galeria. Todos os direitos reservados: o ficheiro é para uso pessoal e não pode ser revendido.</p>`), "A sua obra " + nome + " está pronta: " + link);
+      await mail(env, "ola@benditocloset.pt", "Venda na Bendita Galeria · " + total + " €", moldura("Venda na Bendita Galeria", `<p><b>${esc(email || "")}</b> comprou <b>${esc(nome)}</b> por ${total} €.</p><p>O ficheiro foi entregue no site e o link seguiu por e-mail.</p>`), (email || "") + " comprou " + nome + " por " + total + " €");
+    } catch (e) {}
+  }
+  return j({ ok: true, m, s, t });
+}
 // ===== E-mails do site pelo Resend, de ola@benditocloset.pt (segredo RESEND_KEY na Cloudflare) =====
 const W = "https://bendito-provador-ia.nn45hn9bvr.workers.dev";
 async function mail(env, to, assunto, html, texto, responder) {
@@ -394,7 +447,7 @@ async function mail(env, to, assunto, html, texto, responder) {
   } catch (e) { return false; }
 }
 // Estatísticas anónimas do site: só contagens por dia (sem IP, sem e-mail, sem cookies)
-const EV_SITE = ["vis", "pv", "provador", "jogo", "saco", "whatsapp", "cartao", "popup", "fav", "mapa", "tarot", "previsao", "conselho", "conselhonl", "arte", "artenl", "playlist", "musica"];
+const EV_SITE = ["vis", "pv", "provador", "jogo", "saco", "whatsapp", "cartao", "popup", "fav", "mapa", "tarot", "previsao", "conselho", "conselhonl", "arte", "artenl", "playlist", "musica", "galeria"];
 const diaLx = (d = new Date()) => d.toLocaleDateString("sv-SE", { timeZone: "Europe/Lisbon" });
 // Uma chave por contador (st:<dia>:<evento>), para dois cliques ao mesmo tempo não se apagarem um ao outro
 async function somar(env, ev, pagina) {
@@ -441,7 +494,7 @@ async function resumoDia(env, dia) {
     }
   } catch (e) {}
   return { dia, vis: o.vis || 0, pv: o.pv || 0, pg: o.pg || {}, provador, provadorClick: o.provador || 0, jogo: o.jogo || 0, saco: o.saco || 0, fav: o.fav || 0,
-    whatsapp: o.whatsapp || 0, cartao: o.cartao || 0, popup: o.popup || 0, mapa: o.mapa || 0, tarot: o.tarot || 0, previsao: o.previsao || 0, conselho: o.conselho || 0, conselhonl: o.conselhonl || 0, arte: o.arte || 0, artenl: o.artenl || 0, playlist: o.playlist || 0, musica: o.musica || 0, checkout: o.checkout || 0, contaNova: o.conta_nova || 0,
+    whatsapp: o.whatsapp || 0, cartao: o.cartao || 0, popup: o.popup || 0, mapa: o.mapa || 0, tarot: o.tarot || 0, previsao: o.previsao || 0, conselho: o.conselho || 0, conselhonl: o.conselhonl || 0, arte: o.arte || 0, artenl: o.artenl || 0, playlist: o.playlist || 0, musica: o.musica || 0, galeria: o.galeria || 0, galeriaVenda: o.galeriaVenda || 0, checkout: o.checkout || 0, contaNova: o.conta_nova || 0,
     pagos, valor, abertos, creditos: await creditosFashn(env), contas: await contasTotal(env) };
 }
 function resumoHtml(r) {
@@ -449,7 +502,7 @@ function resumoHtml(r) {
   const linhas = [
     ["Visitantes (pessoas diferentes)", r.vis], ["Páginas vistas", r.pv],
     ["Provador com IA: fotos geradas", r.provador], ["Jogo da memória: jogos terminados", r.jogo],
-    ["Oráculo: visitas à página do mapa astral", r.pg.signos || 0], ["Oráculo: mapas astrais feitos", r.mapa], ["Oráculo: visitas à página do tarô", r.pg.tarot || 0], ["Oráculo: tiragens de tarô feitas", r.tarot], ["Oráculo: inscrições na previsão semanal", r.previsao], ["Conselho da Dona Bendita: visitas à página", r.pg.conselho || 0], ["Conselho da Dona Bendita: conselhos pedidos", r.conselho], ["Conselho da Dona Bendita: inscrições por e-mail", r.conselhonl], ["Jogo do mood de arte: visitas à página", r.pg.arte || 0], ["Jogo do mood de arte: jogos terminados", r.arte], ["Jogo do mood de arte: inscrições por e-mail", r.artenl], ["Playlist: leitor do Spotify aberto no site", r.playlist], ["Música de hoje: ouvida a partir de um resultado", r.musica || 0],
+    ["Oráculo: visitas à página do mapa astral", r.pg.signos || 0], ["Oráculo: mapas astrais feitos", r.mapa], ["Oráculo: visitas à página do tarô", r.pg.tarot || 0], ["Oráculo: tiragens de tarô feitas", r.tarot], ["Oráculo: inscrições na previsão semanal", r.previsao], ["Conselho da Dona Bendita: visitas à página", r.pg.conselho || 0], ["Conselho da Dona Bendita: conselhos pedidos", r.conselho], ["Conselho da Dona Bendita: inscrições por e-mail", r.conselhonl], ["Jogo do mood de arte: visitas à página", r.pg.arte || 0], ["Jogo do mood de arte: jogos terminados", r.arte], ["Jogo do mood de arte: inscrições por e-mail", r.artenl], ["Playlist: leitor do Spotify aberto no site", r.playlist], ["Música de hoje: ouvida a partir de um resultado", r.musica || 0], ["Bendita Galeria: pagamentos abertos", r.galeria || 0], ["Bendita Galeria: obras vendidas", r.galeriaVenda || 0],
     ["Peças adicionadas ao saco", r.saco], ["Peças marcadas como favoritas", r.fav], ["Cliques no WhatsApp", r.whatsapp], ["Cliques em pagar com cartão", r.cartao],
     ["Inscrições no pop-up dos 10%", r.popup], ["Contas novas", r.contaNova], ["Pagamentos com cartão abertos", r.checkout],
     ["Vendas pagas", r.pagos + (r.pagos ? " · " + eur(r.valor) : "")],
@@ -928,6 +981,8 @@ async function tratar(req, env, ctx) {
       return j(out);
     }
     if (url.pathname === "/comprar" && req.method === "POST") return comprar(req, env, j);
+    if (url.pathname === "/galeria/comprar" && req.method === "POST") return galeriaComprar(req, env, j);
+    if (url.pathname === "/galeria/ficheiro" && req.method === "POST") return galeriaFicheiro(req, env, j);
     if (url.pathname === "/assinatura" && req.method === "POST") return guardarContrato(req, env, j);
     if (url.pathname === "/ajuda" && req.method === "POST") return ajuda(req, env, j);
     if (url.pathname === "/lojas/pedido" && req.method === "POST") return lojaPedido(req, env, j);
