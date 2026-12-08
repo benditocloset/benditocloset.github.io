@@ -161,7 +161,7 @@ html.maison .nl h3{color:#FBF3E6!important}html.maison .nl .k{color:#E9CF94!impo
 <footer><span data-t="foot">Bendito Closet · moda de marca em segunda mão, em Portugal</span> · <a href="https://www.instagram.com/benditocloset.pt/">@benditocloset.pt</a><span class="copy" style="display:block;width:100%;font-size:11px;opacity:.75;margin-top:8px">© 2026 Bendito Closet · Todos os direitos reservados. Site, textos e conteúdos criados por Marianna Werneck. Proibida a reprodução sem autorização. · <a href="/privacidade/">Privacidade</a></span></footer>
 <div class="toast" id="toast" role="status"></div>
 <script src="/cookies.js" defer></script>
-<script src="/som.js?v=6" defer></script>
+<script src="/som.js?v=7" defer></script>
 <script>
 (function(){
 const $=s=>document.querySelector(s),qs=new URLSearchParams(location.search);
@@ -194,7 +194,7 @@ function look(){return(POOL[S]||[]).filter(id=>P[id]).slice(0,4)}
 function result(){$("#rn").textContent=U.n[S];$("#rt").textContent=U.tag[S];$("#rd").textContent=U.d[S];$("#rtip").textContent=U.tip[S];
   $("#pcs").innerHTML=look().map(id=>{const p=P[id];return `<a href="/?peca=${p.id}&utm_source=arte"><img src="/${p.foto}" alt="" loading="lazy"><span>${p.marca}</span><em>${nm(p)} · ${p.preco} €</em></a>`}).join("");
   {const GT={pt:"Leve a sua obra para casa · desde 9 €",br:"Leve sua obra para casa · a partir de 9 €",en:"Take your artwork home · from €9",es:"Llévate tu obra a casa · desde 9 €",fr:"Emportez votre œuvre · dès 9 €",de:"Nimm dein Werk mit nach Hause · ab 9 €",it:"Porta a casa la tua opera · da 9 €"};const g=$("#galb");g.textContent=GT[LANG]||GT.pt;g.href="/galeria/?m="+S+"&s="+SEED+"&meu=1"}
-  show("res");try{window.bcSom&&bcSom.musica(["rock","calm","pop","dream","surreal","dance"][S],document.querySelector("#res .adv"),S+"-"+SEED)}catch(e){}draw();Promise.all(look().map(id=>ready(P[id].foto))).then(()=>requestAnimationFrame(draw))}
+  show("res");try{window.bcSom&&bcSom.musica(["abstract","calm","pop","dream","surreal","dance"][S],document.querySelector("#res .adv"),S+"-"+SEED)}catch(e){}draw();Promise.all(look().map(id=>ready(P[id].foto))).then(()=>requestAnimationFrame(draw))}
 function rng(s){return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
 function art(c,x,y,w,h){const r=rng(SEED),pal=SW[S],R=(a,b)=>a+r()*(b-a);c.save();c.beginPath();c.rect(x,y,w,h);c.clip();
   if(S===0){c.fillStyle="#F3EEE4";c.fillRect(x,y,w,h);for(let k=0;k<26;k++){c.globalAlpha=R(.55,.95);c.strokeStyle=pal[k%3];c.lineCap="round";c.lineWidth=R(10,70);c.beginPath();const sx=x+R(0,w),sy=y+R(0,h);c.moveTo(sx,sy);c.bezierCurveTo(sx+R(-260,260),sy+R(-260,260),sx+R(-260,260),sy+R(-260,260),sx+R(-300,300),sy+R(-300,300));c.stroke()}
