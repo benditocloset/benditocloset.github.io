@@ -76,14 +76,14 @@ G = {
   "names": ai.T["it"]["n"], "tags": ai.T["it"]["tag"], "yours": "La tua opera", "mine": "Porta a casa la tua opera"},
 }
 
-ADD = {'pt': ('Obra original da Bendita Galeria, com curadoria de Marianna Werneck. Todos os direitos reservados: o ficheiro é para uso pessoal e não pode ser revendido.', 'Como fica na parede', 'Sofá de 2 lugares, para ter noção do tamanho.'), 'br': ('Obra original da Bendita Galeria, com curadoria de Marianna Werneck. Todos os direitos reservados: o arquivo é para uso pessoal e não pode ser revendido.', 'Como fica na parede', 'Sofá de 2 lugares, para ter noção do tamanho.'), 'en': ('An original Bendita Gallery work, curated by Marianna Werneck. All rights reserved: the file is for personal use and may not be resold.', 'How it looks on the wall', 'A two-seater sofa, for a sense of scale.'), 'es': ('Obra original de la Bendita Galería, con curaduría de Marianna Werneck. Todos los derechos reservados: el archivo es para uso personal y no se puede revender.', 'Cómo queda en la pared', 'Sofá de dos plazas, para hacerse una idea del tamaño.'), 'fr': ('Œuvre originale de la Bendita Galerie, sélectionnée par Marianna Werneck. Tous droits réservés : le fichier est réservé à un usage personnel et ne peut pas être revendu.', 'Le rendu au mur', 'Un canapé deux places, pour se faire une idée de la taille.'), 'de': ('Ein Originalwerk der Bendita Galerie, kuratiert von Marianna Werneck. Alle Rechte vorbehalten: Die Datei ist für den privaten Gebrauch und darf nicht weiterverkauft werden.', 'So wirkt es an der Wand', 'Ein Zweisitzer-Sofa, damit du die Größe einschätzen kannst.'), 'it': ('Opera originale della Bendita Galleria, a cura di Marianna Werneck. Tutti i diritti riservati: il file è per uso personale e non può essere rivenduto.', 'Come sta sulla parete', 'Un divano a due posti, per capire le dimensioni.')}
+ADD = {'pt': ('Obra original da Bendita Galeria, com curadoria de Marianna Werneck. Todos os direitos reservados: o ficheiro é para uso pessoal e não pode ser revendido.', 'Como fica na parede', 'Banco de galeria de 120 cm, para ter noção do tamanho.'), 'br': ('Obra original da Bendita Galeria, com curadoria de Marianna Werneck. Todos os direitos reservados: o arquivo é para uso pessoal e não pode ser revendido.', 'Como fica na parede', 'Banco de galeria de 120 cm, para ter noção do tamanho.'), 'en': ('An original Bendita Gallery work, curated by Marianna Werneck. All rights reserved: the file is for personal use and may not be resold.', 'How it looks on the wall', 'A 120 cm gallery bench, for a sense of scale.'), 'es': ('Obra original de la Bendita Galería, con curaduría de Marianna Werneck. Todos los derechos reservados: el archivo es para uso personal y no se puede revender.', 'Cómo queda en la pared', 'Banco de galería de 120 cm, para hacerse una idea del tamaño.'), 'fr': ('Œuvre originale de la Bendita Galerie, sélectionnée par Marianna Werneck. Tous droits réservés : le fichier est réservé à un usage personnel et ne peut pas être revendu.', 'Le rendu au mur', 'Un banc de galerie de 120 cm, pour se faire une idée de la taille.'), 'de': ('Ein Originalwerk der Bendita Galerie, kuratiert von Marianna Werneck. Alle Rechte vorbehalten: Die Datei ist für den privaten Gebrauch und darf nicht weiterverkauft werden.', 'So wirkt es an der Wand', 'Eine 120 cm lange Galeriebank, damit du die Größe einschätzen kannst.'), 'it': ('Opera originale della Bendita Galleria, a cura di Marianna Werneck. Tutti i diritti riservati: il file è per uso personale e non può essere rivenduto.', 'Come sta sulla parete', 'Una panca da galleria di 120 cm, per capire le dimensioni.')}
 for _k,(_r,_w,_wn) in ADD.items(): G[_k].update(rights=_r, wall=_w, walln=_wn)
 EXTRA = EXTRA_ARTE + r'''
 .gal{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}
 @media(min-width:700px){.gal{grid-template-columns:repeat(4,1fr)}}
 .gal button{border:0;background:none;padding:0;text-align:left;cursor:pointer;font:inherit;color:inherit}
-.fr{background:linear-gradient(135deg,#C9A45C,#F1DBA0 50%,#A8843E);padding:7px;box-shadow:0 14px 24px -14px rgba(28,21,23,.7)}
-.fr canvas{display:block;width:100%;height:auto;background:#FBF6EC;border:5px solid #FBF6EC}
+.fr{background:#141414;padding:4px;box-shadow:0 16px 26px -14px rgba(0,0,0,.45)}
+.fr canvas{display:block;width:100%;height:auto;background:#FCFBF8;border:14px solid #FCFBF8}
 .gal .nm{display:block;font-family:"Bodoni Moda",serif;font-size:18px;margin:9px 0 1px}
 .gal small{color:var(--muted);font-size:12px;letter-spacing:.04em}
 .pv{max-width:280px;margin:10px auto 18px}
@@ -172,35 +172,34 @@ __ART__
 function paint(cv,m,s){const c=cv.getContext("2d"),k=cv.width/760;S=m;SEED=s;c.save();c.setTransform(k,0,0,k,0,0);art(c,0,0,760,760*cv.height/cv.width);c.restore();
   c.save();c.globalAlpha=.32;c.fillStyle="#fff";c.font=`600 ${Math.round(cv.width*.045)}px "DM Sans", sans-serif`;c.textAlign="center";c.translate(cv.width/2,cv.height/2);c.rotate(-Math.PI/7);
   for(let y=-cv.height;y<=cv.height;y+=cv.height*.22)c.fillText("BENDITO CLOSET · BENDITO CLOSET",0,y);c.restore()}
-/* a sala: parede com luz, chão de madeira, sofá de 2 lugares (150 cm), mesinha com planta e o quadro no tamanho real */
-function room(){if(!CUR)return;const cv=$("#room"),c=cv.getContext("2d"),W=cv.width,H=cv.height,cm=W/260,fy0=H*.82;
-  let g=c.createLinearGradient(0,0,0,fy0);g.addColorStop(0,"#F3EBDF");g.addColorStop(1,"#E2D3C0");c.fillStyle=g;c.fillRect(0,0,W,fy0);
-  g=c.createRadialGradient(W*.2,-H*.1,10,W*.2,-H*.1,W*.9);g.addColorStop(0,"rgba(255,248,232,.75)");g.addColorStop(1,"rgba(255,248,232,0)");c.fillStyle=g;c.fillRect(0,0,W,fy0);
-  g=c.createLinearGradient(0,fy0,0,H);g.addColorStop(0,"#B8916B");g.addColorStop(1,"#8E6A4C");c.fillStyle=g;c.fillRect(0,fy0,W,H-fy0);
-  c.strokeStyle="rgba(70,45,25,.25)";c.lineWidth=2;for(let k=-12;k<=12;k++){c.beginPath();c.moveTo(W/2+k*18,fy0);c.lineTo(W/2+k*150,H);c.stroke()}
-  c.fillStyle="#F7F2EA";c.fillRect(0,fy0-9*cm,W,9*cm);c.fillStyle="rgba(0,0,0,.08)";c.fillRect(0,fy0-1.5*cm,W,1.5*cm);
-  const rr=(x,y,w,h,r,f)=>{c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.fillStyle=f;c.fill()};
-  const sw=150*cm,sx=(W-sw)/2-20*cm,sb=fy0+4*cm,st=sb-78*cm;
-  c.save();c.filter="blur(10px)";c.fillStyle="rgba(40,25,15,.35)";c.beginPath();c.ellipse(sx+sw/2,sb,sw*.55,6*cm,0,0,7);c.fill();c.restore();
-  const vg=(y0,y1,a,b)=>{const q=c.createLinearGradient(0,y0,0,y1);q.addColorStop(0,a);q.addColorStop(1,b);return q};
-  rr(sx+6*cm,st,sw-12*cm,42*cm,9*cm,vg(st,st+42*cm,"#9A7563","#6E4F41"));
-  rr(sx+10*cm,st+6*cm,sw/2-12*cm,34*cm,8*cm,vg(st,st+40*cm,"#A9826F","#7C5A4A"));rr(sx+sw/2+2*cm,st+6*cm,sw/2-12*cm,34*cm,8*cm,vg(st,st+40*cm,"#A9826F","#7C5A4A"));
-  rr(sx+8*cm,st+38*cm,sw-16*cm,22*cm,7*cm,vg(st+38*cm,st+60*cm,"#A27C69","#74543F"));
-  rr(sx,st+26*cm,16*cm,42*cm,7*cm,vg(st+26*cm,st+68*cm,"#8C6857","#5E4236"));rr(sx+sw-16*cm,st+26*cm,16*cm,42*cm,7*cm,vg(st+26*cm,st+68*cm,"#8C6857","#5E4236"));
-  rr(sx+4*cm,st+58*cm,sw-8*cm,12*cm,5*cm,"#5E4236");c.fillStyle="#2E2018";c.fillRect(sx+10*cm,sb-8*cm,3*cm,8*cm);c.fillRect(sx+sw-13*cm,sb-8*cm,3*cm,8*cm);
-  const tx=sx+sw+18*cm;c.save();c.filter="blur(6px)";c.fillStyle="rgba(40,25,15,.3)";c.beginPath();c.ellipse(tx+18*cm,sb,22*cm,4*cm,0,0,7);c.fill();c.restore();
-  rr(tx,sb-50*cm,36*cm,4*cm,2*cm,"#C9A27A");c.fillStyle="#9C7A58";c.fillRect(tx+16*cm,sb-46*cm,4*cm,46*cm);
-  rr(tx+9*cm,sb-72*cm,18*cm,22*cm,4*cm,vg(sb-72*cm,sb-50*cm,"#EFE7DB","#CDBFAE"));
-  [[0,-95,26],[-14,-86,20],[14,-84,21],[-6,-108,18],[9,-104,17]].forEach(([dx,dy,r])=>{c.fillStyle=dy<-100?"#5F8A55":"#4B7444";c.beginPath();c.ellipse(tx+18*cm+dx*cm,sb+dy*cm,r*cm*.7,r*cm*.45,dx/40,0,7);c.fill()});
-  const z=SIZES[SZ][0],dim={"A4":[21,29.7],"A3":[29.7,42],"50x70":[50,70]}[z],fr=3,mat=dim[0]*.07,fw=(dim[0]+2*fr)*cm,fh=(dim[1]+2*fr)*cm,fx=sx+sw/2-fw/2,fyy=st-22*cm-fh;
-  c.save();c.shadowColor="rgba(40,25,15,.45)";c.shadowBlur=30;c.shadowOffsetX=10;c.shadowOffsetY=16;c.fillStyle="#7A5A30";c.fillRect(fx,fyy,fw,fh);c.restore();
-  g=c.createLinearGradient(fx,fyy,fx+fw,fyy+fh);g.addColorStop(0,"#E3C57F");g.addColorStop(.5,"#B8914B");g.addColorStop(1,"#8C6A32");c.fillStyle=g;c.fillRect(fx,fyy,fw,fh);
-  c.fillStyle="rgba(255,255,255,.35)";c.fillRect(fx,fyy,fw,.5*cm);c.fillRect(fx,fyy,.5*cm,fh);
-  const ix=fx+fr*cm,iy=fyy+fr*cm,iw=dim[0]*cm,ih=dim[1]*cm;c.fillStyle="#FBF8F2";c.fillRect(ix,iy,iw,ih);
-  const ax=ix+mat*cm,ay=iy+mat*cm,aw=iw-2*mat*cm,ah=ih-2*mat*cm;S=CUR[0];SEED=CUR[1];c.save();c.beginPath();c.rect(ax,ay,aw,ah);c.clip();c.translate(ax,ay);c.scale(aw/760,aw/760);art(c,0,0,760,760*ah/aw);c.restore();
-  g=c.createLinearGradient(ix,iy,ix,iy+2*cm);g.addColorStop(0,"rgba(0,0,0,.22)");g.addColorStop(1,"rgba(0,0,0,0)");c.fillStyle=g;c.fillRect(ix,iy,iw,2*cm);
-  g=c.createLinearGradient(ix,iy,ix+2*cm,iy);g.addColorStop(0,"rgba(0,0,0,.15)");g.addColorStop(1,"rgba(0,0,0,0)");c.fillStyle=g;c.fillRect(ix,iy,2*cm,ih);
-  c.fillStyle="rgba(28,21,23,.75)";c.font="600 24px 'DM Sans', sans-serif";c.textAlign="left";c.fillText(SIZES[SZ][2],22,40)}
+/* a parede da galeria: parede branca, foco de luz, chão de cimento, banco de madeira (120 cm) e o quadro no tamanho real, com placa de museu */
+function room(){if(!CUR)return;const cv=$("#room"),c=cv.getContext("2d"),W=cv.width,H=cv.height,cm=W/280,fy0=H*.8;
+  let g=c.createLinearGradient(0,0,0,fy0);g.addColorStop(0,"#F4F3F0");g.addColorStop(1,"#E4E2DD");c.fillStyle=g;c.fillRect(0,0,W,fy0);
+  g=c.createLinearGradient(0,fy0,0,H);g.addColorStop(0,"#B9B6B0");g.addColorStop(1,"#8F8C87");c.fillStyle=g;c.fillRect(0,fy0,W,H-fy0);
+  for(let k=0;k<1800;k++){c.fillStyle=`rgba(${Math.random()<.5?255:60},${Math.random()<.5?255:60},${Math.random()<.5?255:60},.05)`;c.fillRect(Math.random()*W,fy0+Math.random()*(H-fy0),2,2)}
+  c.fillStyle="rgba(0,0,0,.12)";c.fillRect(0,fy0,W,3);
+  const z=SIZES[SZ][0],dim={"A4":[21,29.7],"A3":[29.7,42],"50x70":[50,70]}[z],fr=1.6,mat=Math.max(5,dim[0]*.14);
+  const fw=(dim[0]+2*fr+2*mat)*cm,fh=(dim[1]+2*fr+2*mat)*cm,cx=W*.46,eye=fy0-132*cm,fx=cx-fw/2,fyy=eye-fh/2;
+  /* foco de luz */
+  c.fillStyle="#1C1C1C";c.fillRect(W*.12,0,W*.76,6);const lx=cx,ly=8;c.fillStyle="#222";c.beginPath();c.ellipse(lx,ly+16,14,22,-.35,0,7);c.fill();
+  g=c.createRadialGradient(cx,fyy+fh*.35,10,cx,fyy+fh*.35,Math.max(fw,fh)*1.25);g.addColorStop(0,"rgba(255,246,224,.85)");g.addColorStop(.55,"rgba(255,246,224,.25)");g.addColorStop(1,"rgba(255,246,224,0)");c.fillStyle=g;c.fillRect(0,0,W,fy0);
+  g=c.createLinearGradient(lx,ly,lx,fyy);g.addColorStop(0,"rgba(255,248,230,.35)");g.addColorStop(1,"rgba(255,248,230,0)");c.fillStyle=g;c.beginPath();c.moveTo(lx-6,ly+26);c.lineTo(fx-fw*.25,fyy+fh*.2);c.lineTo(fx+fw*1.25,fyy+fh*.2);c.lineTo(lx+6,ly+26);c.fill();
+  /* quadro: moldura preta fina, passe-partout largo, obra */
+  c.save();c.shadowColor="rgba(0,0,0,.28)";c.shadowBlur=24;c.shadowOffsetX=6;c.shadowOffsetY=12;c.fillStyle="#141414";c.fillRect(fx,fyy,fw,fh);c.restore();
+  c.fillStyle="#141414";c.fillRect(fx,fyy,fw,fh);c.fillStyle="rgba(255,255,255,.18)";c.fillRect(fx,fyy,fw,1.5);
+  const ix=fx+fr*cm,iy=fyy+fr*cm,iw=fw-2*fr*cm,ih=fh-2*fr*cm;c.fillStyle="#FCFBF8";c.fillRect(ix,iy,iw,ih);
+  g=c.createLinearGradient(ix,iy,ix,iy+1.5*cm);g.addColorStop(0,"rgba(0,0,0,.18)");g.addColorStop(1,"rgba(0,0,0,0)");c.fillStyle=g;c.fillRect(ix,iy,iw,1.5*cm);
+  const ax=ix+mat*cm,ay=iy+mat*cm,aw=dim[0]*cm,ah=dim[1]*cm;c.fillStyle="rgba(0,0,0,.25)";c.fillRect(ax-1,ay-1,aw+2,ah+2);
+  S=CUR[0];SEED=CUR[1];c.save();c.beginPath();c.rect(ax,ay,aw,ah);c.clip();c.translate(ax,ay);c.scale(aw/760,aw/760);art(c,0,0,760,760*ah/aw);c.restore();
+  /* placa de museu */
+  const px=fx+fw+8*cm,py=eye+fh*.18;c.save();c.shadowColor="rgba(0,0,0,.15)";c.shadowBlur=6;c.shadowOffsetY=2;c.fillStyle="#FFFFFF";c.fillRect(px,py,26*cm,13*cm);c.restore();
+  c.fillStyle="#111";c.textAlign="left";c.font=`600 ${Math.round(2.3*cm)}px 'DM Sans', sans-serif`;c.fillText(U.names[CUR[0]].toUpperCase(),px+2*cm,py+4.2*cm);
+  c.fillStyle="#555";c.font=`400 ${Math.round(1.9*cm)}px 'DM Sans', sans-serif`;c.fillText(U.no+" "+num(CUR[1]),px+2*cm,py+7.4*cm);c.fillText(SIZES[SZ][2],px+2*cm,py+10.4*cm);
+  /* banco de galeria, para a escala */
+  const bw=120*cm,bx=cx-bw/2,bt=fy0-45*cm;c.save();c.filter="blur(8px)";c.fillStyle="rgba(0,0,0,.25)";c.fillRect(bx+2*cm,fy0-2*cm,bw,5*cm);c.restore();
+  g=c.createLinearGradient(0,bt,0,bt+6*cm);g.addColorStop(0,"#C49A6C");g.addColorStop(1,"#9C7550");c.fillStyle=g;c.fillRect(bx,bt,bw,6*cm);
+  c.fillStyle="#1A1A1A";c.fillRect(bx+8*cm,bt+6*cm,2.5*cm,39*cm);c.fillRect(bx+bw-10.5*cm,bt+6*cm,2.5*cm,39*cm);c.fillRect(bx+8*cm,fy0-14*cm,bw-16*cm,2*cm);
+  c.fillStyle="rgba(17,17,17,.7)";c.font="600 22px 'DM Sans', sans-serif";c.textAlign="left";c.fillText("BENDITA GALERIA",22,H-24);c.textAlign="right";c.fillText(SIZES[SZ][2],W-22,H-24)}
 const num=s=>String(s).padStart(4,"0"),title=(m,s)=>U.names[m]+" "+U.no+" "+num(s);
 function grid(){const g=$("#gal");g.innerHTML="";SEEDS.forEach((ss,m)=>ss.forEach(s=>{const b=document.createElement("button");b.type="button";
   b.innerHTML=`<div class="fr"><canvas width="380" height="537"></canvas></div><span class="nm">${title(m,s)}</span><small>${U.from}</small>`;
