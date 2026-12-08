@@ -193,7 +193,7 @@ html = rf'''<!DOCTYPE html>
 {foot}
 <div class="toast" id="toast" role="status"></div>
 <script src="/cookies.js" defer></script>
-<script src="/som.js?v=4" defer></script>
+<script src="/som.js?v=5" defer></script>
 <script>
 (function(){{
 const $=s=>document.querySelector(s);

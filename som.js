@@ -16,17 +16,24 @@
     ctx = new AC();
     master = ctx.createGain(); master.gain.value = 0; master.connect(ctx.destination);
     fx = ctx.createGain(); fx.gain.value = 0; fx.connect(ctx.destination);
-    var filt = ctx.createBiquadFilter(); filt.type = "lowpass"; filt.frequency.value = 650; filt.Q.value = 0.7;
-    filt.connect(master);
-    var lfo = ctx.createOscillator(); lfo.frequency.value = 0.07;
-    var lfoG = ctx.createGain(); lfoG.gain.value = 280; lfo.connect(lfoG); lfoG.connect(filt.frequency); lfo.start();
-    [[110, "sine", 0.5], [164.81, "triangle", 0.22], [220.9, "sine", 0.25], [277.18, "sine", 0.12]].forEach(function (n) {
-      var o = ctx.createOscillator(); o.type = n[1]; o.frequency.value = n[0];
-      var g = ctx.createGain(); g.gain.value = n[2];
-      var trem = ctx.createOscillator(); trem.frequency.value = 0.11 + Math.random() * 0.1;
-      var tg = ctx.createGain(); tg.gain.value = n[2] * 0.35; trem.connect(tg); tg.connect(g.gain); trem.start();
-      o.connect(g); g.connect(filt); o.start(); padNodes.push(o, trem);
-    });
+    loadMusic();
+  }
+
+  var musicBuf = null, musicSrc = null, loading = false;
+  function loadMusic() {
+    if (musicBuf || loading || !ctx) return;
+    loading = true;
+    fetch("/som/madame-bendita.mp3").then(function (r) { return r.arrayBuffer(); })
+      .then(function (b) { return new Promise(function (ok, ko) { ctx.decodeAudioData(b, ok, ko); }); })
+      .then(function (buf) { musicBuf = buf; loading = false; if (on) startMusic(); })
+      .catch(function () { loading = false; });
+  }
+  function startMusic() {
+    if (!musicBuf || musicSrc) return;
+    musicSrc = ctx.createBufferSource(); musicSrc.buffer = musicBuf; musicSrc.loop = true;
+    /* o MP3 traz um bocadinho de silêncio no início e no fim: corta-se para o loop não ter falha */
+    musicSrc.loopStart = 0.026; musicSrc.loopEnd = Math.min(musicBuf.duration, 0.026 + 26.6667);
+    musicSrc.connect(master); musicSrc.start(0, 0.026);
   }
 
   function bell(freq, when, vol, dur) {
@@ -58,10 +65,9 @@
       init(); if (!ctx) return;
       ctx.resume && ctx.resume();
       var t = ctx.currentTime;
-      master.gain.cancelScheduledValues(t); master.gain.setValueAtTime(master.gain.value, t); master.gain.linearRampToValueAtTime(0.09, t + 2.5);
+      master.gain.cancelScheduledValues(t); master.gain.setValueAtTime(master.gain.value, t); master.gain.linearRampToValueAtTime(0.55, t + 2.5);
+      startMusic();
       fx.gain.cancelScheduledValues(t); fx.gain.setValueAtTime(fx.gain.value, t); fx.gain.linearRampToValueAtTime(0.9, t + 0.3);
-      bell(659.25, 0.05, 0.12, 2.5);
-      shimmerT = setTimeout(shimmer, 2500);
     } else if (ctx) {
       clearTimeout(shimmerT);
       var t2 = ctx.currentTime;
