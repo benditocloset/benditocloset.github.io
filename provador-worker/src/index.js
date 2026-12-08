@@ -476,6 +476,8 @@ async function evento(req, env) {
   let p = String(b.p || "/").toLowerCase().replace(/[^a-z0-9/_-]/g, "").slice(0, 40);
   p = p.split("/").filter(Boolean)[0] || "inicio";
   for (const ev of evs) { await somar(env, ev); if (ev === "pv") await somar(env, "pg", p); }
+  const us = (Array.isArray(b.u) ? b.u : []).map(String).filter(x => evs.includes(x) && x !== "pv" && x !== "vis").slice(0, 3);
+  for (const ev of us) await somar(env, ev + "_u");
   return new Response(null, { status: 204, headers: { "Access-Control-Allow-Origin": origin } });
 }
 async function creditosFashn(env) {
@@ -522,7 +524,7 @@ async function resumoDia(env, dia) {
       if (ses.payment_status === "paid") { pagos++; valor += (ses.amount_total || 0) / 100; } else abertos++;
     }
   } catch (e) {}
-  return { dia, vis: o.vis || 0, pv: o.pv || 0, pg: o.pg || {}, provador, provadorClick: o.provador || 0, jogo: o.jogo || 0, saco: o.saco || 0, fav: o.fav || 0,
+  return { dia, u: Object.fromEntries(Object.entries(o).filter(([k]) => k.endsWith("_u")).map(([k, v]) => [k.slice(0, -2), v])), vis: o.vis || 0, pv: o.pv || 0, pg: o.pg || {}, provador, provadorClick: o.provador || 0, jogo: o.jogo || 0, saco: o.saco || 0, fav: o.fav || 0,
     whatsapp: o.whatsapp || 0, cartao: o.cartao || 0, popup: o.popup || 0, mapa: o.mapa || 0, tarot: o.tarot || 0, previsao: o.previsao || 0, conselho: o.conselho || 0, conselhonl: o.conselhonl || 0, arte: o.arte || 0, artenl: o.artenl || 0, playlist: o.playlist || 0, musica: o.musica || 0, galeria: o.galeria || 0, galeriaVenda: o.galeriaVenda || 0, checkout: o.checkout || 0, contaNova: o.conta_nova || 0,
     pagos, valor, abertos, creditos: await creditosFashn(env), contas: await contasTotal(env), insc: await (async () => { try { return JSON.parse((await env.LIMITS.get("insc:" + dia)) || "[]"); } catch (e) { return []; } })() };
 }
@@ -539,6 +541,9 @@ function resumoHtml(r) {
     ["Créditos do provador (FASHN) que restam", r.creditos == null ? "—" : r.creditos]
   ];
   const top = Object.entries(r.pg).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([p, n]) => `${p}: ${n}`).join(" · ");
+  const EVK = { "Oráculo: mapas astrais feitos": "mapa", "Oráculo: tiragens de tarô feitas": "tarot", "Oráculo: inscrições na previsão semanal": "previsao", "Conselho da Dona Bendita: conselhos pedidos": "conselho", "Conselho da Dona Bendita: inscrições por e-mail": "conselhonl", "Jogo do mood de arte: jogos terminados": "arte", "Jogo do mood de arte: inscrições por e-mail": "artenl", "Playlist: leitor do Spotify aberto no site": "playlist", "Música de hoje: ouvida a partir de um resultado": "musica", "Bendita Galeria: pagamentos abertos": "galeria", "Peças adicionadas ao saco": "saco", "Peças marcadas como favoritas": "fav", "Cliques no WhatsApp": "whatsapp", "Cliques em pagar com cartão": "cartao", "Inscrições no pop-up dos 10%": "popup", "Jogo da memória: jogos terminados": "jogo" };
+  const uu = r.u || {};
+  for (const l of linhas) { const k = EVK[l[0]]; if (k && typeof l[1] === "number" && l[1] > 0) { const n = uu[k] || 0; l[1] = l[1] + (n ? " · " + n + (n === 1 ? " pessoa" : " pessoas") : ""); } }
   const tab = linhas.map(([a, b]) => `<tr><td style="padding:6px 12px 6px 0;border-bottom:1px solid #EFE7DD">${esc(a)}</td><td style="padding:6px 0;border-bottom:1px solid #EFE7DD;text-align:right"><b>${esc(String(b))}</b></td></tr>`).join("");
   const html = `<table style="width:100%;border-collapse:collapse;font-size:15px">${tab}</table>` + insH + (top ? `<p style="font-size:13px;color:#6F625C">Páginas mais vistas: ${esc(top)}</p>` : "") +
     `<p style="font-size:12px;color:#8a7d76">Visitantes e cliques contam todas as pessoas, aceitem ou não os cookies (contagem anónima, sem dados pessoais).</p>`;

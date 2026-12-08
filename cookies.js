@@ -4,7 +4,10 @@
   var U = 'https://bendito-provador-ia.nn45hn9bvr.workers.dev/ev';
   /* Aparelhos da Marianna não contam: abrir uma vez benditocloset.pt/?dono=1 (desfazer com ?dono=0) */
   var dono = false; try { var q = location.search; if (/[?&]dono=1/.test(q)) localStorage.setItem('bc-dono', '1'); if (/[?&]dono=0/.test(q)) localStorage.removeItem('bc-dono'); dono = localStorage.getItem('bc-dono') === '1' || !!localStorage.getItem('bc-dono-t') || localStorage.getItem('bc-conta-email') === 'ola@benditocloset.pt'; } catch (x) {}
-  window.bcEv = function (e) { if (dono) return; try { navigator.sendBeacon(U, new Blob([JSON.stringify({ e: e, p: location.pathname })], { type: 'text/plain' })); } catch (x) {} };
+  window.bcEv = function (e) { if (dono) return; var u = [];
+    /* primeira vez hoje neste aparelho, para o resumo contar também pessoas diferentes */
+    try { var d = new Date().toISOString().slice(0, 10); (Array.isArray(e) ? e : [e]).forEach(function (x) { if (x === 'pv' || x === 'vis') return; var k = 'bc-ev-' + x; if (localStorage.getItem(k) !== d) { localStorage.setItem(k, d); u.push(x); } }); } catch (x) {}
+    try { navigator.sendBeacon(U, new Blob([JSON.stringify({ e: e, u: u, p: location.pathname })], { type: 'text/plain' })); } catch (x) {} };
   var ev = 'pv';
   try { var h = new Date().toISOString().slice(0, 10); if (localStorage.getItem('bc-vis') !== h) { localStorage.setItem('bc-vis', h); ev = ['pv', 'vis']; } } catch (x) {}
   bcEv(ev);
