@@ -1051,9 +1051,20 @@ ${faq}`;
   if (!resposta || /\[WHATSAPP\]/i.test(resposta)) resposta = "[WHATSAPP]";
   return j({ resposta });
 }
+/* Rede de segurança do KV: se a Cloudflare recusar uma escrita (ex.: limite diário de escritas do plano grátis),
+   o site continua a funcionar — sobretudo o pagamento. As contagens do relatório podem falhar, a venda não. */
+let KV_CHEIO = 0;
+function envSeguro(env) {
+  const kv = env.LIMITS;
+  const seg = { get: (...a) => kv.get(...a), list: (...a) => kv.list(...a), getWithMetadata: (...a) => kv.getWithMetadata(...a),
+    delete: async (...a) => { try { return await kv.delete(...a); } catch (e) {} },
+    put: async (...a) => { if (KV_CHEIO && Date.now() - KV_CHEIO < 600000 && /^(st:|buy:|insc-ip:)/.test(String(a[0]))) return; try { return await kv.put(...a); } catch (e) { KV_CHEIO = Date.now(); } } };
+  return new Proxy(env, { get: (t, k) => k === "LIMITS" ? seg : t[k] });
+}
 export default {
-  async scheduled(ev, env, ctx) { ctx.waitUntil(enviarResumo(env, undefined, ev.cron === "0 12 * * *" ? "m" : ev.cron === "0 17 * * *" ? "t" : "")); },
+  async scheduled(ev, env, ctx) { env = envSeguro(env); ctx.waitUntil(enviarResumo(env, undefined, ev.cron === "0 12 * * *" ? "m" : ev.cron === "0 17 * * *" ? "t" : "")); },
   async fetch(req, env, ctx) {
+    env = envSeguro(env);
     /* rede de segurança: se o resumo das 21h não saiu, o primeiro pedido depois das 21h15 (hora de Lisboa) envia-o */
     try {
       const hLx = +new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Lisbon", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date()).replace(":", "");
