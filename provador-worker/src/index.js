@@ -513,6 +513,8 @@ async function evento(req, env) {
   let p = String(b.p || "/").toLowerCase().replace(/[^a-z0-9/_-]/g, "").slice(0, 40);
   p = p.split("/").filter(Boolean)[0] || "inicio";
   for (const ev of evs) { await somar(env, ev); if (ev === "pv") await somar(env, "pg", p); }
+  const pid = String(b.i || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 40);
+  if (pid && (evs.includes("saco") || evs.includes("fav"))) await somar(env, (evs.includes("saco") ? "sp" : "fp"), pid);
   const us = (Array.isArray(b.u) ? b.u : []).map(String).filter(x => evs.includes(x) && x !== "pv" && x !== "vis").slice(0, 3);
   for (const ev of us) await somar(env, ev + "_u");
   return new Response(null, { status: 204, headers: { "Access-Control-Allow-Origin": origin } });
@@ -540,14 +542,19 @@ async function contasTotal(env) {
   let n = 0, cursor; try { do { const l = await env.LIMITS.list({ prefix: "cli:", cursor }); n += l.keys.length; cursor = l.list_complete ? null : l.cursor; } while (cursor); } catch (e) { return null; }
   return n;
 }
+async function nomesPecas(m) {
+  const ids = Object.keys(m || {}); if (!ids.length) return [];
+  let P = {}; try { P = await pecasDoSite(); } catch (e) {}
+  return ids.map(id => { const x = P[id] || {}; return { nome: [x.marca, x.nome].filter(Boolean).join(" · ") || id, preco: x.preco || 0, n: m[id] }; }).sort((a, b) => b.n - a.n);
+}
 async function resumoDia(env, dia) {
   dia = dia || diaLx();
-  const o = { pg: {} };
+  const o = { pg: {}, sp: {}, fp: {} };
   try {
     const l = await env.LIMITS.list({ prefix: "st:" + dia + ":" });
     for (const k of l.keys) {
       const partes = k.name.split(":"), v = +((await env.LIMITS.get(k.name)) || 0);
-      if (partes[2] === "pg") o.pg[partes[3]] = v; else o[partes[2]] = v;
+      if (partes[2] === "pg" || partes[2] === "sp" || partes[2] === "fp") o[partes[2]][partes[3]] = v; else o[partes[2]] = v;
     }
   } catch (e) {}
   const provador = +((await env.LIMITS.get("all:" + dia)) || 0);
@@ -561,7 +568,7 @@ async function resumoDia(env, dia) {
       if (ses.payment_status === "paid") { pagos++; valor += (ses.amount_total || 0) / 100; await avisarDonas(env, ses); } else abertos++;
     }
   } catch (e) {}
-  return { dia, u: Object.fromEntries(Object.entries(o).filter(([k]) => k.endsWith("_u")).map(([k, v]) => [k.slice(0, -2), v])), vis: o.vis || 0, pv: o.pv || 0, pg: o.pg || {}, provador, provadorClick: o.provador || 0, jogo: o.jogo || 0, saco: o.saco || 0, fav: o.fav || 0,
+  return { dia, u: Object.fromEntries(Object.entries(o).filter(([k]) => k.endsWith("_u")).map(([k, v]) => [k.slice(0, -2), v])), vis: o.vis || 0, pv: o.pv || 0, pg: o.pg || {}, sp: await nomesPecas(o.sp), fp: await nomesPecas(o.fp), provador, provadorClick: o.provador || 0, jogo: o.jogo || 0, saco: o.saco || 0, fav: o.fav || 0,
     whatsapp: o.whatsapp || 0, cartao: o.cartao || 0, popup: o.popup || 0, mapa: o.mapa || 0, tarot: o.tarot || 0, previsao: o.previsao || 0, conselho: o.conselho || 0, conselhonl: o.conselhonl || 0, arte: o.arte || 0, artenl: o.artenl || 0, playlist: o.playlist || 0, musica: o.musica || 0, galeria: o.galeria || 0, galeriaVenda: o.galeriaVenda || 0, checkout: o.checkout || 0, contaNova: o.conta_nova || 0,
     pagos, valor, abertos, creditos: await creditosFashn(env), contas: await contasTotal(env), insc: await (async () => { try { return JSON.parse((await env.LIMITS.get("insc:" + dia)) || "[]"); } catch (e) { return []; } })() };
 }
@@ -583,10 +590,13 @@ function resumoHtml(r) {
   for (const l of linhas) { const k = EVK[l[0]]; if (k && typeof l[1] === "number" && l[1] > 0) { const n = uu[k] || 0; l[1] = l[1] + (n ? " · " + n + (n === 1 ? " pessoa" : " pessoas") : ""); } }
   const ins = (r.insc || []).map(x => `${x.email} · ${x.origem} · ${x.h}`);
   const insH = ins.length ? `<p style="font-size:14px;margin-top:14px"><b>Inscrições de hoje</b><br>${ins.map(esc).join("<br>")}</p>` : "";
+  const pl = a => (a || []).map(x => `${x.nome}${x.preco ? " (" + x.preco + " €)" : ""}${x.n > 1 ? " · " + x.n + " vezes" : ""}`);
+  const sp = pl(r.sp), fp = pl(r.fp);
+  const sacoH = (sp.length ? `<p style="font-size:14px;margin-top:14px"><b>O que puseram no saco hoje</b><br>${sp.map(esc).join("<br>")}</p>` : "") + (fp.length ? `<p style="font-size:14px;margin-top:10px"><b>Favoritas de hoje</b><br>${fp.map(esc).join("<br>")}</p>` : "");
   const tab = linhas.map(([a, b]) => `<tr><td style="padding:6px 12px 6px 0;border-bottom:1px solid #EFE7DD">${esc(a)}</td><td style="padding:6px 0;border-bottom:1px solid #EFE7DD;text-align:right"><b>${esc(String(b))}</b></td></tr>`).join("");
-  const html = `<table style="width:100%;border-collapse:collapse;font-size:15px">${tab}</table>` + insH + (top ? `<p style="font-size:13px;color:#6F625C">Páginas mais vistas: ${esc(top)}</p>` : "") +
+  const html = `<table style="width:100%;border-collapse:collapse;font-size:15px">${tab}</table>` + sacoH + insH + (top ? `<p style="font-size:13px;color:#6F625C">Páginas mais vistas: ${esc(top)}</p>` : "") +
     `<p style="font-size:12px;color:#8a7d76">Visitantes e cliques contam todas as pessoas, aceitem ou não os cookies (contagem anónima, sem dados pessoais).</p>`;
-  const txt = linhas.map(([a, b]) => a + ": " + b).join("\n") + (top ? "\nPáginas mais vistas: " + top : "") + (ins.length ? "\n\nInscrições de hoje:\n" + ins.join("\n") : "");
+  const txt = linhas.map(([a, b]) => a + ": " + b).join("\n") + (top ? "\nPáginas mais vistas: " + top : "") + (sp.length ? "\n\nO que puseram no saco hoje:\n" + sp.join("\n") : "") + (fp.length ? "\n\nFavoritas de hoje:\n" + fp.join("\n") : "") + (ins.length ? "\n\nInscrições de hoje:\n" + ins.join("\n") : "");
   return { html, txt };
 }
 async function enviarResumo(env, dia, parcial) {
