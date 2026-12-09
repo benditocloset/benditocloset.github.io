@@ -226,9 +226,24 @@ async function comprar(req, env, j) {
   f.set("metadata[pecas]", lista.slice(0, 490)); f.set("metadata[envio]", e.n); f.set("metadata[portes_eur]", String(portes));
   f.set("payment_intent_data[metadata][pecas]", lista.slice(0, 490)); f.set("payment_intent_data[metadata][envio]", e.n);
   f.set("payment_intent_data[description]", "Bendito Closet · " + sel.map(p => p.marca + " " + p.nome).join("; ").slice(0, 300));
-  const r = await fetch("https://api.stripe.com/v1/checkout/sessions", { method: "POST", headers: { "Authorization": "Bearer " + env.STRIPE_KEY, "Content-Type": "application/x-www-form-urlencoded" }, body: f.toString() });
-  const o = await r.json();
-  if (!r.ok || !o.url) return j({ error: "stripe", detail: o.error && o.error.message }, 502);
+  const criar = async () => { const r = await fetch("https://api.stripe.com/v1/checkout/sessions", { method: "POST", headers: { "Authorization": "Bearer " + env.STRIPE_KEY, "Content-Type": "application/x-www-form-urlencoded" }, body: f.toString() }); const o = await r.json().catch(() => ({})); return (r.ok && o.url) ? o : { erro: (o.error && o.error.message) || ("stripe " + r.status) }; };
+  let o = await criar(); const erros = [];
+  if (o.erro && f.has("discounts[0][coupon]")) {
+    /* plano B: o cupão falhou na Stripe → o desconto entra direto no preço de cada peça (o mesmo valor que o site mostra) */
+    erros.push("1.ª tentativa (com cupão " + f.get("discounts[0][coupon]") + "): " + o.erro);
+    let fat = 1; if (/BF(DEZ)?$|^BLACKFRIDAY15/.test(code)) fat *= 0.85; if (/^BENDITO10/.test(code)) fat *= 0.9; if (/JOGO5/.test(code)) fat *= 0.95;
+    f.delete("discounts[0][coupon]");
+    sel.forEach((p, i) => f.set(`line_items[${i}][price_data][unit_amount]`, String(Math.round(p.preco * fat * 100))));
+    if (fat < 1) f.set("metadata[desconto]", code + " (" + Math.round((1 - fat) * 1000) / 10 + "% nos preços)");
+    o = await criar();
+  }
+  if (o.erro) {
+    erros.push((erros.length ? "2.ª" : "1.ª") + " tentativa: " + o.erro);
+    f.delete("customer_creation"); f.delete("phone_number_collection[enabled]"); f.delete("allow_promotion_codes");
+    o = await criar();
+  }
+  if (erros.length) { try { await mail(env, "ola@benditocloset.pt", (o.erro ? "ERRO no pagamento do site" : "Pagamento aberto com plano B") + " · " + sel.map(p => p.nome).join(", ").slice(0, 80), moldura("Pagamento no site", `<p>${erros.concat(o.erro ? ["Última tentativa: " + o.erro] : ["A última tentativa funcionou e a cliente seguiu para o pagamento."]).map(esc).join("<br>")}</p><p>Peças: ${esc(sel.map(p => p.marca + " " + p.nome).join("; "))}<br>Código: ${esc(code || "—")}</p>`), erros.join("\n") + (o.erro ? "\nÚltima: " + o.erro : "")); } catch (e) {} }
+  if (o.erro) return j({ error: "stripe", detail: o.erro }, 502);
   let resOk = true;
   try { const m = await pcsLer(env); for (const p of sel) m[p.id] = { s: o.id, e: quemRes, ate: Date.now() + RES_MS }; await pcsGravar(env, m); } catch (e) { resOk = String(e.message || e); }
   try {
@@ -1069,7 +1084,7 @@ async function tratar(req, env, ctx) {
       }
       return j(out);
     }
-    if (url.pathname === "/comprar" && req.method === "POST") return comprar(req, env, j);
+    if (url.pathname === "/comprar" && req.method === "POST") { try { return await comprar(req, env, j); } catch (e) { try { await mail(env, "ola@benditocloset.pt", "ERRO no pagamento do site (interno)", moldura("Erro no pagamento", `<p>${esc(String((e && e.stack) || e).slice(0, 1500))}</p>`), String(e)); } catch (x) {} return j({ error: "interno" }, 500); } }
     if (url.pathname === "/galeria/comprar" && req.method === "POST") return galeriaComprar(req, env, j);
     if (url.pathname === "/galeria/ficheiro" && req.method === "POST") return galeriaFicheiro(req, env, j);
     if (url.pathname === "/galeria/chave" && req.method === "POST") return galeriaChave(req, env, j);
