@@ -520,6 +520,15 @@ async function somar(env, ev, pagina) {
   const n = +((await env.LIMITS.get(k)) || 0);
   await env.LIMITS.put(k, String(n + 1), { expirationTtl: 400 * 86400 });
 }
+/* Contagens do relatório agrupadas em memória: grava no KV de 2 em 2 minutos (ou a cada 40 eventos), uma escrita por contador, em vez de uma escrita por clique */
+const EV_BUF = {}; let EV_N = 0, EV_T = Date.now();
+async function somarBuf(env, ev, pagina) {
+  const k = "st:" + diaLx() + ":" + ev + (pagina ? ":" + pagina : "");
+  EV_BUF[k] = (EV_BUF[k] || 0) + 1; EV_N++;
+  if (EV_N < 40 && Date.now() - EV_T < 120000) return;
+  const lote = Object.assign({}, EV_BUF); for (const x in EV_BUF) delete EV_BUF[x]; EV_N = 0; EV_T = Date.now();
+  for (const [kk, n] of Object.entries(lote)) { const v = +((await env.LIMITS.get(kk)) || 0); await env.LIMITS.put(kk, String(v + n), { expirationTtl: 400 * 86400 }); }
+}
 async function evento(req, env) {
   const origin = req.headers.get("Origin") || "";
   if (!ALLOWED.includes(origin)) return new Response(null, { status: 204 });
@@ -527,11 +536,11 @@ async function evento(req, env) {
   const evs = (Array.isArray(b.e) ? b.e : [b.e]).map(String).filter(x => EV_SITE.includes(x)).slice(0, 3);
   let p = String(b.p || "/").toLowerCase().replace(/[^a-z0-9/_-]/g, "").slice(0, 40);
   p = p.split("/").filter(Boolean)[0] || "inicio";
-  for (const ev of evs) { await somar(env, ev); if (ev === "pv") await somar(env, "pg", p); }
+  for (const ev of evs) { await somarBuf(env, ev); if (ev === "pv") await somarBuf(env, "pg", p); }
   const pid = String(b.i || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 40);
-  if (pid && (evs.includes("saco") || evs.includes("fav"))) await somar(env, (evs.includes("saco") ? "sp" : "fp"), pid);
+  if (pid && (evs.includes("saco") || evs.includes("fav"))) await somarBuf(env, (evs.includes("saco") ? "sp" : "fp"), pid);
   const us = (Array.isArray(b.u) ? b.u : []).map(String).filter(x => evs.includes(x) && x !== "pv" && x !== "vis").slice(0, 3);
-  for (const ev of us) await somar(env, ev + "_u");
+  for (const ev of us) await somarBuf(env, ev + "_u");
   return new Response(null, { status: 204, headers: { "Access-Control-Allow-Origin": origin } });
 }
 async function creditosFashn(env) {
