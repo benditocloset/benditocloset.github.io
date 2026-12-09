@@ -2148,7 +2148,6 @@ document.addEventListener("click", async e => {
 });
 document.addEventListener("keydown", e => { if (e.key === "Enter" && (e.target.id === "cem" || e.target.id === "ccod")) { e.preventDefault(); const b = document.getElementById(e.target.id === "cem" ? "cgo" : "cok"); if (b) b.click(); } });
 async function envGo(){
-  if (!sessao()) { envConta(1); return; }
   const t = ET(), b = document.getElementById("envgo"), er = document.getElementById("enverr");
   b.disabled = true; b.textContent = t.wait; er.hidden = true;
   try {

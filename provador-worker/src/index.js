@@ -177,14 +177,15 @@ async function comprar(req, env, j) {
   const ip = req.headers.get("CF-Connecting-IP") || "x", day = new Date().toISOString().slice(0, 10), k = `buy:${day}:${ip}`, n = +((await env.LIMITS.get(k)) || 0);
   if (n >= 40) return j({ error: "limite" }, 429);
   await env.LIMITS.put(k, String(n + 1), { expirationTtl: 172800 });
-  const quemCompra = await quem(env, b.sessao); if (!quemCompra) return j({ error: "conta" }, 401);
+  /* compra sem conta: a Stripe pede o e-mail no pagamento; a reserva fica presa ao aparelho (IP) */
+  const quemCompra = (await quem(env, b.sessao)) || "", quemRes = quemCompra || ("ip:" + ip);
   const P = await pecasDoSite(), sel = [], antigas = new Set();
   for (const id of ids) {
     const p = P[id]; if (!p || p.status === "vendido" || !(p.preco > 0)) return j({ error: "peca", id }, 409);
     { const fo = await pecasFora(env); if (fo.colab.includes(id) || fo.emprestadas.includes(id)) return j({ error: "peca", id }, 409); }
     const st = await pcEstado(env, id), m = await pcGet(env, id);
     if (st === "vendido") return j({ error: "peca", id }, 409);
-    if (st === "reservado") { if (m.e !== quemCompra) return j({ error: "reservada", id }, 409); antigas.add(m.s); }
+    if (st === "reservado") { if (m.e !== quemRes) return j({ error: "reservada", id }, 409); antigas.add(m.s); }
     sel.push({ id, ...p });
   }
   // a mesma cliente a abrir o pagamento outra vez: fecha o pagamento anterior para não pagar duas vezes
@@ -216,9 +217,10 @@ async function comprar(req, env, j) {
   e.c.forEach((c, i) => f.set(`shipping_address_collection[allowed_countries][${i}]`, c));
   f.set("phone_number_collection[enabled]", "true");
   f.set("expires_at", String(Math.floor((Date.now() + RES_MS) / 1000) + 10));
-  const cus = await clienteStripe(env, quemCompra, e.c);
+  const cus = quemCompra ? await clienteStripe(env, quemCompra, e.c) : null;
   if (cus) { f.set("customer", cus); f.set("customer_update[shipping]", "auto"); f.set("customer_update[name]", "auto"); }
-  else f.set("customer_email", quemCompra);
+  else if (quemCompra) f.set("customer_email", quemCompra);
+  else f.set("customer_creation", "always");
   if (CUPOES[code]) f.set("discounts[0][coupon]", CUPOES[code]); else f.set("allow_promotion_codes", "true");
   const lista = sel.map(p => p.id).join(",");
   f.set("metadata[pecas]", lista.slice(0, 490)); f.set("metadata[envio]", e.n); f.set("metadata[portes_eur]", String(portes));
@@ -228,11 +230,11 @@ async function comprar(req, env, j) {
   const o = await r.json();
   if (!r.ok || !o.url) return j({ error: "stripe", detail: o.error && o.error.message }, 502);
   let resOk = true;
-  try { const m = await pcsLer(env); for (const p of sel) m[p.id] = { s: o.id, e: quemCompra, ate: Date.now() + RES_MS }; await pcsGravar(env, m); } catch (e) { resOk = String(e.message || e); }
+  try { const m = await pcsLer(env); for (const p of sel) m[p.id] = { s: o.id, e: quemRes, ate: Date.now() + RES_MS }; await pcsGravar(env, m); } catch (e) { resOk = String(e.message || e); }
   try {
     await somar(env, "checkout");
     const pcs = sel.map(p => p.marca + " – " + p.nome + " (" + p.preco + " €)").join("; ");
-    await mail(env, "ola@benditocloset.pt", "Alguém está a pagar no site · " + (sub + portes) + " €", moldura("Pagamento aberto no site", `<p><b>${esc(quemCompra)}</b> abriu o pagamento com cartão.</p><p><b>Peças:</b> ${esc(pcs)}<br><b>Portes:</b> ${portes} €</p><p>Se pagar, recebe o e-mail "Nova encomenda". Se não pagar, as peças voltam a ficar livres sozinhas.</p>`), quemCompra + " abriu o pagamento: " + pcs);
+    await mail(env, "ola@benditocloset.pt", "Alguém está a pagar no site · " + (sub + portes) + " €", moldura("Pagamento aberto no site", `<p><b>${esc(quemCompra || "Cliente sem conta (o e-mail fica na Stripe)")}</b> abriu o pagamento com cartão.</p><p><b>Peças:</b> ${esc(pcs)}<br><b>Portes:</b> ${portes} €</p><p>Se pagar, recebe o e-mail "Nova encomenda". Se não pagar, as peças voltam a ficar livres sozinhas.</p>`), quemCompra + " abriu o pagamento: " + pcs);
   } catch (e) {}
   return j({ url: o.url, subtotal: sub, portes, pre: !!cus, res: resOk });
 }
