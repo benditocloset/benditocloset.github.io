@@ -49,7 +49,7 @@ async function pecasDoSite() {
     const g = k => { const r = l.match(new RegExp("\\b" + k + ":\\s*\"([^\"]*)\"")); return r ? r[1] : ""; };
     const pr = l.match(/\bpreco:\s*([\d.]+)/);
     const fo = l.match(/\bfotos?:\s*\[?\s*"([^"]+)"/);
-    P[id[1]] = { cat: g("cat"), marca: g("marca"), nome: g("nome"), detalhe: g("detalhe"), status: g("status"), preco: pr ? +pr[1] : 0, foto: fo ? fo[1] : "" };
+    P[id[1]] = { closet: g("closet"), cat: g("cat"), marca: g("marca"), nome: g("nome"), detalhe: g("detalhe"), status: g("status"), preco: pr ? +pr[1] : 0, foto: fo ? fo[1] : "" };
   }
   return P;
 }
@@ -357,6 +357,40 @@ async function etiqueta(env, url) {
   }
   return new Response(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Etiqueta de devolução ${ref}</title><style>body{font:15px/1.45 Helvetica,Arial,sans-serif;color:#111;margin:0;padding:24px;background:#fff}.e{border:2px solid #111;max-width:560px;margin:auto;padding:22px}.k{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#555;margin:14px 0 4px}.big{font-size:20px;font-weight:600;white-space:pre-line}h1{font:400 26px Georgia,serif;margin:0 0 4px}.n{border-top:1px dashed #999;margin-top:18px;padding-top:12px;font-size:13px}button{margin:18px auto;display:block;border:1px solid #111;background:#111;color:#fff;padding:12px 20px;font:inherit;cursor:pointer}@media print{button{display:none}body{padding:0}}</style><div class="e"><h1>Devolução · Bendito Closet</h1><div>Encomenda ${esc(ref)}</div><div class="k">Destinatário</div><div class="big">${esc(morada || "(morada de devolução por configurar)")}</div><div class="k">Remetente</div><div>${rem.map(esc).join("<br>")}</div><div class="n">Portes da devolução pagos pelo remetente. Entregue nos CTT ou na Correos Express e guarde o comprovativo com o código de seguimento. Prazo: 14 dias depois de receber a encomenda. Peça a devolução antes em benditocloset.pt/encomenda.</div></div><button onclick="print()">Imprimir</button>`, { headers: { "Content-Type": "text/html; charset=utf-8" } });
 }
+// ===== Consignação: peças de outras pessoas vendidas no Bendito (campo closet:"chave" na peça) =====
+// A dona de cada closet fica registada no servidor (nome, e-mail, percentagem), nunca no código público.
+async function consignaDona(req, env, j) {
+  let b = {}; try { b = await req.json(); } catch (e) { return j({ error: "json" }, 400); }
+  const k = String(b.k || "").toLowerCase(), email = String(b.email || "").trim().toLowerCase(), nome = String(b.nome || "").trim().slice(0, 60), pct = Math.round(+b.pct);
+  if (!/^[a-z0-9-]{2,40}$/.test(k) || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || !nome || !(pct > 0 && pct < 100)) return j({ error: "dados" }, 400);
+  if (await env.LIMITS.get("consigna:" + k)) return j({ ok: true, ja: true });
+  await env.LIMITS.put("consigna:" + k, JSON.stringify({ nome, email, pct }));
+  return j({ ok: true });
+}
+async function avisarDonas(env, ses) {
+  try {
+    if (ses.payment_status !== "paid" || !(ses.metadata && ses.metadata.pecas)) return;
+    if (await env.LIMITS.get("cons-aviso:" + ses.id)) return;
+    const P = await pecasDoSite(), ids = ses.metadata.pecas.split(",");
+    if (!ids.some(id => P[id] && P[id].closet)) return;
+    await env.LIMITS.put("cons-aviso:" + ses.id, "1", { expirationTtl: 400 * 86400 });
+    const li = await stp(env, "checkout/sessions/" + ses.id + "/line_items?limit=50&expand[]=data.price.product");
+    const pago = {}; for (const l of (li.data || [])) { const pid = l.price && l.price.product && l.price.product.metadata && l.price.product.metadata.peca; if (pid) pago[pid] = (l.amount_total || 0) / 100; }
+    const porDona = {};
+    for (const id of ids) { const pc = P[id]; if (!pc || !pc.closet) continue; (porDona[pc.closet] = porDona[pc.closet] || []).push({ id, nome: pc.marca + " – " + pc.nome, valor: pago[id] != null ? pago[id] : pc.preco }); }
+    const dataPag = new Date(Date.now() + (DIAS_DEV + 3) * 86400000).toLocaleDateString("pt-PT", { timeZone: "Europe/Lisbon" });
+    const eurf = v => v.toFixed(2).replace(".", ",") + " €";
+    for (const [k, lst] of Object.entries(porDona)) {
+      const d = JSON.parse((await env.LIMITS.get("consigna:" + k)) || "null"); if (!d) continue;
+      const tot = lst.reduce((a, x) => a + x.valor, 0), parte = Math.round(tot * d.pct) / 100;
+      const linhas = lst.map(x => `${x.nome}: ${eurf(x.valor)}`);
+      const corpo = `<p>Olá, ${esc(d.nome.split(" ")[0])}!</p><p>Boa notícia: vendeu-se no Bendito Closet.</p><p>${linhas.map(esc).join("<br>")}</p><p><b>A sua parte (${d.pct}%): ${eurf(parte)}</b></p><p style="font-size:14px;color:#6F625C">O pagamento é feito depois de terminar o prazo de devolução da cliente (14 dias após a entrega), por volta de ${dataPag}. Se a peça for devolvida, volta para o seu closet e avisamos.</p>`;
+      const ref = ses.id.slice(-8).toUpperCase();
+      await mail(env, d.email, "Vendeu-se uma peça do seu closet · Bendito Closet", moldura("Vendeu-se no seu closet", corpo), `Vendeu-se no Bendito Closet (encomenda ${ref}).\n${linhas.join("\n")}\nA sua parte (${d.pct}%): ${eurf(parte)}\nPagamento depois do prazo de devolução, por volta de ${dataPag}.`);
+      await mail(env, "ola@benditocloset.pt", "Consignação: aviso enviado a " + d.nome, moldura("Consignação", `<p>Encomenda ${esc(ref)}: avisámos ${esc(d.nome)} (${esc(d.email)}).</p><p>${linhas.map(esc).join("<br>")}</p><p>Parte dela (${d.pct}%): <b>${eurf(parte)}</b>, a pagar por volta de ${dataPag}.</p>`), `Consignação ${ref}: ${d.nome} ${eurf(parte)}`);
+    }
+  } catch (e) {}
+}
 async function confirmar(req, env, j) {
   let b = {}; try { b = await req.json(); } catch (e) { return j({ error: "pedido" }, 400); }
   const id = String(b.s || "");
@@ -367,6 +401,7 @@ async function confirmar(req, env, j) {
     const r = await resumoEncomenda(env, ses);
     if (r.reembolso !== "total") { await pcVendidas(env, ses); await limparCacheEstado(); }
     if (/^Empr[eé]stimo/i.test(r.pecas)) return j({ error: "dados" }, 400);
+    if (r.reembolso !== "total") await avisarDonas(env, ses);
     const k = "conf:" + id, dup = !!(await env.LIMITS.get(k));
     if (!dup) await env.LIMITS.put(k, "1", { expirationTtl: 90 * 86400 });
     const tok = await hmac(env, "enc:" + id);
@@ -521,7 +556,7 @@ async function resumoDia(env, dia) {
     for (const ses of (l.data || [])) {
       if (!(ses.metadata && ses.metadata.pecas) || diaLx(new Date(ses.created * 1000)) !== dia) continue;
       if (/^Empr/i.test(ses.metadata.pecas)) continue;
-      if (ses.payment_status === "paid") { pagos++; valor += (ses.amount_total || 0) / 100; } else abertos++;
+      if (ses.payment_status === "paid") { pagos++; valor += (ses.amount_total || 0) / 100; await avisarDonas(env, ses); } else abertos++;
     }
   } catch (e) {}
   return { dia, u: Object.fromEntries(Object.entries(o).filter(([k]) => k.endsWith("_u")).map(([k, v]) => [k.slice(0, -2), v])), vis: o.vis || 0, pv: o.pv || 0, pg: o.pg || {}, provador, provadorClick: o.provador || 0, jogo: o.jogo || 0, saco: o.saco || 0, fav: o.fav || 0,
@@ -1033,6 +1068,7 @@ async function tratar(req, env, ctx) {
     if (url.pathname === "/encomenda/acao" && req.method === "POST") return acaoCliente(req, env, j);
     if (url.pathname === "/ev" && req.method === "POST") return evento(req, env);
     if (url.pathname === "/inscricao" && req.method === "POST") return inscricao(req, env, j);
+    if (url.pathname === "/consigna/dona" && req.method === "POST") return consignaDona(req, env, j);
     if (url.pathname === "/resumo") {
       if (!env.OWNER_TOKEN || url.searchParams.get("t") !== env.OWNER_TOKEN) return new Response("Sem acesso", { status: 403 });
       const dia = /^\d{4}-\d{2}-\d{2}$/.test(url.searchParams.get("dia") || "") ? url.searchParams.get("dia") : undefined;
