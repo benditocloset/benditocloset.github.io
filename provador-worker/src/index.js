@@ -523,27 +523,33 @@ async function somar(env, ev, pagina) {
   const n = +((await env.LIMITS.get(k)) || 0);
   await env.LIMITS.put(k, String(n + 1), { expirationTtl: 400 * 86400 });
 }
-/* Contagens do relatório agrupadas em memória: grava no KV de 2 em 2 minutos (ou a cada 40 eventos), uma escrita por contador, em vez de uma escrita por clique */
-const EV_BUF = {}; let EV_N = 0, EV_T = Date.now();
-async function somarBuf(env, ev, pagina) {
-  const k = "st:" + diaLx() + ":" + ev + (pagina ? ":" + pagina : "");
-  EV_BUF[k] = (EV_BUF[k] || 0) + 1; EV_N++;
-  if (EV_N < 40 && Date.now() - EV_T < 120000) return;
-  const lote = Object.assign({}, EV_BUF); for (const x in EV_BUF) delete EV_BUF[x]; EV_N = 0; EV_T = Date.now();
-  for (const [kk, n] of Object.entries(lote)) { const v = +((await env.LIMITS.get(kk)) || 0); await env.LIMITS.put(kk, String(v + n), { expirationTtl: 400 * 86400 }); }
+/* Contagens do relatório agrupadas em memória durante ~25 s e depois gravadas de uma vez (uma escrita por contador).
+   A gravação fica agendada com ctx.waitUntil, para não se perder quando o Worker adormece. */
+const EV_BUF = {}; let EV_AGENDADO = false;
+async function gravarBuf(env) {
+  const lote = Object.assign({}, EV_BUF); for (const x in EV_BUF) delete EV_BUF[x]; EV_AGENDADO = false;
+  for (const [kk, n] of Object.entries(lote)) { try { const v = +((await env.LIMITS.get(kk)) || 0); await env.LIMITS.put(kk, String(v + n), { expirationTtl: 400 * 86400 }); } catch (e) {} }
 }
-async function evento(req, env) {
+function somarBuf(env, ctx, ev, pagina) {
+  const k = "st:" + diaLx() + ":" + ev + (pagina ? ":" + pagina : "");
+  EV_BUF[k] = (EV_BUF[k] || 0) + 1;
+  if (EV_AGENDADO) return;
+  EV_AGENDADO = true;
+  const p = new Promise(r => setTimeout(r, 25000)).then(() => gravarBuf(env));
+  if (ctx && ctx.waitUntil) ctx.waitUntil(p);
+}
+async function evento(req, env, ctx) {
   const origin = req.headers.get("Origin") || "";
   if (!ALLOWED.includes(origin)) return new Response(null, { status: 204 });
   let b = {}; try { b = JSON.parse(await req.text()); } catch (e) {}
   const evs = (Array.isArray(b.e) ? b.e : [b.e]).map(String).filter(x => EV_SITE.includes(x)).slice(0, 3);
   let p = String(b.p || "/").toLowerCase().replace(/[^a-z0-9/_-]/g, "").slice(0, 40);
   p = p.split("/").filter(Boolean)[0] || "inicio";
-  for (const ev of evs) { await somarBuf(env, ev); if (ev === "pv") await somarBuf(env, "pg", p); }
+  for (const ev of evs) { somarBuf(env, ctx, ev); if (ev === "pv") somarBuf(env, ctx, "pg", p); }
   const pid = String(b.i || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 40);
-  if (pid && (evs.includes("saco") || evs.includes("fav"))) await somarBuf(env, (evs.includes("saco") ? "sp" : "fp"), pid);
+  if (pid && (evs.includes("saco") || evs.includes("fav"))) somarBuf(env, ctx, (evs.includes("saco") ? "sp" : "fp"), pid);
   const us = (Array.isArray(b.u) ? b.u : []).map(String).filter(x => evs.includes(x) && x !== "pv" && x !== "vis").slice(0, 3);
-  for (const ev of us) await somarBuf(env, ev + "_u");
+  for (const ev of us) somarBuf(env, ctx, ev + "_u");
   return new Response(null, { status: 204, headers: { "Access-Control-Allow-Origin": origin } });
 }
 async function creditosFashn(env) {
@@ -1116,7 +1122,7 @@ async function tratar(req, env, ctx) {
     if (url.pathname === "/lojas/pedido" && req.method === "POST") return lojaPedido(req, env, j);
     if (url.pathname === "/encomenda/procurar" && req.method === "POST") return encontrar(req, env, j);
     if (url.pathname === "/encomenda/acao" && req.method === "POST") return acaoCliente(req, env, j);
-    if (url.pathname === "/ev" && req.method === "POST") return evento(req, env);
+    if (url.pathname === "/ev" && req.method === "POST") return evento(req, env, ctx);
     if (url.pathname === "/inscricao" && req.method === "POST") return inscricao(req, env, j);
     if (url.pathname === "/consigna/dona" && req.method === "POST") return consignaDona(req, env, j);
     if (url.pathname === "/resumo") {
