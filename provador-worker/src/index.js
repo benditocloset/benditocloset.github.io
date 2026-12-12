@@ -1365,7 +1365,7 @@ const CLOSET_CATS = ["roupas", "casacos", "sapatos", "bolsas", "acessorios"];
 const CLOSET_ESTADOS = ["Nova, com etiqueta", "Nunca usada", "Usada poucas vezes", "Usada, em bom estado"];
 const limpa = (v, n) => String(v == null ? "" : v).replace(/[\u0000-\u001f<>]/g, " ").replace(/\s+/g, " ").trim().slice(0, n);
 const slug = s => String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 30) || "closet";
-const fotoUrl = (id, n) => `${W}/closet/foto/${id}/${n}`;
+const fotoUrl = (id, n, v) => `${W}/closet/foto/${id}/${n}` + (v ? "?v=" + v : "");
 
 async function cpLer(env, id) { try { return JSON.parse((await env.LIMITS.get("cp:" + id)) || "null"); } catch (e) { return null; } }
 async function cpGravar(env, p) { await env.LIMITS.put("cp:" + p.id, JSON.stringify(p)); }
@@ -1376,7 +1376,7 @@ async function cpTodas(env) {
 }
 function cpParaLoja(p) {
   const det = [p.detalhe, p.tam ? "tamanho " + p.tam : "", (p.estado || "").toLowerCase(), "do closet de " + (p.donaNome || "").split(" ")[0]].filter(Boolean).join(" · ");
-  return { id: p.id, cat: p.cat, marca: p.marca, nome: p.nome, detalhe: det, preco: p.preco, foto: fotoUrl(p.id, 0), fotos: Array.from({ length: p.nf || 1 }, (_, i) => fotoUrl(p.id, i)), closet: p.k, self: 1 };
+  return { id: p.id, cat: p.cat, marca: p.marca, nome: p.nome, detalhe: det, preco: p.preco, foto: fotoUrl(p.id, 0, p.v), fotos: Array.from({ length: p.nf || 1 }, (_, i) => fotoUrl(p.id, i, p.v)), closet: p.k, self: 1 };
 }
 /* Peças aprovadas, no formato da lista PECAS do site */
 async function cpAprovadas(env) { return (await cpTodas(env)).filter(p => p.st === "aprovada" || p.st === "vendida").map(p => Object.assign(cpParaLoja(p), { status: p.st === "vendida" ? "vendido" : "disponivel" })); }
@@ -1418,7 +1418,8 @@ async function closetPeca(req, env, j) {
   const cat = CLOSET_CATS.includes(b.cat) ? b.cat : "", estado = CLOSET_ESTADOS.includes(b.estado) ? b.estado : "";
   const preco = Math.round(+b.preco);
   const fotos = Array.isArray(b.fotos) ? b.fotos.slice(0, CLOSET_MAX_FOTOS) : [];
-  if (!marca || nome.length < 3 || !cat || !estado || !(preco >= 3 && preco <= 5000) || !fotos.length) return j({ error: "dados" }, 400);
+  if (!marca || nome.length < 3 || !cat || !estado || !(preco >= 3 && preco <= 5000)) return j({ error: "dados" }, 400);
+  if (fotos.length < 3) return j({ error: "poucas_fotos" }, 400);
   const minhas = (await cpTodas(env)).filter(p => p.email === email && p.st === "pendente");
   if (minhas.length >= CLOSET_MAX_PEND) return j({ error: "limite" }, 429);
   const bins = [];
@@ -1460,8 +1461,8 @@ async function closetLoja(env, url, j) {
 }
 async function closetFoto(env, url) {
   const m = url.pathname.match(/^\/closet\/foto\/(c-[a-z0-9-]{3,60})\/(\d)$/); if (!m) return new Response("", { status: 404 });
-  const bin = await env.LIMITS.get(`cpimg:${m[1]}:${m[2]}`, "arrayBuffer"); if (!bin) return new Response("", { status: 404 });
-  return new Response(bin, { headers: { "Content-Type": "image/jpeg", "Cache-Control": "public, max-age=86400", "Access-Control-Allow-Origin": "*" } });
+  const { value: bin, metadata: md } = await env.LIMITS.getWithMetadata(`cpimg:${m[1]}:${m[2]}`, "arrayBuffer"); if (!bin) return new Response("", { status: 404 });
+  return new Response(bin, { headers: { "Content-Type": (md && md.t) || "image/jpeg", "Cache-Control": "public, max-age=300", "Access-Control-Allow-Origin": "*" } });
 }
 
 /* Depois do pagamento: marca a peça como vendida e manda a quem vendeu a morada para enviar */
@@ -1508,6 +1509,21 @@ async function closetGestaoAcao(env, f) {
     try { await mail(env, p.email, "Sobre a sua peça no Bendito Closet", moldura("Peça não aprovada", `<p>Olá, ${esc(p.donaNome.split(" ")[0])}!</p><p>Desta vez não conseguimos aprovar <b>${esc(p.marca)} – ${esc(p.nome)}</b>.</p><p>Motivo: ${esc(p.motivo)}</p><p>Pode corrigir e subir de novo em benditocloset.pt/vender.</p>`), `Não aprovámos ${p.marca} – ${p.nome}. Motivo: ${p.motivo}`); } catch (e) {}
     return `Recusada: ${p.marca} – ${p.nome}. Avisámos por e-mail.`;
   }
+  if (acao === "cp_foto") {
+    const n = Math.max(0, Math.min((p.nf || 1), +f.get("n") || 0)), fl = f.get("foto");
+    if (!fl || typeof fl.arrayBuffer !== "function") return "Escolha a foto nova.";
+    const t = (fl.type || "").toLowerCase(); if (!["image/jpeg", "image/png", "image/webp"].includes(t)) return "A foto tem de ser JPG, PNG ou WebP.";
+    const bin = await fl.arrayBuffer(); if (bin.byteLength < 5000 || bin.byteLength > 20000000) return "A foto é demasiado pequena ou grande.";
+    await env.LIMITS.put(`cpimg:${p.id}:${n}`, bin, { metadata: { t } }); if (n >= (p.nf || 1)) p.nf = n + 1; p.v = (p.v || 0) + 1; await cpGravar(env, p);
+    return `Foto ${n + 1} de ${p.marca} – ${p.nome} trocada.`;
+  }
+  if (acao === "cp_capa") {
+    const n = +f.get("n") || 0; if (n <= 0 || n >= (p.nf || 1)) return "";
+    const a = await env.LIMITS.getWithMetadata(`cpimg:${p.id}:0`, "arrayBuffer"), b = await env.LIMITS.getWithMetadata(`cpimg:${p.id}:${n}`, "arrayBuffer");
+    if (!a.value || !b.value) return "";
+    await env.LIMITS.put(`cpimg:${p.id}:0`, b.value, { metadata: b.metadata || { t: "image/jpeg" } }); await env.LIMITS.put(`cpimg:${p.id}:${n}`, a.value, { metadata: a.metadata || { t: "image/jpeg" } });
+    p.v = (p.v || 0) + 1; await cpGravar(env, p); return `Nova capa escolhida para ${p.marca} – ${p.nome}.`;
+  }
   if (acao === "cp_pago" && p.st === "vendida" && p.venda && !p.pago) { p.pago = new Date().toISOString(); await cpGravar(env, p); return `Marcado como pago: ${p.donaNome}.`; }
   return "";
 }
@@ -1516,7 +1532,8 @@ async function closetGestaoHtml(env) {
   const eurf = v => (+v || 0).toFixed(2).replace(".", ",") + " €";
   const fm = (p, acao, html, extra) => `<form method="post" style="display:inline-flex;gap:6px;flex-wrap:wrap;align-items:center;margin:4px 6px 0 0"><input type="hidden" name="cp" value="${esc(p.id)}"><input type="hidden" name="acao" value="${acao}">${html || ""}<button${extra || ""}>${{ cp_aprovar: "Aprovar", cp_recusar: "Recusar", cp_pago: "Já paguei" }[acao]}</button></form>`;
   let h = `<p style="color:#6F625C">${todas.filter(p => p.st === "aprovada").length} à venda · ${pend.length} para aprovar · ${vend.length} vendidas por pagar · comissão ${CLOSET_COMISSAO}%</p>`;
-  h += pend.length ? pend.map(p => `<div class="e"><div style="display:flex;gap:6px;overflow-x:auto">${Array.from({ length: p.nf || 1 }, (_, i) => `<a href="${fotoUrl(p.id, i)}" target="_blank" rel="noopener"><img src="${fotoUrl(p.id, i)}" style="height:150px;width:auto;border:1px solid #E6DCCF"></a>`).join("")}</div>
+  const fotosH = p => `<div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:4px">${Array.from({ length: p.nf || 1 }, (_, i) => `<div style="flex:0 0 auto;text-align:center;font-size:12px"><a href="${fotoUrl(p.id, i, p.v)}" target="_blank" rel="noopener"><img src="${fotoUrl(p.id, i, p.v)}" style="height:150px;width:auto;border:${i ? "1px solid #E6DCCF" : "3px solid #9E1420"}"></a><br>${i ? "" : "<b>capa</b> · "}<form method="post" enctype="multipart/form-data" style="display:inline"><input type="hidden" name="cp" value="${esc(p.id)}"><input type="hidden" name="acao" value="cp_foto"><input type="hidden" name="n" value="${i}"><label style="text-decoration:underline;cursor:pointer">trocar<input type="file" name="foto" accept="image/jpeg,image/png,image/webp" style="display:none" onchange="this.form.submit()"></label></form>${i ? ` · <form method="post" style="display:inline"><input type="hidden" name="cp" value="${esc(p.id)}"><input type="hidden" name="acao" value="cp_capa"><input type="hidden" name="n" value="${i}"><button style="border:0;background:none;padding:0;text-decoration:underline;font:inherit;cursor:pointer">capa</button></form>` : ""}</div>`).join("")}</div>`;
+  h += pend.length ? pend.map(p => `<div class="e">${fotosH(p)}
 <p><b>${esc(p.marca)} – ${esc(p.nome)}</b> · ${esc(String(p.preco))} €<br>${esc(p.estado)}${p.tam ? " · tamanho " + esc(p.tam) : ""} · ${esc(p.cat)}<br>${esc(p.detalhe || "")}<br><span style="color:#6F625C">De ${esc(p.donaNome)} (${esc(p.email)}) · ${esc(new Date(p.criado).toLocaleString("pt-PT", { timeZone: "Europe/Lisbon" }))}</span></p>
 ${fm(p, "cp_aprovar", `<input name="preco" value="${esc(String(p.preco))}" inputmode="numeric" style="width:70px;padding:8px;border:1px solid #1C1517"> €`, ' style="background:#1C1517;color:#fff"')}${fm(p, "cp_recusar", `<input name="motivo" placeholder="Motivo (vai por e-mail)" style="padding:8px;border:1px solid #1C1517;min-width:200px">`)}</div>`).join("") : "<p>Nenhuma peça à espera de aprovação.</p>";
   if (vend.length) {
