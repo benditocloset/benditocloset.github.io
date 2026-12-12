@@ -81,14 +81,15 @@ footer{border-top:1px solid #E6DCCF;padding:24px 18px;text-align:center;font-siz
 </section>
 
 <div id="toast" role="status" aria-live="polite"></div>
-<a id="barra" href="/?saco=1">Ver o saco e pagar · <span id="nsaco2">0</span></a>
+<a id="barra" href="/?saco=1">Ver o saco · <span id="nsaco2">0</span> peças</a>
 <section id="res" aria-live="polite">
 <p class="k">Bendito Match</p>
 <h2 id="res-t">Os seus looks</h2>
-<p class="small" id="res-p">As peças a que deu coração já estão no saco. Veja como combinam.</p>
+<p class="small" id="res-p">Montámos looks completos com os seus matches. Escolha o que quer levar: um look, ou todos os matches.</p>
 <div id="looks"></div>
+<div id="tudo"></div>
 <h2 style="font-size:26px">Todos os seus matches</h2>
-<p class="small" style="margin-top:-4px">Já estão todos no seu saco. Toque em «No saco ✓» para tirar uma peça.</p>
+<p class="small" style="margin-top:-4px">Ou escolha peça a peça: «+ Saco» põe, «No saco ✓» tira.</p>
 <div class="lista" id="lista"></div>
 <div style="display:grid;gap:10px;margin-top:26px">
 <a class="bt w" href="/?saco=1">Ir para o saco e pagar</a>
@@ -190,10 +191,13 @@ function resultado(){
   looks.forEach(function(l,k){
     var tot=l.reduce(function(s,p){return s+(p.preco?pf(p):0)},0),ids=l.map(function(p){return p.id});
     var d=document.createElement("div");d.className="look";
-    d.innerHTML='<h3>'+NOMES[k]+'</h3><div class="fotos">'+l.map(function(p){return '<a href="/?peca='+encodeURIComponent(p.id)+'"><img src="'+esc(foto(p.foto))+'" alt="'+esc(p.marca+" – "+p.nome)+'" loading="lazy"><small><b>'+esc(p.marca)+'</b> · '+(p.preco?euro(pf(p)):"")+'</small></a>'}).join("")+'</div><div class="tot"><span>O look completo</span><b>'+euro(tot)+'</b></div><button class="bt w" type="button">Pôr o look no saco</button><p class="ok" hidden>No saco. <a href="/?saco=1">Ir para o saco e pagar</a></p>';
-    var bt=d.querySelector("button"),todos=function(){var s=saco();return ids.every(function(id){return s.indexOf(id)>=0})};if(todos()){bt.textContent="Pagar este look"}bt.onclick=function(){if(todos()){location.href="/?saco=1";return}var s=saco();ids.forEach(function(id){if(s.indexOf(id)<0)s.push(id)});gravar("bc-saco",s);nsaco();this.textContent="Pagar este look";d.querySelector(".ok").hidden=false};
+    d.innerHTML='<h3>'+NOMES[k]+'</h3><div class="fotos">'+l.map(function(p){return '<a href="/?peca='+encodeURIComponent(p.id)+'"><img src="'+esc(foto(p.foto))+'" alt="'+esc(p.marca+" – "+p.nome)+'" loading="lazy"><small><b>'+esc(p.marca)+'</b> · '+(p.preco?euro(pf(p)):"")+'</small></a>'}).join("")+'</div><div class="tot"><span>O look completo</span><b>'+euro(tot)+'</b></div><button class="bt w" type="button">Pagar só este look</button>';
+    d.querySelector("button").onclick=function(){gravar("bc-saco",ids.slice());nsaco();location.href="/?saco=1"};
     L.appendChild(d);
   });
+  var T=document.getElementById("tudo"),soma=ps.reduce(function(x,p){return x+(p.preco?pf(p):0)},0);
+  T.innerHTML=ps.length>1?'<div class="look"><h3>Quer levar tudo?</h3><p class="small" style="margin:0 0 12px">'+ps.length+' peças que deram match</p><div class="tot"><span>Todos os matches</span><b>'+euro(soma)+'</b></div><button class="bt l w" type="button">Pagar todos os matches</button></div>':"";
+  if(ps.length>1)T.querySelector("button").onclick=function(){gravar("bc-saco",ps.map(function(p){return p.id}));nsaco();location.href="/?saco=1"};
   var li=document.getElementById("lista");li.innerHTML="";
   if(!ps.length)li.innerHTML='<p class="small" style="grid-column:1/-1">Ainda não deu match com nenhuma peça.</p>';
   ps.forEach(function(p){var s=saco(),inn=s.indexOf(p.id)>=0,d=document.createElement("div");d.className="it";
