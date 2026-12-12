@@ -1080,6 +1080,21 @@ ${faq}`;
   if (!resposta || /\[WHATSAPP\]/i.test(resposta)) resposta = "[WHATSAPP]";
   return j({ resposta });
 }
+/* Avaliação de cliente enviada no site: guarda e manda por e-mail à Marianna para aprovar. Não publica nada sozinha. */
+async function avaliacao(req, env, j) {
+  let b = {}; try { b = await req.json(); } catch (e) { return j({ error: "pedido" }, 400); }
+  const cut = (v, n) => String(v || "").replace(/\s+/g, " ").trim().slice(0, n);
+  const estrelas = Math.max(1, Math.min(5, parseInt(b.estrelas, 10) || 0)), nome = cut(b.nome, 30), cidade = cut(b.cidade, 40), peca = cut(b.peca, 60), texto = String(b.texto || "").trim().slice(0, 600);
+  if (!parseInt(b.estrelas, 10) || !nome || !cidade || texto.length < 2 || b.ok !== true) return j({ error: "dados" }, 400);
+  const ip = req.headers.get("CF-Connecting-IP") || "x", day = new Date().toISOString().slice(0, 10), k = `rvl:${day}:${ip}`, n = +((await env.LIMITS.get(k)) || 0);
+  if (n >= 5) return j({ error: "limite" }, 429);
+  try { await env.LIMITS.put(k, String(n + 1), { expirationTtl: 172800 }); } catch (e) {}
+  const id = Date.now().toString(36);
+  try { await env.LIMITS.put(`rev:${id}`, JSON.stringify({ estrelas, nome, cidade, peca, texto, quando: new Date().toISOString() }), { expirationTtl: 31536000 }); } catch (e) {}
+  const corpo = `<p>Chegou uma avaliação nova pelo site. Ainda não está publicada.</p><p style="font-size:22px;color:#9E1420">${"★".repeat(estrelas)}${"☆".repeat(5 - estrelas)}</p><p><b>${esc(nome)}</b> · ${esc(cidade)}${peca ? " · comprou: " + esc(peca) : ""}</p><blockquote style="margin:0;padding:10px 14px;border-left:3px solid #9E1420;background:#F8F5F0">${esc(texto).replace(/\n/g, "<br>")}</blockquote><p>A cliente autorizou a publicação com o primeiro nome e a cidade. Diga ao Claude se quer publicar.</p>`;
+  try { await mail(env, "ola@benditocloset.pt", `Avaliação nova: ${nome} (${estrelas}★)`, moldura("Avaliação nova", corpo), `${nome} · ${cidade} · ${estrelas} estrelas\n${peca}\n${texto}`); } catch (e) { return j({ error: "envio" }, 500); }
+  return j({ ok: true });
+}
 /* Rede de segurança do KV: se a Cloudflare recusar uma escrita (ex.: limite diário de escritas do plano grátis),
    o site continua a funcionar — sobretudo o pagamento. As contagens do relatório podem falhar, a venda não. */
 let KV_CHEIO = 0;
@@ -1634,6 +1649,7 @@ async function tratar(req, env, ctx) {
     if (url.pathname.startsWith("/closet/foto/")) return closetFoto(env, url);
     if (url.pathname === "/closet/loja" && req.method === "GET") return closetLoja(env, url, j);
     if (url.pathname === "/match/votos" && req.method === "POST") return matchVotos(req, env, j);
+    if (url.pathname === "/avaliacao" && req.method === "POST") return avaliacao(req, env, j);
     if (url.pathname === "/gestao/relatorio") return relatorio(req, env, url);
     if (url.pathname === "/gestao") return gestao(req, env, url);
     if (url.pathname === "/etiqueta") return etiqueta(env, url);
