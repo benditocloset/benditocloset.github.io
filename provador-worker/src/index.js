@@ -978,7 +978,7 @@ async function gestao(req, env, url) {
       rows += `<div class="o"><b>${esc(r.ref)}</b> · ${esc(r.data)} · ${r.total.toFixed(2)} €<br>${esc(r.pecas)}<br><small>${esc(r.nome)} · ${esc(r.email)} · ${esc(r.envio)}</small>${r.morada ? `<div style="background:#fff;border:1px solid #1C1517;padding:10px 12px;margin:8px 0;font-size:16px"><b>Enviar para:</b><br>${esc(r.morada)}${r.tel ? "<br>Telefone: " + esc(r.tel) : ""}</div>` : ""}<br><i>${st}</i>${est_motivo(r)} · <a href="${etqUrl}&tipo=envio" target="_blank">Etiqueta de envio</a> · <a href="${etqUrl}" target="_blank">Etiqueta de devolução</a>${pbInfo}<div class="a">${pbAcoes}${acoes}</div></div>`;
     }
   } catch (e) { rows = "<p>Erro ao ler a Stripe: " + esc(e.message || e) + "</p>"; }
-  return new Response(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Encomendas · Bendito Closet</title><style>body{font:15px/1.5 system-ui,sans-serif;background:#FAF6F0;color:#1C1517;margin:0;padding:20px;max-width:720px;margin:auto}h1{font:400 30px Georgia,serif}.o{border-top:1px solid #ddd;padding:14px 0}.a{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}button{border:1px solid #1C1517;background:#fff;padding:8px 12px;font:inherit;cursor:pointer}.m{background:#fff;border:1px solid #1C1517;padding:10px}</style><h1>Encomendas</h1><p style="display:flex;gap:8px;flex-wrap:wrap"><a href="/gestao/relatorio?${q}" style="border:1px solid #1C1517;background:#1C1517;color:#fff;padding:9px 14px;text-decoration:none">Relatório financeiro</a><a href="#closets" style="border:1px solid #1C1517;background:#fff;color:#1C1517;padding:9px 14px;text-decoration:none">Abra o seu closet</a></p>${msg ? `<p class="m">${esc(msg)}</p>` : ""}${resH ? `<h2 style="font:400 22px Georgia,serif">Reservadas agora</h2>${resH}` : ""}<h2 style="font:400 22px Georgia,serif">Cauções de empréstimos</h2>${cau || "<p>Nenhuma caução retida.</p>"}<h2 id="closets" style="font:400 22px Georgia,serif">Abra o seu closet</h2>${await closetGestaoHtml(env).catch(e => "<p>Erro: " + esc(e.message || e) + "</p>")}<h2 style="font:400 22px Georgia,serif">Peças em collab</h2>${colabH}<h2 style="font:400 22px Georgia,serif">Vendas</h2>${avisoCliente ? `<script>fetch("https://formsubmit.co/ajax/ola@benditocloset.pt",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:${JSON.stringify(JSON.stringify(avisoCliente)).replace(/</g, "\\u003c")}}).catch(()=>{})</script>` : ""}<details><summary>Morada de devolução (aparece nas etiquetas)</summary><form method="post"><input type="hidden" name="acao" value="morada"><textarea name="morada" rows="5" style="width:100%;font:inherit">${esc(await env.LIMITS.get("cfg:morada") || "")}</textarea><button>Guardar morada</button></form></details><p>Últimos 60 dias. Marque "enviada" quando enviar: a partir daí a cliente já não consegue cancelar sozinha, só pedir devolução.</p>${rows || "<p>Sem encomendas.</p>"}`, { headers: { "Content-Type": "text/html; charset=utf-8" } });
+  return new Response(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Encomendas · Bendito Closet</title><style>body{font:15px/1.5 system-ui,sans-serif;background:#FAF6F0;color:#1C1517;margin:0;padding:20px;max-width:720px;margin:auto}h1{font:400 30px Georgia,serif}.o{border-top:1px solid #ddd;padding:14px 0}.a{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}button{border:1px solid #1C1517;background:#fff;padding:8px 12px;font:inherit;cursor:pointer}.m{background:#fff;border:1px solid #1C1517;padding:10px}</style><h1>Encomendas</h1><p style="display:flex;gap:8px;flex-wrap:wrap"><a href="/gestao/relatorio?${q}" style="border:1px solid #1C1517;background:#1C1517;color:#fff;padding:9px 14px;text-decoration:none">Relatório financeiro</a><a href="#closets" style="border:1px solid #1C1517;background:#fff;color:#1C1517;padding:9px 14px;text-decoration:none">Abra o seu closet</a><a href="#match" style="border:1px solid #1C1517;background:#fff;color:#1C1517;padding:9px 14px;text-decoration:none">Bendito Match</a></p>${msg ? `<p class="m">${esc(msg)}</p>` : ""}${resH ? `<h2 style="font:400 22px Georgia,serif">Reservadas agora</h2>${resH}` : ""}<h2 style="font:400 22px Georgia,serif">Cauções de empréstimos</h2>${cau || "<p>Nenhuma caução retida.</p>"}<h2 id="closets" style="font:400 22px Georgia,serif">Abra o seu closet</h2>${await closetGestaoHtml(env).catch(e => "<p>Erro: " + esc(e.message || e) + "</p>")}<h2 id="match" style="font:400 22px Georgia,serif">Bendito Match: o que agrada mais</h2>${await matchGestaoHtml(env).catch(e => "<p>Erro: " + esc(e.message || e) + "</p>")}<h2 style="font:400 22px Georgia,serif">Peças em collab</h2>${colabH}<h2 style="font:400 22px Georgia,serif">Vendas</h2>${avisoCliente ? `<script>fetch("https://formsubmit.co/ajax/ola@benditocloset.pt",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:${JSON.stringify(JSON.stringify(avisoCliente)).replace(/</g, "\\u003c")}}).catch(()=>{})</script>` : ""}<details><summary>Morada de devolução (aparece nas etiquetas)</summary><form method="post"><input type="hidden" name="acao" value="morada"><textarea name="morada" rows="5" style="width:100%;font:inherit">${esc(await env.LIMITS.get("cfg:morada") || "")}</textarea><button>Guardar morada</button></form></details><p>Últimos 60 dias. Marque "enviada" quando enviar: a partir daí a cliente já não consegue cancelar sozinha, só pedir devolução.</p>${rows || "<p>Sem encomendas.</p>"}`, { headers: { "Content-Type": "text/html; charset=utf-8" } });
 }
 function est_motivo(r) { return ""; }
 
@@ -1527,6 +1527,37 @@ async function closetGestaoAcao(env, f) {
   if (acao === "cp_pago" && p.st === "vendida" && p.venda && !p.pago) { p.pago = new Date().toISOString(); await cpGravar(env, p); return `Marcado como pago: ${p.donaNome}.`; }
   return "";
 }
+// Bendito Match: contagem anónima de corações e cruzes por peça (sem dados pessoais). Um envio por visita, juntado por dia.
+async function matchVotos(req, env, j) {
+  let b; try { b = JSON.parse((await req.text()).slice(0, 20000)); } catch (e) { return j({ ok: false }, 400); }
+  const v = b && b.v && typeof b.v === "object" ? b.v : null; if (!v) return j({ ok: false }, 400);
+  const dia = new Date().toISOString().slice(0, 10), k = "mtd:" + dia;
+  const cur = JSON.parse(await env.LIMITS.get(k) || "{}"); let n = 0;
+  for (const [id, sim] of Object.entries(v)) {
+    if (!/^[a-z0-9-]{2,80}$/.test(id) || n++ > 200) continue;
+    const c = cur[id] || [0, 0]; if (sim) c[0]++; else c[1]++; cur[id] = c;
+  }
+  cur._s = (cur._s || 0) + 1;
+  await env.LIMITS.put(k, JSON.stringify(cur), { expirationTtl: 86400 * 120 });
+  return j({ ok: true });
+}
+async function matchGestaoHtml(env) {
+  const tot = {}; let sess = 0;
+  for (let i = 0; i < 30; i++) {
+    const d = new Date(Date.now() - i * 86400000).toISOString().slice(0, 10);
+    const o = JSON.parse(await env.LIMITS.get("mtd:" + d) || "{}");
+    for (const [id, c] of Object.entries(o)) { if (id === "_s") { sess += c; continue; } const t = tot[id] || [0, 0]; t[0] += c[0]; t[1] += c[1]; tot[id] = t; }
+  }
+  const ids = Object.keys(tot); if (!ids.length) return "<p>Ainda sem votos. Os números aparecem quando as visitas usarem o Match.</p>";
+  let P = {}; try { P = await pecasDoSite(env); } catch (e) {}
+  const nome = id => P[id] ? esc((P[id].marca ? P[id].marca + " · " : "") + P[id].nome) : esc(id);
+  const linhas = ids.map(id => ({ id, s: tot[id][0], n: tot[id][1], v: tot[id][0] + tot[id][1] })).filter(x => x.v > 0);
+  linhas.forEach(x => x.p = Math.round(100 * x.s / x.v));
+  const tab = arr => `<table style="width:100%;border-collapse:collapse;font-size:14px"><tr style="text-align:left"><th>Peça</th><th>&#9829;</th><th>&#10005;</th><th>% match</th></tr>${arr.map(x => `<tr style="border-top:1px solid #eee"><td><a href="https://benditocloset.pt/?peca=${encodeURIComponent(x.id)}">${nome(x.id)}</a></td><td>${x.s}</td><td>${x.n}</td><td><b>${x.p}%</b></td></tr>`).join("")}</table>`;
+  const mais = linhas.slice().sort((a, b) => b.s - a.s || b.p - a.p).slice(0, 15);
+  const menos = linhas.filter(x => x.v >= 3).sort((a, b) => a.p - b.p || b.v - a.v).slice(0, 8);
+  return `<p>Últimos 30 dias · ${sess} visitas usaram o Match · ${linhas.reduce((a, x) => a + x.v, 0)} votos. Contagem anónima.</p><h3 style="font:400 18px Georgia,serif">Mais amadas</h3>${tab(mais)}${menos.length ? `<h3 style="font:400 18px Georgia,serif">Menos match (com 3 votos ou mais)</h3><p style="font-size:13px">Boas candidatas a foto nova ou preço mais baixo.</p>${tab(menos)}` : ""}`;
+}
 async function closetGestaoHtml(env) {
   const todas = await cpTodas(env), pend = todas.filter(p => p.st === "pendente"), vend = todas.filter(p => p.st === "vendida" && !p.pago);
   const eurf = v => (+v || 0).toFixed(2).replace(".", ",") + " €";
@@ -1602,6 +1633,7 @@ async function tratar(req, env, ctx) {
     if (url.pathname === "/closet/acao" && req.method === "POST") return closetAcao(req, env, j);
     if (url.pathname.startsWith("/closet/foto/")) return closetFoto(env, url);
     if (url.pathname === "/closet/loja" && req.method === "GET") return closetLoja(env, url, j);
+    if (url.pathname === "/match/votos" && req.method === "POST") return matchVotos(req, env, j);
     if (url.pathname === "/gestao/relatorio") return relatorio(req, env, url);
     if (url.pathname === "/gestao") return gestao(req, env, url);
     if (url.pathname === "/etiqueta") return etiqueta(env, url);

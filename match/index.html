@@ -136,12 +136,14 @@ function desenhar(){
   var top=pilha.lastChild;arrastar(top);
   var nx=f[2];if(nx){var im=new Image();im.src=foto(nx.foto)}
 }
+var VOTOS={},NV=0;function enviarVotos(){if(!NV)return;var b=JSON.stringify({v:VOTOS});VOTOS={};NV=0;try{if(!(navigator.sendBeacon&&navigator.sendBeacon(W+"/match/votos",new Blob([b],{type:"text/plain"}))))fetch(W+"/match/votos",{method:"POST",body:b,keepalive:true}).catch(function(){})}catch(e){}}
+addEventListener("pagehide",enviarVotos);document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden")enviarVotos()});
 function aviso(t){var a=document.getElementById("toast");a.textContent=t;a.className="on";clearTimeout(aviso.t);aviso.t=setTimeout(function(){a.className=""},1100)}
 function decidir(sim){
   var top=pilha.lastChild;if(!top||!top.dataset.id)return;var id=top.dataset.id;
   top.style.transition="transform .32s ease-in, opacity .32s";top.style.transform="translate("+(sim?1:-1)*window.innerWidth*1.1+"px,-40px) rotate("+(sim?22:-22)+"deg)";top.style.opacity="0";
   top.querySelector(sim?".st.q":".st.n").style.opacity=1;
-  VISTO.push(id);if(sim&&LIKE.indexOf(id)<0)LIKE.push(id);guarda();if(sim){var sc=saco();if(sc.indexOf(id)<0){sc.push(id);gravar("bc-saco",sc)}nsaco();aviso("No saco ✓")}
+  VOTOS[id]=!!sim;NV++;if(NV>=25)enviarVotos();VISTO.push(id);if(sim&&LIKE.indexOf(id)<0)LIKE.push(id);guarda();if(sim){var sc=saco();if(sc.indexOf(id)<0){sc.push(id);gravar("bc-saco",sc)}nsaco();aviso("No saco ✓")}
   var baixo=pilha.children.length>1?pilha.children[0]:null;if(baixo){baixo.style.transition="transform .3s";baixo.style.transform="none"}
   setTimeout(desenhar,300);
 }
@@ -176,7 +178,7 @@ function montar(ps){
 }
 var NOMES=["Look 1 · Para sair","Look 2 · Para brilhar","Look 3 · Para o dia","Look 4 · Para surpreender"];
 function resultado(){
-  mostrar("res");
+  enviarVotos();mostrar("res");
   var ps=LIKE.map(function(id){return P.filter(function(p){return p.id===id})[0]}).filter(Boolean);
   var looks=montar(ps),L=document.getElementById("looks");
   document.getElementById("res-t").textContent=looks.length?"Os seus looks":"Quase lá";
