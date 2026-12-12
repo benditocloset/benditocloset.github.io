@@ -17,6 +17,14 @@
 header{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid #E6DCCF;position:sticky;top:0;background:#F7F3EC;z-index:3}
 header .logo{font:500 13px Jost,sans-serif;letter-spacing:.34em;text-transform:uppercase;text-decoration:none}header nav a{font-size:13px;letter-spacing:.12em;text-transform:uppercase;text-decoration:none;margin-left:16px}
 main{max-width:860px;margin:0 auto;padding:0 20px 50px}
+.car{position:relative;margin:0 -20px;overflow:hidden;background:#F2EDE4}.car .sl{display:none}.car .sl.on{display:block;animation:fd .7s}@keyframes fd{from{opacity:0}to{opacity:1}}
+.car .tx{padding:46px 24px 34px;max-width:620px}.car h1{font:400 clamp(44px,11vw,72px)/1.02 "Bodoni Moda",Georgia,serif;margin:0 0 18px}.car .tx p{font-size:19px;margin:0 0 26px;max-width:460px}
+.car .ft{position:relative;aspect-ratio:4/5;max-height:620px;width:100%;overflow:hidden}.car .ft img{width:100%;height:100%;object-fit:cover;display:block}
+.ctl{position:absolute;left:0;right:0;bottom:18px;display:flex;justify-content:center;align-items:center;gap:16px;z-index:2}.ctl button{background:none;border:0;padding:6px;cursor:pointer;color:#1C1517;font:300 22px Jost,sans-serif;line-height:1}.ctl .d{width:13px;height:13px;border-radius:50%;border:1.5px solid #1C1517;padding:0}.ctl .d.on{background:#1C1517}.ctl.cl button{color:#fff}.ctl.cl .d{border-color:#fff}.ctl.cl .d.on{background:#fff}
+@media(min-width:760px){.car .sl.on{display:grid;grid-template-columns:1fr 1fr;align-items:center}.car .ft{aspect-ratio:auto;height:560px}.ctl{right:50%}.ctl.cl button{color:#1C1517}.ctl.cl .d{border-color:#1C1517}.ctl.cl .d.on{background:#1C1517}}
+.pas{counter-reset:p;border-top:1px solid #E1D8CC}.pas>div{display:grid;grid-template-columns:64px 1fr;padding:26px 0;border-bottom:1px solid #E1D8CC}.pas>div:before{counter-increment:p;content:counter(p);font:400 46px/1 "Bodoni Moda",serif;color:#8A6A2F}.pas h3{font:400 26px/1.15 "Bodoni Moda",Georgia,serif;margin:2px 0 10px}.pas p{margin:0;color:#4A3F3A;font-size:17px}
+.cta{background:#EDE0CC;padding:54px 28px;margin:46px 0 10px}.cta h2{font:400 clamp(40px,10vw,62px)/1.05 "Bodoni Moda",Georgia,serif;color:#5A4120;margin:0 0 20px}.cta p{font-size:19px;color:#5A4120;margin:0}
+.wa{display:flex;justify-content:center;align-items:center;gap:12px;background:#0E7C6B;color:#fff;text-decoration:none;padding:17px;font:500 14px Jost,sans-serif;letter-spacing:.22em;text-transform:uppercase;margin-top:12px}.wa svg{width:22px;height:22px}
 .hero{text-align:center;padding:46px 0 26px}.k{font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:#9E1420;margin:0}
 h1{font:400 clamp(36px,7vw,58px)/1.05 "Bodoni Moda",Georgia,serif;margin:12px 0 14px}h1 i{color:#9E1420}
 h2{font:400 30px "Bodoni Moda",Georgia,serif;margin:44px 0 14px}.lead{font-size:18px;max-width:640px;margin:0 auto 22px}
@@ -44,19 +52,22 @@ footer{border-top:1px solid #E6DCCF;padding:26px 20px;text-align:center;font-siz
 <body>
 <header><a class="logo" href="/">Bendito Closet</a><nav><a href="/peca/">Peças</a><a href="/conta/">Conta</a></nav></header>
 <main>
-<section class="hero">
-<p class="k">Abra o seu closet</p>
-<h1>As suas peças de marca<br><i>merecem ser vistas.</i></h1>
-<p class="lead">Suba as fotos em poucos minutos. Nós aprovamos, pomos na loja como novidade e divulgamos no Instagram do Bendito. A cliente paga no site, você envia pela CTT e recebe.</p>
-<a class="bt" href="#app">Abrir o meu closet</a>
+<section class="car" id="car" aria-roledescription="carrossel" aria-label="Abra o seu closet">
+<div class="sl on"><div class="tx"><h1>Venda o que já não usa</h1><p>Suba as fotos em minutos. Nós aprovamos, pomos na loja e divulgamos.</p><a class="bt" href="#como">Como vender</a></div><div class="ft"><img src="/img/seaside-botas-verniz-estudio.jpg" alt="Botas de verniz pretas Seaside, à venda no Bendito Closet"></div></div>
+<div class="sl" data-escuro="1"><div class="tx"><h1>Desapego com curadoria</h1><p>Cada peça é vista à mão antes de entrar na loja. Só fica o que é bonito.</p><a class="bt" href="#app">Abrir o meu closet</a></div><div class="ft"><img src="/img/zara-perolas-produto.jpg" alt="Sapatos slingback Zara com pérolas, à venda no Bendito Closet" loading="lazy"></div></div>
+<div class="sl"><div class="tx"><h1>Uma nova vida para as suas peças</h1><p>O que está parado no armário pode ser o favorito de alguém.</p><a class="bt" href="/peca/">Ver as peças</a></div><div class="ft"><img src="/img/zara-bomber-organza-produto.jpg" alt="Bomber de organza Zara, à venda no Bendito Closet" loading="lazy"></div></div>
+<div class="ctl" id="ctl"><button aria-label="Anterior" data-k="-1">&#8249;</button><button class="d on" aria-label="Slide 1"></button><button class="d" aria-label="Slide 2"></button><button class="d" aria-label="Slide 3"></button><button aria-label="Seguinte" data-k="1">&#8250;</button><button aria-label="Pausar" id="pausa" style="font-size:15px;letter-spacing:-2px">&#10074;&#10074;</button></div>
 </section>
 
-<h2>Como funciona</h2>
-<div class="passos">
-<div><b>Crie a sua conta</b>Só com o e-mail. Recebe um código e entra.</div>
-<div><b>Suba as peças</b>Fotos, marca, tamanho, estado e o preço que quer.</div>
-<div><b>Nós aprovamos e divulgamos</b>A Marianna confere cada peça. Aprovada, entra na loja como novidade e no Instagram do Bendito.</div>
-<div><b>Vendeu? Envie e receba</b>Recebe a morada da cliente por e-mail, envia pela CTT e recebe o valor menos 18%.</div>
+<h2 id="como" style="scroll-margin-top:80px">Como funciona</h2>
+<div class="pas">
+<div><div><h3>Crie a sua conta</h3><p>Só com o e-mail: recebe um código de 6 dígitos e entra. Não precisa de palavra-passe.</p></div></div>
+<div><div><h3>Os seus dados</h3><p>Nome, morada e o IBAN onde quer receber. Ficam guardados para as próximas peças.</p></div></div>
+<div><div><h3>Suba as peças</h3><p>3 a 5 fotos, marca, tamanho, estado e o preço que quer. O site avisa logo se uma foto estiver escura ou desfocada.</p></div></div>
+<div><div><h3>Aprovação</h3><p>A Marianna vê cada peça antes de ela aparecer. Pode sugerir outro preço.</p></div></div>
+<div><div><h3>Na loja e no Instagram</h3><p>Aprovada, a peça entra como novidade na loja, na sua página de vendedora e no Instagram do Bendito.</p></div></div>
+<div><div><h3>Vendeu? Envie</h3><p>Recebe por e-mail a morada da cliente. Envia pela CTT em até 3 dias úteis e escreve aqui o código de envio.</p></div></div>
+<div><div><h3>Receba</h3><p>Quando acaba o prazo de devolução, transferimos para o seu IBAN o valor da peça menos 18%, mais os portes que a cliente pagou.</p></div></div>
 </div>
 
 <div class="vant">
@@ -132,6 +143,8 @@ footer{border-top:1px solid #E6DCCF;padding:26px 20px;text-align:center;font-siz
 </div>
 <div id="aviso" class="msg hid"></div>
 </section>
+<section class="cta"><h2>Venda as suas peças connosco</h2><p>Tem muitas peças ou alguma dúvida? Fale connosco pelo WhatsApp e ajudamos a começar.</p></section>
+<a class="wa" href="https://wa.me/351936796783?text=Ol%C3%A1%21%20Quero%20vender%20as%20minhas%20pe%C3%A7as%20no%20Bendito%20Closet." target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3.5 20.5l1.3-4.2A8.5 8.5 0 1 1 8 19.4z"/><path d="M9 8.6c.2 2.9 3.1 5.8 6.4 6.4l1.1-1.4-1.9-1-1 .8c-1-.5-1.9-1.4-2.4-2.4l.8-1-1-1.9z" fill="currentColor" stroke="none"/></svg>Quero vender</a>
 </main>
 <footer><p>Bendito Closet · moda pre-loved de marca · Portugal e União Europeia</p><p><a href="/">Loja</a><a href="/peca/">Todas as peças</a><a href="https://wa.me/351936796783">WhatsApp +351 936 796 783</a><a href="/privacidade/">Privacidade</a></p></footer>
 <script>
@@ -208,6 +221,17 @@ $("lista").onclick = async e => {
   if (v) { const c = prompt("Código de seguimento da CTT:"); if (!c) return; const { ok } = await post("/closet/acao", { sessao: SESS, id: v.dataset.env, acao: "enviado", codigo: c }); if (!ok) return aviso("O código não parece certo. Confira e tente de novo."); carregar(); }
 };
 carregar();
+</script>
+<script>
+(function(){var c=document.getElementById("car"),sl=c.querySelectorAll(".sl"),ds=c.querySelectorAll(".d"),i=0,t=null,pa=document.getElementById("pausa");
+function ir(n){sl[i].classList.remove("on");ds[i].classList.remove("on");i=(n+sl.length)%sl.length;sl[i].classList.add("on");ds[i].classList.add("on");document.getElementById("ctl").classList.toggle("cl",!!sl[i].dataset.escuro)}
+function play(){t=setInterval(function(){ir(i+1)},6000);pa.innerHTML="&#10074;&#10074;";pa.setAttribute("aria-label","Pausar")}
+function stop(){clearInterval(t);t=null;pa.innerHTML="&#9654;";pa.setAttribute("aria-label","Continuar")}
+c.querySelectorAll("[data-k]").forEach(function(b){b.onclick=function(){ir(i+ +b.dataset.k);if(t){stop();play()}}});
+ds.forEach(function(d,k){d.onclick=function(){ir(k);if(t){stop();play()}}});
+pa.onclick=function(){t?stop():play()};
+var x0=null;c.addEventListener("touchstart",function(e){x0=e.touches[0].clientX},{passive:true});c.addEventListener("touchend",function(e){if(x0===null)return;var dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>40)ir(i+(dx<0?1:-1));x0=null});
+if(!matchMedia("(prefers-reduced-motion: reduce)").matches)play();else stop();})();
 </script>
 </body>
 </html>
