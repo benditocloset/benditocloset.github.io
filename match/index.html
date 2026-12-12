@@ -57,7 +57,7 @@ h2{font:400 32px/1.1 "Bodoni Moda",Georgia,serif;margin:30px 0 12px}
 .lista{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .lista .it{font-size:12px;line-height:1.3}.lista img{width:100%;aspect-ratio:2/3;object-fit:cover;display:block}
 .lista button{margin-top:6px;width:100%;font:500 11px Jost,sans-serif;letter-spacing:.12em;text-transform:uppercase;padding:8px 4px;border:1px solid #1C1517;background:transparent;cursor:pointer}.lista button.in{background:#1C1517;color:#fff}
-.small{font-size:13px;color:#6F625C}[hidden]{display:none!important}.ant{font:400 18px Jost,sans-serif;text-decoration:line-through;opacity:.7;margin-right:6px;vertical-align:middle}
+.small{font-size:13px;color:#6F625C}[hidden]{display:none!important}#toast{position:fixed;left:50%;top:76px;transform:translate(-50%,-20px);background:#9E1420;color:#fff;padding:10px 18px;font:500 13px Jost,sans-serif;letter-spacing:.14em;text-transform:uppercase;opacity:0;transition:.25s;z-index:9;pointer-events:none}#toast.on{opacity:1;transform:translate(-50%,0)}.ant{font:400 18px Jost,sans-serif;text-decoration:line-through;opacity:.7;margin-right:6px;vertical-align:middle}
 footer{border-top:1px solid #E6DCCF;padding:24px 18px;text-align:center;font-size:13px;color:#6F625C}footer a{margin:0 8px}
 </style>
 </head>
@@ -67,8 +67,8 @@ footer{border-top:1px solid #E6DCCF;padding:24px 18px;text-align:center;font-siz
 <section class="intro" id="intro">
 <p class="k">Novo · Bendito Match</p>
 <h1>Deu match <i>com o seu look?</i></h1>
-<p>Deslize as peças da loja. Coração para as que quer, cruz para passar. No fim, juntamos os seus matches em looks prontos a pôr no saco.</p>
-<div class="demo"><span><i class="ic h"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-10-9.3C.3 8.4 2.3 4 6.3 4c2.3 0 3.9 1.3 5.7 3.4C13.8 5.3 15.4 4 17.7 4c4 0 6 4.4 4.3 7.7C19.5 16.4 12 21 12 21z"/></svg></i>Quero</span><span><i class="ic x"><svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3" fill="none"><path d="M5 5l14 14M19 5L5 19"/></svg></i>Passo</span></div>
+<p>Deslize as peças da loja. Coração para as que quer: vai logo para o saco. Cruz para passar. No fim, mostramos os looks que os seus matches formam.</p>
+<div class="demo"><span><i class="ic h"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-10-9.3C.3 8.4 2.3 4 6.3 4c2.3 0 3.9 1.3 5.7 3.4C13.8 5.3 15.4 4 17.7 4c4 0 6 4.4 4.3 7.7C19.5 16.4 12 21 12 21z"/></svg></i>Quero (vai para o saco)</span><span><i class="ic x"><svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3" fill="none"><path d="M5 5l14 14M19 5L5 19"/></svg></i>Passo</span></div>
 <button class="bt w" id="comecar" type="button">Começar</button>
 <p class="small" id="aviso" style="margin-top:12px">Cada peça é única: quando sai, sai.</p>
 </section>
@@ -80,6 +80,7 @@ footer{border-top:1px solid #E6DCCF;padding:24px 18px;text-align:center;font-siz
 <button class="bt l w" id="ver" type="button" hidden>Ver os meus looks</button>
 </section>
 
+<div id="toast" role="status" aria-live="polite"></div>
 <section id="res" aria-live="polite">
 <p class="k">Bendito Match</p>
 <h2 id="res-t">Os seus looks</h2>
@@ -135,11 +136,12 @@ function desenhar(){
   var top=pilha.lastChild;arrastar(top);
   var nx=f[2];if(nx){var im=new Image();im.src=foto(nx.foto)}
 }
+function aviso(t){var a=document.getElementById("toast");a.textContent=t;a.className="on";clearTimeout(aviso.t);aviso.t=setTimeout(function(){a.className=""},1100)}
 function decidir(sim){
   var top=pilha.lastChild;if(!top||!top.dataset.id)return;var id=top.dataset.id;
   top.style.transition="transform .32s ease-in, opacity .32s";top.style.transform="translate("+(sim?1:-1)*window.innerWidth*1.1+"px,-40px) rotate("+(sim?22:-22)+"deg)";top.style.opacity="0";
   top.querySelector(sim?".st.q":".st.n").style.opacity=1;
-  VISTO.push(id);if(sim&&LIKE.indexOf(id)<0)LIKE.push(id);guarda();
+  VISTO.push(id);if(sim&&LIKE.indexOf(id)<0)LIKE.push(id);guarda();if(sim){var sc=saco();if(sc.indexOf(id)<0){sc.push(id);gravar("bc-saco",sc)}nsaco();aviso("No saco ✓")}
   var baixo=pilha.children.length>1?pilha.children[0]:null;if(baixo){baixo.style.transition="transform .3s";baixo.style.transform="none"}
   setTimeout(desenhar,300);
 }
