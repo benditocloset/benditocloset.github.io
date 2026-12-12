@@ -49,7 +49,7 @@ async function pecasDoSite() {
     const g = k => { const r = l.match(new RegExp("\\b" + k + ":\\s*\"([^\"]*)\"")); return r ? r[1] : ""; };
     const pr = l.match(/\bpreco:\s*([\d.]+)/);
     const fo = l.match(/\bfotos?:\s*\[?\s*"([^"]+)"/);
-    P[id[1]] = { closet: g("closet"), cat: g("cat"), marca: g("marca"), nome: g("nome"), detalhe: g("detalhe"), status: g("status"), preco: pr ? +pr[1] : 0, foto: fo ? fo[1] : "" };
+    P[id[1]] = { mesma: g("mesma"), closet: g("closet"), cat: g("cat"), marca: g("marca"), nome: g("nome"), detalhe: g("detalhe"), status: g("status"), preco: pr ? +pr[1] : 0, foto: fo ? fo[1] : "" };
   }
   return P;
 }
@@ -816,6 +816,7 @@ async function gestao(req, env, url) {
   const dona = (env.OWNER_TOKEN && t === env.OWNER_TOKEN) || (sTok && (await quem(env, sTok)) === "ola@benditocloset.pt");
   if (!dona) return new Response("Sem acesso. Entre em benditocloset.pt/conta com o e-mail ola@benditocloset.pt e toque em «Gestão da loja».", { status: 403, headers: { "Content-Type": "text/plain; charset=utf-8" } });
   let msg = "", avisoCliente = null, continue_ = true;
+  const q = env.OWNER_TOKEN && t === env.OWNER_TOKEN ? "t=" + encodeURIComponent(t) : "s=" + encodeURIComponent(sTok);
   if (req.method === "POST") {
     const f = await req.formData(), id = String(f.get("id") || ""), acao = String(f.get("acao") || "");
     if (acao === "morada") { await env.LIMITS.put("cfg:morada", String(f.get("morada") || "").trim().slice(0, 400)); msg = "Morada de devolução guardada."; }
@@ -967,7 +968,7 @@ async function gestao(req, env, url) {
       rows += `<div class="o"><b>${esc(r.ref)}</b> · ${esc(r.data)} · ${r.total.toFixed(2)} €<br>${esc(r.pecas)}<br><small>${esc(r.nome)} · ${esc(r.email)} · ${esc(r.envio)}</small>${r.morada ? `<div style="background:#fff;border:1px solid #1C1517;padding:10px 12px;margin:8px 0;font-size:16px"><b>Enviar para:</b><br>${esc(r.morada)}${r.tel ? "<br>Telefone: " + esc(r.tel) : ""}</div>` : ""}<br><i>${st}</i>${est_motivo(r)} · <a href="${etqUrl}&tipo=envio" target="_blank">Etiqueta de envio</a> · <a href="${etqUrl}" target="_blank">Etiqueta de devolução</a>${pbInfo}<div class="a">${pbAcoes}${acoes}</div></div>`;
     }
   } catch (e) { rows = "<p>Erro ao ler a Stripe: " + esc(e.message || e) + "</p>"; }
-  return new Response(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Encomendas · Bendito Closet</title><style>body{font:15px/1.5 system-ui,sans-serif;background:#FAF6F0;color:#1C1517;margin:0;padding:20px;max-width:720px;margin:auto}h1{font:400 30px Georgia,serif}.o{border-top:1px solid #ddd;padding:14px 0}.a{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}button{border:1px solid #1C1517;background:#fff;padding:8px 12px;font:inherit;cursor:pointer}.m{background:#fff;border:1px solid #1C1517;padding:10px}</style><h1>Encomendas</h1>${msg ? `<p class="m">${esc(msg)}</p>` : ""}${resH ? `<h2 style="font:400 22px Georgia,serif">Reservadas agora</h2>${resH}` : ""}<h2 style="font:400 22px Georgia,serif">Cauções de empréstimos</h2>${cau || "<p>Nenhuma caução retida.</p>"}<h2 style="font:400 22px Georgia,serif">Peças em collab</h2>${colabH}<h2 style="font:400 22px Georgia,serif">Vendas</h2>${avisoCliente ? `<script>fetch("https://formsubmit.co/ajax/ola@benditocloset.pt",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:${JSON.stringify(JSON.stringify(avisoCliente)).replace(/</g, "\\u003c")}}).catch(()=>{})</script>` : ""}<details><summary>Morada de devolução (aparece nas etiquetas)</summary><form method="post"><input type="hidden" name="acao" value="morada"><textarea name="morada" rows="5" style="width:100%;font:inherit">${esc(await env.LIMITS.get("cfg:morada") || "")}</textarea><button>Guardar morada</button></form></details><p>Últimos 60 dias. Marque "enviada" quando enviar: a partir daí a cliente já não consegue cancelar sozinha, só pedir devolução.</p>${rows || "<p>Sem encomendas.</p>"}`, { headers: { "Content-Type": "text/html; charset=utf-8" } });
+  return new Response(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Encomendas · Bendito Closet</title><style>body{font:15px/1.5 system-ui,sans-serif;background:#FAF6F0;color:#1C1517;margin:0;padding:20px;max-width:720px;margin:auto}h1{font:400 30px Georgia,serif}.o{border-top:1px solid #ddd;padding:14px 0}.a{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}button{border:1px solid #1C1517;background:#fff;padding:8px 12px;font:inherit;cursor:pointer}.m{background:#fff;border:1px solid #1C1517;padding:10px}</style><h1>Encomendas</h1><p style="display:flex;gap:8px;flex-wrap:wrap"><a href="/gestao/relatorio?${q}" style="border:1px solid #1C1517;background:#1C1517;color:#fff;padding:9px 14px;text-decoration:none">Relatório financeiro</a></p>${msg ? `<p class="m">${esc(msg)}</p>` : ""}${resH ? `<h2 style="font:400 22px Georgia,serif">Reservadas agora</h2>${resH}` : ""}<h2 style="font:400 22px Georgia,serif">Cauções de empréstimos</h2>${cau || "<p>Nenhuma caução retida.</p>"}<h2 style="font:400 22px Georgia,serif">Peças em collab</h2>${colabH}<h2 style="font:400 22px Georgia,serif">Vendas</h2>${avisoCliente ? `<script>fetch("https://formsubmit.co/ajax/ola@benditocloset.pt",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:${JSON.stringify(JSON.stringify(avisoCliente)).replace(/</g, "\\u003c")}}).catch(()=>{})</script>` : ""}<details><summary>Morada de devolução (aparece nas etiquetas)</summary><form method="post"><input type="hidden" name="acao" value="morada"><textarea name="morada" rows="5" style="width:100%;font:inherit">${esc(await env.LIMITS.get("cfg:morada") || "")}</textarea><button>Guardar morada</button></form></details><p>Últimos 60 dias. Marque "enviada" quando enviar: a partir daí a cliente já não consegue cancelar sozinha, só pedir devolução.</p>${rows || "<p>Sem encomendas.</p>"}`, { headers: { "Content-Type": "text/html; charset=utf-8" } });
 }
 function est_motivo(r) { return ""; }
 
@@ -1079,6 +1080,272 @@ function envSeguro(env) {
     put: async (...a) => { if (KV_CHEIO && Date.now() - KV_CHEIO < 600000 && /^(st:|buy:|insc-ip:)/.test(String(a[0]))) return; try { return await kv.put(...a); } catch (e) { KV_CHEIO = Date.now(); } } };
   return new Proxy(env, { get: (t, k) => k === "LIMITS" ? seg : t[k] });
 }
+// ===== Relatório financeiro e sugestão semanal (pedido da Marianna, 11/12/2026) =====
+/* Acesso de dona: devolve a parte do link que dá acesso ("t=…" ou "s=…"), ou "" se não tiver acesso. */
+async function donaDe(env, url) {
+  const t = url.searchParams.get("t") || "", s = url.searchParams.get("s") || "";
+  if (env.OWNER_TOKEN && t === env.OWNER_TOKEN) return "t=" + encodeURIComponent(t);
+  if (s && (await quem(env, s)) === "ola@benditocloset.pt") return "s=" + encodeURIComponent(s);
+  return "";
+}
+const semAcesso = () => new Response("Sem acesso. Entre em benditocloset.pt/conta com o e-mail ola@benditocloset.pt e toque em «Gestão da loja».", { status: 403, headers: { "Content-Type": "text/plain; charset=utf-8" } });
+/* Lista da Stripe com todas as páginas (até 5 × 100) */
+async function stpTodos(env, path) {
+  let out = [], depois = "";
+  for (let i = 0; i < 5; i++) {
+    const o = await stp(env, path + (depois ? "&starting_after=" + depois : ""));
+    out = out.concat(o.data || []);
+    if (!o.has_more || !(o.data || []).length) break;
+    depois = o.data[o.data.length - 1].id;
+  }
+  return out;
+}
+const MESES_PT = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+const eur2 = v => (Math.round((v || 0) * 100) / 100).toFixed(2).replace(".", ",") + " €";
+const PAGINA_CSS = `body{font:15px/1.5 system-ui,sans-serif;background:#FAF6F0;color:#1C1517;margin:0;padding:20px;max-width:760px;margin:auto}h1{font:400 30px Georgia,serif;margin:6px 0}h2{font:400 22px Georgia,serif;margin:28px 0 8px}a{color:#1C1517}.m{background:#fff;border:1px solid #1C1517;padding:10px}button,.bt{border:1px solid #1C1517;background:#fff;padding:8px 12px;font:inherit;cursor:pointer;color:#1C1517;text-decoration:none;display:inline-block}.bt.p{background:#1C1517;color:#fff}.k{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}.k div{background:#fff;border:1px solid #E6DCCF;padding:12px}.k small{display:block;color:#6F625C;font-size:12px;text-transform:uppercase;letter-spacing:.08em}.k b{font:400 22px Georgia,serif}.k .r{border-color:#1C1517}table{width:100%;border-collapse:collapse;font-size:13.5px;background:#fff}td,th{padding:7px 6px;border-bottom:1px solid #EFE7DD;text-align:left;vertical-align:top}th{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#6F625C}td.n,th.n{text-align:right;white-space:nowrap}.nav{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:8px 0 14px}.s{color:#6F625C;font-size:13px}input,select{font:inherit;padding:8px;border:1px solid #1C1517;background:#fff}.wrap{overflow-x:auto}`;
+
+/* ---------- Relatório financeiro ---------- */
+async function dadosRelatorio(env, mes) {
+  const [a, m] = mes.split("-").map(Number);
+  const ini = Math.floor(Date.UTC(a, m - 1, 1) / 1000) - 7200, fim = Math.floor(Date.UTC(a, m, 1) / 1000) + 7200;
+  const noMes = ts => diaLx(new Date(ts * 1000)).slice(0, 7) === mes;
+  const cr = `created[gte]=${ini}&created[lt]=${fim}`;
+  const [sess, charges, payouts] = await Promise.all([
+    stpTodos(env, `checkout/sessions?limit=100&${cr}`),
+    stpTodos(env, `charges?limit=100&${cr}&expand[]=data.balance_transaction`),
+    stpTodos(env, `payouts?limit=100&${cr}`).catch(() => [])
+  ]);
+  let saldo = null; try { saldo = await stp(env, "balance"); } catch (e) {}
+  let P = {}; try { P = await pecasDoSite(); } catch (e) {}
+  const porPi = {}; for (const s of sess) { const pi = typeof s.payment_intent === "string" ? s.payment_intent : s.payment_intent && s.payment_intent.id; if (pi) porPi[pi] = s; }
+  const consig = {};
+  const linhas = [];
+  for (const ch of charges) {
+    if (!ch.paid || ch.status !== "succeeded" || !ch.captured || !noMes(ch.created)) continue;
+    const s = porPi[ch.payment_intent] || null, md = Object.assign({}, ch.metadata || {}, (s && s.metadata) || {});
+    let tipo = "Outro", desc = ch.description || "";
+    if (md.tipo === "galeria") { tipo = "Galeria"; desc = desc || "Bendita Galeria"; }
+    else if (md.pecas && /^Empr/i.test(desc + " " + md.pecas)) { tipo = "Caução cobrada"; }
+    else if (md.pecas) {
+      tipo = "Loja";
+      const ids = String(md.pecas).split(",").filter(Boolean);
+      const stripeDesc = desc.replace(/^Bendito Closet · /, "");
+      desc = ids.length && ids.every(id => P[id]) ? ids.map(id => P[id].marca + " – " + P[id].nome).join("; ") : (stripeDesc || ids.join(", "));
+    }
+    else if (md.pedido) { tipo = "Caução cobrada"; desc = (md.pedido + " " + (md.pecas || "")).trim(); }
+    else if (s && s.payment_link) { tipo = "Link de pagamento"; }
+    const bt = typeof ch.balance_transaction === "object" ? ch.balance_transaction : null;
+    const bruto = (ch.amount_captured || ch.amount) / 100, reemb = (ch.amount_refunded || 0) / 100;
+    const taxa = bt ? bt.fee / 100 : 0, liquidoStripe = bt ? bt.net / 100 : bruto;
+    const portes = s && s.total_details ? (s.total_details.amount_shipping || 0) / 100 : 0;
+    const desconto = s && s.total_details ? (s.total_details.amount_discount || 0) / 100 : 0;
+    // Consignação: parte da dona de cada peça (percentagem guardada na gestão), só se a venda não foi reembolsada por inteiro
+    let donas = 0;
+    if (tipo === "Loja" && reemb < bruto) {
+      const ids = String(md.pecas).split(",").filter(Boolean);
+      for (const id of ids) {
+        const pc = P[id]; if (!pc || !pc.closet) continue;
+        if (!(pc.closet in consig)) { try { consig[pc.closet] = JSON.parse((await env.LIMITS.get("consigna:" + pc.closet)) || "null"); } catch (e) { consig[pc.closet] = null; } }
+        const d = consig[pc.closet]; if (d && d.pct) donas += Math.round(pc.preco * d.pct) / 100;
+      }
+    }
+    linhas.push({ data: diaLx(new Date(ch.created * 1000)), tipo, ref: s ? s.id.slice(-8).toUpperCase() : ch.id.slice(-8).toUpperCase(),
+      cliente: (s && s.customer_details && s.customer_details.name) || (ch.billing_details && ch.billing_details.name) || "",
+      email: (s && s.customer_details && s.customer_details.email) || ch.receipt_email || (ch.billing_details && ch.billing_details.email) || "",
+      desc, bruto, portes, desconto, reemb, taxa, liquido: Math.round((liquidoStripe - reemb) * 100) / 100, donas });
+  }
+  linhas.sort((x, y) => x.data < y.data ? -1 : 1);
+  let manual = []; try { manual = JSON.parse((await env.LIMITS.get("fin:" + mes)) || "[]"); } catch (e) {}
+  const soma = (arr, k) => Math.round(arr.reduce((t, x) => t + (+x[k] || 0), 0) * 100) / 100;
+  const vendas = linhas.filter(x => x.tipo !== "Caução cobrada");
+  const mv = manual.filter(x => x.tipo === "venda"), md2 = manual.filter(x => x.tipo === "despesa");
+  const tot = {
+    nVendas: vendas.filter(x => x.reemb < x.bruto).length + mv.length,
+    bruto: soma(linhas, "bruto"), portes: soma(linhas, "portes"), desconto: soma(linhas, "desconto"), reemb: soma(linhas, "reemb"),
+    taxa: soma(linhas, "taxa"), liquido: soma(linhas, "liquido"), donas: soma(linhas, "donas"),
+    foraSite: soma(mv, "valor"), despesas: soma(md2, "valor"),
+    transferido: Math.round(payouts.filter(p => p.status === "paid" && noMes(p.arrival_date || p.created)).reduce((t, p) => t + p.amount, 0)) / 100
+  };
+  tot.resultado = Math.round((tot.liquido - tot.donas + tot.foraSite - tot.despesas) * 100) / 100;
+  const sd = saldo ? { disp: (saldo.available || []).filter(x => x.currency === "eur").reduce((t, x) => t + x.amount, 0) / 100, pend: (saldo.pending || []).filter(x => x.currency === "eur").reduce((t, x) => t + x.amount, 0) / 100 } : null;
+  return { mes, linhas, manual, tot, saldo: sd };
+}
+function csvRelatorio(r) {
+  const n = v => (Math.round((+v || 0) * 100) / 100).toFixed(2).replace(".", ",");
+  const q = v => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
+  const L = [["Data", "Tipo", "Referência", "Cliente", "E-mail", "Descrição", "Pago pela cliente", "Portes", "Desconto", "Reembolsado", "Taxa Stripe", "Líquido", "Parte das donas"].map(q).join(";")];
+  for (const x of r.linhas) L.push([x.data, x.tipo, x.ref, x.cliente, x.email, x.desc, n(x.bruto), n(x.portes), n(x.desconto), n(x.reemb), n(x.taxa), n(x.liquido), n(x.donas)].map((v, i) => i >= 6 ? v : q(v)).join(";"));
+  for (const x of r.manual) L.push([x.data, x.tipo === "venda" ? "Venda fora do site" : "Despesa", "", "", "", x.desc, x.tipo === "venda" ? n(x.valor) : "", "", "", "", "", x.tipo === "venda" ? n(x.valor) : "-" + n(x.valor), ""].map((v, i) => i >= 6 ? v : q(v)).join(";"));
+  L.push("");
+  const t = r.tot;
+  for (const [k, v] of [["Vendas", t.nVendas], ["Pago pelas clientes (site)", n(t.bruto)], ["Reembolsos", n(t.reemb)], ["Taxas Stripe", n(t.taxa)], ["Líquido Stripe", n(t.liquido)], ["Parte das donas (consignação)", n(t.donas)], ["Vendas fora do site", n(t.foraSite)], ["Despesas", n(t.despesas)], ["Resultado do mês", n(t.resultado)], ["Transferido para o banco", n(t.transferido)]]) L.push(q(k) + ";" + v);
+  return "﻿" + L.join("\r\n");
+}
+async function relatorio(req, env, url) {
+  const q = await donaDe(env, url); if (!q) return semAcesso();
+  const hoje = diaLx(), mes = /^\d{4}-\d{2}$/.test(url.searchParams.get("mes") || "") ? url.searchParams.get("mes") : hoje.slice(0, 7);
+  let msg = "";
+  if (req.method === "POST") {
+    const f = await req.formData(), acao = String(f.get("acao") || "");
+    let lst = []; try { lst = JSON.parse((await env.LIMITS.get("fin:" + mes)) || "[]"); } catch (e) {}
+    if (acao === "fin_add") {
+      const valor = Math.round(Math.abs(+String(f.get("valor") || "0").replace(",", ".") || 0) * 100) / 100, desc = String(f.get("desc") || "").trim().slice(0, 160);
+      const data = /^\d{4}-\d{2}-\d{2}$/.test(String(f.get("data") || "")) ? String(f.get("data")) : hoje;
+      const tipo = f.get("tipo") === "despesa" ? "despesa" : "venda";
+      if (valor > 0 && desc) { lst.push({ id: rnd(6), tipo, data, desc, valor }); await env.LIMITS.put("fin:" + mes, JSON.stringify(lst)); msg = (tipo === "venda" ? "Venda" : "Despesa") + " juntada: " + desc + " · " + eur2(valor); }
+      else msg = "Escreva a descrição e o valor.";
+    }
+    if (acao === "fin_del") { const id = String(f.get("id") || ""); const n = lst.filter(x => x.id !== id); await env.LIMITS.put("fin:" + mes, JSON.stringify(n)); msg = "Linha apagada."; }
+  }
+  let r;
+  try { r = await dadosRelatorio(env, mes); } catch (e) { return new Response("Erro ao ler a Stripe: " + String(e.message || e), { status: 500, headers: { "Content-Type": "text/plain; charset=utf-8" } }); }
+  if (url.searchParams.get("csv") === "1") return new Response(csvRelatorio(r), { headers: { "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": `attachment; filename="bendito-closet-${mes}.csv"` } });
+  const [a, m] = mes.split("-").map(Number), ant = new Date(Date.UTC(a, m - 2, 1)).toISOString().slice(0, 7), seg = new Date(Date.UTC(a, m, 1)).toISOString().slice(0, 7);
+  const base = "/gestao/relatorio?" + q, t = r.tot;
+  const card = (rot, v, cls) => `<div class="${cls || ""}"><small>${esc(rot)}</small><b>${esc(v)}</b></div>`;
+  const tab = r.linhas.length ? `<div class="wrap"><table><tr><th>Data</th><th>Venda</th><th class="n">Pago</th><th class="n">Taxa</th><th class="n">Líquido</th></tr>${r.linhas.map(x => `<tr><td>${esc(x.data.slice(8) + "/" + x.data.slice(5, 7))}</td><td><b>${esc(x.tipo)}</b> · ${esc(x.ref)}<br>${esc(x.desc)}<br><span class="s">${esc(x.cliente)}${x.portes ? " · portes " + eur2(x.portes) : ""}${x.desconto ? " · desconto " + eur2(x.desconto) : ""}${x.reemb ? " · <b>reembolsado " + eur2(x.reemb) + "</b>" : ""}${x.donas ? " · parte da dona " + eur2(x.donas) : ""}</span></td><td class="n">${eur2(x.bruto)}</td><td class="n">${eur2(x.taxa)}</td><td class="n">${eur2(x.liquido)}</td></tr>`).join("")}</table></div>` : "<p>Sem pagamentos na Stripe neste mês.</p>";
+  const man = r.manual.length ? `<div class="wrap"><table>${r.manual.map(x => `<tr><td>${esc(x.data.slice(8) + "/" + x.data.slice(5, 7))}</td><td>${x.tipo === "venda" ? "Venda fora do site" : "Despesa"}<br>${esc(x.desc)}</td><td class="n">${x.tipo === "venda" ? "" : "−"}${eur2(x.valor)}</td><td class="n"><form method="post"><input type="hidden" name="acao" value="fin_del"><input type="hidden" name="id" value="${esc(x.id)}"><button>Apagar</button></form></td></tr>`).join("")}</table></div>` : "<p class=\"s\">Nada juntado à mão neste mês.</p>";
+  const html = `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Relatório financeiro · Bendito Closet</title><style>${PAGINA_CSS}</style>
+<p><a href="/gestao?${q}">← Gestão da loja</a></p>
+<h1>Relatório financeiro</h1>
+<div class="nav"><a class="bt" href="${base}&mes=${ant}">← ${esc(MESES_PT[+ant.slice(5) - 1])}</a><b style="font:400 20px Georgia,serif;align-self:center">${esc(MESES_PT[m - 1])} de ${a}</b>${seg <= hoje.slice(0, 7) ? `<a class="bt" href="${base}&mes=${seg}">${esc(MESES_PT[+seg.slice(5) - 1])} →</a>` : "<span></span>"}</div>
+${msg ? `<p class="m">${esc(msg)}</p>` : ""}
+<div class="k">${card("Vendas", String(t.nVendas))}${card("Pago pelas clientes", eur2(t.bruto))}${card("Reembolsos", eur2(t.reemb))}${card("Taxas da Stripe", eur2(t.taxa))}${card("Parte das donas", eur2(t.donas))}${card("Vendas fora do site", eur2(t.foraSite))}${card("Despesas", eur2(t.despesas))}${card("Resultado do mês", eur2(t.resultado), "r")}</div>
+<p class="s">Resultado = o que a Stripe deixa depois das taxas e dos reembolsos − a parte das donas das peças em consignação + vendas fora do site − despesas. Portes cobrados no mês: ${eur2(t.portes)} · descontos dados: ${eur2(t.desconto)}.</p>
+<div class="k">${card("Transferido para o banco no mês", eur2(t.transferido))}${r.saldo ? card("Na Stripe, disponível", eur2(r.saldo.disp)) + card("Na Stripe, a caminho", eur2(r.saldo.pend)) : ""}</div>
+<p><a class="bt p" href="${base}&mes=${mes}&csv=1">Descarregar para a contabilidade (Excel)</a></p>
+<h2>Vendas pagas no site</h2>${tab}
+<h2>Vendas fora do site e despesas</h2>
+<p class="s">Junte aqui o que não passou pela Stripe (MB WAY, dinheiro, transferência) e as despesas do mês (portes CTT, embalagens, anúncios).</p>
+${man}
+<form method="post" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"><input type="hidden" name="acao" value="fin_add"><select name="tipo"><option value="venda">Venda fora do site</option><option value="despesa">Despesa</option></select><input type="date" name="data" value="${esc(mes === hoje.slice(0, 7) ? hoje : mes + "-01")}"><input name="desc" placeholder="Descrição (ex.: portes CTT)" style="flex:1 1 200px"><input name="valor" inputmode="decimal" placeholder="Valor €" style="width:100px"><button>Juntar</button></form>
+<p class="s" style="margin-top:24px">Os valores do site vêm diretamente da Stripe (pagamentos com cartão, MB WAY, Apple Pay, Google Pay e Klarna). As cauções retidas dos empréstimos não contam; só entram se forem cobradas. A parte das donas usa o preço da peça e a percentagem combinada.</p>`;
+  return new Response(html, { headers: { "Content-Type": "text/html; charset=utf-8" } });
+}
+
+/* ---------- Assinantes e preferência (Femininas / Masculinas / As duas) ---------- */
+const PREF_NOME = { f: "Femininas", m: "Masculinas", a: "As duas" };
+async function subGuardar(env, email, campos) {
+  const k = "sub:" + email; let o = null; try { o = JSON.parse((await env.LIMITS.get(k)) || "null"); } catch (e) {}
+  o = Object.assign(o || { desde: new Date().toISOString(), pref: "a", ativo: true }, campos);
+  await env.LIMITS.put(k, JSON.stringify(o)); return o;
+}
+/* Todas as pessoas que aceitaram receber e-mails: as novas (sub:) e as inscrições antigas (insc:<dia>), sem repetir e sem quem cancelou */
+async function assinantes(env) {
+  const map = {};
+  let cursor; do { const l = await env.LIMITS.list({ prefix: "sub:", cursor }); for (const k of l.keys) { try { map[k.name.slice(4)] = JSON.parse((await env.LIMITS.get(k.name)) || "{}"); } catch (e) {} } cursor = l.list_complete ? null : l.cursor; } while (cursor);
+  cursor = undefined;
+  do { const l = await env.LIMITS.list({ prefix: "insc:", cursor });
+    for (const k of l.keys) { let lst = []; try { lst = JSON.parse((await env.LIMITS.get(k.name)) || "[]"); } catch (e) {} for (const x of lst) if (x && x.email && !map[x.email]) map[x.email] = { pref: "a", ativo: true, lingua: x.lingua || "pt", origem: x.origem || "" }; }
+    cursor = l.list_complete ? null : l.cursor; } while (cursor);
+  return Object.entries(map).filter(([e, o]) => o && o.ativo !== false && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)).map(([email, o]) => ({ email, pref: ["f", "m", "a"].includes(o.pref) ? o.pref : "a", lingua: o.lingua || "pt" }));
+}
+async function linkSub(env, email, p) { return `${W}/sub?e=${encodeURIComponent(email)}&t=${await hmac(env, "sub:" + email)}&p=${p}`; }
+async function paginaSub(env, url) {
+  const e = String(url.searchParams.get("e") || "").trim().toLowerCase(), t = url.searchParams.get("t") || "", p = url.searchParams.get("p") || "";
+  const pag = (tit, txt) => new Response(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Bendito Closet</title><body style="font:16px/1.55 Helvetica,Arial,sans-serif;background:#F7F3EC;color:#1C1517;margin:0;padding:40px 20px;text-align:center"><p style="letter-spacing:.3em;font-size:12px">BENDITO CLOSET</p><h1 style="font:400 30px Georgia,serif">${esc(tit)}</h1><p>${txt}</p><p><a href="https://benditocloset.pt/" style="color:#1C1517">benditocloset.pt</a></p></body>`, { headers: { "Content-Type": "text/html; charset=utf-8" } });
+  if (!e || t !== await hmac(env, "sub:" + e)) return pag("Link inválido", "Este link não está completo. Responda ao nosso e-mail e tratamos de tudo.");
+  if (p === "sair") { await subGuardar(env, e, { ativo: false, saiu: new Date().toISOString() }); return pag("Inscrição cancelada", `Já não vai receber as sugestões semanais. Mudou de ideias? <a href="${esc(await linkSub(env, e, "a"))}" style="color:#1C1517">Voltar a receber</a>.`); }
+  if (["f", "m", "a"].includes(p)) { await subGuardar(env, e, { pref: p, ativo: true }); return pag("Preferência guardada", `A partir de agora recebe as sugestões <b>${esc(PREF_NOME[p].toLowerCase())}</b>. Obrigada!`); }
+  return pag("Bendito Closet", "Nada a alterar.");
+}
+
+/* ---------- Sugestão semanal (sai só quando a Marianna carrega em «Enviar») ---------- */
+const segundaDe = (d = new Date()) => { const s = diaLx(d), x = new Date(s + "T12:00:00Z"), w = (x.getUTCDay() + 6) % 7; return new Date(x.getTime() - w * 86400000).toISOString().slice(0, 10); };
+function escolherPecas(P, evitar) {
+  const ids = Object.keys(P), k = ids.indexOf("versace-oculos");
+  const ordem = k > 0 ? ids.slice(0, k).reverse().concat(ids.slice(k)) : ids;
+  const ok = id => P[id] && P[id].status === "disponivel" && P[id].foto;
+  const uni = id => /unisse?x/i.test(P[id].nome + " " + P[id].detalhe);
+  const fem = [], masc = [];
+  for (const id of ordem) {
+    const p = P[id]; if (!p) continue;
+    if (p.mesma) { if (ok(p.mesma) && p.foto) masc.push({ id: p.mesma, foto: p.foto }); continue; }
+    if (!ok(id)) continue;
+    fem.push({ id, foto: p.foto });
+    if (uni(id) && !ordem.some(j => P[j] && P[j].mesma === id)) masc.push({ id, foto: p.foto });
+  }
+  const tirar = (lst, n) => { const novos = lst.filter(x => !evitar.has(x.id)), velhos = lst.filter(x => evitar.has(x.id)); const out = []; for (const x of novos.concat(velhos)) { if (!out.some(y => y.id === x.id)) out.push(x); if (out.length >= n) break; } return out; };
+  const f = tirar(fem, 4), m = tirar(masc, 4), a = [];
+  for (const x of [f[0], m[0], f[1], m[1], f[2], m[2]]) if (x && !a.some(y => y.id === x.id)) a.push(x);
+  return { f, m, a: a.slice(0, 6) };
+}
+async function htmlSugestao(env, P, lista, email, pref) {
+  const mini = f => /^img\/[^/]+\.(jpe?g|png|webp)$/i.test(f) ? "img/t/" + f.slice(4).replace(/\.[a-z]+$/i, ".jpg") : f;
+  const cel = x => { const p = P[x.id] || {}; const link = "https://benditocloset.pt/?peca=" + encodeURIComponent(x.id);
+    return `<td width="50%" valign="top" style="padding:8px"><a href="${esc(link)}" style="color:#1C1517;text-decoration:none"><img src="https://benditocloset.pt/${esc(mini(x.foto))}" width="240" alt="${esc(p.marca + " " + p.nome)}" style="display:block;width:100%;max-width:240px;height:auto;border:0"><span style="display:block;font-size:11px;letter-spacing:.16em;text-transform:uppercase;margin-top:8px">${esc(p.marca)}</span><span style="display:block;font-size:14px">${esc(String(p.nome || "").replace(/\s*·\s*(nela|nele)\s*$/i, ""))}</span><b style="display:block;margin-top:2px">${esc(String(p.preco))} €</b><span style="display:block;font-size:12px;text-decoration:underline;margin-top:4px">Ver a peça</span></a></td>`; };
+  let linhas = ""; for (let i = 0; i < lista.length; i += 2) linhas += `<tr>${cel(lista[i])}${lista[i + 1] ? cel(lista[i + 1]) : '<td width="50%"></td>'}</tr>`;
+  const rod = email ? `<p style="font-size:12px;color:#6F625C;text-align:center;margin-top:26px">Está a receber ${esc(PREF_NOME[pref].toLowerCase())}. Prefere outras? <a href="${esc(await linkSub(env, email, "f"))}" style="color:#6F625C">Femininas</a> · <a href="${esc(await linkSub(env, email, "m"))}" style="color:#6F625C">Masculinas</a> · <a href="${esc(await linkSub(env, email, "a"))}" style="color:#6F625C">As duas</a><br><a href="${esc(await linkSub(env, email, "sair"))}" style="color:#6F625C">Cancelar a inscrição</a></p>` : `<p style="font-size:12px;color:#6F625C;text-align:center;margin-top:26px">[Aqui aparecem os links para escolher Femininas · Masculinas · As duas e para cancelar a inscrição.]</p>`;
+  return moldura("As sugestões da semana", `<p>Escolhemos estas peças para si esta semana. Cada uma existe uma única vez: quando sai, sai.</p><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${linhas}</table>${botao("https://benditocloset.pt/", "Ver todas as peças")}${rod}`);
+}
+function textoSugestao(P, lista) { return "As sugestões da semana · Bendito Closet\n\n" + lista.map(x => { const p = P[x.id] || {}; return `${p.marca} – ${String(p.nome || "").replace(/\s*·\s*(nela|nele)\s*$/i, "")} · ${p.preco} €\nhttps://benditocloset.pt/?peca=${x.id}`; }).join("\n\n") + "\n\nhttps://benditocloset.pt/"; }
+async function prepararSugestao(env, semana, refazer) {
+  const k = "sug:" + semana; let s = null; try { s = JSON.parse((await env.LIMITS.get(k)) || "null"); } catch (e) {}
+  if (s && !refazer) return s;
+  if (s && s.estado === "enviada") return s;
+  const P = await pecasDoSite();
+  const evitar = new Set();
+  for (let i = 1; i <= 3; i++) { const sem = new Date(new Date(semana + "T12:00:00Z").getTime() - i * 7 * 86400000).toISOString().slice(0, 10); try { const o = JSON.parse((await env.LIMITS.get("sug:" + sem)) || "null"); if (o) for (const v of ["f", "m", "a"]) (o[v] || []).forEach(x => evitar.add(x.id)); } catch (e) {} }
+  if (s && refazer) for (const v of ["f", "m", "a"]) (s[v] || []).forEach(x => evitar.add(x.id));
+  const e = escolherPecas(P, evitar);
+  s = { semana, estado: "pendente", criado: new Date().toISOString(), f: e.f, m: e.m, a: e.a };
+  await env.LIMITS.put(k, JSON.stringify(s), { expirationTtl: 60 * 60 * 24 * 120 });
+  return s;
+}
+/* Segunda de manhã: prepara e manda a prévia à Marianna. Não envia nada às clientes. */
+async function previaSugestao(env) {
+  const semana = segundaDe(), s = await prepararSugestao(env, semana);
+  if (s.previa) return;
+  const P = await pecasDoSite(), lst = await assinantes(env), n = { f: 0, m: 0, a: 0 }; lst.forEach(x => n[x.pref]++);
+  const bloco = async (v, tit) => `<h3 style="font:400 20px Georgia,serif;margin:26px 0 6px">${tit} · ${n[v]} ${n[v] === 1 ? "pessoa" : "pessoas"}</h3>` + (await htmlSugestao(env, P, s[v], "", v)).replace(/^[\s\S]*?<body[^>]*>/, "").replace(/<\/body>[\s\S]*$/, "");
+  const corpo = `<p>A sugestão desta semana está pronta, mas <b>ainda não foi enviada</b>.</p><p>Para enviar: benditocloset.pt/conta → Gestão da loja → Sugestão da semana → Enviar. Lá também pode trocar as peças.</p>` + await bloco("f", "Femininas") + await bloco("m", "Masculinas") + await bloco("a", "As duas");
+  await mail(env, "ola@benditocloset.pt", "Para rever: sugestão da semana (" + lst.length + " pessoas)", moldura("Sugestão da semana, para rever", corpo), "A sugestão da semana está pronta para rever na Gestão da loja. Ainda não foi enviada.");
+  s.previa = new Date().toISOString(); await env.LIMITS.put("sug:" + semana, JSON.stringify(s), { expirationTtl: 60 * 60 * 24 * 120 });
+}
+async function enviarSugestao(env, semana) {
+  const k = "sug:" + semana; const s = JSON.parse((await env.LIMITS.get(k)) || "null");
+  if (!s) return "Ainda não há sugestão desta semana.";
+  if (s.estado === "enviada") return "Esta sugestão já foi enviada.";
+  if (!env.RESEND_KEY) return "Sem serviço de e-mail configurado.";
+  s.estado = "a_enviar"; await env.LIMITS.put(k, JSON.stringify(s));
+  const P = await pecasDoSite(), lst = await assinantes(env), feitos = new Set(s.feitos || []);
+  const msgs = [];
+  for (const x of lst) {
+    if (feitos.has(x.email)) continue;
+    const lista = s[x.pref] && s[x.pref].length ? s[x.pref] : s.a;
+    msgs.push({ from: "Bendito Closet <ola@benditocloset.pt>", to: [x.email], reply_to: "ola@benditocloset.pt", subject: "As sugestões da semana · Bendito Closet",
+      html: await htmlSugestao(env, P, lista, x.email, x.pref), text: textoSugestao(P, lista) + "\n\nCancelar a inscrição: " + await linkSub(env, x.email, "sair"),
+      headers: { "List-Unsubscribe": "<" + await linkSub(env, x.email, "sair") + ">" } });
+  }
+  let ok = 0, erro = "";
+  for (let i = 0; i < msgs.length; i += 100) {
+    const lote = msgs.slice(i, i + 100);
+    try {
+      const r = await fetch("https://api.resend.com/emails/batch", { method: "POST", headers: { "Authorization": "Bearer " + env.RESEND_KEY, "Content-Type": "application/json" }, body: JSON.stringify(lote) });
+      if (r.ok) { ok += lote.length; lote.forEach(m => feitos.add(m.to[0])); } else erro = "erro " + r.status + " " + (await r.text()).slice(0, 200);
+    } catch (e) { erro = String(e.message || e); }
+  }
+  s.feitos = [...feitos]; s.estado = erro ? "pendente" : "enviada"; if (!erro) s.enviada = new Date().toISOString();
+  await env.LIMITS.put(k, JSON.stringify(s), { expirationTtl: 60 * 60 * 24 * 120 });
+  return erro ? `Enviada a ${ok} pessoas, mas houve um erro (${erro}). Toque em Enviar de novo: quem já recebeu não recebe outra vez.` : `Sugestão enviada a ${feitos.size} pessoas.`;
+}
+async function blocoSugestaoGestao(env, q) {
+  const semana = segundaDe(); let s = null; try { s = JSON.parse((await env.LIMITS.get("sug:" + semana)) || "null"); } catch (e) {}
+  const lst = await assinantes(env), n = { f: 0, m: 0, a: 0 }; lst.forEach(x => n[x.pref]++);
+  const cont = `<p class="s" style="color:#6F625C">Inscritas: <b>${lst.length}</b> · femininas ${n.f} · masculinas ${n.m} · as duas ${n.a}</p>`;
+  const fm = (acao, txt, extra) => `<form method="post" style="display:inline"><input type="hidden" name="acao" value="${acao}"><button${extra || ""}>${txt}</button></form>`;
+  if (!s) return cont + `<p>A sugestão prepara-se sozinha à segunda de manhã e chega-lhe por e-mail para rever. Nada sai sem carregar em «Enviar».</p>${fm("sug_preparar", "Preparar a desta semana agora")}`;
+  const ver = v => `<a href="/gestao/sugestao?${q}&v=${v}" target="_blank" rel="noopener">${PREF_NOME[v]}</a>`;
+  if (s.estado === "enviada") return cont + `<p>Sugestão da semana de ${esc(semana.split("-").reverse().join("/"))} <b>enviada</b> a ${(s.feitos || []).length} pessoas em ${esc(new Date(s.enviada).toLocaleString("pt-PT", { timeZone: "Europe/Lisbon" }))}. Ver: ${ver("f")} · ${ver("m")} · ${ver("a")}</p>`;
+  return cont + `<p>Sugestão da semana de ${esc(semana.split("-").reverse().join("/"))}: <b>ainda não enviada</b>.<br>Ver como fica: ${ver("f")} · ${ver("m")} · ${ver("a")}</p><div class="a">${fm("sug_trocar", "Trocar as peças")}${fm("sug_enviar", "Enviar agora para " + lst.length + " pessoas", ' style="background:#1C1517;color:#fff" onclick="return confirm(\'Enviar a sugestão da semana para ' + lst.length + ' pessoas?\')"')}</div>`;
+}
+async function verSugestao(env, url) {
+  const q = await donaDe(env, url); if (!q) return semAcesso();
+  const v = ["f", "m", "a"].includes(url.searchParams.get("v")) ? url.searchParams.get("v") : "a";
+  const s = await prepararSugestao(env, segundaDe()), P = await pecasDoSite();
+  return new Response(await htmlSugestao(env, P, s[v] && s[v].length ? s[v] : s.a, "", v), { headers: { "Content-Type": "text/html; charset=utf-8" } });
+}
+
 export default {
   async scheduled(ev, env, ctx) { env = envSeguro(env); ctx.waitUntil(enviarResumo(env, undefined, ev.cron === "0 12 * * *" ? "m" : ev.cron === "0 17 * * *" ? "t" : "")); },
   async fetch(req, env, ctx) {
@@ -1131,6 +1398,7 @@ async function tratar(req, env, ctx) {
       const res = url.searchParams.get("enviar") === "1" ? await enviarResumo(env, dia) : await resumoDia(env, dia);
       return new Response(JSON.stringify(res, null, 1), { headers: { "Content-Type": "application/json; charset=utf-8" } });
     }
+    if (url.pathname === "/gestao/relatorio") return relatorio(req, env, url);
     if (url.pathname === "/gestao") return gestao(req, env, url);
     if (url.pathname === "/etiqueta") return etiqueta(env, url);
     if (url.pathname === "/encomenda/confirmar" && req.method === "POST") return confirmar(req, env, j);
