@@ -47,7 +47,7 @@ const hoje = new Date().toISOString().slice(0, 10);
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
 const paginas = ["/", "/looks/", "/lookbook/", "/lojas/", "/portfolio/", "/collab/", "/imprensa/", "/imprensa/natal/", "/closet-da-lu/", "/lojas/exemplos/maison-amande/", "/lojas/exemplos/bigodes/"];
 const disp = PECAS.filter(p => p.foto && p.status === "disponivel");
-const urls = [...paginas.map(u => SITE + u), ...disp.map(p => `${SITE}/?peca=${encodeURIComponent(p.id)}`)];
+const urls = [...paginas.map(u => SITE + u), SITE + "/peca/", ...disp.map(p => `${SITE}/peca/${encodeURIComponent(p.id)}/`)];
 fs.writeFileSync(path.join(root, "sitemap.xml"),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
   urls.map(u => `  <url><loc>${esc(u)}</loc><lastmod>${hoje}</lastmod></url>`).join("\n") + `\n</urlset>\n`);
@@ -70,11 +70,11 @@ const ld = {
         "@type": "Product", name: `${p.marca} – ${p.nome}`, sku: p.id, brand: { "@type": "Brand", name: p.marca },
         image: (p.fotos && p.fotos.length ? p.fotos : [p.foto]).map(f => `${SITE}/${f}`),
         description: `${p.nome}. ${p.detalhe || ""}`.trim(),
-        url: `${SITE}/?peca=${encodeURIComponent(p.id)}`,
+        url: `${SITE}/peca/${encodeURIComponent(p.id)}/`,
         offers: { "@type": "Offer", price: Number(p.preco).toFixed(2), priceCurrency: "EUR",
           availability: "https://schema.org/InStock",
           itemCondition: condicao(p.detalhe) === "new" ? "https://schema.org/NewCondition" : "https://schema.org/UsedCondition",
-          url: `${SITE}/?peca=${encodeURIComponent(p.id)}`, seller: { "@id": SITE + "/#loja" },
+          url: `${SITE}/peca/${encodeURIComponent(p.id)}/`, seller: { "@id": SITE + "/#loja" },
           hasMerchantReturnPolicy: DEVOLUCAO } } })) }
   ]
 };
@@ -83,3 +83,7 @@ let novo = html.replace(/<script type="application\/ld\+json" id="ld">[\s\S]*?<\
 if (novo === html && !html.includes('id="ld"')) novo = html.replace("</head>", bloco + "\n</head>");
 fs.writeFileSync(path.join(root, "index.html"), novo);
 console.log(`sitemap.xml: ${urls.length} links · JSON-LD: ${disp.length} produtos`);
+
+// Página própria de cada peça (SEO): peca/<id>/index.html
+const pg = require("./paginas-pecas.js").gerar();
+console.log(`peca/: ${pg.total} páginas (${pg.disp} disponíveis)`);
