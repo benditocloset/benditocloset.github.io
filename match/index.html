@@ -85,8 +85,10 @@ footer{border-top:1px solid #E6DCCF;padding:24px 18px;text-align:center;font-siz
 <section id="res" aria-live="polite">
 <p class="k">Bendito Match</p>
 <h2 id="res-t">Os seus looks</h2>
+<p class="small" id="res-p">As peças a que deu coração já estão no saco. Veja como combinam.</p>
 <div id="looks"></div>
 <h2 style="font-size:26px">Todos os seus matches</h2>
+<p class="small" style="margin-top:-4px">Já estão todos no seu saco. Toque em «No saco ✓» para tirar uma peça.</p>
 <div class="lista" id="lista"></div>
 <div style="display:grid;gap:10px;margin-top:26px">
 <a class="bt w" href="/?saco=1">Ir para o saco e pagar</a>
@@ -120,6 +122,7 @@ Promise.all([fetch("/match/pecas.json",{cache:"no-store"}).then(function(r){retu
   (e.closet||[]).forEach(function(c){var f=c.foto||(c.fotos&&c.fotos[0]);if(f&&c.cat)base.push({id:c.id,marca:c.marca,nome:c.nome,cat:c.cat,preco:c.preco,tam:c.tam||"",foto:f})});
   P=misturar(base.filter(function(p){return !fora[p.id]}));
   LIKE=LIKE.filter(function(id){return P.some(function(p){return p.id===id})});
+  if(!ler("bc-match-saco",0)){var sc=saco();LIKE.forEach(function(id){if(sc.indexOf(id)<0)sc.push(id)});gravar("bc-saco",sc);gravar("bc-match-saco",1);nsaco()}
   document.getElementById("aviso").textContent=P.length+" peças à sua espera. Cada uma é única: quando sai, sai.";
   if(LIKE.length){document.getElementById("comecar").textContent="Continuar"}
 }).catch(function(){document.getElementById("aviso").textContent="Não conseguimos carregar as peças. Tente de novo daqui a pouco."});
@@ -188,14 +191,14 @@ function resultado(){
     var tot=l.reduce(function(s,p){return s+(p.preco?pf(p):0)},0),ids=l.map(function(p){return p.id});
     var d=document.createElement("div");d.className="look";
     d.innerHTML='<h3>'+NOMES[k]+'</h3><div class="fotos">'+l.map(function(p){return '<a href="/?peca='+encodeURIComponent(p.id)+'"><img src="'+esc(foto(p.foto))+'" alt="'+esc(p.marca+" – "+p.nome)+'" loading="lazy"><small><b>'+esc(p.marca)+'</b> · '+(p.preco?euro(pf(p)):"")+'</small></a>'}).join("")+'</div><div class="tot"><span>O look completo</span><b>'+euro(tot)+'</b></div><button class="bt w" type="button">Pôr o look no saco</button><p class="ok" hidden>No saco. <a href="/?saco=1">Ir para o saco e pagar</a></p>';
-    var bt=d.querySelector("button"),todos=function(){var s=saco();return ids.every(function(id){return s.indexOf(id)>=0})};if(todos()){bt.textContent="Já no saco · pagar este look"}bt.onclick=function(){if(todos()){location.href="/?saco=1";return}var s=saco();ids.forEach(function(id){if(s.indexOf(id)<0)s.push(id)});gravar("bc-saco",s);nsaco();this.textContent="Já no saco · pagar este look";d.querySelector(".ok").hidden=false};
+    var bt=d.querySelector("button"),todos=function(){var s=saco();return ids.every(function(id){return s.indexOf(id)>=0})};if(todos()){bt.textContent="Pagar este look"}bt.onclick=function(){if(todos()){location.href="/?saco=1";return}var s=saco();ids.forEach(function(id){if(s.indexOf(id)<0)s.push(id)});gravar("bc-saco",s);nsaco();this.textContent="Pagar este look";d.querySelector(".ok").hidden=false};
     L.appendChild(d);
   });
   var li=document.getElementById("lista");li.innerHTML="";
   if(!ps.length)li.innerHTML='<p class="small" style="grid-column:1/-1">Ainda não deu match com nenhuma peça.</p>';
   ps.forEach(function(p){var s=saco(),inn=s.indexOf(p.id)>=0,d=document.createElement("div");d.className="it";
-    d.innerHTML='<a href="/?peca='+encodeURIComponent(p.id)+'"><img src="'+esc(foto(p.foto))+'" alt="" loading="lazy"></a>'+esc(p.marca)+'<br><b>'+(p.preco?euro(pf(p)):"")+'</b><button type="button" class="'+(inn?"in":"")+'">'+(inn?"No saco":"+ Saco")+'</button>';
-    d.querySelector("button").onclick=function(){var s=saco(),i=s.indexOf(p.id);if(i<0){s.push(p.id);this.className="in";this.textContent="No saco"}else{s.splice(i,1);this.className="";this.textContent="+ Saco"}gravar("bc-saco",s);nsaco()};
+    d.innerHTML='<a href="/?peca='+encodeURIComponent(p.id)+'"><img src="'+esc(foto(p.foto))+'" alt="" loading="lazy"></a>'+esc(p.marca)+'<br><b>'+(p.preco?euro(pf(p)):"")+'</b><button type="button" class="'+(inn?"in":"")+'">'+(inn?"No saco ✓":"+ Saco")+'</button>';
+    d.querySelector("button").onclick=function(){var s=saco(),i=s.indexOf(p.id);if(i<0){s.push(p.id);this.className="in";this.textContent="No saco ✓"}else{s.splice(i,1);this.className="";this.textContent="+ Saco"}gravar("bc-saco",s);nsaco()};
     li.appendChild(d)});
 }
 nsaco();
