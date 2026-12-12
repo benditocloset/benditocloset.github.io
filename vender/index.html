@@ -64,7 +64,8 @@ footer{border-top:1px solid #E6DCCF;padding:26px 20px;text-align:center;font-siz
 <li><b>Aqui as suas peças não ficam escondidas:</b> cada peça aprovada entra na loja como novidade.</li>
 <li><b>Divulgação no Instagram do Bendito</b> para todas as peças aprovadas.</li>
 <li><b>Pagamento seguro no site</b>, feito pela Stripe. Não precisa de negociar nem de cobrar ninguém.</li>
-<li><b>Sem custos para subir peças.</b> Só paga a comissão de 18% quando vende.</li>
+<li><b>Sem custos para subir peças e sem limite de peças.</b> Só paga a comissão de 18% quando vende.</li>
+<li><b>A sua própria loja</b> dentro do Bendito, com um link para partilhar nas suas redes.</li>
 </ul>
 </div>
 
@@ -104,7 +105,7 @@ footer{border-top:1px solid #E6DCCF;padding:26px 20px;text-align:center;font-siz
 <p class="small" id="ola"></p>
 <div id="lista" class="minhas"></div>
 <h2>Subir uma peça</h2>
-<label for="f-fotos">Fotos (até 5, a primeira é a capa)</label><input id="f-fotos" type="file" accept="image/*" multiple>
+<label for="f-fotos">Fotos da peça (até 5, a primeira é a capa)</label><input id="f-fotos" type="file" accept="image/*" multiple>
 <div class="fotos" id="prev"></div>
 <div class="row"><div><label for="f-cat">Categoria</label><select id="f-cat"><option value="">Escolher…</option><option value="roupas">Roupa</option><option value="casacos">Casaco</option><option value="sapatos">Sapatos</option><option value="bolsas">Bolsa</option><option value="acessorios">Acessório</option></select></div>
 <div><label for="f-marca">Marca</label><input id="f-marca" placeholder="Ex.: Zara, Guess, Gucci"></div></div>
@@ -139,7 +140,7 @@ async function carregar(){
   EMAIL = o.email;
   if (!o.perfil) return ver("v-perfil");
   const p = o.perfil; $("p-nome").value = p.nome || ""; $("p-tel").value = p.tel || ""; $("p-nif").value = p.nif || ""; $("p-mor").value = p.morada || ""; $("p-iban").value = p.iban || "";
-  $("ola").textContent = "Olá, " + (p.nome || "").split(" ")[0] + "! " + (p.iban ? "" : "Falta o seu IBAN para receber: junte em «Alterar os meus dados».");
+  $("ola").innerHTML = "Olá, " + esc((p.nome || "").split(" ")[0]) + "! " + (p.iban ? "" : "Falta o seu IBAN para receber: junte em «Alterar os meus dados». ") + (o.loja ? `<br>A sua loja: <a href="${esc(o.loja)}">${esc(o.loja.replace("https://", ""))}</a> · partilhe nas suas redes!` : "");
   const L = o.pecas || [];
   $("lista").innerHTML = L.length ? L.map(x => `<div class="mp"><img src="${x.foto}" alt=""><div style="flex:1"><span class="st ${x.st}">${ESTN[x.st] || x.st}</span><br><b>${esc(x.marca)} – ${esc(x.nome)}</b><br>${x.preco} € · recebe ${eur(x.preco * (100 - COM) / 100)}${x.motivo && x.st === "recusada" ? `<br><span class="small">Motivo: ${esc(x.motivo)}</span>` : ""}${x.st === "vendida" ? (x.envio ? `<br><span class="small">Enviada · CTT ${esc(x.envio.codigo)}${x.pago ? " · pago" : " · pagamento depois do prazo de devolução"}</span>` : `<br><button class="bt l" style="padding:8px 12px;margin-top:6px" data-env="${x.id}">Já enviei</button>`) : ""}${(x.st === "aprovada" || x.st === "pendente") ? `<br><a href="#" class="small" data-ret="${x.id}">Retirar da loja</a>` : ""}</div></div>`).join("") : `<p class="small">Ainda não subiu nenhuma peça. Comece aqui em baixo.</p>`;
   ver("v-closet");

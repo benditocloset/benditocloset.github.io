@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Closet · Bendito Closet</title>
+<meta name="description" content="As peças de marca deste closet, à venda no Bendito Closet. Pagamento seguro no site.">
+<meta name="robots" content="noindex,follow">
+<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="/img/app-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;1,6..96,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#F7F3EC;color:#1C1517;font:300 16px/1.6 Jost,system-ui,sans-serif}a{color:inherit}
+header{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid #E6DCCF}
+header .logo{font:500 13px Jost,sans-serif;letter-spacing:.34em;text-transform:uppercase;text-decoration:none}header nav a{font-size:13px;letter-spacing:.12em;text-transform:uppercase;text-decoration:none;margin-left:16px}
+main{max-width:1080px;margin:0 auto;padding:30px 20px 50px}.k{font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:#9E1420;margin:0;text-align:center}
+h1{font:400 clamp(34px,6vw,52px)/1.08 "Bodoni Moda",Georgia,serif;margin:10px 0 6px;text-align:center}.sub{text-align:center;margin:0 0 24px}
+.bts{text-align:center;margin-bottom:26px}.bt{display:inline-block;text-decoration:none;padding:12px 20px;font:500 12px Jost,sans-serif;letter-spacing:.2em;text-transform:uppercase;border:1px solid #1C1517;background:transparent;color:#1C1517;cursor:pointer;margin:4px}.bt.p{background:#1C1517;color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:16px}.grid a{text-decoration:none}.grid img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block;background:#EFE7DD}
+.grid small{display:block;font-size:11px;letter-spacing:.18em;text-transform:uppercase;margin-top:8px}.grid span{display:block;font-size:14px;line-height:1.35}.grid b{font-weight:500}
+.vend{position:relative}.vend:after{content:"Vendida";position:absolute;top:10px;left:10px;background:#1C1517;color:#fff;font-size:11px;letter-spacing:.14em;text-transform:uppercase;padding:3px 8px}.vend img{opacity:.55}
+.cta{margin-top:46px;text-align:center;border-top:1px solid #E6DCCF;padding-top:30px}
+footer{border-top:1px solid #E6DCCF;padding:26px 20px;text-align:center;font-size:13px;color:#6F625C}footer a{margin:0 8px}
+</style>
+</head>
+<body>
+<header><a class="logo" href="/">Bendito Closet</a><nav><a href="/peca/">Peças</a><a href="/vender/">Vender</a></nav></header>
+<main>
+<p class="k">Bendito Closet</p>
+<h1 id="tit">Closet</h1>
+<p class="sub" id="sub">A carregar…</p>
+<div class="bts"><button class="bt p" id="part">Partilhar este closet</button></div>
+<div class="grid" id="grid"></div>
+<div class="cta"><p>Também tem peças de marca paradas no armário?</p><a class="bt p" href="/vender/">Abrir o meu closet</a></div>
+</main>
+<footer><p>Pagamento seguro no site · envio com seguimento pela CTT</p><p><a href="/">Loja</a><a href="https://wa.me/351936796783">WhatsApp +351 936 796 783</a><a href="/privacidade/">Privacidade</a></p></footer>
+<script>
+const W = "https://bendito-provador-ia.nn45hn9bvr.workers.dev", d = new URLSearchParams(location.search).get("d") || "";
+const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+fetch(W + "/closet/loja?d=" + encodeURIComponent(d)).then(r => r.json()).then(o => {
+  if (!o || !o.nome) { document.getElementById("tit").textContent = "Closet não encontrado"; document.getElementById("sub").innerHTML = 'Veja <a href="/">todas as peças da loja</a>.'; return; }
+  document.title = "O closet da " + o.nome + " · Bendito Closet";
+  document.getElementById("tit").innerHTML = "O closet da <i>" + esc(o.nome) + "</i>";
+  const disp = o.pecas.filter(p => p.status !== "vendido").length;
+  document.getElementById("sub").textContent = disp ? disp + (disp === 1 ? " peça à venda" : " peças à venda") + " · pagamento seguro no Bendito Closet" : "Sem peças à venda neste momento.";
+  document.getElementById("grid").innerHTML = o.pecas.map(p => `<a class="${p.status === "vendido" ? "vend" : ""}" href="/?peca=${encodeURIComponent(p.id)}"><img src="${esc(p.foto)}" alt="${esc(p.marca + " " + p.nome)}" loading="lazy"><small>${esc(p.marca)}</small><span>${esc(p.nome)}</span><b>${esc(p.preco)} €</b></a>`).join("");
+}).catch(() => { document.getElementById("sub").textContent = "Não foi possível carregar. Tente de novo."; });
+document.getElementById("part").onclick = async () => { const u = location.href; try { if (navigator.share) return await navigator.share({ title: document.title, url: u }); await navigator.clipboard.writeText(u); document.getElementById("part").textContent = "Link copiado!"; } catch(e) {} };
+</script>
+</body>
+</html>

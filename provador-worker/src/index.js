@@ -1407,7 +1407,7 @@ async function closetEu(req, env, j) {
   const email = await quem(env, b.sessao); if (!email) return j({ error: "sessao" }, 401);
   const v = await vendLer(env, email);
   const pecas = v ? (await cpTodas(env)).filter(p => p.email === email).map(p => ({ id: p.id, marca: p.marca, nome: p.nome, preco: p.preco, st: p.st, motivo: p.motivo || "", foto: fotoUrl(p.id, 0), envio: p.envio || null, venda: p.venda || null, pago: p.pago || null })) : [];
-  return j({ email, perfil: v, pecas, comissao: CLOSET_COMISSAO });
+  return j({ email, perfil: v, pecas, comissao: CLOSET_COMISSAO, loja: v ? "https://benditocloset.pt/closet/?d=" + v.k : "" });
 }
 
 async function closetPeca(req, env, j) {
@@ -1450,6 +1450,14 @@ async function closetAcao(req, env, j) {
   return j({ error: "acao" }, 400);
 }
 
+/* Loja de cada pessoa: benditocloset.pt/closet/?d=<k> */
+async function closetLoja(env, url, j) {
+  const k = String(url.searchParams.get("d") || "").toLowerCase(); if (!/^[a-z0-9-]{2,40}$/.test(k)) return j({ error: "dados" }, 400);
+  const d = JSON.parse((await env.LIMITS.get("consigna:" + k)) || "null"); if (!d || !d.self) return j({ error: "nao_existe" }, 404);
+  const pcs = (await cpTodas(env)).filter(p => p.k === k && (p.st === "aprovada" || p.st === "vendida"));
+  const vend = new Set(); try { const m = await pcsLer(env); for (const p of pcs) if (m[p.id] && m[p.id].v) vend.add(p.id); } catch (e) {}
+  return j({ nome: (d.nome || "").split(" ")[0], pecas: pcs.map(p => Object.assign(cpParaLoja(p), { status: (p.st === "vendida" || vend.has(p.id)) ? "vendido" : "disponivel" })) });
+}
 async function closetFoto(env, url) {
   const m = url.pathname.match(/^\/closet\/foto\/(c-[a-z0-9-]{3,60})\/(\d)$/); if (!m) return new Response("", { status: 404 });
   const bin = await env.LIMITS.get(`cpimg:${m[1]}:${m[2]}`, "arrayBuffer"); if (!bin) return new Response("", { status: 404 });
@@ -1576,6 +1584,7 @@ async function tratar(req, env, ctx) {
     if (url.pathname === "/closet/peca" && req.method === "POST") return closetPeca(req, env, j);
     if (url.pathname === "/closet/acao" && req.method === "POST") return closetAcao(req, env, j);
     if (url.pathname.startsWith("/closet/foto/")) return closetFoto(env, url);
+    if (url.pathname === "/closet/loja" && req.method === "GET") return closetLoja(env, url, j);
     if (url.pathname === "/gestao/relatorio") return relatorio(req, env, url);
     if (url.pathname === "/gestao") return gestao(req, env, url);
     if (url.pathname === "/etiqueta") return etiqueta(env, url);
