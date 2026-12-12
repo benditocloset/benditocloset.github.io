@@ -45,7 +45,7 @@ console.log(`catalogo.csv: ${n} peças`);
 // ── SEO para o Google: sitemap.xml + dados estruturados (JSON-LD) no index.html ──
 const hoje = new Date().toISOString().slice(0, 10);
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
-const paginas = ["/", "/looks/", "/lookbook/", "/lojas/", "/portfolio/", "/collab/", "/imprensa/", "/imprensa/natal/", "/closet-da-lu/", "/vender/", "/lojas/exemplos/maison-amande/", "/lojas/exemplos/bigodes/"];
+const paginas = ["/", "/looks/", "/lookbook/", "/lojas/", "/portfolio/", "/collab/", "/imprensa/", "/imprensa/natal/", "/closet-da-lu/", "/vender/", "/match/", "/lojas/exemplos/maison-amande/", "/lojas/exemplos/bigodes/"];
 const disp = PECAS.filter(p => p.foto && p.status === "disponivel");
 const urls = [...paginas.map(u => SITE + u), SITE + "/peca/", ...disp.map(p => `${SITE}/peca/${encodeURIComponent(p.id)}/`)];
 fs.writeFileSync(path.join(root, "sitemap.xml"),
@@ -87,3 +87,15 @@ console.log(`sitemap.xml: ${urls.length} links · JSON-LD: ${disp.length} produt
 // Página própria de cada peça (SEO): peca/<id>/index.html
 const pg = require("./paginas-pecas.js").gerar();
 console.log(`peca/: ${pg.total} páginas (${pg.disp} disponíveis)`);
+
+// Bendito Match (/match): peças disponíveis, uma por peça real, com a primeira foto que não seja da Marianna
+{
+  const tam = d => { const m = /tamanho ([^·,]+)/i.exec(d || ""); return m ? m[1].trim() : ""; };
+  const lista = PECAS.filter(p => p.status === "disponivel" && p.foto).map(p => {
+    const fotos = (p.fotos || [p.foto]).filter(f => f && !/marianna/i.test(f));
+    return { id: p.id, marca: p.marca, nome: p.nome, cat: p.cat, preco: p.preco, tam: tam(p.detalhe), foto: fotos[0] || "" };
+  }).filter(p => p.foto);
+  fs.mkdirSync(path.join(root, "match"), { recursive: true });
+  fs.writeFileSync(path.join(root, "match", "pecas.json"), JSON.stringify(lista));
+  console.log("match/pecas.json: " + lista.length + " peças");
+}

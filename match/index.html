@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bendito Match · deslize as peças e monte o seu look | Bendito Closet</title>
+<meta name="description" content="Deslize as peças do Bendito Closet: coração para as que quer, cruz para passar. No fim, juntamos os seus matches em looks prontos a pôr no saco.">
+<link rel="canonical" href="https://benditocloset.pt/match/">
+<meta property="og:title" content="Bendito Match · deu match com o seu look?">
+<meta property="og:description" content="Deslize as peças e receba looks montados com as que deram match.">
+<meta property="og:image" content="https://benditocloset.pt/img/og-bendito.jpg">
+<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="/img/app-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;1,6..96,400&family=Jost:wght@300;400;500&family=Anton&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}html,body{margin:0;background:#F5F0E9;color:#1C1517;font:300 16px/1.55 Jost,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}a{color:inherit}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid #E6DCCF;background:#F5F0E9;position:sticky;top:0;z-index:5}
+header .logo{font:500 13px Jost,sans-serif;letter-spacing:.34em;text-transform:uppercase;text-decoration:none}
+.saco{font-size:12px;letter-spacing:.16em;text-transform:uppercase;text-decoration:none;border:1px solid #1C1517;padding:7px 12px}
+main{max-width:520px;margin:0 auto;padding:0 16px 40px}
+.k{font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:#9E1420;margin:0}
+h1{font:400 clamp(44px,13vw,64px)/1 "Bodoni Moda",Georgia,serif;margin:10px 0 14px}h1 i{color:#9E1420}
+h2{font:400 32px/1.1 "Bodoni Moda",Georgia,serif;margin:30px 0 12px}
+.bt{display:inline-flex;justify-content:center;align-items:center;gap:8px;text-decoration:none;padding:15px 24px;font:500 13px Jost,sans-serif;letter-spacing:.2em;text-transform:uppercase;border:1px solid #1C1517;background:#1C1517;color:#fff;cursor:pointer}
+.bt.l{background:transparent;color:#1C1517}.bt.w{width:100%}
+.intro{padding:40px 4px 10px}.intro p{font-size:18px}
+.demo{display:flex;gap:14px;margin:22px 0 28px;font-size:15px}.demo span{display:flex;align-items:center;gap:8px}
+.ic{width:40px;height:40px;border-radius:50%;display:inline-grid;place-items:center;flex:none}.ic.x{background:#fff;border:2px solid #D9D1C7;color:#7A6E6A}.ic.h{background:#9E1420;color:#fff}
+#jogo{display:none;padding-top:14px}
+.topo{display:flex;justify-content:space-between;align-items:center;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#6F625C;margin-bottom:10px}
+.pilha{position:relative;width:100%;aspect-ratio:2/3;max-height:68vh;margin:0 auto;touch-action:none;user-select:none}
+.card{position:absolute;inset:0;border-radius:22px;overflow:hidden;background:#1C1517;box-shadow:0 10px 30px rgba(28,21,23,.18);will-change:transform;cursor:grab}
+.card img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.card:after{content:"";position:absolute;left:0;right:0;bottom:0;height:45%;background:linear-gradient(180deg,rgba(10,8,9,0),rgba(10,8,9,.88))}
+.card .inf{position:absolute;left:22px;right:22px;bottom:20px;color:#fff;z-index:1}
+.card .m{font-size:13px;font-weight:500;letter-spacing:.18em;text-transform:uppercase;color:#D9A85B}
+.card .n{font-size:20px;font-weight:400;line-height:1.25;margin:2px 0 0}
+.card .p{position:absolute;right:22px;bottom:70px;z-index:1;font:400 40px/1 Anton,Impact,sans-serif;color:#fff}
+.card .t{font-size:13px;opacity:.8;margin-top:2px}
+.st{position:absolute;top:28px;z-index:2;font:400 46px/1 Anton,Impact,sans-serif;letter-spacing:.04em;padding:4px 14px;border:5px solid;border-radius:10px;opacity:0;pointer-events:none}
+.st.q{left:22px;color:#fff;border-color:#fff;transform:rotate(-12deg);background:rgba(158,20,32,.55)}.st.n{right:22px;color:#fff;border-color:#fff;transform:rotate(12deg);background:rgba(28,21,23,.5)}
+.bts{display:flex;justify-content:center;gap:34px;margin:18px 0 8px}
+.bts button{border:0;cursor:pointer;border-radius:50%;display:grid;place-items:center;transition:transform .12s}
+.bts button:active{transform:scale(.9)}
+#bx{width:66px;height:66px;background:#fff;border:2px solid #D9D1C7;color:#7A6E6A}
+#bh{width:78px;height:78px;background:#9E1420;color:#fff}
+.fim-jogo{text-align:center;padding:40px 10px}
+#ver{margin-top:6px}
+#res{display:none;padding-top:10px}
+.look{background:#fff;border:1px solid #E6DCCF;padding:16px;margin:16px 0}
+.look h3{font:400 24px "Bodoni Moda",Georgia,serif;margin:0 0 12px}
+.fotos{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px}
+.fotos a{display:block;text-decoration:none}.fotos img{width:100%;aspect-ratio:2/3;object-fit:cover;display:block;background:#EEE7DD}
+.fotos small{display:block;font-size:12px;line-height:1.3;margin-top:5px}.fotos b{font-weight:500}
+.tot{display:flex;justify-content:space-between;align-items:center;margin:14px 0 10px;font-size:15px}.tot b{font:400 26px Anton,Impact,sans-serif;letter-spacing:.02em}
+.ok{color:#2E6B4F;font-size:14px;margin:8px 0 0}
+.lista{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.lista .it{font-size:12px;line-height:1.3}.lista img{width:100%;aspect-ratio:2/3;object-fit:cover;display:block}
+.lista button{margin-top:6px;width:100%;font:500 11px Jost,sans-serif;letter-spacing:.12em;text-transform:uppercase;padding:8px 4px;border:1px solid #1C1517;background:transparent;cursor:pointer}.lista button.in{background:#1C1517;color:#fff}
+.small{font-size:13px;color:#6F625C}[hidden]{display:none!important}.ant{font:400 18px Jost,sans-serif;text-decoration:line-through;opacity:.7;margin-right:6px;vertical-align:middle}
+footer{border-top:1px solid #E6DCCF;padding:24px 18px;text-align:center;font-size:13px;color:#6F625C}footer a{margin:0 8px}
+</style>
+</head>
+<body>
+<header><a class="logo" href="/">Bendito Closet</a><a class="saco" href="/?saco=1">Saco · <span id="nsaco">0</span></a></header>
+<main>
+<section class="intro" id="intro">
+<p class="k">Novo · Bendito Match</p>
+<h1>Deu match <i>com o seu look?</i></h1>
+<p>Deslize as peças da loja. Coração para as que quer, cruz para passar. No fim, juntamos os seus matches em looks prontos a pôr no saco.</p>
+<div class="demo"><span><i class="ic h"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-10-9.3C.3 8.4 2.3 4 6.3 4c2.3 0 3.9 1.3 5.7 3.4C13.8 5.3 15.4 4 17.7 4c4 0 6 4.4 4.3 7.7C19.5 16.4 12 21 12 21z"/></svg></i>Quero</span><span><i class="ic x"><svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3" fill="none"><path d="M5 5l14 14M19 5L5 19"/></svg></i>Passo</span></div>
+<button class="bt w" id="comecar" type="button">Começar</button>
+<p class="small" id="aviso" style="margin-top:12px">Cada peça é única: quando sai, sai.</p>
+</section>
+
+<section id="jogo" aria-label="Deslizar peças">
+<div class="topo"><span id="cont"></span><span id="nm">0 matches</span></div>
+<div class="pilha" id="pilha"></div>
+<div class="bts"><button id="bx" type="button" aria-label="Passo"><svg width="26" height="26" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3" fill="none"><path d="M5 5l14 14M19 5L5 19"/></svg></button><button id="bh" type="button" aria-label="Quero"><svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-10-9.3C.3 8.4 2.3 4 6.3 4c2.3 0 3.9 1.3 5.7 3.4C13.8 5.3 15.4 4 17.7 4c4 0 6 4.4 4.3 7.7C19.5 16.4 12 21 12 21z"/></svg></button></div>
+<button class="bt l w" id="ver" type="button" hidden>Ver os meus looks</button>
+</section>
+
+<section id="res" aria-live="polite">
+<p class="k">Bendito Match</p>
+<h2 id="res-t">Os seus looks</h2>
+<div id="looks"></div>
+<h2 style="font-size:26px">Todos os seus matches</h2>
+<div class="lista" id="lista"></div>
+<div style="display:grid;gap:10px;margin-top:26px">
+<a class="bt w" href="/?saco=1">Ir para o saco e pagar</a>
+<button class="bt l w" id="mais" type="button">Deslizar mais peças</button>
+<button class="bt l w" id="zero" type="button">Começar de novo</button>
+</div>
+</section>
+</main>
+<footer><a href="/">Loja</a><a href="/peca/">Todas as peças</a><a href="/vender/">Vender</a><a href="/privacidade/">Privacidade</a></footer>
+<script>
+(function(){
+var W="https://bendito-provador-ia.nn45hn9bvr.workers.dev";
+var P=[],I=0,LIKE=[],VISTO=[];
+function ler(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+function gravar(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+var S=ler("bc-match",{l:[],v:[]});LIKE=S.l||[];VISTO=S.v||[];
+function guarda(){gravar("bc-match",{l:LIKE,v:VISTO})}
+function saco(){return ler("bc-saco",[])}
+function nsaco(){document.getElementById("nsaco").textContent=saco().length}
+nsaco();
+var BFI=Date.UTC(2026,10,27,0,0),BFF=Date.UTC(2026,11,15,0,0),BFD=0.15,BF=Date.now()>=BFI&&Date.now()<BFF;
+function pf(p){return BF?Math.round(p.preco*(1-BFD)*100)/100:p.preco}
+function pr(p){return p.preco?(BF?'<span class="ant">'+euro(p.preco)+'</span>':"")+euro(pf(p)):""}
+function euro(v){var s=(Math.round(v*100)/100).toFixed(2).replace(".",",");return s.replace(/,00$/,"")+" €"}
+function foto(f){return /^https?:/.test(f)?f:"/"+f.replace(/^\//,"")}
+function esc(s){return String(s||"").replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+/* intercala categorias para os looks saírem variados */
+function misturar(a){var g={};a.forEach(function(p){(g[p.cat]=g[p.cat]||[]).push(p)});Object.keys(g).forEach(function(k){g[k].sort(function(){return Math.random()-.5})});var o=[],ks=["roupas","sapatos","casacos","bolsas","acessorios"].filter(function(k){return g[k]});Object.keys(g).forEach(function(k){if(ks.indexOf(k)<0)ks.push(k)});var mais=true;while(mais){mais=false;ks.forEach(function(k){if(g[k].length){o.push(g[k].shift());mais=true}})}return o}
+Promise.all([fetch("/match/pecas.json",{cache:"no-store"}).then(function(r){return r.json()}),fetch(W+"/pecas/estado",{cache:"no-store"}).then(function(r){return r.json()}).catch(function(){return{}})]).then(function(r){
+  var base=r[0],e=r[1]||{},fora={};[].concat(e.vendidas||[],e.reservadas||[],e.colab||[],e.emprestadas||[]).forEach(function(id){fora[id]=1});
+  (e.closet||[]).forEach(function(c){var f=c.foto||(c.fotos&&c.fotos[0]);if(f&&c.cat)base.push({id:c.id,marca:c.marca,nome:c.nome,cat:c.cat,preco:c.preco,tam:c.tam||"",foto:f})});
+  P=misturar(base.filter(function(p){return !fora[p.id]}));
+  LIKE=LIKE.filter(function(id){return P.some(function(p){return p.id===id})});
+  document.getElementById("aviso").textContent=P.length+" peças à sua espera. Cada uma é única: quando sai, sai.";
+  if(LIKE.length){document.getElementById("comecar").textContent="Continuar"}
+}).catch(function(){document.getElementById("aviso").textContent="Não conseguimos carregar as peças. Tente de novo daqui a pouco."});
+var pilha=document.getElementById("pilha");
+function porVer(){return P.filter(function(p){return VISTO.indexOf(p.id)<0})}
+function cartao(p){var d=document.createElement("div");d.className="card";d.dataset.id=p.id;d.innerHTML='<img src="'+esc(foto(p.foto))+'" alt="'+esc(p.marca+" – "+p.nome)+'" draggable="false"><span class="st q">QUERO</span><span class="st n">PASSO</span><span class="p">'+pr(p)+'</span><div class="inf"><div class="m">'+esc(p.marca)+'</div><div class="n">'+esc(p.nome)+'</div>'+(p.tam?'<div class="t">Tamanho '+esc(p.tam)+'</div>':'')+'</div>';return d}
+function desenhar(){
+  pilha.innerHTML="";var f=porVer();var tot=P.length,feito=tot-f.length;
+  document.getElementById("cont").textContent=Math.min(feito+1,tot)+" de "+tot;
+  document.getElementById("nm").textContent=LIKE.length+(LIKE.length===1?" match":" matches");
+  document.getElementById("ver").hidden=!LIKE.length;
+  document.getElementById("ver").textContent="Ver os meus looks ("+LIKE.length+")";
+  if(!f.length){pilha.innerHTML='<div class="fim-jogo"><h2>Viu todas as peças!</h2><p>Veja os looks que montámos com os seus matches.</p></div>';return}
+  f.slice(0,2).reverse().forEach(function(p,i,a){var c=cartao(p);if(i<a.length-1||a.length===1&&false){}if(a.length===2&&i===0){c.style.transform="scale(.95) translateY(14px)"}pilha.appendChild(c)});
+  var top=pilha.lastChild;arrastar(top);
+  var nx=f[2];if(nx){var im=new Image();im.src=foto(nx.foto)}
+}
+function decidir(sim){
+  var top=pilha.lastChild;if(!top||!top.dataset.id)return;var id=top.dataset.id;
+  top.style.transition="transform .32s ease-in, opacity .32s";top.style.transform="translate("+(sim?1:-1)*window.innerWidth*1.1+"px,-40px) rotate("+(sim?22:-22)+"deg)";top.style.opacity="0";
+  top.querySelector(sim?".st.q":".st.n").style.opacity=1;
+  VISTO.push(id);if(sim&&LIKE.indexOf(id)<0)LIKE.push(id);guarda();
+  var baixo=pilha.children.length>1?pilha.children[0]:null;if(baixo){baixo.style.transition="transform .3s";baixo.style.transform="none"}
+  setTimeout(desenhar,300);
+}
+function arrastar(c){
+  var x0=0,y0=0,dx=0,dy=0,on=false;
+  c.addEventListener("pointerdown",function(e){on=true;x0=e.clientX;y0=e.clientY;c.setPointerCapture(e.pointerId);c.style.transition="none"});
+  c.addEventListener("pointermove",function(e){if(!on)return;dx=e.clientX-x0;dy=e.clientY-y0;c.style.transform="translate("+dx+"px,"+dy*.3+"px) rotate("+dx/18+"deg)";c.querySelector(".st.q").style.opacity=Math.max(0,Math.min(1,dx/90));c.querySelector(".st.n").style.opacity=Math.max(0,Math.min(1,-dx/90))});
+  function fim(){if(!on)return;on=false;if(Math.abs(dx)>90){decidir(dx>0)}else{c.style.transition="transform .25s";c.style.transform="none";c.querySelectorAll(".st").forEach(function(s){s.style.opacity=0})}dx=dy=0}
+  c.addEventListener("pointerup",fim);c.addEventListener("pointercancel",fim);
+}
+document.getElementById("bh").onclick=function(){decidir(true)};
+document.getElementById("bx").onclick=function(){decidir(false)};
+document.addEventListener("keydown",function(e){if(document.getElementById("jogo").style.display!=="block")return;if(e.key==="ArrowRight")decidir(true);if(e.key==="ArrowLeft")decidir(false)});
+function mostrar(qual){["intro","jogo","res"].forEach(function(s){document.getElementById(s).style.display=s===qual?"block":"none"});scrollTo(0,0)}
+document.getElementById("comecar").onclick=function(){if(!P.length)return;mostrar("jogo");desenhar()};
+document.getElementById("ver").onclick=function(){resultado()};
+document.getElementById("mais").onclick=function(){if(!porVer().length){VISTO=[];guarda()}mostrar("jogo");desenhar()};
+document.getElementById("zero").onclick=function(){LIKE=[];VISTO=[];guarda();mostrar("jogo");desenhar()};
+/* looks: uma peça de base (roupa ou casaco) + sapatos + bolsa ou acessório + casaco por cima, quando houver */
+function estacao(p){var t=(p.nome+" "+p.marca).toLowerCase();if(/praia|sarong|bali|ibiza|kimono|sand[aá]lia|espadrille|mules|linho|croch[eê]|biqu|tropical/.test(t))return "v";if(/neve|parka|pelo|esqui|capuz|camisola|botas|bot[ií]ns|coturno|casaco|biker|gabardina/.test(t))return "i";return ""}
+function combina(a,b){var x=estacao(a),y=estacao(b);return !(x&&y&&x!==y)}
+function escolher(lista,base,i,usados){if(!lista.length)return null;for(var k=0;k<lista.length;k++){var c=lista[(i+k)%lista.length];if(combina(base,c)&&usados.indexOf(c)<0)return c}return null}
+function montar(ps){
+  var g={roupas:[],casacos:[],sapatos:[],bolsas:[],acessorios:[]};ps.forEach(function(p){(g[p.cat]=g[p.cat]||[]).push(p)});
+  var bases=g.roupas.length?g.roupas:g.casacos,extras=g.bolsas.concat(g.acessorios),looks=[];
+  for(var i=0;i<Math.min(4,bases.length);i++){var b=bases[i],l=[b],x;
+    if(g.roupas.length&&g.casacos.length&&estacao(b)!=="v"&&(x=escolher(g.casacos,b,i,l)))l.push(x);
+    if((x=escolher(g.sapatos,b,i,l)))l.push(x);
+    if((x=escolher(extras,b,i,l)))l.push(x);
+    if(l.length>1)looks.push(l)}
+  return looks;
+}
+var NOMES=["Look 1 · Para sair","Look 2 · Para brilhar","Look 3 · Para o dia","Look 4 · Para surpreender"];
+function resultado(){
+  mostrar("res");
+  var ps=LIKE.map(function(id){return P.filter(function(p){return p.id===id})[0]}).filter(Boolean);
+  var looks=montar(ps),L=document.getElementById("looks");
+  document.getElementById("res-t").textContent=looks.length?"Os seus looks":"Quase lá";
+  L.innerHTML=looks.length?"":'<p>Para montarmos um look, dê match a peças de tipos diferentes: por exemplo uma roupa e uns sapatos.</p>';
+  looks.forEach(function(l,k){
+    var tot=l.reduce(function(s,p){return s+(p.preco?pf(p):0)},0),ids=l.map(function(p){return p.id});
+    var d=document.createElement("div");d.className="look";
+    d.innerHTML='<h3>'+NOMES[k]+'</h3><div class="fotos">'+l.map(function(p){return '<a href="/?peca='+encodeURIComponent(p.id)+'"><img src="'+esc(foto(p.foto))+'" alt="'+esc(p.marca+" – "+p.nome)+'" loading="lazy"><small><b>'+esc(p.marca)+'</b> · '+(p.preco?euro(pf(p)):"")+'</small></a>'}).join("")+'</div><div class="tot"><span>O look completo</span><b>'+euro(tot)+'</b></div><button class="bt w" type="button">Pôr o look no saco</button><p class="ok" hidden>No saco. <a href="/?saco=1">Ir para o saco e pagar</a></p>';
+    d.querySelector("button").onclick=function(){var s=saco();ids.forEach(function(id){if(s.indexOf(id)<0)s.push(id)});gravar("bc-saco",s);nsaco();this.textContent="Look no saco ✓";d.querySelector(".ok").hidden=false};
+    L.appendChild(d);
+  });
+  var li=document.getElementById("lista");li.innerHTML="";
+  if(!ps.length)li.innerHTML='<p class="small" style="grid-column:1/-1">Ainda não deu match com nenhuma peça.</p>';
+  ps.forEach(function(p){var s=saco(),inn=s.indexOf(p.id)>=0,d=document.createElement("div");d.className="it";
+    d.innerHTML='<a href="/?peca='+encodeURIComponent(p.id)+'"><img src="'+esc(foto(p.foto))+'" alt="" loading="lazy"></a>'+esc(p.marca)+'<br><b>'+(p.preco?euro(pf(p)):"")+'</b><button type="button" class="'+(inn?"in":"")+'">'+(inn?"No saco":"+ Saco")+'</button>';
+    d.querySelector("button").onclick=function(){var s=saco(),i=s.indexOf(p.id);if(i<0){s.push(p.id);this.className="in";this.textContent="No saco"}else{s.splice(i,1);this.className="";this.textContent="+ Saco"}gravar("bc-saco",s);nsaco()};
+    li.appendChild(d)});
+}
+})();
+</script>
+</body>
+</html>
