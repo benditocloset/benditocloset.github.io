@@ -610,7 +610,16 @@ async function resumoDia(env, dia) {
       if (ses.payment_status === "paid") { pagos++; valor += (ses.amount_total || 0) / 100; await avisarDonas(env, ses); await avisarVendedoras(env, ses); } else abertos++;
     }
   } catch (e) {}
-  return { dia, u: Object.fromEntries(Object.entries(o).filter(([k]) => k.endsWith("_u")).map(([k, v]) => [k.slice(0, -2), v])), vis: o.vis || 0, pv: o.pv || 0, pg: o.pg || {}, sp: await nomesPecas(o.sp), fp: await nomesPecas(o.fp), provador, provadorClick: o.provador || 0, jogo: o.jogo || 0, saco: o.saco || 0, fav: o.fav || 0,
+  let match = { s: 0, sim: 0, nao: 0, top: [] };
+  try {
+    const mo = JSON.parse((await env.LIMITS.get("mtd:" + dia)) || "{}");
+    const arr = [];
+    for (const [id, c] of Object.entries(mo)) { if (id === "_s") { match.s = c; continue; } match.sim += c[0] || 0; match.nao += c[1] || 0; if (c[0]) arr.push([id, c[0]]); }
+    arr.sort((a, b) => b[1] - a[1]);
+    const nm = await nomesPecas(Object.fromEntries(arr.slice(0, 5)));
+    match.top = nm || [];
+  } catch (e) {}
+  return { match, dia, u: Object.fromEntries(Object.entries(o).filter(([k]) => k.endsWith("_u")).map(([k, v]) => [k.slice(0, -2), v])), vis: o.vis || 0, pv: o.pv || 0, pg: o.pg || {}, sp: await nomesPecas(o.sp), fp: await nomesPecas(o.fp), provador, provadorClick: o.provador || 0, jogo: o.jogo || 0, saco: o.saco || 0, fav: o.fav || 0,
     whatsapp: o.whatsapp || 0, cartao: o.cartao || 0, popup: o.popup || 0, mapa: o.mapa || 0, tarot: o.tarot || 0, previsao: o.previsao || 0, conselho: o.conselho || 0, conselhonl: o.conselhonl || 0, arte: o.arte || 0, artenl: o.artenl || 0, playlist: o.playlist || 0, musica: o.musica || 0, galeria: o.galeria || 0, galeriaVenda: o.galeriaVenda || 0, checkout: o.checkout || 0, contaNova: o.conta_nova || 0,
     pagos, valor, abertos, creditos: await creditosFashn(env), contas: await contasTotal(env), insc: await (async () => { try { return JSON.parse((await env.LIMITS.get("insc:" + dia)) || "[]"); } catch (e) { return []; } })() };
 }
@@ -619,7 +628,7 @@ function resumoHtml(r) {
   const linhas = [
     ["Visitantes (pessoas diferentes)", r.vis], ["Páginas vistas", r.pv],
     ["Provador com IA: fotos geradas", r.provador], ["Jogo da memória: jogos terminados", r.jogo],
-    ["Oráculo: visitas à página do mapa astral", r.pg.signos || 0], ["Oráculo: mapas astrais feitos", r.mapa], ["Oráculo: visitas à página do tarô", r.pg.tarot || 0], ["Oráculo: tiragens de tarô feitas", r.tarot], ["Oráculo: inscrições na previsão semanal", r.previsao], ["Conselho da Dona Bendita: visitas à página", r.pg.conselho || 0], ["Conselho da Dona Bendita: conselhos pedidos", r.conselho], ["Conselho da Dona Bendita: inscrições por e-mail", r.conselhonl], ["Jogo do mood de arte: visitas à página", r.pg.arte || 0], ["Jogo do mood de arte: jogos terminados", r.arte], ["Jogo do mood de arte: inscrições por e-mail", r.artenl], ["Playlist: leitor do Spotify aberto no site", r.playlist], ["Música de hoje: ouvida a partir de um resultado", r.musica || 0], ["Bendita Galeria: pagamentos abertos", r.galeria || 0], ["Bendita Galeria: obras vendidas", r.galeriaVenda || 0],
+    ["Oráculo: visitas à página do mapa astral", r.pg.signos || 0], ["Oráculo: mapas astrais feitos", r.mapa], ["Oráculo: visitas à página do tarô", r.pg.tarot || 0], ["Oráculo: tiragens de tarô feitas", r.tarot], ["Oráculo: inscrições na previsão semanal", r.previsao], ["Conselho da Dona Bendita: visitas à página", r.pg.conselho || 0], ["Conselho da Dona Bendita: conselhos pedidos", r.conselho], ["Conselho da Dona Bendita: inscrições por e-mail", r.conselhonl], ["Bendito Match: visitas à página", r.pg.match || 0], ["Bendito Match: vezes que deslizaram as peças", (r.match && r.match.s) || 0], ["Bendito Match: corações (peças que foram para o saco)", (r.match && r.match.sim) || 0], ["Bendito Match: peças passadas (X)", (r.match && r.match.nao) || 0], ["Abra o seu closet: visitas à página", r.pg.vender || 0], ["Jogo do mood de arte: visitas à página", r.pg.arte || 0], ["Jogo do mood de arte: jogos terminados", r.arte], ["Jogo do mood de arte: inscrições por e-mail", r.artenl], ["Playlist: leitor do Spotify aberto no site", r.playlist], ["Música de hoje: ouvida a partir de um resultado", r.musica || 0], ["Bendita Galeria: pagamentos abertos", r.galeria || 0], ["Bendita Galeria: obras vendidas", r.galeriaVenda || 0],
     ["Peças adicionadas ao saco", r.saco], ["Peças marcadas como favoritas", r.fav], ["Cliques no WhatsApp", r.whatsapp], ["Cliques em pagar com cartão", r.cartao],
     ["Inscrições no pop-up dos 10%", r.popup], ["Contas novas", r.contaNova], ["Pagamentos com cartão abertos", r.checkout],
     ["Vendas pagas", r.pagos + (r.pagos ? " · " + eur(r.valor) : "")],
@@ -634,11 +643,13 @@ function resumoHtml(r) {
   const insH = ins.length ? `<p style="font-size:14px;margin-top:14px"><b>Inscrições de hoje</b><br>${ins.map(esc).join("<br>")}</p>` : "";
   const pl = a => (a || []).map(x => `${x.nome}${x.preco ? " (" + x.preco + " €)" : ""}${x.n > 1 ? " · " + x.n + " vezes" : ""}`);
   const sp = pl(r.sp), fp = pl(r.fp);
-  const sacoH = (sp.length ? `<p style="font-size:14px;margin-top:14px"><b>O que puseram no saco hoje</b><br>${sp.map(esc).join("<br>")}</p>` : "") + (fp.length ? `<p style="font-size:14px;margin-top:10px"><b>Favoritas de hoje</b><br>${fp.map(esc).join("<br>")}</p>` : "");
+  const mt = pl(r.match && r.match.top);
+  const matchH = mt.length ? `<p style="font-size:14px;margin-top:14px"><b>Bendito Match: as mais amadas hoje</b><br>${mt.map(esc).join("<br>")}</p>` : "";
+  const sacoH = matchH + (sp.length ? `<p style="font-size:14px;margin-top:14px"><b>O que puseram no saco hoje</b><br>${sp.map(esc).join("<br>")}</p>` : "") + (fp.length ? `<p style="font-size:14px;margin-top:10px"><b>Favoritas de hoje</b><br>${fp.map(esc).join("<br>")}</p>` : "");
   const tab = linhas.map(([a, b]) => `<tr><td style="padding:6px 12px 6px 0;border-bottom:1px solid #EFE7DD">${esc(a)}</td><td style="padding:6px 0;border-bottom:1px solid #EFE7DD;text-align:right"><b>${esc(String(b))}</b></td></tr>`).join("");
   const html = `<table style="width:100%;border-collapse:collapse;font-size:15px">${tab}</table>` + sacoH + insH + (top ? `<p style="font-size:13px;color:#6F625C">Páginas mais vistas: ${esc(top)}</p>` : "") +
     `<p style="font-size:12px;color:#8a7d76">Visitantes e cliques contam todas as pessoas, aceitem ou não os cookies (contagem anónima, sem dados pessoais).</p>`;
-  const txt = linhas.map(([a, b]) => a + ": " + b).join("\n") + (top ? "\nPáginas mais vistas: " + top : "") + (sp.length ? "\n\nO que puseram no saco hoje:\n" + sp.join("\n") : "") + (fp.length ? "\n\nFavoritas de hoje:\n" + fp.join("\n") : "") + (ins.length ? "\n\nInscrições de hoje:\n" + ins.join("\n") : "");
+  const txt = linhas.map(([a, b]) => a + ": " + b).join("\n") + (top ? "\nPáginas mais vistas: " + top : "") + (mt.length ? "\n\nBendito Match, as mais amadas hoje:\n" + mt.join("\n") : "") + (sp.length ? "\n\nO que puseram no saco hoje:\n" + sp.join("\n") : "") + (fp.length ? "\n\nFavoritas de hoje:\n" + fp.join("\n") : "") + (ins.length ? "\n\nInscrições de hoje:\n" + ins.join("\n") : "");
   return { html, txt };
 }
 async function enviarResumo(env, dia, parcial) {
