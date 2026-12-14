@@ -116,7 +116,7 @@ let ULT=0;
 function fim(){clearInterval(tick);const s=(performance.now()-t0)/1000;ULT=s;
  if(!rec||s<rec){rec=s;try{localStorage.setItem("bc-mem-rec",s)}catch(e){}R.textContent=fmt(rec)}
  try{localStorage.setItem("bc-jogo","1")}catch(e){}
- $("#res").innerHTML=`Encontrou os 8 pares em <b>${fmt(s)}</b> e <b>${jog}</b> jogadas.`;
+ $("#res").innerHTML=`Encontrou os 8 pares em <b>${fmt(s)}</b> e <b>${jog}</b> jogadas.`+(/[?&]volta=saco/.test(location.search)?`<br><a href="/?saco=1" style="display:inline-block;margin-top:12px;padding:12px 18px;background:#1a1a1a;color:#fff;border-radius:999px;text-decoration:none;font-weight:600">Os 5% já estão no seu saco. Voltar ao saco →</a>`:"");
  $("#pcs").innerHTML=P.map(p=>`<a href="/?peca=${p.id}"><img src="${IMG(p)}" alt="${p.m}" loading="lazy"></a>`).join("");
  $("#fim").classList.add("on");try{typeof fbq==="function"&&fbq("trackCustom","JogoMemoria")}catch(e){}try{window.bcEv&&bcEv("jogo")}catch(e){}}
 $("#fim").onclick=e=>{if(e.target.id==="fim")e.currentTarget.classList.remove("on")};
