@@ -682,7 +682,7 @@ document.addEventListener('DOMContentLoaded',function(){
   <script>
   (function(){
     var r=document.getElementById("pagamentos"); if(!r) return;
-    if(new Date()>=new Date("2026-12-15T00:00:00")){var b=document.getElementById("sl-bf"); if(b) b.remove();}
+    if(new Date()>=new Date("2027-01-01T00:00:00")){var b=document.getElementById("sl-bf"); if(b) b.remove();}
     var sl=[].slice.call(r.querySelectorAll(".sl")), d=r.querySelector(".dots"), i=0, t=null;
     var go=function(n){sl[i].classList.remove("on");sl[i].setAttribute("aria-hidden","true");sl[i].tabIndex=-1;
       i=(n+sl.length)%sl.length; sl[i].classList.add("on");sl[i].removeAttribute("aria-hidden");sl[i].removeAttribute("tabindex");
