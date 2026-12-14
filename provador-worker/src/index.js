@@ -114,7 +114,7 @@ const ENVIO = {
 // Jogo da memória (decisão de 27/11/2026): −5% em todas as compras, somado ao cupão de boas-vindas (1.ª compra) e à Black Friday
 const CUPOES = { BENDITO10: "4PD8sCeI", BLACKFRIDAY15: "BF15DEZ", BENDITO10BF: "B10BFDEZ", BLACKFRIDAY15DEZ: "BF15DEZ", BENDITO10BFDEZ: "B10BFDEZ", JOGO5: "JOGO5", JOGO5BF: "JOGO5BF", BENDITO10JOGO5: "BENDITO10JOGO5", BENDITO10JOGO5BF: "BENDITO10JOGO5BF" };
 // Depois da Black Friday (14/12/2026 23:59, Lisboa), os códigos com BF passam ao equivalente sem BF
-const BF_FIM_MS = Date.UTC(2026, 11, 15, 0, 0, 0);
+const BF_FIM_MS = Date.UTC(2027, 0, 1, 0, 0, 0);
 const codigoValido = c => Date.now() < BF_FIM_MS ? c : (/^BLACKFRIDAY15/.test(c) ? "" : c.replace(/BF(DEZ)?$/, ""));
 const LOCAIS = ["pt", "en", "es", "fr", "de", "it"];
 // ===== Reserva e venda automáticas: cada peça só pode ser paga uma vez =====

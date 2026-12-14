@@ -112,7 +112,7 @@ function evSaco(id){try{if(window.bcEv)window.bcEv("saco",id)}catch(e){}}
 
 function nsaco(){var n=saco().length;document.getElementById("nsaco").textContent=n;var b=document.getElementById("barra");if(b){document.getElementById("nsaco2").textContent=n;b.className=n?"on":""}}
 nsaco();
-var BFI=Date.UTC(2026,10,27,0,0),BFF=Date.UTC(2026,11,15,0,0),BFD=0.15,BF=Date.now()>=BFI&&Date.now()<BFF;
+var BFI=Date.UTC(2026,10,27,0,0),BFF=Date.UTC(2027, 0, 1, 0, 0, 0),BFD=0.15,BF=Date.now()>=BFI&&Date.now()<BFF;
 function pf(p){return BF?Math.round(p.preco*(1-BFD)*100)/100:p.preco}
 function pr(p){return p.preco?(BF?'<span class="ant">'+euro(p.preco)+'</span>':"")+euro(pf(p)):""}
 function euro(v){var s=(Math.round(v*100)/100).toFixed(2).replace(".",",");return s.replace(/,00$/,"")+" €"}
