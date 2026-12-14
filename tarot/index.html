@@ -119,6 +119,7 @@ html.maison .ans .av{color:#fff!important}
 /*POL_DONE*/
 .top a{white-space:nowrap}.top .lg,html.maison .top .lg{background:transparent!important;color:inherit!important;border:1px solid currentColor!important;opacity:.85;border-radius:999px!important;padding:5px 8px!important;font:600 12px "DM Sans",sans-serif!important;letter-spacing:.06em;margin-left:6px;width:auto!important}.top .lg option{color:#111}
 
+.ald{font-style:italic;opacity:.8;animation:ald 1.4s ease-in-out infinite}@keyframes ald{50%{opacity:.4}}
 </style>
 <link rel="stylesheet" href="/maison.css?v=99">
 <script>(function(){var H=document.documentElement,on=true;try{var q=location.search;if(/[?&]estilo=maison/.test(q)){localStorage.removeItem('bc-estilo');}if(/[?&]estilo=0/.test(q)){localStorage.setItem('bc-estilo','antigo');}if(localStorage.getItem('bc-estilo')==='antigo'){on=false;}}catch(e){}if(!on)return;H.classList.add('maison');document.addEventListener('DOMContentLoaded',function(){document.querySelectorAll('img[src*="logo.jpg"],img[src*="14-logo-bendito"],img[src*="logo-bc"]').forEach(function(i){if(i.closest('main article,.grid,.fotos'))return;i.src='/img/logo-maison-cor.png';i.removeAttribute('width');i.removeAttribute('height');i.classList.add('mlogo');});});})();</script>
@@ -183,6 +184,15 @@ const Y={louco:1,mago:1,imperatriz:1,imperador:0,enamorados:0,carro:1,forca:0,er
 const SORTE=/euro ?milh|euromill|lotaria|loteria|lotería|loterie|lotteri|lotto|totoloto|raspadinha|mega.?sena|aposta|apuesta|scommess|wette|gamble|gambling|betting|casino|cassino|bingo|sorteio|sorteo|jackpot|jogar|jogo|pr[eé]mio|premio|prize|win the|ganhar? na|ganar la|gagner au|vincere al|gewinnen/i;
 const ABERTA=/^[¿¡"«“'\s]*(?:(?:eu )?(?:quero|queria|gostaria de) saber,?\s*|i(?:'d like| want) to know,?\s*|quiero saber,?\s*|je veux savoir,?\s*|ich möchte wissen,?\s*|voglio sapere,?\s*)?[¿]?(?:qu['’]|(?:o ?que|qu[eé]|quoi|como|cómo|comment|quando|cuándo|quand|onde|dónde|où|aonde|para onde|pra onde|quem|quién|qui|qual|quais|cuál|cuáles|quel|quelle|quels|quelles|por ?qu[eê]|porqu[eê]|pourquoi|quanto|quantos|quantas|cuánto|combien|what|how|when|where|who|which|why|tell me|diga|me diga|diz|was|wie|wann|wo|wer|welche[rsnm]?|warum|wieso|cosa|che|come|dove|chi|quale|quali|perché)(?=[\s,?!.:\-]|$))/i;
 function esc(t){return t.replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[ch])}
+const WK="https://bendito-provador-ia.nn45hn9bvr.workers.dev";
+const IAL={pt:["A Madame Bendita está a ler as suas cartas…","O conselho da Madame Bendita","Para vestir esta energia"],br:["A Madame Bendita está lendo as suas cartas…","O conselho da Madame Bendita","Para vestir essa energia"],en:["Madame Bendita is reading your cards…","Madame Bendita's advice","To wear this energy"],es:["Madame Bendita está leyendo tus cartas…","El consejo de Madame Bendita","Para vestir esta energía"],fr:["Madame Bendita lit vos cartes…","Le conseil de Madame Bendita","Pour porter cette énergie"],de:["Madame Bendita liest Ihre Karten…","Der Rat von Madame Bendita","Diese Energie tragen"],it:["Madame Bendita sta leggendo le tue carte…","Il consiglio di Madame Bendita","Per indossare questa energia"]};
+async function answerIA(){const a=$("#ans");if(!Q){a.hidden=true;return}const T=IAL[LANG]||IAL.pt;
+  a.innerHTML=`<div class="k">${U.ansq}</div><p class="aq">«${esc(Q)}»</p><div class="k">${U.ansr}</div><p class="ald">${T[0]}</p>`;a.hidden=false;
+  try{const ct=new AbortController();const to=setTimeout(()=>ct.abort(),15000);
+    const r=await fetch(WK+"/tarot",{method:"POST",headers:{"Content-Type":"application/json"},signal:ct.signal,body:JSON.stringify({q:Q,lang:LANG,cartas:PICK.map((c,i)=>({n:C[c].n,k:C[c].k,m:C[c].m,pos:POS[i]})),pecas:lucky().map(id=>({marca:P[id].marca,nome:P[id].nome}))})});
+    clearTimeout(to);const d=await r.json();if(!r.ok||!d.veredito)throw 0;
+    a.innerHTML=`<div class="k">${U.ansq}</div><p class="aq">«${esc(Q)}»</p><div class="k">${U.ansr}</div><div class="av${d.veredito.length>40?" lg":""}">${esc(d.veredito)}</div><p>${esc(d.leitura)}</p><div class="k" style="margin-top:16px">${T[1]}</div><p>${esc(d.conselho)}</p><div class="k" style="margin-top:16px">${T[2]}</div><p>${esc(d.look)}</p>`;
+  }catch(e){answer()}}
 function answer(){const a=$("#ans");if(!Q){a.hidden=true;return}const s=PICK.reduce((t,k)=>t+(Y[k]||0),0);let v,m,l="";
   const A=ADV[LANG]||ADV.pt;
   if(SORTE.test(Q)){v=U.vlot;m=U.mlot;l=U.llot}
@@ -213,7 +223,7 @@ $("#again").addEventListener("click",()=>{history.replaceState(null,"",location.
 function lucky(){const out=[];PICK.forEach(c=>{const id=C[c].p.find(x=>P[x]&&!out.includes(x));if(id)out.push(id)});return out}
 function result(){
   {const lc=w=>LANG==="de"?w:w.toLowerCase();$("#rname").innerHTML=`${C[PICK[0]].k}, ${lc(C[PICK[1]].k)} <em>${U.and} ${lc(C[PICK[2]].k)}</em>`}
-  answer();$("#spread").innerHTML=PICK.map((c,i)=>`<div class="rd"><div class="card up">${face(c)}</div><div><div class="k">${F(U.cardn,{n:i+1,p:POS[i]})}</div><h3>${C[c].n}</h3><p class="q">${C[c].q}</p><p>${C[c].m}</p></div></div>`).join("");
+  answerIA();$("#spread").innerHTML=PICK.map((c,i)=>`<div class="rd"><div class="card up">${face(c)}</div><div><div class="k">${F(U.cardn,{n:i+1,p:POS[i]})}</div><h3>${C[c].n}</h3><p class="q">${C[c].q}</p><p>${C[c].m}</p></div></div>`).join("");
   const ids=lucky();
   $("#pcs").innerHTML=ids.map(id=>{const p=P[id];return `<a href="/?peca=${id}&utm_source=tarot"><img src="/${p.foto}" alt="${(p.marca+" "+p.nome).replace(/"/g,"")}" loading="lazy"><small>${p.marca}</small><span class="nm">${p.nome.replace(/ · nel[ae]$/,"")}</span><b>${fmt(p.preco)}</b></a>`}).join("");
   show("res");try{const sc=PICK.reduce((t,k)=>t+(Y[k]||0),0);window.bcSom&&bcSom.musica(sc>=2?"dance":sc===1?"pop":sc===0?"dream":"mystic",$("#ans"),PICK.join("."))}catch(e){}draw();Promise.all(ids.map(id=>ready(P[id].foto))).then(()=>requestAnimationFrame(draw))}

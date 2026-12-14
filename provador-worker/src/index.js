@@ -1063,6 +1063,40 @@ async function lojaPedido(req, env, j) {
   const ok = await mail(env, "ola@benditocloset.pt", "Respostas do formulário (lojas): " + loja, html, texto, emOk || undefined);
   return ok ? j({ ok: true }) : j({ error: "email" }, 502);
 }
+/* Tarô: a Madame Bendita responde à pergunta concreta, a partir das 3 cartas tiradas no site. */
+async function tarotLeitura(req, env, j) {
+  if (!env.AI) return j({ error: "ia" }, 503);
+  let b = {}; try { b = await req.json(); } catch (e) { return j({ error: "pedido" }, 400); }
+  const cut = (v, n) => String(v || "").replace(/\s+/g, " ").trim().slice(0, n);
+  const q = cut(b.q, 200); if (q.length < 3) return j({ error: "pergunta" }, 400);
+  const LG = { ...LINGUAS, br: "português do Brasil" }, lang = LG[b.lang] ? b.lang : "pt";
+  const cartas = (Array.isArray(b.cartas) ? b.cartas : []).slice(0, 3).map(c => ({ n: cut(c.n, 40), k: cut(c.k, 40), m: cut(c.m, 300), pos: cut(c.pos, 40) }));
+  if (cartas.length !== 3 || cartas.some(c => !c.n)) return j({ error: "cartas" }, 400);
+  const pecas = (Array.isArray(b.pecas) ? b.pecas : []).slice(0, 3).map(p => cut(p.marca, 30) + " – " + cut(p.nome, 80)).filter(x => x.length > 4);
+  const ip = req.headers.get("CF-Connecting-IP") || "x", day = new Date().toISOString().slice(0, 10), k = `tar:${day}:${ip}`, n = +((await env.LIMITS.get(k)) || 0);
+  if (n >= 30) return j({ error: "limite" }, 429);
+  try { await env.LIMITS.put(k, String(n + 1), { expirationTtl: 172800 }); } catch (e) {}
+  const trat = lang === "br" ? 'Trata a pessoa por "você".' : lang === "pt" ? 'Trata a pessoa por "você"/"si", à maneira de Portugal.' : "";
+  const sistema = `És a Madame Bendita, a taróloga do Bendito Closet, uma loja de moda em segunda mão criada por uma brasileira em Portugal. Escreves SEMPRE em ${LG[lang]}. ${trat}
+Recebes a pergunta da pessoa e as 3 cartas que ela tirou (1: o momento; 2: o que pede atenção; 3: o conselho). Respondes DIRETAMENTE à pergunta concreta, como uma taróloga experiente, e explicas a resposta com a combinação das cartas.
+Devolve APENAS um objeto JSON válido, sem mais texto, com estas chaves:
+"veredito": a resposta direta à pergunta, no máximo 12 palavras (ex.: "Sim, ela está com inveja de você." / "Sim, a sua entrevista correu bem." / "Ainda não, mas está perto."). Se a pergunta não for de sim ou não, uma frase que responda ao que foi perguntado.
+"leitura": 2 a 3 frases que explicam essa resposta pela combinação das cartas, citando cada carta pelo nome e ligando-a à situação concreta da pergunta (a amiga, a entrevista, o amor, etc.).
+"conselho": 2 a 3 frases com um conselho carinhoso e prático para essa situação e uma simpatia simples e inofensiva da tradição popular brasileira, adequada ao tema (ex.: uma oração, banho de sal grosso, acender uma vela branca, um raminho de arruda, escrever o desejo num papel). Lembra que a força está na própria pessoa: acreditar em si, não dar poder ao que é negativo, afastar-se com serenidade do que não faz bem e ser feliz.
+"look": 1 a 2 frases que ligam a energia das cartas às peças sugeridas e ao simbolismo das cores, como amuletos (vermelho: sorte, amor e proteção; azul: esperança e calma; dourado e brilho: prosperidade; rosa: amor-próprio; preto: proteção; branco: paz; verde: renovação). Usa só estas peças: ${pecas.length ? pecas.join("; ") : "(nenhuma; fala só das cores)"}. Escreve o nome da peça de forma simples.
+Regras: tom caloroso, confiante e elegante, sem emojis. Não inventes factos sobre a pessoa. Nunca prevês morte, doença ou gravidez e nunca dás certezas sobre saúde, dinheiro, investimentos ou questões legais: aí falas só da energia das cartas e recomendas um profissional. Em jogos e lotaria, diz que é sorte pura e que se jogue só por diversão. Nunca incentives vingança, feitiços contra alguém nem nada que faça mal a outra pessoa.`;
+  const user = `Pergunta: «${q}»\nCartas:\n${cartas.map((c, i) => `${i + 1}. ${c.pos || ""} – ${c.n} (${c.k}): ${c.m}`).join("\n")}`;
+  let out = null;
+  try {
+    const r = await env.AI.run("@cf/meta/llama-3.3-70b-instruct-fp8-fast", { messages: [{ role: "system", content: sistema }, { role: "user", content: user }], max_tokens: 520, temperature: 0.6 });
+    const t = typeof r?.response === "string" ? r.response : JSON.stringify(r?.response || "");
+    const m = t.match(/\{[\s\S]*\}/); if (m) out = JSON.parse(m[0]);
+  } catch (e) { out = null; }
+  const ok = o => o && ["veredito", "leitura", "conselho", "look"].every(x => typeof o[x] === "string" && o[x].trim().length > 2);
+  if (!ok(out)) return j({ error: "ia" }, 502);
+  const limp = (v, n) => String(v).replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, "").replace(/\s+/g, " ").trim().slice(0, n);
+  return j({ veredito: limp(out.veredito, 120), leitura: limp(out.leitura, 600), conselho: limp(out.conselho, 600), look: limp(out.look, 400) });
+}
 async function ajuda(req, env, j) {
   if (!env.AI) return j({ resposta: "[WHATSAPP]" });
   let b = {}; try { b = await req.json(); } catch (e) { return j({ error: "pedido" }, 400); }
@@ -1641,6 +1675,7 @@ async function tratar(req, env, ctx) {
     if (url.pathname === "/galeria/chave" && req.method === "POST") return galeriaChave(req, env, j);
     if (url.pathname === "/assinatura" && req.method === "POST") return guardarContrato(req, env, j);
     if (url.pathname === "/ajuda" && req.method === "POST") return ajuda(req, env, j);
+    if (url.pathname === "/tarot" && req.method === "POST") return tarotLeitura(req, env, j);
     if (url.pathname === "/lojas/pedido" && req.method === "POST") return lojaPedido(req, env, j);
     if (url.pathname === "/encomenda/procurar" && req.method === "POST") return encontrar(req, env, j);
     if (url.pathname === "/encomenda/acao" && req.method === "POST") return acaoCliente(req, env, j);
