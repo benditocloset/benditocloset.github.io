@@ -101,7 +101,7 @@ async function caucao(req, env, j) {
 }
 
 // Compra de peças: pagamento com o preço do site e só os portes escolhidos pela cliente (calculados aqui).
-// Só Portugal e União Europeia (decisão de 27/11/2026: sem Suíça, Noruega e Reino Unido até falar com contabilista).
+// Portugal, União Europeia e Reino Unido (Reino Unido aberto a 14/12/2026 por decisão da Marianna; sem Suíça e Noruega).
 // Tabela aprovada a 25/11/2026: [roupa e acessórios, sapatos/malas/casacos]; CTT no continente grátis a partir de 100 €.
 // Portes grátis em Portugal continental (CTT e Correos Express) em qualquer compra até 31/12/2026 (decisão de 14/12/2026)
 const PORTES_GRATIS_ATE = Date.UTC(2027, 0, 1, 0, 0, 0);
@@ -109,7 +109,8 @@ const ENVIO = {
   ctt: { n: "Portugal continental · Entrega em casa com seguimento · 2 a 3 dias úteis", p: [9, 11], min: 2, max: 3, c: ["PT"], gratis: 100 },
   cex: { n: "Portugal continental · Correos Express · 24h", p: [10, 12], min: 1, max: 1, c: ["PT"] },
   ilhas: { n: "Açores e Madeira · CTT · 3 a 5 dias úteis", p: [9, 12], min: 3, max: 5, c: ["PT"] },
-  eu: { n: "União Europeia · DHL ou Correos Express", p: [18, 24], min: 2, max: 6, c: ["ES","FR","IT","DE","NL","BE","LU","IE","AT","DK","SE","FI","PL","CZ","SK","SI","HR","HU","RO","BG","GR","CY","MT","EE","LV","LT"] }
+  eu: { n: "União Europeia · DHL ou Correos Express", p: [18, 24], min: 2, max: 6, c: ["ES","FR","IT","DE","NL","BE","LU","IE","AT","DK","SE","FI","PL","CZ","SK","SI","HR","HU","RO","BG","GR","CY","MT","EE","LV","LT"] },
+  uk: { n: "Reino Unido · DHL ou Correos Express", p: [18, 24], min: 3, max: 7, c: ["GB"] },
 };
 // Códigos que o site aplica sozinho → cupões da conta Bendito Closet
 // Black Friday prolongada até 14/12 23:59 (decisão de 28/11): BLACKFRIDAY15 e BENDITO10BF passam aos cupões novos BF15DEZ e B10BFDEZ (os antigos expiravam a 29/11)
