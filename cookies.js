@@ -13,6 +13,11 @@
   bcEv(ev);
   document.addEventListener('click', function (e) {
     var t = e.target.closest ? e.target : null; if (!t) return;
+    /* página de links do Instagram: em que botão clicaram */
+    if (/^\/links/.test(location.pathname)) { var a = t.closest('a.b'); if (a) { var h = a.href || '', s = 'pecas';
+      if (/publico\.pt/.test(h)) s = 'publico'; else if (/spotify/.test(h)) s = 'spotify'; else if (/wa\.me|whatsapp/.test(h)) s = 'whatsapp';
+      else { var m = (a.getAttribute('href') || '').split('/').filter(Boolean)[0]; if (m) s = m; }
+      bcEv('lk', s.replace(/[^a-z0-9_-]/g, '').slice(0, 40)); } }
     if (t.closest('[data-buy]')) bcEv('cartao'); /* botão Comprar (mesmo quando o link de reserva é o WhatsApp) */
     else if (t.closest('a[href*="wa.me"],a[href*="api.whatsapp"]')) bcEv('whatsapp');
     else if (t.closest('a[href*="buy.stripe.com"]')) bcEv('cartao');
