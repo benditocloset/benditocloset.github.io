@@ -1712,7 +1712,7 @@ function bagTotal(){ const t = bagSub(); return Math.round(t*fatorExtra()*100)/1
 function bagPaint(){
   const d = document.getElementById("saco"), t = BT();
   const items = BAG.map(id => PECAS.find(x=>x.id===id));
-  const tot = bagTotal(), falta = 100 - items.reduce((a,p) => a + (p ? p.preco : 0), 0);  /* mesma regra do pagamento: 100 € em peças (preço de etiqueta) */
+  const tot = bagTotal(), falta = (typeof PORTES_PROMO !== 'undefined' && PORTES_PROMO) ? 0 : 100 - items.reduce((a,p) => a + (p ? p.preco : 0), 0);  /* mesma regra do pagamento: 100 € em peças (preço de etiqueta) */
   const JG = {pt:["Quer mais 5% de desconto?","Jogue o Jogo da Memória: encontre os 8 pares e ganhe −5%, que se soma aos outros descontos."],en:["Want another 5% off?","Play the Memory Game: find the 8 pairs and get −5%, on top of your other discounts."],es:["¿Quieres un 5% más?","Juega al Juego de Memoria: encuentra los 8 pares y gana −5%, que se suma a tus otros descuentos."],fr:["Encore −5 % ?","Jouez au Jeu de Mémoire : trouvez les 8 paires et gagnez −5 %, cumulables avec vos autres réductions."],de:["Noch 5 % Rabatt?","Spiel das Memory-Spiel: Finde die 8 Paare und erhalte −5 %, zusätzlich zu deinen anderen Rabatten."],it:["Vuoi un altro 5%?","Gioca al Gioco della Memoria: trova le 8 coppie e ottieni −5%, che si somma agli altri sconti."]}[LANG] || null;
   const jogoBox = (!temJogo() && JG) ? `<a href="/jogo-da-memoria/?volta=saco" style="display:block;border:1px dashed var(--ink);border-radius:12px;padding:10px 12px;margin:10px 0;color:var(--ink);text-decoration:none;font-size:13.5px;line-height:1.4"><b>${JG[0]}</b><br>${JG[1]} →</a>` : "";
   const lista = items.map(p => `• ${nomeDe(p)} (${p.marca}) – ${euro(precoFinal(p))}`).join("\n");
@@ -2109,6 +2109,7 @@ det.addEventListener("close", () => { try { history.replaceState(null, "", locat
 <script>
 /* Pagamento com os portes escolhidos: o site calcula, o servidor (worker) confirma o preço e abre a Stripe só com esse envio */
 const ENV_W = "https://bendito-provador-ia.nn45hn9bvr.workers.dev/comprar";
+var PORTES_PROMO = Date.now() < Date.UTC(2027,0,1,0,0); /* portes grátis em Portugal continental até 31/12/2026 (decisão de 14/12) */
 const ENV_TAB = { ctt:{p:[9,11], gratis:100}, cex:{p:[10,12]}, ilhas:{p:[9,12]}, eu:{p:[18,24]} };
 const ENV_TXT = {
   pt:{onde:"Enviamos só para Portugal e para a União Europeia. No pagamento, o país de entrega é o da opção que escolher aqui. Para outro destino (por exemplo, o Brasil, a Suíça ou o Reino Unido), fale connosco pelo WhatsApp.", t:"Para onde enviamos?", ctt:"Portugal continental · Entrega em casa com seguimento (2 a 3 dias úteis)", cex:"Portugal continental · Correos Express (24h)", ilhas:"Açores e Madeira · CTT (3 a 5 dias úteis)", eu:"Outro país da União Europeia · DHL ou Correos Express", free:"grátis", pecas:"Peças", portes:"Portes", tot:"Total", pay:"Pagar", wait:"A abrir o pagamento…", err:"Não foi possível abrir o pagamento. Tente outra vez ou fale connosco pelo WhatsApp.", sold:"Esta peça já foi vendida.", safe:"Pagamento seguro pela Stripe: cartão, MB WAY, Multibanco, Apple Pay, Google Pay ou Klarna.", disc:c=>`O desconto ${c} é aplicado no pagamento.`, freeWhy:"Portes grátis acima de 100 € (Portugal continental).", bag:"Pagar o saco", ok:"Obrigada pela sua compra! ✦ Vai receber a confirmação por e-mail."},
@@ -2122,7 +2123,7 @@ const ET = () => ENV_TXT[LANG] || ENV_TXT.pt;
 function envPortes(ids, k){
   const ps = ids.map(id => PECAS.find(x => x.id === id)).filter(Boolean);
   const sub = ps.reduce((a, p) => a + p.preco, 0), big = ps.some(p => !["roupas","acessorios"].includes(p.cat));
-  const e = ENV_TAB[k]; return e.gratis && sub >= e.gratis ? 0 : e.p[big ? 1 : 0];
+  const e = ENV_TAB[k]; if (PORTES_PROMO && (k === "ctt" || k === "cex")) return 0; return e.gratis && sub >= e.gratis ? 0 : e.p[big ? 1 : 0];
 }
 let ENV = { ids: [], k: "ctt", fb: "" };
 (function(){
@@ -2139,7 +2140,7 @@ function envPaint(){
   d.innerHTML = `<div class="eh"><h2>${t.t}</h2><button type="button" class="ex" aria-label="Fechar">×</button></div>
   <div class="eo">${["ctt","cex","ilhas","eu"].map(k => `<label><input type="radio" name="envk" value="${k}" ${k===ENV.k?"checked":""}><span>${t[k]}</span><b>${eur(envPortes(ids,k))}</b></label>`).join("")}<small class="eonde" style="display:block;font-size:12.5px;line-height:1.45;opacity:.8;margin:2px 2px 6px">${t.onde}</small></div>
   <div class="es"><div><span>${t.pecas}</span><span>${euro(sub)}</span></div><div><span>${t.portes}</span><span>${eur(pt)}</span></div><div class="tt"><span>${t.tot}</span><span>${euro(sub+pt)}</span></div>
-  ${ENV.k==="ctt"&&pt===0?`<small>${t.freeWhy}</small>`:""}${code?`<small>${t.disc(code)}</small>`:""}<small>${t.safe}</small>
+  ${(ENV.k==="ctt"||ENV.k==="cex")&&pt===0?`<small>${PORTES_PROMO?({pt:"Portes grátis em Portugal continental até 31 de dezembro.",en:"Free shipping in mainland Portugal until 31 December."})[LANG]||"Portes grátis em Portugal continental até 31 de dezembro.":t.freeWhy}</small>`:""}${code?`<small>${t.disc(code)}</small>`:""}<small>${t.safe}</small>
   <button type="button" class="buy" id="envgo">${t.pay} ${euro(sub+pt)}</button><div class="er" id="enverr" hidden></div></div>`;
 }
 function envOpen(ids, fb){

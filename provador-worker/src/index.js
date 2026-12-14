@@ -103,6 +103,8 @@ async function caucao(req, env, j) {
 // Compra de peças: pagamento com o preço do site e só os portes escolhidos pela cliente (calculados aqui).
 // Só Portugal e União Europeia (decisão de 27/11/2026: sem Suíça, Noruega e Reino Unido até falar com contabilista).
 // Tabela aprovada a 25/11/2026: [roupa e acessórios, sapatos/malas/casacos]; CTT no continente grátis a partir de 100 €.
+// Portes grátis em Portugal continental (CTT e Correos Express) em qualquer compra até 31/12/2026 (decisão de 14/12/2026)
+const PORTES_GRATIS_ATE = Date.UTC(2027, 0, 1, 0, 0, 0);
 const ENVIO = {
   ctt: { n: "Portugal continental · Entrega em casa com seguimento · 2 a 3 dias úteis", p: [9, 11], min: 2, max: 3, c: ["PT"], gratis: 100 },
   cex: { n: "Portugal continental · Correos Express · 24h", p: [10, 12], min: 1, max: 1, c: ["PT"] },
@@ -202,7 +204,7 @@ async function comprar(req, env, j) {
   const sub = sel.reduce((a, p) => a + p.preco, 0);
   const big = sel.some(p => !["roupas", "acessorios"].includes(p.cat));
   let portes = e.p[big ? 1 : 0];
-  if (e.gratis && sub >= e.gratis && !doCloset) portes = 0;  // nos closets quem vende paga a CTT: os portes são-lhe devolvidos
+  if (((Date.now() < PORTES_GRATIS_ATE && (b.ship === "ctt" || b.ship === "cex")) || (e.gratis && sub >= e.gratis)) && !doCloset) portes = 0;  // nos closets quem vende paga a CTT: os portes são-lhe devolvidos
   const f = new URLSearchParams();
   f.set("mode", "payment"); f.set("locale", lang);
   f.set("success_url", "https://benditocloset.pt/?compra=ok&s={CHECKOUT_SESSION_ID}");
