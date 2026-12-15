@@ -11,6 +11,8 @@
   var ev = 'pv';
   try { var h = new Date().toISOString().slice(0, 10); if (localStorage.getItem('bc-vis') !== h) { localStorage.setItem('bc-vis', h); ev = ['pv', 'vis']; } } catch (x) {}
   bcEv(ev);
+  /* folhetos impressos: o QR code abre benditocloset.pt/?qr=<código> e conta quem apontou a câmara */
+  try { var qm = /[?&]qr=([a-z0-9_-]{1,20})/i.exec(location.search); if (qm) bcEv('qr', qm[1].toLowerCase()); } catch (x) {}
   document.addEventListener('click', function (e) {
     var t = e.target.closest ? e.target : null; if (!t) return;
     /* página de links do Instagram: em que botão clicaram */

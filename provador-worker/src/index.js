@@ -527,7 +527,7 @@ async function mail(env, to, assunto, html, texto, responder) {
   } catch (e) { return false; }
 }
 // Estatísticas anónimas do site: só contagens por dia (sem IP, sem e-mail, sem cookies)
-const EV_SITE = ["vis", "pv", "lk", "provador", "jogo", "saco", "whatsapp", "cartao", "popup", "fav", "mapa", "tarot", "previsao", "conselho", "conselhonl", "arte", "artenl", "playlist", "musica", "galeria"];
+const EV_SITE = ["vis", "pv", "lk", "qr", "provador", "jogo", "saco", "whatsapp", "cartao", "popup", "fav", "mapa", "tarot", "previsao", "conselho", "conselhonl", "arte", "artenl", "playlist", "musica", "galeria"];
 const diaLx = (d = new Date()) => d.toLocaleDateString("sv-SE", { timeZone: "Europe/Lisbon" });
 // Uma chave por contador (st:<dia>:<evento>), para dois cliques ao mesmo tempo não se apagarem um ao outro
 async function somar(env, ev, pagina) {
@@ -561,6 +561,7 @@ async function evento(req, env, ctx) {
   const pid = String(b.i || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 40);
   if (pid && (evs.includes("saco") || evs.includes("fav"))) somarBuf(env, ctx, (evs.includes("saco") ? "sp" : "fp"), pid);
   if (pid && evs.includes("lk")) somarBuf(env, ctx, "lk", pid);
+  if (pid && evs.includes("qr")) somarBuf(env, ctx, "qrc", pid);
   const us = (Array.isArray(b.u) ? b.u : []).map(String).filter(x => evs.includes(x) && x !== "pv" && x !== "vis").slice(0, 3);
   for (const ev of us) somarBuf(env, ctx, ev + "_u");
   return new Response(null, { status: 204, headers: { "Access-Control-Allow-Origin": origin } });
@@ -595,12 +596,12 @@ async function nomesPecas(m) {
 }
 async function resumoDia(env, dia) {
   dia = dia || diaLx();
-  const o = { pg: {}, sp: {}, fp: {}, lk: {} };
+  const o = { pg: {}, sp: {}, fp: {}, lk: {}, qrc: {} };
   try {
     const l = await env.LIMITS.list({ prefix: "st:" + dia + ":" });
     for (const k of l.keys) {
       const partes = k.name.split(":"), v = +((await env.LIMITS.get(k.name)) || 0);
-      if (partes[2] === "pg" || partes[2] === "sp" || partes[2] === "fp" || partes[2] === "lk") o[partes[2]][partes[3]] = v; else o[partes[2]] = v;
+      if (partes[2] === "pg" || partes[2] === "sp" || partes[2] === "fp" || partes[2] === "lk" || partes[2] === "qrc") o[partes[2]][partes[3]] = v; else o[partes[2]] = v;
     }
   } catch (e) {}
   const provador = +((await env.LIMITS.get("all:" + dia)) || 0);
@@ -623,7 +624,7 @@ async function resumoDia(env, dia) {
     const nm = await nomesPecas(Object.fromEntries(arr.slice(0, 5)));
     match.top = nm || [];
   } catch (e) {}
-  return { match, dia, u: Object.fromEntries(Object.entries(o).filter(([k]) => k.endsWith("_u")).map(([k, v]) => [k.slice(0, -2), v])), vis: o.vis || 0, pv: o.pv || 0, pg: o.pg || {}, lk: o.lk || {}, sp: await nomesPecas(o.sp), fp: await nomesPecas(o.fp), provador, provadorClick: o.provador || 0, jogo: o.jogo || 0, saco: o.saco || 0, fav: o.fav || 0,
+  return { match, dia, u: Object.fromEntries(Object.entries(o).filter(([k]) => k.endsWith("_u")).map(([k, v]) => [k.slice(0, -2), v])), vis: o.vis || 0, pv: o.pv || 0, pg: o.pg || {}, lk: o.lk || {}, qrc: o.qrc || {}, sp: await nomesPecas(o.sp), fp: await nomesPecas(o.fp), provador, provadorClick: o.provador || 0, jogo: o.jogo || 0, saco: o.saco || 0, fav: o.fav || 0,
     whatsapp: o.whatsapp || 0, cartao: o.cartao || 0, popup: o.popup || 0, mapa: o.mapa || 0, tarot: o.tarot || 0, previsao: o.previsao || 0, conselho: o.conselho || 0, conselhonl: o.conselhonl || 0, arte: o.arte || 0, artenl: o.artenl || 0, playlist: o.playlist || 0, musica: o.musica || 0, galeria: o.galeria || 0, galeriaVenda: o.galeriaVenda || 0, checkout: o.checkout || 0, contaNova: o.conta_nova || 0,
     pagos, valor, abertos, creditos: await creditosFashn(env), contas: await contasTotal(env), insc: await (async () => { try { return JSON.parse((await env.LIMITS.get("insc:" + dia)) || "[]"); } catch (e) { return []; } })() };
 }
@@ -652,11 +653,15 @@ function resumoHtml(r) {
   const LKN = { pecas: "Ver as peças", match: "Bendito Match", vender: "Abra o seu closet", imprensa: "Matéria dos coturnos Moschino", publico: "Saímos no Público", arte: "Mood de arte", galeria: "Bendita Galeria", spotify: "Playlist no Spotify", provador: "Provador com IA", lookbook: "Lookbook Inverno", revista: "Revista Bendito Edit", "closet-da-lu": "Closet da Lu", emprestimo: "Bendito Empresta", whatsapp: "WhatsApp" };
   const lk = Object.entries(r.lk || {}).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${LKN[k] || k}: ${n} ${n === 1 ? "clique" : "cliques"}`);
   const lkH = lk.length ? `<p style="font-size:14px;margin-top:14px"><b>Página de links do Instagram: onde clicaram</b><br>${lk.map(esc).join("<br>")}</p>` : "";
-  const sacoH = matchH + (sp.length ? `<p style="font-size:14px;margin-top:14px"><b>O que puseram no saco hoje</b><br>${sp.map(esc).join("<br>")}</p>` : "") + (fp.length ? `<p style="font-size:14px;margin-top:10px"><b>Favoritas de hoje</b><br>${fp.map(esc).join("<br>")}</p>` : "");
+  const QRN = { mesa: "Folheto das mesas (shopping)" };
+  const uq = (r.u || {}).qr || 0;
+  const qr = Object.entries(r.qrc || {}).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${QRN[k] || "Folheto " + k}: ${n} ${n === 1 ? "leitura" : "leituras"}`);
+  const qrH = qr.length ? `<p style="font-size:14px;margin-top:14px"><b>Folhetos: quem apontou a câmara ao QR code</b><br>${qr.map(esc).join("<br>")}${uq ? "<br>" + uq + (uq === 1 ? " pessoa diferente" : " pessoas diferentes") : ""}</p>` : "";
+  const sacoH = qrH + matchH + (sp.length ? `<p style="font-size:14px;margin-top:14px"><b>O que puseram no saco hoje</b><br>${sp.map(esc).join("<br>")}</p>` : "") + (fp.length ? `<p style="font-size:14px;margin-top:10px"><b>Favoritas de hoje</b><br>${fp.map(esc).join("<br>")}</p>` : "");
   const tab = linhas.map(([a, b]) => `<tr><td style="padding:6px 12px 6px 0;border-bottom:1px solid #EFE7DD">${esc(a)}</td><td style="padding:6px 0;border-bottom:1px solid #EFE7DD;text-align:right"><b>${esc(String(b))}</b></td></tr>`).join("");
   const html = `<table style="width:100%;border-collapse:collapse;font-size:15px">${tab}</table>` + sacoH + lkH + insH + (top ? `<p style="font-size:13px;color:#6F625C">Páginas mais vistas: ${esc(top)}</p>` : "") +
     `<p style="font-size:12px;color:#8a7d76">Visitantes e cliques contam todas as pessoas, aceitem ou não os cookies (contagem anónima, sem dados pessoais).</p>`;
-  const txt = linhas.map(([a, b]) => a + ": " + b).join("\n") + (top ? "\nPáginas mais vistas: " + top : "") + (lk.length ? "\n\nPágina de links do Instagram, onde clicaram:\n" + lk.join("\n") : "") + (mt.length ? "\n\nBendito Match, as mais amadas hoje:\n" + mt.join("\n") : "") + (sp.length ? "\n\nO que puseram no saco hoje:\n" + sp.join("\n") : "") + (fp.length ? "\n\nFavoritas de hoje:\n" + fp.join("\n") : "") + (ins.length ? "\n\nInscrições de hoje:\n" + ins.join("\n") : "");
+  const txt = linhas.map(([a, b]) => a + ": " + b).join("\n") + (top ? "\nPáginas mais vistas: " + top : "") + (qr.length ? "\n\nFolhetos, quem apontou a câmara ao QR code:\n" + qr.join("\n") : "") + (lk.length ? "\n\nPágina de links do Instagram, onde clicaram:\n" + lk.join("\n") : "") + (mt.length ? "\n\nBendito Match, as mais amadas hoje:\n" + mt.join("\n") : "") + (sp.length ? "\n\nO que puseram no saco hoje:\n" + sp.join("\n") : "") + (fp.length ? "\n\nFavoritas de hoje:\n" + fp.join("\n") : "") + (ins.length ? "\n\nInscrições de hoje:\n" + ins.join("\n") : "");
   return { html, txt };
 }
 async function enviarResumo(env, dia, parcial) {
