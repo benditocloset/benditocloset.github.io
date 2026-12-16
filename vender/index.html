@@ -46,179 +46,325 @@ textarea{min-height:90px}.row{display:grid;grid-template-columns:1fr 1fr;gap:12p
 .minhas{display:grid;gap:10px;margin-top:10px}.mp{display:flex;gap:12px;align-items:flex-start;border:1px solid #E6DCCF;padding:10px}.mp img{width:74px;height:92px;object-fit:cover}
 .st{display:inline-block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;padding:3px 8px;border:1px solid #1C1517}.st.aprovada{background:#2E6B4F;color:#fff;border-color:#2E6B4F}.st.vendida{background:#9E1420;color:#fff;border-color:#9E1420}.st.recusada{color:#9E1420;border-color:#9E1420}
 .small{font-size:13px;color:#6F625C}.hid{display:none}
+.lgs{display:flex;justify-content:flex-end;gap:6px;padding:10px 0 0;font-size:12px;letter-spacing:.14em}.lgs button{background:none;border:0;font:inherit;color:#8A7F78;cursor:pointer;padding:4px 5px}.lgs button.on{color:#1C1517;text-decoration:underline;text-underline-offset:4px}
+.go{text-align:center;margin:34px 0 6px}
 footer{border-top:1px solid #E6DCCF;padding:26px 20px;text-align:center;font-size:13px;color:#6F625C}footer a{margin:0 8px}
 </style>
 </head>
 <body>
-<header><a class="logo" href="/">Bendito Closet</a><nav><a href="/peca/">Peças</a><a href="/conta/">Conta</a></nav></header>
+<header><a class="logo" href="/">Bendito Closet</a><nav><a href="/peca/" data-t="nav_pecas">Peças</a><a href="/conta/" data-t="nav_conta">Conta</a></nav></header>
 <main>
+<div class="lgs" id="lgs"><button data-l="pt">PT</button><button data-l="en">EN</button><button data-l="es">ES</button><button data-l="fr">FR</button><button data-l="it">IT</button><button data-l="de">DE</button></div>
 <section class="car" id="car" aria-roledescription="carrossel" aria-label="Abra o seu closet">
-<div class="sl on"><div class="tx"><h1>Venda o que já não usa</h1><p>Suba as fotos em minutos. Nós aprovamos, pomos na loja e divulgamos.</p><a class="bt" href="#como">Como vender</a></div><div class="ft"><img src="/img/seaside-botas-verniz-estudio.jpg" alt="Botas de verniz pretas Seaside, à venda no Bendito Closet"></div></div>
-<div class="sl" data-escuro="1"><div class="tx"><h1>Desapego com curadoria</h1><p>Cada peça é vista à mão antes de entrar na loja. Só fica o que é bonito.</p><a class="bt" href="#app">Abrir o meu closet</a></div><div class="ft"><img src="/img/zara-perolas-produto.jpg" alt="Sapatos slingback Zara com pérolas, à venda no Bendito Closet" loading="lazy"></div></div>
-<div class="sl"><div class="tx"><h1>Uma nova vida para as suas peças</h1><p>O que está parado no armário pode ser o favorito de alguém.</p><a class="bt" href="/peca/">Ver as peças</a></div><div class="ft"><img src="/img/zara-bomber-organza-produto.jpg" alt="Bomber de organza Zara, à venda no Bendito Closet" loading="lazy"></div></div>
-<div class="ctl" id="ctl"><button aria-label="Anterior" data-k="-1">&#8249;</button><button class="d on" aria-label="Slide 1"></button><button class="d" aria-label="Slide 2"></button><button class="d" aria-label="Slide 3"></button><button aria-label="Seguinte" data-k="1">&#8250;</button><button aria-label="Pausar" id="pausa" style="font-size:15px;letter-spacing:-2px">&#10074;&#10074;</button></div>
+<div class="sl on"><div class="tx"><h1 data-t="s1h">Venda o que já não usa</h1><p data-t="s1p">Suba as fotos em minutos. Nós aprovamos, pomos na loja e divulgamos.</p><a class="bt vai" href="#app" data-t="b_comecar">Começar a vender</a></div><div class="ft"><img src="/img/seaside-botas-verniz-estudio.jpg" alt="Seaside · Bendito Closet"></div></div>
+<div class="sl" data-escuro="1"><div class="tx"><h1 data-t="s2h">Desapego com curadoria</h1><p data-t="s2p">Cada peça é vista à mão antes de entrar na loja. Só fica o que é bonito.</p><a class="bt vai" href="#app" data-t="b_abrir">Abrir o meu closet</a></div><div class="ft"><img src="/img/zara-perolas-produto.jpg" alt="Zara · Bendito Closet" loading="lazy"></div></div>
+<div class="sl"><div class="tx"><h1 data-t="s3h">Uma nova vida para as suas peças</h1><p data-t="s3p">O que está parado no armário pode ser o favorito de alguém.</p><a class="bt vai" href="#app" data-t="b_comecar">Começar a vender</a></div><div class="ft"><img src="/img/zara-bomber-organza-produto.jpg" alt="Zara · Bendito Closet" loading="lazy"></div></div>
+<div class="ctl" id="ctl"><button aria-label="&lt;" data-k="-1">&#8249;</button><button class="d on" aria-label="1"></button><button class="d" aria-label="2"></button><button class="d" aria-label="3"></button><button aria-label="&gt;" data-k="1">&#8250;</button><button aria-label="II" id="pausa" style="font-size:15px;letter-spacing:-2px">&#10074;&#10074;</button></div>
 </section>
 
-<h2 id="como" style="scroll-margin-top:80px">Como funciona</h2>
+<h2 id="como" style="scroll-margin-top:80px" data-t="como">Como funciona</h2>
 <div class="pas">
-<div><div><h3>Crie a sua conta</h3><p>Só com o e-mail: recebe um código de 6 dígitos e entra. Não precisa de palavra-passe.</p></div></div>
-<div><div><h3>Os seus dados</h3><p>Nome, morada e o IBAN onde quer receber. Ficam guardados para as próximas peças.</p></div></div>
-<div><div><h3>Suba as peças</h3><p>3 a 5 fotos, marca, tamanho, estado e o preço que quer. O site avisa logo se uma foto estiver escura ou desfocada.</p></div></div>
-<div><div><h3>Aprovação</h3><p>A Marianna vê cada peça antes de ela aparecer. Pode sugerir outro preço.</p></div></div>
-<div><div><h3>Na loja e no Instagram</h3><p>Aprovada, a peça entra como novidade na loja, na sua página de vendedora e no Instagram do Bendito.</p></div></div>
-<div><div><h3>Vendeu? Envie</h3><p>Recebe por e-mail a morada da cliente. Envia pela CTT em até 3 dias úteis e escreve aqui o código de envio.</p></div></div>
-<div><div><h3>Receba</h3><p>Quando acaba o prazo de devolução, transferimos para o seu IBAN o valor da peça menos 18%, mais os portes que a cliente pagou.</p></div></div>
+<div><div><h3 data-t="p1h"></h3><p data-t="p1p"></p></div></div>
+<div><div><h3 data-t="p2h"></h3><p data-t="p2p"></p></div></div>
+<div><div><h3 data-t="p3h"></h3><p data-t="p3p"></p></div></div>
+<div><div><h3 data-t="p4h"></h3><p data-t="p4p"></p></div></div>
+<div><div><h3 data-t="p5h"></h3><p data-t="p5p"></p></div></div>
+<div><div><h3 data-t="p6h"></h3><p data-t="p6p"></p></div></div>
+<div><div><h3 data-t="p7h"></h3><p data-t="p7p"></p></div></div>
 </div>
+<p class="go"><a class="bt vai" href="#app" data-t="b_comecar">Começar a vender</a></p>
 
 <div class="vant">
-<h2>Porquê vender no Bendito</h2>
-<ul>
-<li><b>Aqui as suas peças não ficam escondidas:</b> cada peça aprovada entra na loja como novidade.</li>
-<li><b>Divulgação no Instagram do Bendito</b> para todas as peças aprovadas.</li>
-<li><b>Pagamento seguro no site</b>, feito pela Stripe. Não precisa de negociar nem de cobrar ninguém.</li>
-<li><b>Sem custos para subir peças e sem limite de peças.</b> Só paga a comissão de 18% quando vende.</li>
-<li><b>A sua própria loja</b> dentro do Bendito, com um link para partilhar nas suas redes.</li>
-</ul>
+<h2 data-t="vant_h"></h2>
+<ul><li data-t="v1"></li><li data-t="v2"></li><li data-t="v3"></li><li data-t="v4"></li><li data-t="v5"></li></ul>
 </div>
 
-<h2>As regras, em resumo</h2>
-<ul class="regras">
-<li>Peças de marca, originais e em bom estado: roupa, casacos, sapatos, bolsas e acessórios. Réplicas não são aceites.</li>
-<li>Fotos reais da peça, com boa luz, sem filtros. Mostre os defeitos, se houver.</li>
-<li>Cada peça passa pela aprovação da Marianna antes de aparecer. Podemos sugerir outro preço.</li>
-<li>Quando vender, envie em até 3 dias úteis, pela CTT, com seguimento, e escreva aqui o código de envio.</li>
-<li>A cliente paga os portes; devolvemos-lhe esse valor junto com a venda.</li>
-<li>Recebe o valor da peça menos 18% de comissão, por transferência para o seu IBAN, depois de a cliente receber e de terminar o prazo de devolução (até 30 dias depois da compra).</li>
-<li>Se a cliente devolver a peça dentro do prazo, a peça volta para si e a venda fica sem efeito.</li>
-<li>Pode retirar uma peça da loja quando quiser, enquanto não estiver vendida.</li>
-</ul>
+<h2 data-t="regras_h"></h2>
+<ul class="regras"><li data-t="r1"></li><li data-t="r2"></li><li data-t="r3"></li><li data-t="r4"></li><li data-t="r5"></li><li data-t="r6"></li><li data-t="r7"></li><li data-t="r8"></li></ul>
 
 <section id="app">
 <div id="v-entrar">
-<h2 style="margin-top:0">Entrar ou criar conta</h2>
-<label for="em">E-mail</label><input id="em" type="email" autocomplete="email" placeholder="o.seu@email.com">
-<p><button class="bt" id="b-em">Receber código</button></p>
-<div id="v-cod" class="hid"><label for="cod">Código de 6 números (veja o seu e-mail)</label><input id="cod" inputmode="numeric" maxlength="6" autocomplete="one-time-code"><p><button class="bt" id="b-cod">Entrar</button></p></div>
+<h2 style="margin-top:0" data-t="entrar_h"></h2>
+<p class="small" data-t="cta_p"></p>
+<label for="em" data-t="email_l"></label><input id="em" type="email" autocomplete="email" data-p="email_p">
+<p><button class="bt" id="b-em" data-t="b_codigo"></button></p>
+<div id="v-cod" class="hid"><label for="cod" data-t="cod_l"></label><input id="cod" inputmode="numeric" maxlength="6" autocomplete="one-time-code"><p><button class="bt" id="b-cod" data-t="b_entrar"></button></p></div>
 </div>
 
 <div id="v-perfil" class="hid">
-<h2 style="margin-top:0">Os seus dados de vendedora</h2>
-<p class="small">Usamos estes dados só para pagar as suas vendas e para a cliente receber a peça. Veja a <a href="/privacidade/">política de privacidade</a>.</p>
-<label for="p-nome">Nome completo</label><input id="p-nome" autocomplete="name">
-<div class="row"><div><label for="p-tel">Telemóvel</label><input id="p-tel" inputmode="tel" autocomplete="tel" placeholder="+351 ..."></div><div><label for="p-nif">NIF (opcional)</label><input id="p-nif" inputmode="numeric"></div></div>
-<label for="p-mor">Morada (de onde envia)</label><input id="p-mor" autocomplete="street-address">
-<label for="p-iban">IBAN para receber (pode juntar depois)</label><input id="p-iban" autocomplete="off" placeholder="PT50 ...">
-<label class="chk"><input type="checkbox" id="p-reg"> <span>Li e aceito as regras do «Abra o seu closet», incluindo a comissão de 18%.</span></label>
-<p><button class="bt" id="b-perfil">Guardar e continuar</button></p>
+<h2 style="margin-top:0" data-t="perfil_h"></h2>
+<p class="small" data-t="perfil_s"></p>
+<label for="p-nome" data-t="l_nome"></label><input id="p-nome" autocomplete="name">
+<div class="row"><div><label for="p-tel" data-t="l_tel"></label><input id="p-tel" inputmode="tel" autocomplete="tel" placeholder="+351 ..."></div><div><label for="p-nif" data-t="l_nif"></label><input id="p-nif"></div></div>
+<label for="p-mor" data-t="l_mor"></label><input id="p-mor" autocomplete="street-address">
+<label for="p-iban" data-t="l_iban"></label><input id="p-iban" autocomplete="off" placeholder="PT50 ...">
+<label class="chk"><input type="checkbox" id="p-reg"> <span data-t="l_reg"></span></label>
+<p><button class="bt" id="b-perfil" data-t="b_guardar"></button></p>
 </div>
 
 <div id="v-closet" class="hid">
-<h2 style="margin-top:0">O meu closet</h2>
+<h2 style="margin-top:0" data-t="closet_h"></h2>
 <p class="small" id="ola"></p>
 <div id="lista" class="minhas"></div>
-<h2>Subir uma peça</h2>
+<h2 data-t="subir_h"></h2>
 <div class="guia">
-<b>As fotos fazem toda a diferença</b>
-<p class="small" style="margin:4px 0 8px">Só aprovamos peças com fotos muito boas. São elas que vendem.</p>
-<ol>
-<li><b>Luz do dia</b>, perto de uma janela. Nada de flash nem de luz amarela.</li>
-<li><b>Fundo liso e claro</b>: uma parede, um lençol ou a porta do armário.</li>
-<li><b>A peça inteira</b>, bem esticada ou vestida, sem cortes.</li>
-<li><b>Pelo menos 3 fotos</b>: frente, costas ou detalhe, e a etiqueta da marca. Com 4 ou 5 fotos, vende melhor.</li>
-<li><b>Sem filtros</b>, com as cores reais. Se houver algum defeito, mostre-o.</li>
-</ol>
+<b data-t="guia_b"></b>
+<p class="small" style="margin:4px 0 8px" data-t="guia_s"></p>
+<ol><li data-t="g1"></li><li data-t="g2"></li><li data-t="g3"></li><li data-t="g4"></li><li data-t="g5"></li></ol>
 </div>
-<label for="f-fotos">Fotos da peça (3 a 5, a primeira é a capa)</label><input id="f-fotos" type="file" accept="image/*" multiple>
+<label for="f-fotos" data-t="l_fotos"></label><input id="f-fotos" type="file" accept="image/*" multiple>
 <div class="fotos" id="prev"></div>
-<div class="row"><div><label for="f-cat">Categoria</label><select id="f-cat"><option value="">Escolher…</option><option value="roupas">Roupa</option><option value="casacos">Casaco</option><option value="sapatos">Sapatos</option><option value="bolsas">Bolsa</option><option value="acessorios">Acessório</option></select></div>
-<div><label for="f-marca">Marca</label><input id="f-marca" placeholder="Ex.: Zara, Guess, Gucci"></div></div>
-<label for="f-nome">Nome da peça</label><input id="f-nome" placeholder="Ex.: Casaco comprido de lã camel">
-<div class="row"><div><label for="f-tam">Tamanho</label><input id="f-tam" placeholder="Ex.: M, 38, único"></div>
-<div><label for="f-est">Estado</label><select id="f-est"><option value="">Escolher…</option><option>Nova, com etiqueta</option><option>Nunca usada</option><option>Usada poucas vezes</option><option>Usada, em bom estado</option></select></div></div>
-<label for="f-det">Descrição (cor, tecido, medidas, defeitos)</label><textarea id="f-det"></textarea>
-<label for="f-preco">Preço de venda (€)</label><input id="f-preco" inputmode="numeric" placeholder="Ex.: 45">
+<div class="row"><div><label for="f-cat" data-t="l_cat"></label><select id="f-cat"><option value="" data-t="o_esc"></option><option value="roupas" data-t="o_roupas"></option><option value="casacos" data-t="o_casacos"></option><option value="sapatos" data-t="o_sapatos"></option><option value="bolsas" data-t="o_bolsas"></option><option value="acessorios" data-t="o_acess"></option></select></div>
+<div><label for="f-marca" data-t="l_marca"></label><input id="f-marca" data-p="p_marca"></div></div>
+<label for="f-nome" data-t="l_nomep"></label><input id="f-nome" data-p="p_nomep">
+<div class="row"><div><label for="f-tam" data-t="l_tam"></label><input id="f-tam" data-p="p_tam"></div>
+<div><label for="f-est" data-t="l_est"></label><select id="f-est"><option value="" data-t="o_esc"></option><option value="Nova, com etiqueta" data-t="e1"></option><option value="Nunca usada" data-t="e2"></option><option value="Usada poucas vezes" data-t="e3"></option><option value="Usada, em bom estado" data-t="e4"></option></select></div></div>
+<label for="f-det" data-t="l_det"></label><textarea id="f-det"></textarea>
+<label for="f-preco" data-t="l_preco"></label><input id="f-preco" inputmode="numeric" data-p="p_preco">
 <p class="small" id="ganho"></p>
-<p><button class="bt" id="b-peca">Enviar para aprovação</button></p>
-<p class="small"><a href="#" id="b-dados">Alterar os meus dados</a> · <a href="#" id="b-sair">Sair</a></p>
+<p><button class="bt" id="b-peca" data-t="b_peca"></button></p>
+<p class="small"><a href="#" id="b-dados" data-t="a_dados"></a> · <a href="#" id="b-sair" data-t="a_sair"></a></p>
 </div>
 <div id="aviso" class="msg hid"></div>
 </section>
-<section class="cta"><h2>Venda as suas peças connosco</h2><p>Tem muitas peças ou alguma dúvida? Fale connosco pelo WhatsApp e ajudamos a começar.</p></section>
-<a class="wa" href="https://wa.me/351936796783?text=Ol%C3%A1%21%20Quero%20vender%20as%20minhas%20pe%C3%A7as%20no%20Bendito%20Closet." target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3.5 20.5l1.3-4.2A8.5 8.5 0 1 1 8 19.4z"/><path d="M9 8.6c.2 2.9 3.1 5.8 6.4 6.4l1.1-1.4-1.9-1-1 .8c-1-.5-1.9-1.4-2.4-2.4l.8-1-1-1.9z" fill="currentColor" stroke="none"/></svg>Quero vender</a>
 </main>
-<footer><p>Bendito Closet · moda pre-loved de marca · Portugal e União Europeia</p><p><a href="/">Loja</a><a href="/peca/">Todas as peças</a><a href="https://wa.me/351936796783">WhatsApp +351 936 796 783</a><a href="/privacidade/">Privacidade</a></p></footer>
+<footer><p data-t="foot"></p><p><a href="/" data-t="f_loja"></a><a href="/peca/" data-t="f_todas"></a><a href="https://wa.me/351936796783">WhatsApp +351 936 796 783</a><a href="/privacidade/" data-t="f_priv"></a></p></footer>
 <script>
+/* Textos em 6 línguas: [pt, en, es, fr, it, de] */
+const D = {
+nav_pecas:["Peças","Pieces","Prendas","Pièces","Capi","Teile"],
+nav_conta:["Conta","Account","Cuenta","Compte","Account","Konto"],
+s1h:["Venda o que já não usa","Sell what you no longer wear","Vende lo que ya no usas","Vendez ce que vous ne portez plus","Vendi ciò che non indossi più","Verkaufe, was du nicht mehr trägst"],
+s1p:["Suba as fotos em minutos. Nós aprovamos, pomos na loja e divulgamos.","Upload your photos in minutes. We approve them, list them in the shop and promote them.","Sube las fotos en minutos. Nosotros las aprobamos, las ponemos en la tienda y las promocionamos.","Ajoutez vos photos en quelques minutes. Nous validons, mettons en boutique et faisons la promotion.","Carica le foto in pochi minuti. Noi le approviamo, le mettiamo in negozio e le promuoviamo.","Lade deine Fotos in wenigen Minuten hoch. Wir prüfen sie, stellen sie in den Shop und machen Werbung dafür."],
+b_comecar:["Começar a vender","Start selling","Empezar a vender","Commencer à vendre","Inizia a vendere","Jetzt verkaufen"],
+s2h:["Desapego com curadoria","Curated decluttering","Desapego con criterio","Un vide-dressing sélectionné","Decluttering selezionato","Ausmisten, kuratiert"],
+s2p:["Cada peça é vista à mão antes de entrar na loja. Só fica o que é bonito.","Every piece is checked by hand before it goes into the shop. Only beautiful things stay.","Cada prenda se revisa a mano antes de entrar en la tienda. Solo se queda lo bonito.","Chaque pièce est vérifiée à la main avant d'entrer en boutique. Seul ce qui est beau reste.","Ogni capo viene controllato a mano prima di entrare in negozio. Resta solo ciò che è bello.","Jedes Teil wird von Hand geprüft, bevor es in den Shop kommt. Nur Schönes bleibt."],
+b_abrir:["Abrir o meu closet","Open my closet","Abrir mi armario","Ouvrir mon dressing","Apri il mio armadio","Meinen Kleiderschrank öffnen"],
+s3h:["Uma nova vida para as suas peças","A new life for your pieces","Una nueva vida para tus prendas","Une nouvelle vie pour vos pièces","Una nuova vita per i tuoi capi","Ein neues Leben für deine Teile"],
+s3p:["O que está parado no armário pode ser o favorito de alguém.","What sits unused in your wardrobe could be someone's favourite.","Lo que está parado en tu armario puede ser el favorito de alguien.","Ce qui dort dans votre placard peut devenir le préféré de quelqu'un.","Ciò che resta fermo nell'armadio può diventare il preferito di qualcuno.","Was ungenutzt im Schrank liegt, kann jemandes Lieblingsteil werden."],
+como:["Como funciona","How it works","Cómo funciona","Comment ça marche","Come funziona","So funktioniert's"],
+p1h:["Crie a sua conta","Create your account","Crea tu cuenta","Créez votre compte","Crea il tuo account","Erstelle dein Konto"],
+p1p:["Só com o e-mail: recebe um código de 6 dígitos e entra. Não precisa de palavra-passe.","Just your email: you get a 6-digit code and you're in. No password needed.","Solo con el email: recibes un código de 6 dígitos y entras. Sin contraseña.","Juste avec votre e-mail : vous recevez un code à 6 chiffres et vous entrez. Pas de mot de passe.","Solo con l'email: ricevi un codice di 6 cifre ed entri. Nessuna password.","Nur mit deiner E-Mail: Du bekommst einen 6-stelligen Code und bist drin. Kein Passwort nötig."],
+p2h:["Os seus dados","Your details","Tus datos","Vos coordonnées","I tuoi dati","Deine Daten"],
+p2p:["Nome, morada e o IBAN onde quer receber. Ficam guardados para as próximas peças.","Name, address and the IBAN where you want to be paid. They're saved for your next pieces.","Nombre, dirección y el IBAN donde quieres cobrar. Se guardan para las próximas prendas.","Nom, adresse et l'IBAN où vous souhaitez être payée. Ils sont gardés pour vos prochaines pièces.","Nome, indirizzo e l'IBAN dove vuoi ricevere i pagamenti. Restano salvati per i prossimi capi.","Name, Adresse und die IBAN für deine Auszahlung. Sie bleiben für die nächsten Teile gespeichert."],
+p3h:["Suba as peças","Upload your pieces","Sube tus prendas","Ajoutez vos pièces","Carica i tuoi capi","Lade deine Teile hoch"],
+p3p:["3 a 5 fotos, marca, tamanho, estado e o preço que quer. O site avisa logo se uma foto estiver escura ou desfocada.","3 to 5 photos, brand, size, condition and your price. The site tells you right away if a photo is too dark or blurry.","De 3 a 5 fotos, marca, talla, estado y el precio que quieras. La web te avisa enseguida si una foto está oscura o desenfocada.","3 à 5 photos, marque, taille, état et le prix souhaité. Le site vous prévient tout de suite si une photo est trop sombre ou floue.","Da 3 a 5 foto, marca, taglia, condizioni e il prezzo che vuoi. Il sito ti avvisa subito se una foto è scura o sfocata.","3 bis 5 Fotos, Marke, Größe, Zustand und dein Wunschpreis. Die Seite sagt dir sofort, wenn ein Foto zu dunkel oder unscharf ist."],
+p4h:["Aprovação","Approval","Aprobación","Validation","Approvazione","Prüfung"],
+p4p:["A Marianna vê cada peça antes de ela aparecer. Pode sugerir outro preço.","Marianna checks every piece before it goes live. She may suggest a different price.","Marianna revisa cada prenda antes de publicarla. Puede sugerir otro precio.","Marianna examine chaque pièce avant sa mise en ligne. Elle peut suggérer un autre prix.","Marianna controlla ogni capo prima che venga pubblicato. Può suggerire un altro prezzo.","Marianna prüft jedes Teil, bevor es online geht. Sie kann einen anderen Preis vorschlagen."],
+p5h:["Na loja e no Instagram","In the shop and on Instagram","En la tienda y en Instagram","En boutique et sur Instagram","In negozio e su Instagram","Im Shop und auf Instagram"],
+p5p:["Aprovada, a peça entra como novidade na loja, na sua página de vendedora e no Instagram do Bendito.","Once approved, your piece appears as new in the shop, on your seller page and on Bendito's Instagram.","Una vez aprobada, la prenda entra como novedad en la tienda, en tu página de vendedora y en el Instagram de Bendito.","Une fois validée, la pièce apparaît en nouveauté dans la boutique, sur votre page de vendeuse et sur l'Instagram de Bendito.","Una volta approvato, il capo entra tra le novità del negozio, nella tua pagina venditrice e sull'Instagram di Bendito.","Nach der Freigabe erscheint dein Teil als Neuheit im Shop, auf deiner Verkäuferinnenseite und auf Benditos Instagram."],
+p6h:["Vendeu? Envie","Sold? Ship it","¿Vendida? Envíala","Vendu ? Expédiez","Venduto? Spediscilo","Verkauft? Verschicken"],
+p6p:["Recebe por e-mail a morada da cliente. Envia pela CTT em até 3 dias úteis e escreve aqui o código de envio.","You get the buyer's address by email. Ship it via CTT within 3 working days and enter the tracking code here.","Recibes por email la dirección de la clienta. La envías por CTT en un máximo de 3 días laborables y escribes aquí el código de seguimiento.","Vous recevez l'adresse de la cliente par e-mail. Envoyez par CTT sous 3 jours ouvrés et indiquez ici le numéro de suivi.","Ricevi via email l'indirizzo della cliente. Spedisci con CTT entro 3 giorni lavorativi e scrivi qui il codice di tracciamento.","Du bekommst die Adresse der Käuferin per E-Mail. Verschicke mit CTT innerhalb von 3 Werktagen und trage hier die Sendungsnummer ein."],
+p7h:["Receba","Get paid","Cobra","Soyez payée","Ricevi il pagamento","Geld erhalten"],
+p7p:["Quando acaba o prazo de devolução, transferimos para o seu IBAN o valor da peça menos 18%, mais os portes que a cliente pagou.","When the return period ends, we transfer to your IBAN the price of the piece minus 18%, plus the shipping the buyer paid.","Cuando termina el plazo de devolución, transferimos a tu IBAN el precio de la prenda menos el 18%, más el envío que pagó la clienta.","À la fin du délai de retour, nous virons sur votre IBAN le prix de la pièce moins 18 %, plus les frais de port payés par la cliente.","Alla fine del periodo di reso, trasferiamo sul tuo IBAN il prezzo del capo meno il 18%, più la spedizione pagata dalla cliente.","Nach Ablauf der Rückgabefrist überweisen wir den Preis des Teils abzüglich 18 % auf deine IBAN, plus die Versandkosten, die die Käuferin bezahlt hat."],
+vant_h:["Porquê vender no Bendito","Why sell on Bendito","Por qué vender en Bendito","Pourquoi vendre sur Bendito","Perché vendere su Bendito","Warum bei Bendito verkaufen"],
+v1:["<b>Aqui as suas peças não ficam escondidas:</b> cada peça aprovada entra na loja como novidade.","<b>Your pieces don't get buried here:</b> every approved piece goes into the shop as new in.","<b>Aquí tus prendas no quedan escondidas:</b> cada prenda aprobada entra en la tienda como novedad.","<b>Ici, vos pièces ne restent pas cachées :</b> chaque pièce validée entre en boutique comme nouveauté.","<b>Qui i tuoi capi non restano nascosti:</b> ogni capo approvato entra in negozio come novità.","<b>Hier gehen deine Teile nicht unter:</b> Jedes freigegebene Teil kommt als Neuheit in den Shop."],
+v2:["<b>Divulgação no Instagram do Bendito</b> para todas as peças aprovadas.","<b>Promotion on Bendito's Instagram</b> for every approved piece.","<b>Promoción en el Instagram de Bendito</b> para todas las prendas aprobadas.","<b>Mise en avant sur l'Instagram de Bendito</b> pour toutes les pièces validées.","<b>Promozione sull'Instagram di Bendito</b> per tutti i capi approvati.","<b>Werbung auf Benditos Instagram</b> für alle freigegebenen Teile."],
+v3:["<b>Pagamento seguro no site</b>, feito pela Stripe. Não precisa de negociar nem de cobrar ninguém.","<b>Secure payment on the site</b>, handled by Stripe. No haggling, no chasing anyone for money.","<b>Pago seguro en la web</b>, a través de Stripe. No tienes que negociar ni cobrar a nadie.","<b>Paiement sécurisé sur le site</b>, via Stripe. Pas besoin de négocier ni de réclamer de l'argent.","<b>Pagamento sicuro sul sito</b>, tramite Stripe. Non devi trattare né riscuotere da nessuno.","<b>Sichere Zahlung auf der Website</b> über Stripe. Kein Feilschen, niemandem hinterherlaufen."],
+v4:["<b>Sem custos para subir peças e sem limite de peças.</b> Só paga a comissão de 18% quando vende.","<b>Free to list, no limit on pieces.</b> You only pay the 18% commission when you sell.","<b>Subir prendas es gratis y sin límite.</b> Solo pagas la comisión del 18% cuando vendes.","<b>Mise en ligne gratuite et sans limite de pièces.</b> Vous ne payez la commission de 18 % que si vous vendez.","<b>Caricare è gratis e senza limiti di capi.</b> Paghi la commissione del 18% solo quando vendi.","<b>Kostenlos einstellen, ohne Limit.</b> Du zahlst die 18 % Provision nur, wenn du verkaufst."],
+v5:["<b>A sua própria loja</b> dentro do Bendito, com um link para partilhar nas suas redes.","<b>Your own shop</b> inside Bendito, with a link to share on your socials.","<b>Tu propia tienda</b> dentro de Bendito, con un enlace para compartir en tus redes.","<b>Votre propre boutique</b> dans Bendito, avec un lien à partager sur vos réseaux.","<b>Il tuo negozio</b> dentro Bendito, con un link da condividere sui tuoi social.","<b>Dein eigener Shop</b> innerhalb von Bendito, mit einem Link für deine Social-Media-Kanäle."],
+regras_h:["As regras, em resumo","The rules, in short","Las reglas, en resumen","Les règles, en bref","Le regole, in breve","Die Regeln in Kürze"],
+r1:["Peças de marca, originais e em bom estado: roupa, casacos, sapatos, bolsas e acessórios. Réplicas não são aceites.","Branded, original pieces in good condition: clothing, coats, shoes, bags and accessories. Replicas are not accepted.","Prendas de marca, originales y en buen estado: ropa, abrigos, zapatos, bolsos y accesorios. No se aceptan réplicas.","Pièces de marque, authentiques et en bon état : vêtements, manteaux, chaussures, sacs et accessoires. Les copies ne sont pas acceptées.","Capi di marca, originali e in buono stato: abbigliamento, cappotti, scarpe, borse e accessori. Le repliche non sono accettate.","Markenteile, original und in gutem Zustand: Kleidung, Jacken, Schuhe, Taschen und Accessoires. Fälschungen werden nicht akzeptiert."],
+r2:["Fotos reais da peça, com boa luz, sem filtros. Mostre os defeitos, se houver.","Real photos of the piece, in good light, no filters. Show any flaws.","Fotos reales de la prenda, con buena luz y sin filtros. Muestra los defectos, si los hay.","De vraies photos de la pièce, avec une bonne lumière, sans filtre. Montrez les défauts éventuels.","Foto reali del capo, con buona luce e senza filtri. Mostra eventuali difetti.","Echte Fotos des Teils, bei gutem Licht, ohne Filter. Zeig eventuelle Mängel."],
+r3:["Cada peça passa pela aprovação da Marianna antes de aparecer. Podemos sugerir outro preço.","Every piece is approved by Marianna before it goes live. We may suggest a different price.","Cada prenda pasa por la aprobación de Marianna antes de publicarse. Podemos sugerir otro precio.","Chaque pièce est validée par Marianna avant d'apparaître. Nous pouvons suggérer un autre prix.","Ogni capo viene approvato da Marianna prima di apparire. Possiamo suggerire un altro prezzo.","Jedes Teil wird von Marianna freigegeben, bevor es erscheint. Wir können einen anderen Preis vorschlagen."],
+r4:["Quando vender, envie em até 3 dias úteis, pela CTT, com seguimento, e escreva aqui o código de envio.","When you sell, ship within 3 working days via CTT with tracking, and enter the tracking code here.","Cuando vendas, envía en un máximo de 3 días laborables por CTT, con seguimiento, y escribe aquí el código de envío.","Quand vous vendez, expédiez sous 3 jours ouvrés par CTT avec suivi, et indiquez ici le numéro de suivi.","Quando vendi, spedisci entro 3 giorni lavorativi con CTT, con tracciamento, e scrivi qui il codice di spedizione.","Wenn du verkaufst, verschicke innerhalb von 3 Werktagen mit CTT und Sendungsverfolgung und trage hier die Sendungsnummer ein."],
+r5:["A cliente paga os portes; devolvemos-lhe esse valor junto com a venda.","The buyer pays the shipping; we pass that amount on to you with the sale.","La clienta paga el envío; te devolvemos ese importe junto con la venta.","La cliente paie les frais de port ; nous vous reversons ce montant avec la vente.","La cliente paga la spedizione; ti restituiamo quell'importo insieme alla vendita.","Die Käuferin zahlt den Versand; diesen Betrag bekommst du zusammen mit dem Verkauf."],
+r6:["Recebe o valor da peça menos 18% de comissão, por transferência para o seu IBAN, depois de a cliente receber e de terminar o prazo de devolução (até 30 dias depois da compra).","You receive the price of the piece minus 18% commission, by bank transfer to your IBAN, after the buyer receives it and the return period ends (up to 30 days after purchase).","Recibes el precio de la prenda menos el 18% de comisión, por transferencia a tu IBAN, cuando la clienta la recibe y termina el plazo de devolución (hasta 30 días después de la compra).","Vous recevez le prix de la pièce moins 18 % de commission, par virement sur votre IBAN, après réception par la cliente et la fin du délai de retour (jusqu'à 30 jours après l'achat).","Ricevi il prezzo del capo meno il 18% di commissione, con bonifico sul tuo IBAN, dopo che la cliente l'ha ricevuto e il periodo di reso è terminato (fino a 30 giorni dopo l'acquisto).","Du erhältst den Preis des Teils abzüglich 18 % Provision per Überweisung auf deine IBAN, nachdem die Käuferin es erhalten hat und die Rückgabefrist abgelaufen ist (bis zu 30 Tage nach dem Kauf)."],
+r7:["Se a cliente devolver a peça dentro do prazo, a peça volta para si e a venda fica sem efeito.","If the buyer returns the piece within the period, it comes back to you and the sale is cancelled.","Si la clienta devuelve la prenda dentro del plazo, vuelve a ti y la venta queda anulada.","Si la cliente retourne la pièce dans le délai, elle vous revient et la vente est annulée.","Se la cliente restituisce il capo entro il termine, torna a te e la vendita è annullata.","Gibt die Käuferin das Teil innerhalb der Frist zurück, geht es an dich zurück und der Verkauf wird storniert."],
+r8:["Pode retirar uma peça da loja quando quiser, enquanto não estiver vendida.","You can remove a piece from the shop whenever you like, as long as it hasn't sold.","Puedes retirar una prenda de la tienda cuando quieras, mientras no esté vendida.","Vous pouvez retirer une pièce de la boutique quand vous voulez, tant qu'elle n'est pas vendue.","Puoi ritirare un capo dal negozio quando vuoi, finché non è venduto.","Du kannst ein Teil jederzeit aus dem Shop nehmen, solange es nicht verkauft ist."],
+entrar_h:["Comece já a vender","Start selling today","Empieza a vender ya","Commencez à vendre","Inizia subito a vendere","Fang jetzt an zu verkaufen"],
+cta_p:["Crie a conta só com o seu e-mail e suba a primeira peça em minutos. Sem custos e sem limite de peças.","Create your account with just your email and upload your first piece in minutes. Free, with no limit on pieces.","Crea tu cuenta solo con tu email y sube tu primera prenda en minutos. Sin costes y sin límite de prendas.","Créez votre compte avec votre seul e-mail et ajoutez votre première pièce en quelques minutes. Gratuit et sans limite de pièces.","Crea l'account solo con la tua email e carica il primo capo in pochi minuti. Gratis e senza limiti di capi.","Erstelle dein Konto nur mit deiner E-Mail und lade dein erstes Teil in wenigen Minuten hoch. Kostenlos und ohne Limit."],
+email_l:["E-mail","Email","Email","E-mail","Email","E-Mail"],
+email_p:["o.seu@email.com","your@email.com","tu@email.com","votre@email.com","tua@email.com","deine@email.com"],
+b_codigo:["Receber código","Get code","Recibir código","Recevoir le code","Ricevi il codice","Code erhalten"],
+cod_l:["Código de 6 números (veja o seu e-mail)","6-digit code (check your email)","Código de 6 números (mira tu email)","Code à 6 chiffres (regardez votre e-mail)","Codice di 6 cifre (controlla la tua email)","6-stelliger Code (sieh in deine E-Mails)"],
+b_entrar:["Entrar","Sign in","Entrar","Se connecter","Accedi","Anmelden"],
+perfil_h:["Os seus dados de vendedora","Your seller details","Tus datos de vendedora","Vos coordonnées de vendeuse","I tuoi dati di venditrice","Deine Verkäuferinnendaten"],
+perfil_s:["Usamos estes dados só para pagar as suas vendas e para a cliente receber a peça. Veja a <a href=\"/privacidade/\">política de privacidade</a>.","We use these details only to pay your sales and so the buyer receives the piece. See our <a href=\"/privacidade/\">privacy policy</a>.","Usamos estos datos solo para pagarte las ventas y para que la clienta reciba la prenda. Consulta la <a href=\"/privacidade/\">política de privacidad</a>.","Nous utilisons ces données uniquement pour payer vos ventes et pour que la cliente reçoive la pièce. Voir la <a href=\"/privacidade/\">politique de confidentialité</a>.","Usiamo questi dati solo per pagarti le vendite e perché la cliente riceva il capo. Vedi l'<a href=\"/privacidade/\">informativa sulla privacy</a>.","Wir nutzen diese Daten nur, um deine Verkäufe auszuzahlen und damit die Käuferin das Teil erhält. Siehe <a href=\"/privacidade/\">Datenschutzerklärung</a>."],
+l_nome:["Nome completo","Full name","Nombre completo","Nom complet","Nome completo","Vollständiger Name"],
+l_tel:["Telemóvel","Mobile","Móvil","Portable","Cellulare","Handy"],
+l_nif:["NIF (opcional)","Tax number (optional)","NIF (opcional)","N° fiscal (facultatif)","Codice fiscale (facoltativo)","Steuernummer (optional)"],
+l_mor:["Morada (de onde envia)","Address (where you ship from)","Dirección (desde donde envías)","Adresse (d'où vous expédiez)","Indirizzo (da dove spedisci)","Adresse (von wo du verschickst)"],
+l_iban:["IBAN para receber (pode juntar depois)","IBAN to get paid (you can add it later)","IBAN para cobrar (puedes añadirlo después)","IBAN pour être payée (vous pouvez l'ajouter plus tard)","IBAN per ricevere i pagamenti (puoi aggiungerlo dopo)","IBAN für die Auszahlung (kannst du später ergänzen)"],
+l_reg:["Li e aceito as regras do «Abra o seu closet», incluindo a comissão de 18%.","I have read and accept the \"Open your closet\" rules, including the 18% commission.","He leído y acepto las reglas de «Abre tu armario», incluida la comisión del 18%.","J'ai lu et j'accepte les règles d'« Ouvrez votre dressing », y compris la commission de 18 %.","Ho letto e accetto le regole di «Apri il tuo armadio», inclusa la commissione del 18%.","Ich habe die Regeln von „Öffne deinen Kleiderschrank“ gelesen und akzeptiere sie, einschließlich der Provision von 18 %."],
+b_guardar:["Guardar e continuar","Save and continue","Guardar y continuar","Enregistrer et continuer","Salva e continua","Speichern und weiter"],
+closet_h:["O meu closet","My closet","Mi armario","Mon dressing","Il mio armadio","Mein Kleiderschrank"],
+subir_h:["Subir uma peça","Upload a piece","Subir una prenda","Ajouter une pièce","Carica un capo","Ein Teil hochladen"],
+guia_b:["As fotos fazem toda a diferença","Photos make all the difference","Las fotos marcan la diferencia","Les photos font toute la différence","Le foto fanno la differenza","Fotos machen den Unterschied"],
+guia_s:["Só aprovamos peças com fotos muito boas. São elas que vendem.","We only approve pieces with really good photos. They're what sells.","Solo aprobamos prendas con fotos muy buenas. Son las que venden.","Nous ne validons que les pièces avec de très bonnes photos. Ce sont elles qui vendent.","Approviamo solo capi con foto molto belle. Sono loro a vendere.","Wir geben nur Teile mit richtig guten Fotos frei. Die verkaufen."],
+g1:["<b>Luz do dia</b>, perto de uma janela. Nada de flash nem de luz amarela.","<b>Daylight</b>, near a window. No flash or yellow light.","<b>Luz de día</b>, cerca de una ventana. Nada de flash ni luz amarilla.","<b>Lumière du jour</b>, près d'une fenêtre. Pas de flash ni de lumière jaune.","<b>Luce del giorno</b>, vicino a una finestra. Niente flash né luce gialla.","<b>Tageslicht</b>, nahe am Fenster. Kein Blitz, kein gelbes Licht."],
+g2:["<b>Fundo liso e claro</b>: uma parede, um lençol ou a porta do armário.","<b>Plain, light background</b>: a wall, a sheet or the wardrobe door.","<b>Fondo liso y claro</b>: una pared, una sábana o la puerta del armario.","<b>Fond uni et clair</b> : un mur, un drap ou la porte du placard.","<b>Sfondo liscio e chiaro</b>: una parete, un lenzuolo o l'anta dell'armadio.","<b>Glatter, heller Hintergrund</b>: eine Wand, ein Laken oder die Schranktür."],
+g3:["<b>A peça inteira</b>, bem esticada ou vestida, sem cortes.","<b>The whole piece</b>, laid flat or worn, nothing cut off.","<b>La prenda entera</b>, bien estirada o puesta, sin cortes.","<b>La pièce entière</b>, bien étalée ou portée, sans rien couper.","<b>Il capo intero</b>, ben steso o indossato, senza tagli.","<b>Das ganze Teil</b>, glatt ausgelegt oder getragen, nichts abgeschnitten."],
+g4:["<b>Pelo menos 3 fotos</b>: frente, costas ou detalhe, e a etiqueta da marca. Com 4 ou 5 fotos, vende melhor.","<b>At least 3 photos</b>: front, back or detail, and the brand label. With 4 or 5 photos it sells better.","<b>Al menos 3 fotos</b>: delante, espalda o detalle, y la etiqueta de la marca. Con 4 o 5 fotos se vende mejor.","<b>Au moins 3 photos</b> : devant, dos ou détail, et l'étiquette de la marque. Avec 4 ou 5 photos, ça se vend mieux.","<b>Almeno 3 foto</b>: davanti, dietro o dettaglio, e l'etichetta della marca. Con 4 o 5 foto vende di più.","<b>Mindestens 3 Fotos</b>: vorne, hinten oder Detail und das Markenetikett. Mit 4 oder 5 Fotos verkauft es sich besser."],
+g5:["<b>Sem filtros</b>, com as cores reais. Se houver algum defeito, mostre-o.","<b>No filters</b>, true colours. If there's a flaw, show it.","<b>Sin filtros</b>, con los colores reales. Si hay algún defecto, muéstralo.","<b>Sans filtre</b>, avec les vraies couleurs. S'il y a un défaut, montrez-le.","<b>Senza filtri</b>, con i colori reali. Se c'è un difetto, mostralo.","<b>Ohne Filter</b>, mit echten Farben. Wenn es einen Mangel gibt, zeig ihn."],
+l_fotos:["Fotos da peça (3 a 5, a primeira é a capa)","Photos of the piece (3 to 5, the first is the cover)","Fotos de la prenda (de 3 a 5, la primera es la portada)","Photos de la pièce (3 à 5, la première est la couverture)","Foto del capo (da 3 a 5, la prima è la copertina)","Fotos des Teils (3 bis 5, das erste ist das Titelbild)"],
+l_cat:["Categoria","Category","Categoría","Catégorie","Categoria","Kategorie"],
+o_esc:["Escolher…","Choose…","Elegir…","Choisir…","Scegli…","Auswählen…"],
+o_roupas:["Roupa","Clothing","Ropa","Vêtement","Abbigliamento","Kleidung"],
+o_casacos:["Casaco","Coat","Abrigo","Manteau","Cappotto","Jacke / Mantel"],
+o_sapatos:["Sapatos","Shoes","Zapatos","Chaussures","Scarpe","Schuhe"],
+o_bolsas:["Bolsa","Bag","Bolso","Sac","Borsa","Tasche"],
+o_acess:["Acessório","Accessory","Accesorio","Accessoire","Accessorio","Accessoire"],
+l_marca:["Marca","Brand","Marca","Marque","Marca","Marke"],
+p_marca:["Ex.: Zara, Guess, Gucci","e.g. Zara, Guess, Gucci","Ej.: Zara, Guess, Gucci","Ex. : Zara, Guess, Gucci","Es.: Zara, Guess, Gucci","z. B. Zara, Guess, Gucci"],
+l_nomep:["Nome da peça","Name of the piece","Nombre de la prenda","Nom de la pièce","Nome del capo","Name des Teils"],
+p_nomep:["Ex.: Casaco comprido de lã camel","e.g. Long camel wool coat","Ej.: Abrigo largo de lana camel","Ex. : Long manteau en laine camel","Es.: Cappotto lungo di lana cammello","z. B. Langer Wollmantel in Camel"],
+l_tam:["Tamanho","Size","Talla","Taille","Taglia","Größe"],
+p_tam:["Ex.: M, 38, único","e.g. M, 38, one size","Ej.: M, 38, única","Ex. : M, 38, unique","Es.: M, 38, unica","z. B. M, 38, Einheitsgröße"],
+l_est:["Estado","Condition","Estado","État","Condizioni","Zustand"],
+e1:["Nova, com etiqueta","New, with tags","Nueva, con etiqueta","Neuve, avec étiquette","Nuovo, con etichetta","Neu, mit Etikett"],
+e2:["Nunca usada","Never worn","Nunca usada","Jamais portée","Mai indossato","Nie getragen"],
+e3:["Usada poucas vezes","Worn a few times","Usada pocas veces","Portée quelques fois","Indossato poche volte","Wenige Male getragen"],
+e4:["Usada, em bom estado","Worn, in good condition","Usada, en buen estado","Portée, en bon état","Usato, in buono stato","Getragen, in gutem Zustand"],
+l_det:["Descrição (cor, tecido, medidas, defeitos)","Description (colour, fabric, measurements, flaws)","Descripción (color, tejido, medidas, defectos)","Description (couleur, tissu, mesures, défauts)","Descrizione (colore, tessuto, misure, difetti)","Beschreibung (Farbe, Stoff, Maße, Mängel)"],
+l_preco:["Preço de venda (€)","Selling price (€)","Precio de venta (€)","Prix de vente (€)","Prezzo di vendita (€)","Verkaufspreis (€)"],
+p_preco:["Ex.: 45","e.g. 45","Ej.: 45","Ex. : 45","Es.: 45","z. B. 45"],
+b_peca:["Enviar para aprovação","Send for approval","Enviar para aprobación","Envoyer pour validation","Invia per approvazione","Zur Prüfung senden"],
+a_dados:["Alterar os meus dados","Change my details","Cambiar mis datos","Modifier mes coordonnées","Modifica i miei dati","Meine Daten ändern"],
+a_sair:["Sair","Sign out","Salir","Se déconnecter","Esci","Abmelden"],
+foot:["Bendito Closet · moda pre-loved de marca · Portugal e União Europeia","Bendito Closet · pre-loved designer fashion · Portugal and the European Union","Bendito Closet · moda pre-loved de marca · Portugal y la Unión Europea","Bendito Closet · mode pre-loved de marque · Portugal et Union européenne","Bendito Closet · moda pre-loved di marca · Portogallo e Unione Europea","Bendito Closet · Pre-loved Markenmode · Portugal und Europäische Union"],
+f_loja:["Loja","Shop","Tienda","Boutique","Negozio","Shop"],
+f_todas:["Todas as peças","All pieces","Todas las prendas","Toutes les pièces","Tutti i capi","Alle Teile"],
+f_priv:["Privacidade","Privacy","Privacidad","Confidentialité","Privacy","Datenschutz"],
+titulo:["Abra o seu closet · venda as suas peças de marca | Bendito Closet","Open your closet · sell your designer pieces | Bendito Closet","Abre tu armario · vende tus prendas de marca | Bendito Closet","Ouvrez votre dressing · vendez vos pièces de marque | Bendito Closet","Apri il tuo armadio · vendi i tuoi capi di marca | Bendito Closet","Öffne deinen Kleiderschrank · verkaufe deine Markenteile | Bendito Closet"],
+st_pendente:["Em aprovação","Under review","En revisión","En validation","In approvazione","In Prüfung"],
+st_aprovada:["À venda","For sale","A la venta","En vente","In vendita","Zu verkaufen"],
+st_vendida:["Vendida","Sold","Vendida","Vendue","Venduto","Verkauft"],
+st_recusada:["Não aprovada","Not approved","No aprobada","Non validée","Non approvato","Nicht freigegeben"],
+st_retirada:["Retirada","Removed","Retirada","Retirée","Ritirato","Entfernt"],
+m_abrir:["Não foi possível abrir o seu closet. Tente de novo daqui a pouco.","We couldn't open your closet. Please try again shortly.","No se pudo abrir tu armario. Inténtalo de nuevo en un rato.","Impossible d'ouvrir votre dressing. Réessayez dans un instant.","Non è stato possibile aprire il tuo armadio. Riprova tra poco.","Dein Kleiderschrank konnte nicht geöffnet werden. Versuch es gleich noch einmal."],
+ola:["Olá, {n}! ","Hi {n}! ","¡Hola, {n}! ","Bonjour {n} ! ","Ciao {n}! ","Hallo {n}! "],
+falta_iban:["Falta o seu IBAN para receber: junte em «Alterar os meus dados». ","Your IBAN is still missing: add it under \"Change my details\". ","Falta tu IBAN para cobrar: añádelo en «Cambiar mis datos». ","Il manque votre IBAN : ajoutez-le dans « Modifier mes coordonnées ». ","Manca il tuo IBAN: aggiungilo in «Modifica i miei dati». ","Deine IBAN fehlt noch: Trag sie unter „Meine Daten ändern“ ein. "],
+sua_loja:["A sua loja:","Your shop:","Tu tienda:","Votre boutique :","Il tuo negozio:","Dein Shop:"],
+partilhe:["partilhe nas suas redes!","share it on your socials!","¡compártela en tus redes!","partagez-la sur vos réseaux !","condividilo sui tuoi social!","teile ihn auf Social Media!"],
+recebe:["recebe","you get","recibes","vous recevez","ricevi","du bekommst"],
+motivo:["Motivo:","Reason:","Motivo:","Motif :","Motivo:","Grund:"],
+enviada:["Enviada","Shipped","Enviada","Expédiée","Spedito","Verschickt"],
+pago:["pago","paid","pagado","payé","pagato","bezahlt"],
+pagdepois:["pagamento depois do prazo de devolução","payment after the return period","pago tras el plazo de devolución","paiement après le délai de retour","pagamento dopo il periodo di reso","Auszahlung nach der Rückgabefrist"],
+ja_enviei:["Já enviei","I've shipped it","Ya la envié","Je l'ai expédiée","L'ho spedito","Habe ich verschickt"],
+retirar:["Retirar da loja","Remove from shop","Retirar de la tienda","Retirer de la boutique","Ritira dal negozio","Aus dem Shop nehmen"],
+vazio:["Ainda não subiu nenhuma peça. Comece aqui em baixo.","You haven't uploaded any pieces yet. Start below.","Aún no has subido ninguna prenda. Empieza aquí abajo.","Vous n'avez encore ajouté aucune pièce. Commencez ci-dessous.","Non hai ancora caricato nessun capo. Inizia qui sotto.","Du hast noch kein Teil hochgeladen. Fang unten an."],
+em_inv:["Escreva um e-mail válido.","Please enter a valid email.","Escribe un email válido.","Saisissez un e-mail valide.","Scrivi un'email valida.","Bitte gib eine gültige E-Mail ein."],
+muitos:["Já pediu muitos códigos hoje. Tente amanhã ou fale connosco no WhatsApp.","You've requested too many codes today. Try again tomorrow or message us on WhatsApp.","Ya has pedido muchos códigos hoy. Inténtalo mañana o escríbenos por WhatsApp.","Vous avez demandé trop de codes aujourd'hui. Réessayez demain ou écrivez-nous sur WhatsApp.","Hai già chiesto troppi codici oggi. Riprova domani o scrivici su WhatsApp.","Du hast heute schon zu viele Codes angefordert. Versuch es morgen oder schreib uns auf WhatsApp."],
+falha_cod:["Não foi possível enviar o código. Tente de novo.","We couldn't send the code. Please try again.","No se pudo enviar el código. Inténtalo de nuevo.","Impossible d'envoyer le code. Réessayez.","Non è stato possibile inviare il codice. Riprova.","Der Code konnte nicht gesendet werden. Versuch es noch einmal."],
+enviamos:["Enviámos um código de 6 números para {e}.","We've sent a 6-digit code to {e}.","Hemos enviado un código de 6 números a {e}.","Nous avons envoyé un code à 6 chiffres à {e}.","Abbiamo inviato un codice di 6 cifre a {e}.","Wir haben einen 6-stelligen Code an {e} geschickt."],
+cod6:["O código tem 6 números.","The code has 6 digits.","El código tiene 6 números.","Le code comporte 6 chiffres.","Il codice ha 6 cifre.","Der Code hat 6 Ziffern."],
+cod_err:["Código errado ou expirado. Peça outro.","Wrong or expired code. Request a new one.","Código incorrecto o caducado. Pide otro.","Code incorrect ou expiré. Demandez-en un autre.","Codice errato o scaduto. Richiedine un altro.","Falscher oder abgelaufener Code. Fordere einen neuen an."],
+aceite:["Para continuar, aceite as regras.","To continue, please accept the rules.","Para continuar, acepta las reglas.","Pour continuer, acceptez les règles.","Per continuare, accetta le regole.","Um fortzufahren, akzeptiere bitte die Regeln."],
+iban_err:["O IBAN não parece certo. Confira ou deixe em branco por agora.","That IBAN doesn't look right. Check it or leave it blank for now.","El IBAN no parece correcto. Revísalo o déjalo en blanco por ahora.","L'IBAN ne semble pas correct. Vérifiez-le ou laissez-le vide pour l'instant.","L'IBAN non sembra corretto. Controllalo o lascialo vuoto per ora.","Die IBAN scheint nicht zu stimmen. Prüf sie oder lass sie vorerst leer."],
+dados_err:["Confira o nome, o telemóvel e a morada.","Please check your name, mobile and address.","Revisa el nombre, el móvil y la dirección.","Vérifiez le nom, le portable et l'adresse.","Controlla nome, cellulare e indirizzo.","Prüf Name, Handynummer und Adresse."],
+guardados:["Dados guardados.","Details saved.","Datos guardados.","Coordonnées enregistrées.","Dati salvati.","Daten gespeichert."],
+ganho:["Se vender por {v} €, recebe {r} (o Bendito fica com {c}%).","If it sells for {v} €, you get {r} (Bendito keeps {c}%).","Si vendes por {v} €, recibes {r} (Bendito se queda con el {c}%).","Si elle se vend {v} €, vous recevez {r} (Bendito garde {c} %).","Se vendi a {v} €, ricevi {r} (Bendito trattiene il {c}%).","Wenn es für {v} € verkauft wird, bekommst du {r} (Bendito behält {c} %)."],
+q_pequena:["pequena","too small","pequeña","trop petite","piccola","zu klein"],
+q_escura:["escura","dark","oscura","sombre","scura","zu dunkel"],
+q_clara:["clara demais","too bright","demasiado clara","trop claire","troppo chiara","zu hell"],
+q_desfocada:["desfocada","blurry","desenfocada","floue","sfocata","unscharf"],
+foto:["foto","photo","foto","photo","foto","Foto"],
+capa:["capa","cover","portada","couverture","copertina","Titelbild"],
+boa:["boa ✓","good ✓","buena ✓","bonne ✓","buona ✓","gut ✓"],
+so5:["Só entram as primeiras 5 fotos.","Only the first 5 photos are used.","Solo entran las 5 primeras fotos.","Seules les 5 premières photos sont prises.","Entrano solo le prime 5 foto.","Nur die ersten 5 Fotos werden übernommen."],
+fprob:["Há fotos com problema (marcadas a vermelho). Tire de novo com luz do dia, perto da janela, e com o telemóvel parado.","Some photos have a problem (marked in red). Retake them in daylight, near a window, holding the phone still.","Hay fotos con problemas (marcadas en rojo). Hazlas de nuevo con luz de día, cerca de la ventana y con el móvil quieto.","Certaines photos posent problème (en rouge). Reprenez-les à la lumière du jour, près d'une fenêtre, en tenant le téléphone immobile.","Ci sono foto con problemi (segnate in rosso). Rifalle con luce del giorno, vicino alla finestra e con il telefono fermo.","Einige Fotos haben ein Problem (rot markiert). Mach sie neu bei Tageslicht, nahe am Fenster, und halte das Handy ruhig."],
+min3:["Junte pelo menos 3 fotos: frente, detalhe e a etiqueta da marca.","Add at least 3 photos: front, detail and the brand label.","Añade al menos 3 fotos: delante, detalle y la etiqueta de la marca.","Ajoutez au moins 3 photos : devant, détail et l'étiquette de la marque.","Aggiungi almeno 3 foto: davanti, dettaglio e l'etichetta della marca.","Füge mindestens 3 Fotos hinzu: vorne, Detail und das Markenetikett."],
+troque:["Troque as fotos marcadas a vermelho por fotos com luz do dia e bem nítidas. Só aprovamos peças com fotos muito boas.","Replace the photos marked in red with sharp daylight photos. We only approve pieces with really good photos.","Cambia las fotos marcadas en rojo por fotos con luz de día y bien nítidas. Solo aprobamos prendas con fotos muy buenas.","Remplacez les photos en rouge par des photos nettes à la lumière du jour. Nous ne validons que les pièces avec de très bonnes photos.","Sostituisci le foto segnate in rosso con foto nitide alla luce del giorno. Approviamo solo capi con foto molto belle.","Ersetze die rot markierten Fotos durch scharfe Fotos bei Tageslicht. Wir geben nur Teile mit richtig guten Fotos frei."],
+preencha:["Preencha a categoria, a marca, o nome, o estado e o preço.","Please fill in the category, brand, name, condition and price.","Rellena la categoría, la marca, el nombre, el estado y el precio.","Remplissez la catégorie, la marque, le nom, l'état et le prix.","Compila categoria, marca, nome, condizioni e prezzo.","Fülle Kategorie, Marke, Name, Zustand und Preis aus."],
+a_enviar:["A enviar…","Sending…","Enviando…","Envoi…","Invio…","Wird gesendet…"],
+muitas_pend:["Tem muitas peças à espera de aprovação. Aguarde um pouco.","You have many pieces waiting for approval. Please wait a little.","Tienes muchas prendas esperando aprobación. Espera un poco.","Vous avez beaucoup de pièces en attente de validation. Patientez un peu.","Hai molti capi in attesa di approvazione. Aspetta un po'.","Du hast viele Teile in Prüfung. Bitte warte etwas."],
+min3b:["Junte pelo menos 3 fotos.","Add at least 3 photos.","Añade al menos 3 fotos.","Ajoutez au moins 3 photos.","Aggiungi almeno 3 foto.","Füge mindestens 3 Fotos hinzu."],
+foto_err:["Uma das fotos não funcionou. Experimente outra.","One of the photos didn't work. Try another.","Una de las fotos no funcionó. Prueba otra.","Une des photos n'a pas fonctionné. Essayez-en une autre.","Una delle foto non ha funzionato. Provane un'altra.","Eines der Fotos hat nicht funktioniert. Versuch ein anderes."],
+env_err:["Não foi possível enviar. Confira os campos e tente de novo.","We couldn't send it. Check the fields and try again.","No se pudo enviar. Revisa los campos e inténtalo de nuevo.","Envoi impossible. Vérifiez les champs et réessayez.","Invio non riuscito. Controlla i campi e riprova.","Senden fehlgeschlagen. Prüf die Felder und versuch es noch einmal."],
+enviada_ok:["Peça enviada! A Marianna vai ver e avisamos por e-mail quando estiver à venda.","Piece sent! Marianna will check it and we'll email you when it's for sale.","¡Prenda enviada! Marianna la revisará y te avisamos por email cuando esté a la venta.","Pièce envoyée ! Marianna va la regarder et nous vous préviendrons par e-mail quand elle sera en vente.","Capo inviato! Marianna lo controllerà e ti avviseremo via email quando sarà in vendita.","Teil gesendet! Marianna sieht es sich an und wir schreiben dir, sobald es online ist."],
+conf_ret:["Retirar esta peça da loja?","Remove this piece from the shop?","¿Retirar esta prenda de la tienda?","Retirer cette pièce de la boutique ?","Ritirare questo capo dal negozio?","Dieses Teil aus dem Shop nehmen?"],
+prompt_ctt:["Código de seguimento da CTT:","CTT tracking code:","Código de seguimiento de CTT:","Numéro de suivi CTT :","Codice di tracciamento CTT:","CTT-Sendungsnummer:"],
+ctt_err:["O código não parece certo. Confira e tente de novo.","That code doesn't look right. Check it and try again.","El código no parece correcto. Revísalo e inténtalo de nuevo.","Le numéro ne semble pas correct. Vérifiez et réessayez.","Il codice non sembra corretto. Controlla e riprova.","Der Code scheint nicht zu stimmen. Prüf ihn und versuch es noch einmal."]
+};
+const LS = ["pt","en","es","fr","it","de"];
+let L = "pt";
+try { const q = new URLSearchParams(location.search).get("lang"); const g = localStorage.getItem("bc-lang");
+  L = LS.includes(q) ? q : LS.includes(g) ? g : ((navigator.languages || [navigator.language || "pt"]).map(l => String(l).slice(0,2).toLowerCase()).find(l => LS.includes(l)) || "pt"); } catch(e) {}
+const T = (k, o) => { let s = (D[k] || [k])[LS.indexOf(L)] ?? D[k][0]; if (o) for (const x in o) s = s.split("{" + x + "}").join(o[x]); return s; };
+function aplicar(){
+  document.documentElement.lang = L === "pt" ? "pt-PT" : L; document.title = T("titulo");
+  document.querySelectorAll("[data-t]").forEach(el => el.innerHTML = T(el.dataset.t));
+  document.querySelectorAll("[data-p]").forEach(el => el.placeholder = T(el.dataset.p));
+  document.querySelectorAll("#lgs button").forEach(b => b.classList.toggle("on", b.dataset.l === L));
+}
+document.getElementById("lgs").onclick = e => { const b = e.target.closest("button"); if (!b) return; L = b.dataset.l; try { localStorage.setItem("bc-lang", L); } catch(x) {} aplicar(); if (SESS) carregar(); };
+document.querySelectorAll(".vai").forEach(a => a.addEventListener("click", e => { e.preventDefault(); document.getElementById("app").scrollIntoView({ behavior:"smooth" }); const em = document.getElementById("em"); if (em && !document.getElementById("v-entrar").classList.contains("hid")) setTimeout(() => em.focus({ preventScroll:true }), 600); }));
+
 const W = "https://bendito-provador-ia.nn45hn9bvr.workers.dev", COM = 18;
 const $ = id => document.getElementById(id);
 let SESS = ""; try { SESS = localStorage.getItem("bc-sessao") || ""; } catch(e) {}
 let EMAIL = "", FOTOS = [];
+aplicar();
 async function post(p, b){ try { const r = await fetch(W + p, { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(b) }); const o = await r.json().catch(() => ({})); return { ok: r.ok, s: r.status, o }; } catch(e) { return { ok:false, s:0, o:{} }; } }
 function aviso(t, bom){ const a = $("aviso"); a.textContent = t; a.className = "msg" + (bom ? " ok" : ""); a.hidden = false; a.classList.remove("hid"); a.scrollIntoView({ behavior:"smooth", block:"center" }); }
 function ver(v){ ["v-entrar","v-perfil","v-closet"].forEach(x => $(x).classList.toggle("hid", x !== v)); $("aviso").classList.add("hid"); }
-const ESTN = { pendente:"Em aprovação", aprovada:"À venda", vendida:"Vendida", recusada:"Não aprovada", retirada:"Retirada" };
 const eur = v => (+v || 0).toFixed(2).replace(".", ",") + " €";
 async function carregar(){
   if (!SESS) return ver("v-entrar");
   const { ok, s, o } = await post("/closet/eu", { sessao: SESS });
   if (s === 401) { try { localStorage.removeItem("bc-sessao"); } catch(e) {} SESS = ""; return ver("v-entrar"); }
-  if (!ok) return aviso("Não foi possível abrir o seu closet. Tente de novo daqui a pouco.");
+  if (!ok) return aviso(T("m_abrir"));
   EMAIL = o.email;
   if (!o.perfil) return ver("v-perfil");
   const p = o.perfil; $("p-nome").value = p.nome || ""; $("p-tel").value = p.tel || ""; $("p-nif").value = p.nif || ""; $("p-mor").value = p.morada || ""; $("p-iban").value = p.iban || "";
-  $("ola").innerHTML = "Olá, " + esc((p.nome || "").split(" ")[0]) + "! " + (p.iban ? "" : "Falta o seu IBAN para receber: junte em «Alterar os meus dados». ") + (o.loja ? `<br>A sua loja: <a href="${esc(o.loja)}">${esc(o.loja.replace("https://", ""))}</a> · partilhe nas suas redes!` : "");
-  const L = o.pecas || [];
-  $("lista").innerHTML = L.length ? L.map(x => `<div class="mp"><img src="${x.foto}" alt=""><div style="flex:1"><span class="st ${x.st}">${ESTN[x.st] || x.st}</span><br><b>${esc(x.marca)} – ${esc(x.nome)}</b><br>${x.preco} € · recebe ${eur(x.preco * (100 - COM) / 100)}${x.motivo && x.st === "recusada" ? `<br><span class="small">Motivo: ${esc(x.motivo)}</span>` : ""}${x.st === "vendida" ? (x.envio ? `<br><span class="small">Enviada · CTT ${esc(x.envio.codigo)}${x.pago ? " · pago" : " · pagamento depois do prazo de devolução"}</span>` : `<br><button class="bt l" style="padding:8px 12px;margin-top:6px" data-env="${x.id}">Já enviei</button>`) : ""}${(x.st === "aprovada" || x.st === "pendente") ? `<br><a href="#" class="small" data-ret="${x.id}">Retirar da loja</a>` : ""}</div></div>`).join("") : `<p class="small">Ainda não subiu nenhuma peça. Comece aqui em baixo.</p>`;
+  $("ola").innerHTML = esc(T("ola", { n: (p.nome || "").split(" ")[0] })) + (p.iban ? "" : esc(T("falta_iban"))) + (o.loja ? `<br>${esc(T("sua_loja"))} <a href="${esc(o.loja)}">${esc(o.loja.replace("https://", ""))}</a> · ${esc(T("partilhe"))}` : "");
+  const Lp = o.pecas || [];
+  $("lista").innerHTML = Lp.length ? Lp.map(x => `<div class="mp"><img src="${x.foto}" alt=""><div style="flex:1"><span class="st ${x.st}">${D["st_" + x.st] ? T("st_" + x.st) : esc(x.st)}</span><br><b>${esc(x.marca)} – ${esc(x.nome)}</b><br>${x.preco} € · ${T("recebe")} ${eur(x.preco * (100 - COM) / 100)}${x.motivo && x.st === "recusada" ? `<br><span class="small">${T("motivo")} ${esc(x.motivo)}</span>` : ""}${x.st === "vendida" ? (x.envio ? `<br><span class="small">${T("enviada")} · CTT ${esc(x.envio.codigo)}${x.pago ? " · " + T("pago") : " · " + T("pagdepois")}</span>` : `<br><button class="bt l" style="padding:8px 12px;margin-top:6px" data-env="${x.id}">${T("ja_enviei")}</button>`) : ""}${(x.st === "aprovada" || x.st === "pendente") ? `<br><a href="#" class="small" data-ret="${x.id}">${T("retirar")}</a>` : ""}</div></div>`).join("") : `<p class="small">${T("vazio")}</p>`;
   ver("v-closet");
 }
 function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
-$("b-em").onclick = async () => { const em = $("em").value.trim().toLowerCase(); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) return aviso("Escreva um e-mail válido."); $("b-em").disabled = true;
-  const { ok, s } = await post("/conta/entrar", { email: em, lang: "pt" }); $("b-em").disabled = false; EMAIL = em;
-  if (!ok) return aviso(s === 429 ? "Já pediu muitos códigos hoje. Tente amanhã ou fale connosco no WhatsApp." : "Não foi possível enviar o código. Tente de novo.");
-  $("v-cod").classList.remove("hid"); aviso("Enviámos um código de 6 números para " + em + ".", true); $("cod").focus(); };
-$("b-cod").onclick = async () => { const c = $("cod").value.replace(/\D/g, ""); if (c.length !== 6) return aviso("O código tem 6 números.");
-  const { ok, o } = await post("/conta/codigo", { email: EMAIL, codigo: c, lang: "pt" });
-  if (!ok || !o.sessao) return aviso("Código errado ou expirado. Peça outro.");
+$("b-em").onclick = async () => { const em = $("em").value.trim().toLowerCase(); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) return aviso(T("em_inv")); $("b-em").disabled = true;
+  const { ok, s } = await post("/conta/entrar", { email: em, lang: L }); $("b-em").disabled = false; EMAIL = em;
+  if (!ok) return aviso(s === 429 ? T("muitos") : T("falha_cod"));
+  $("v-cod").classList.remove("hid"); aviso(T("enviamos", { e: em }), true); $("cod").focus(); };
+$("em").addEventListener("keydown", e => { if (e.key === "Enter") $("b-em").click(); });
+$("cod").addEventListener("keydown", e => { if (e.key === "Enter") $("b-cod").click(); });
+$("b-cod").onclick = async () => { const c = $("cod").value.replace(/\D/g, ""); if (c.length !== 6) return aviso(T("cod6"));
+  const { ok, o } = await post("/conta/codigo", { email: EMAIL, codigo: c, lang: L });
+  if (!ok || !o.sessao) return aviso(T("cod_err"));
   SESS = o.sessao; try { localStorage.setItem("bc-sessao", SESS); localStorage.setItem("bc-conta-email", EMAIL); } catch(e) {} carregar(); };
 $("b-perfil").onclick = async () => {
   const b = { sessao: SESS, nome: $("p-nome").value, tel: $("p-tel").value, nif: $("p-nif").value, morada: $("p-mor").value, iban: $("p-iban").value, regras: $("p-reg").checked };
-  if (!b.regras) return aviso("Para continuar, aceite as regras.");
+  if (!b.regras) return aviso(T("aceite"));
   $("b-perfil").disabled = true; const { ok, o } = await post("/closet/perfil", b); $("b-perfil").disabled = false;
-  if (!ok) return aviso(o.error === "iban" ? "O IBAN não parece certo. Confira ou deixe em branco por agora." : "Confira o nome, o telemóvel e a morada.");
-  aviso("Dados guardados.", true); carregar(); };
+  if (!ok) return aviso(o.error === "iban" ? T("iban_err") : T("dados_err"));
+  aviso(T("guardados"), true); carregar(); };
 $("b-dados").onclick = e => { e.preventDefault(); $("p-reg").checked = false; ver("v-perfil"); };
 $("b-sair").onclick = async e => { e.preventDefault(); await post("/conta/sair", { sessao: SESS }); try { localStorage.removeItem("bc-sessao"); } catch(x) {} SESS = ""; ver("v-entrar"); };
-$("f-preco").oninput = () => { const v = +$("f-preco").value; $("ganho").textContent = v > 0 ? `Se vender por ${v} €, recebe ${eur(v * (100 - COM) / 100)} (o Bendito fica com ${COM}%).` : ""; };
+$("f-preco").oninput = () => { const v = +$("f-preco").value; $("ganho").textContent = v > 0 ? T("ganho", { v, r: eur(v * (100 - COM) / 100), c: COM }) : ""; };
 /* Reduz a foto e verifica a qualidade: tamanho, luz e nitidez */
 function reduzir(file){ return new Promise((res, rej) => { const img = new Image(), u = URL.createObjectURL(file); img.onload = () => {
   const m = 1600, s = Math.min(1, m / Math.max(img.width, img.height)); const c = document.createElement("canvas"); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s); c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
   const a = document.createElement("canvas"), w = 160, h = Math.round(160 * img.height / img.width); a.width = w; a.height = h; const x = a.getContext("2d"); x.drawImage(img, 0, 0, w, h);
-  const d = x.getImageData(0, 0, w, h).data, L = new Float32Array(w * h); let soma = 0;
-  for (let i = 0; i < w * h; i++) { L[i] = 0.299 * d[i * 4] + 0.587 * d[i * 4 + 1] + 0.114 * d[i * 4 + 2]; soma += L[i]; }
+  const d = x.getImageData(0, 0, w, h).data, Lm = new Float32Array(w * h); let soma = 0;
+  for (let i = 0; i < w * h; i++) { Lm[i] = 0.299 * d[i * 4] + 0.587 * d[i * 4 + 1] + 0.114 * d[i * 4 + 2]; soma += Lm[i]; }
   const luz = soma / (w * h), lap = [];
-  for (let yy = 1; yy < h - 1; yy++) for (let xx = 1; xx < w - 1; xx++) { const k = yy * w + xx; lap.push(Math.abs(4 * L[k] - L[k - 1] - L[k + 1] - L[k - w] - L[k + w])); }
+  for (let yy = 1; yy < h - 1; yy++) for (let xx = 1; xx < w - 1; xx++) { const k = yy * w + xx; lap.push(Math.abs(4 * Lm[k] - Lm[k - 1] - Lm[k + 1] - Lm[k - w] - Lm[k + w])); }
   const pc = (arr, p) => { const a = Array.from(arr).sort((u, v) => u - v); return a[Math.floor(p * (a.length - 1))]; };
-  const p90 = pc(L, 0.9), nit = pc(lap, 0.99) / Math.max(p90, 1);
-  const q = Math.min(img.width, img.height) < 700 ? "pequena" : p90 < 60 ? "escura" : luz > 238 ? "clara demais" : nit < 0.35 ? "desfocada" : "";
+  const p90 = pc(Lm, 0.9), nit = pc(lap, 0.99) / Math.max(p90, 1);
+  const q = Math.min(img.width, img.height) < 700 ? "q_pequena" : p90 < 60 ? "q_escura" : luz > 238 ? "q_clara" : nit < 0.35 ? "q_desfocada" : "";
   URL.revokeObjectURL(u); res({ data: c.toDataURL("image/jpeg", 0.85), q }); }; img.onerror = () => rej(); img.src = u; }); }
 let FQ = [];
 $("f-fotos").onchange = async e => { const fs = [...e.target.files].slice(0, 5); FOTOS = []; FQ = []; $("prev").innerHTML = "";
-  for (const f of fs) { try { const r = await reduzir(f); FOTOS.push(r.data); FQ.push(r.q); $("prev").insertAdjacentHTML("beforeend", `<figure class="${r.q ? "mau" : "bom"}"><img src="${r.data}" alt="">${FOTOS.length === 1 ? "capa · " : ""}${r.q ? "foto " + r.q : "boa ✓"}</figure>`); } catch(x) {} }
-  if ([...e.target.files].length > 5) aviso("Só entram as primeiras 5 fotos.");
-  else if (FQ.some(Boolean)) aviso("Há fotos com problema (marcadas a vermelho). Tire de novo com luz do dia, perto da janela, e com o telemóvel parado.");
-  else if (FOTOS.length && FOTOS.length < 3) aviso("Junte pelo menos 3 fotos: frente, detalhe e a etiqueta da marca."); };
+  for (const f of fs) { try { const r = await reduzir(f); FOTOS.push(r.data); FQ.push(r.q); $("prev").insertAdjacentHTML("beforeend", `<figure class="${r.q ? "mau" : "bom"}"><img src="${r.data}" alt="">${FOTOS.length === 1 ? T("capa") + " · " : ""}${r.q ? T("foto") + " " + T(r.q) : T("boa")}</figure>`); } catch(x) {} }
+  if ([...e.target.files].length > 5) aviso(T("so5"));
+  else if (FQ.some(Boolean)) aviso(T("fprob"));
+  else if (FOTOS.length && FOTOS.length < 3) aviso(T("min3")); };
 $("b-peca").onclick = async () => {
   const b = { sessao: SESS, fotos: FOTOS, cat: $("f-cat").value, marca: $("f-marca").value, nome: $("f-nome").value, tam: $("f-tam").value, estado: $("f-est").value, detalhe: $("f-det").value, preco: $("f-preco").value };
-  if (FOTOS.length < 3) return aviso("Junte pelo menos 3 fotos: frente, detalhe e a etiqueta da marca.");
-  if (FQ.some(Boolean)) return aviso("Troque as fotos marcadas a vermelho por fotos com luz do dia e bem nítidas. Só aprovamos peças com fotos muito boas."); if (!b.cat || !b.marca || !b.nome || !b.estado || !(+b.preco >= 3)) return aviso("Preencha a categoria, a marca, o nome, o estado e o preço.");
-  $("b-peca").disabled = true; $("b-peca").textContent = "A enviar…";
-  const { ok, s, o } = await post("/closet/peca", b); $("b-peca").disabled = false; $("b-peca").textContent = "Enviar para aprovação";
-  if (!ok) return aviso(s === 429 ? "Tem muitas peças à espera de aprovação. Aguarde um pouco." : o.error === "poucas_fotos" ? "Junte pelo menos 3 fotos." : o.error === "foto" ? "Uma das fotos não funcionou. Experimente outra." : "Não foi possível enviar. Confira os campos e tente de novo.");
+  if (FOTOS.length < 3) return aviso(T("min3"));
+  if (FQ.some(Boolean)) return aviso(T("troque")); if (!b.cat || !b.marca || !b.nome || !b.estado || !(+b.preco >= 3)) return aviso(T("preencha"));
+  $("b-peca").disabled = true; $("b-peca").textContent = T("a_enviar");
+  const { ok, s, o } = await post("/closet/peca", b); $("b-peca").disabled = false; $("b-peca").textContent = T("b_peca");
+  if (!ok) return aviso(s === 429 ? T("muitas_pend") : o.error === "poucas_fotos" ? T("min3b") : o.error === "foto" ? T("foto_err") : T("env_err"));
   FOTOS = []; $("prev").innerHTML = ""; ["f-fotos","f-marca","f-nome","f-tam","f-det","f-preco"].forEach(x => $(x).value = ""); $("f-cat").value = ""; $("f-est").value = ""; $("ganho").textContent = "";
-  await carregar(); aviso("Peça enviada! A Marianna vai ver e avisamos por e-mail quando estiver à venda.", true); };
+  await carregar(); aviso(T("enviada_ok"), true); };
 $("lista").onclick = async e => {
   const r = e.target.closest("[data-ret]"), v = e.target.closest("[data-env]");
-  if (r) { e.preventDefault(); if (!confirm("Retirar esta peça da loja?")) return; await post("/closet/acao", { sessao: SESS, id: r.dataset.ret, acao: "retirar" }); carregar(); }
-  if (v) { const c = prompt("Código de seguimento da CTT:"); if (!c) return; const { ok } = await post("/closet/acao", { sessao: SESS, id: v.dataset.env, acao: "enviado", codigo: c }); if (!ok) return aviso("O código não parece certo. Confira e tente de novo."); carregar(); }
+  if (r) { e.preventDefault(); if (!confirm(T("conf_ret"))) return; await post("/closet/acao", { sessao: SESS, id: r.dataset.ret, acao: "retirar" }); carregar(); }
+  if (v) { const c = prompt(T("prompt_ctt")); if (!c) return; const { ok } = await post("/closet/acao", { sessao: SESS, id: v.dataset.env, acao: "enviado", codigo: c }); if (!ok) return aviso(T("ctt_err")); carregar(); }
 };
 carregar();
 </script>
