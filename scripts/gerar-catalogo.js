@@ -64,7 +64,14 @@ const ld = {
     { "@type": "OnlineStore", "@id": SITE + "/#loja", name: "Bendito Closet", url: SITE + "/",
       logo: SITE + "/img/logo-quadrado.png", image: SITE + "/img/og-bendito.jpg",
       description: "Boutique online de moda pre-loved de marca, em segunda mão: bolsas, casacos, roupas, sapatos e acessórios. Peças únicas, envio para Portugal e toda a União Europeia.",
-      areaServed: "European Union", hasMerchantReturnPolicy: DEVOLUCAO, sameAs: ["https://www.instagram.com/benditocloset.pt/"] },
+      areaServed: "European Union", hasMerchantReturnPolicy: DEVOLUCAO, sameAs: ["https://www.instagram.com/benditocloset.pt/"],
+      legalName: "Título Decimal, Unipessoal Lda", taxID: "PT516449362", vatID: "PT516449362", foundingDate: "2026",
+      founder: { "@type": "Person", name: "Marianna Werneck" },
+      address: { "@type": "PostalAddress", addressLocality: "Ermesinde", addressCountry: "PT" },
+      email: "ola@benditocloset.pt", telephone: "+351936796783",
+      contactPoint: { "@type": "ContactPoint", contactType: "customer service", email: "ola@benditocloset.pt", telephone: "+351936796783", availableLanguage: ["Portuguese", "English", "Spanish"] },
+      paymentAccepted: "Cartão, MB WAY, Apple Pay, Google Pay, Klarna (pagamento processado pela Stripe)", currenciesAccepted: "EUR",
+      subjectOf: { "@type": "NewsArticle", headline: "Brasileira perde emprego e transforma closet em negócio", publisher: { "@type": "Organization", name: "Público" }, datePublished: "2026-12-09", url: "https://www.publico.pt/2026/12/09/publico-brasil/noticia/natal-segunda-mao-brasileira-perde-emprego-transforma-closet-negocio-2197626" } },
     { "@type": "ItemList", name: "Peças disponíveis", itemListElement: disp.map((p, i) => ({
       "@type": "ListItem", position: i + 1, item: {
         "@type": "Product", name: `${p.marca} – ${p.nome}`, sku: p.id, brand: { "@type": "Brand", name: p.marca },

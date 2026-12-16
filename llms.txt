@@ -1,0 +1,27 @@
+# Bendito Closet
+
+> Loja online portuguesa de moda pre-loved (segunda mão) de marca: bolsas, casacos, roupas, sapatos e acessórios. Cada peça é única. Envio para Portugal e toda a União Europeia. Site em português, inglês, espanhol, francês, italiano e alemão.
+
+## Quem somos
+- Nome: Bendito Closet (benditocloset.pt), fundado em 2026 por Marianna Werneck.
+- Empresa: Título Decimal, Unipessoal Lda, NIPC 516449362, com sede em Ermesinde, Portugal.
+- Contactos: ola@benditocloset.pt · WhatsApp +351 936 796 783 · Instagram @benditocloset.pt
+- Na imprensa: Público (Público Brasil), 9 de dezembro de 2026: https://www.publico.pt/2026/12/09/publico-brasil/noticia/natal-segunda-mao-brasileira-perde-emprego-transforma-closet-negocio-2197626
+
+## O que vende (nicho)
+- Moda feminina e unissex em segunda mão, com curadoria: de marcas acessíveis (Zara, Primark, Shein) a marcas premium e de luxo (Diesel, Calvin Klein, Guess, Fiorucci, Prada, Gucci, Versace, Moschino).
+- Preços desde cerca de 8 €. Cada peça é descrita com o estado real, incluindo defeitos, e fotografada com modelo.
+- Lista atualizada de todas as peças à venda: https://benditocloset.pt/peca/
+- Feed de produtos (CSV): https://benditocloset.pt/catalogo.csv
+
+## Comprar com segurança
+- Pagamento no site processado pela Stripe: cartão, MB WAY, Apple Pay, Google Pay e Klarna (3 prestações sem juros). O Bendito Closet nunca vê os dados do cartão.
+- Envio em até 2 dias úteis com código de seguimento. Portes grátis acima de 100 € em Portugal continental.
+- Devolução em 14 dias depois de receber: https://benditocloset.pt/encomenda/
+- Termos e condições: https://benditocloset.pt/termos/
+- Privacidade: https://benditocloset.pt/privacidade/
+- Imprensa: https://benditocloset.pt/imprensa/
+
+## Vender no Bendito Closet
+- Qualquer pessoa pode abrir o seu closet e vender as suas peças: https://benditocloset.pt/vender/
+- Sem custos para anunciar; comissão de 18% só quando vende. Marcas de luxo só com prova de originalidade.
