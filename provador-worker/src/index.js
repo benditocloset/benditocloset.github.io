@@ -1434,7 +1434,7 @@ async function verSugestao(env, url) {
 // Quem vende cria conta, sobe as peças; a Marianna aprova na gestão; a cliente paga no site;
 // quem vendeu envia direto pela CTT; o Bendito repassa o valor menos a comissão.
 const CLOSET_COMISSAO = 18;          // % que fica no Bendito
-const CLOSET_MAX_FOTOS = 5, CLOSET_MAX_PEND = 20;
+const CLOSET_MAX_FOTOS = 5, CLOSET_MAX_PEND = 100; // 16/12/2026: até 100 peças por dia por pessoa (a Marianna quer sem limite; o teto só trava abusos)
 const CLOSET_CATS = ["roupas", "casacos", "sapatos", "bolsas", "acessorios"];
 const CLOSET_ESTADOS = ["Nova, com etiqueta", "Nunca usada", "Usada poucas vezes", "Usada, em bom estado"];
 const limpa = (v, n) => String(v == null ? "" : v).replace(/[\u0000-\u001f<>]/g, " ").replace(/\s+/g, " ").trim().slice(0, n);
