@@ -667,7 +667,7 @@ function resumoHtml(r) {
 async function enviarResumo(env, dia, parcial) {
   const r = await resumoDia(env, dia), h = resumoHtml(r);
   const d = r.dia.split("-").reverse().join("/");
-  const tit = parcial === "m" ? "Resumo da manhã (até às 12h), " + d : parcial === "t" ? "Resumo da tarde (até às 17h), " + d : "Resumo do dia " + d;
+  const tit = parcial === "n" ? "Resumo completo de ontem (com a noite), " + d : parcial === "m" ? "Resumo da manhã (até às 12h), " + d : parcial === "t" ? "Resumo da tarde (até às 17h), " + d : "Resumo do dia " + d;
   await mail(env, "ola@benditocloset.pt", `${tit}: ${r.vis} visitantes · ${r.pagos} vendas`, moldura(esc(tit), h.html), tit + "\n\n" + h.txt);
   await env.LIMITS.put("resumo-ok:" + (parcial || "d") + ":" + r.dia, "1", { expirationTtl: 60 * 60 * 24 * 10 });
   return r;
@@ -1648,7 +1648,10 @@ ${fm(p, "cp_aprovar", `<input name="preco" value="${esc(String(p.preco))}" input
 }
 
 export default {
-  async scheduled(ev, env, ctx) { env = envSeguro(env); ctx.waitUntil(enviarResumo(env, undefined, ev.cron === "0 12 * * *" ? "m" : ev.cron === "0 17 * * *" ? "t" : "")); },
+  async scheduled(ev, env, ctx) { env = envSeguro(env);
+    /* 9h: o dia de ontem completo, incluindo a noite depois das 21h */
+    if (ev.cron === "0 9 * * *") { ctx.waitUntil(enviarResumo(env, diaLx(new Date(Date.now() - 12 * 3600e3)), "n")); return; }
+    ctx.waitUntil(enviarResumo(env, undefined, ev.cron === "0 12 * * *" ? "m" : ev.cron === "0 17 * * *" ? "t" : "")); },
   async fetch(req, env, ctx) {
     env = envSeguro(env);
     /* rede de segurança: se o resumo das 21h não saiu, o primeiro pedido depois das 21h15 (hora de Lisboa) envia-o */
