@@ -1942,6 +1942,8 @@ aplicarIdioma();
     it:{popK:"Black Friday · il direttore è impazzito", popT:"Un altro 10%, oltre al 15%", popP:"Lascia la tua email e il codice BENDITO10 si somma al Black Friday sul primo ordine: 23,5% di sconto. Fino al 31 dicembre.", popDoneP:"Il tuo codice BENDITO10 è già applicato e si somma al 15% del Black Friday. Valido sul primo ordine, fino a domenica a mezzanotte."}
   };
   const fill = () => d.querySelectorAll("[data-i18n]").forEach(el => { const k = el.dataset.i18n, b = (typeof BF_ATIVA !== "undefined" && BF_ATIVA) ? (POP_BF[LANG] || POP_BF.pt) : null; const v = (b && b[k]) || T()[k]; if (typeof v === "string") el.textContent = v; }); fill();
+  /* quem já tem conta (sessão aberta) não volta a ver o pedido de email: o cupão de 10% fica aplicado sozinho */
+  try { if (localStorage.getItem("bc-sessao")) { if (!localStorage.getItem("bc-pop")) { localStorage.setItem("bc-cupao", "BENDITO10"); if (typeof CUPAO !== "undefined" && !CUPAO) CUPAO = "BENDITO10"; } localStorage.setItem("bc-pop", "inscrita"); } } catch(e) {}
   let visto = ""; try { visto = localStorage.getItem("bc-pop") || ""; } catch(e) {}
   const fechar = v => { try { localStorage.setItem("bc-pop", v || "visto"); } catch(e) {} d.close(); };
   const abrir = () => { if (visto || d.open || document.querySelector("dialog[open]")) return; visto = "1";
