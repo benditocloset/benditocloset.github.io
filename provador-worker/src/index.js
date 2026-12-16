@@ -352,7 +352,9 @@ async function acaoCliente(req, env, j) {
 // Travões contra burla: só depois de enviada; "não chegou" só 7 dias depois do envio; um pedido por encomenda;
 // conta os pedidos anteriores do mesmo e-mail; o reembolso é sempre a dona que confirma na página de gestão.
 const DIAS_PROB = 7, TIPOS_PROB = { nao_chegou: "Não chegou", danificada: "Chegou danificada", errada: "Peça errada" };
-function linkTrack(transp, track) { return !track ? "" : transp === "CTT" ? "https://www.ctt.pt/feapl_2/app/open/objectSearch/objectSearch.jspx?objects=" + encodeURIComponent(track) : "https://www.correosexpress.pt"; }
+// Closets: código que acaba em PT é da CTT; os de outros correios seguem-se no 17TRACK.
+function linkSeg(c) { return !c ? "" : /PT$/i.test(c) ? linkTrack("CTT", c) : "https://t.17track.net/pt#nums=" + encodeURIComponent(c); }
+function linkTrack(transp, track) { return !track ? "" : transp === "CTT" ? "https://www.ctt.pt/feapl_2/app/open/objectSearch/objectSearch.jspx?objects=" + encodeURIComponent(track) : transp === "Correos Express" ? "https://www.correosexpress.pt" : "https://t.17track.net/pt#nums=" + encodeURIComponent(track); }
 async function problemaEntrega(env, j, b, ses, r, est) {
   const tipo = String(b.tipo || "");
   if (!TIPOS_PROB[tipo]) return j({ error: "dados" }, 400);
@@ -1434,7 +1436,7 @@ async function verSugestao(env, url) {
 
 // ===== Abra o seu closet (estilo Enjoei, 12/12/2026) =====
 // Quem vende cria conta, sobe as peças; a Marianna aprova na gestão; a cliente paga no site;
-// quem vendeu envia direto pela CTT; o Bendito repassa o valor menos a comissão.
+// quem vendeu envia direto pelo correio do seu país (CTT em Portugal); o Bendito repassa o valor menos a comissão.
 const CLOSET_COMISSAO = 18;          // % que fica no Bendito
 const CLOSET_MAX_FOTOS = 20, CLOSET_MAX_PEND = 100; // 16/12/2026: até 100 peças por dia por pessoa (a Marianna quer sem limite; o teto só trava abusos)
 const CLOSET_CATS = ["roupas", "casacos", "sapatos", "bolsas", "acessorios"];
@@ -1457,7 +1459,7 @@ ${it("1. A peça", `<p>${esc(p.marca)} – ${esc(p.nome)}<br>Categoria: ${esc(p.
 ${it("2. O que a Vendedora garante", `<p>A Vendedora declara que é a dona legítima da peça; que a peça é original e não é imitação nem réplica; que as fotos e a descrição mostram o estado real da peça, incluindo os defeitos; e que a peça está limpa e pronta a enviar. Enquanto a peça estiver à venda no Bendito Closet, a Vendedora não a vende noutro lado sem antes a retirar da loja.</p>`)}
 ${it("3. Marcas de luxo", `<p>Peças de marcas de luxo só entram na loja com prova de originalidade (fatura ou recibo de compra, certificado da marca ou certificado de um serviço de autenticação) e depois de o Bendito Closet a verificar. O Bendito Closet pode pedir mais provas ou recusar a peça.${p.prova ? " Para esta peça foi entregue uma prova de originalidade." : ""}</p>`)}
 ${it("4. O que o Bendito Closet faz", `<p>Publica a peça no site; recebe o pagamento da cliente através da Stripe; avisa a Vendedora por e-mail logo após a venda, com a morada de envio; envia à cliente o código de seguimento; e trata do apoio à cliente e dos pedidos de devolução.</p>`)}
-${it("5. Envio", `<p>Depois da venda, a Vendedora envia a peça em até 3 dias úteis, pela CTT, com seguimento, e regista o código em benditocloset.pt/vender. Os portes pagos pela cliente são entregues à Vendedora.</p>`)}
+${it("5. Envio", `<p>Depois da venda, a Vendedora envia a peça em até 3 dias úteis, pelo correio do seu país (em Portugal, CTT), com seguimento, e regista o código em benditocloset.pt/vender. Os portes pagos pela cliente são entregues à Vendedora.</p>`)}
 ${it("6. Pagamento à Vendedora", `<p>A Vendedora recebe o preço de venda menos ${CLOSET_COMISSAO}% de comissão, mais os portes pagos pela cliente, por transferência para o IBAN que indicou. O pagamento é feito depois de a cliente receber a peça e de terminar o prazo de devolução de ${DIAS_DEV_LEGAL} dias. A peça considera-se recebida quando a cliente o confirma no link que recebe por e-mail ou, sem confirmação nem reclamação, ${DIAS_CHEGA} dias depois do envio. Se a cliente reclamar ou pedir a devolução, o pagamento fica suspenso até o caso ficar resolvido.</p>`)}
 ${it("7. Devoluções", `<p>Se a cliente devolver a peça dentro do prazo, a venda fica sem efeito, não há pagamento nem comissão e a peça é restituída à Vendedora.</p>`)}
 ${it("8. Peça falsa ou diferente da descrição", `<p>Se a peça não for original ou não corresponder às fotos e à descrição, o Bendito Closet pode retirá-la, anular a venda e fechar a conta da Vendedora. Nesse caso a Vendedora não recebe o valor da venda, suporta os custos de envio e de devolução e responde pelos prejuízos causados à cliente e ao Bendito Closet.</p>`)}
@@ -1567,7 +1569,7 @@ async function closetAcao(req, env, j) {
     const cod = limpa(b.codigo, 30).toUpperCase().replace(/\s/g, ""); if (p.st !== "vendida" || !/^[A-Z0-9]{8,30}$/.test(cod)) return j({ error: "dados" }, 400);
     p.envio = { codigo: cod, data: new Date().toISOString() }; if (!p.rt) p.rt = rnd(12); await cpGravar(env, p);
     await cpAvisarCliente(env, p).catch(() => {});
-    try { await mail(env, "ola@benditocloset.pt", "Closet: peça enviada · " + p.marca + " – " + p.nome, moldura("Peça enviada", `<p>${esc(p.donaNome)} enviou <b>${esc(p.marca)} – ${esc(p.nome)}</b>.</p><p>Código CTT: <b>${esc(cod)}</b></p>`), `${p.donaNome} enviou ${p.marca} – ${p.nome}. Código CTT: ${cod}`); } catch (e) {}
+    try { await mail(env, "ola@benditocloset.pt", "Closet: peça enviada · " + p.marca + " – " + p.nome, moldura("Peça enviada", `<p>${esc(p.donaNome)} enviou <b>${esc(p.marca)} – ${esc(p.nome)}</b>.</p><p>Código de seguimento: <b>${esc(cod)}</b></p>`), `${p.donaNome} enviou ${p.marca} – ${p.nome}. Código: ${cod}`); } catch (e) {}
     return j({ ok: true });
   }
   return j({ error: "acao" }, 400);
@@ -1579,12 +1581,12 @@ async function cpAvisarCliente(env, p) {
   const ses = await stp(env, "checkout/sessions/" + p.venda.ses), r = await resumoEncomenda(env, ses);
   const ids = String((ses.metadata && ses.metadata.pecas) || "").split(",").filter(Boolean);
   let soEla = ids.length > 0; for (const id of ids) { if (!/^c-/.test(id)) { soEla = false; break; } const q = await cpLer(env, id); if (!q || q.email !== p.email) { soEla = false; break; } }
-  if (soEla) { const est = JSON.parse((await env.LIMITS.get("enc:" + ses.id)) || "{}"); if (!est.enviada) { est.enviada = p.envio.data; est.track = p.envio.codigo; est.transp = "CTT"; await env.LIMITS.put("enc:" + ses.id, JSON.stringify(est)); } }
+  if (soEla) { const est = JSON.parse((await env.LIMITS.get("enc:" + ses.id)) || "{}"); if (!est.enviada) { est.enviada = p.envio.data; est.track = p.envio.codigo; est.transp = /PT$/i.test(p.envio.codigo) ? "CTT" : "Correio"; await env.LIMITS.put("enc:" + ses.id, JSON.stringify(est)); } }
   if (!r.email) return;
-  const ctt = linkTrack("CTT", p.envio.codigo), rec = W + "/closet/recebi/" + p.id + "?t=" + p.rt;
+  const ctt = linkSeg(p.envio.codigo), rec = W + "/closet/recebi/" + p.id + "?t=" + p.rt;
   const bt = (u, t, cor) => `<p style="margin:14px 0"><a href="${u}" style="background:${cor || "#1C1517"};color:#fff;padding:11px 16px;text-decoration:none;display:inline-block">${t}</a></p>`;
-  const html = moldura("A sua peça foi enviada", `<p>Olá${r.nome ? ", " + esc(r.nome.split(" ")[0]) : ""}!</p><p><b>${esc(p.marca)} – ${esc(p.nome)}</b> (encomenda ${esc(r.ref)}) foi enviada pela CTT.</p><p>Código de seguimento: <b>${esc(p.envio.codigo)}</b></p>${bt(ctt, "Seguir na CTT")}<p>Quando a receber, toque em «Já recebi». Assim sabemos que chegou bem.</p>${bt(rec, "Já recebi", "#2E6B4F")}<p style="font-size:13px;color:#6F625C">Se houver algum problema ou quiser devolver, use a página da sua encomenda: benditocloset.pt/encomenda.</p><hr style="border:0;border-top:1px solid #E2D8CC"><p style="font-size:13px;color:#6F625C">Your item ${esc(p.marca)} – ${esc(p.nome)} has been shipped by CTT. Tracking: ${esc(p.envio.codigo)}. When it arrives, please tap «Já recebi» (I've received it).</p>`);
-  await mail(env, r.email, "A sua peça foi enviada · código CTT " + p.envio.codigo + " · Bendito Closet", html, `A sua peça ${p.marca} – ${p.nome} foi enviada pela CTT. Código: ${p.envio.codigo}\nSeguir: ${ctt}\nQuando receber, confirme aqui: ${rec}`);
+  const html = moldura("A sua peça foi enviada", `<p>Olá${r.nome ? ", " + esc(r.nome.split(" ")[0]) : ""}!</p><p><b>${esc(p.marca)} – ${esc(p.nome)}</b> (encomenda ${esc(r.ref)}) foi enviada pelo correio.</p><p>Código de seguimento: <b>${esc(p.envio.codigo)}</b></p>${bt(ctt, "Seguir a encomenda")}<p>Quando a receber, toque em «Já recebi». Assim sabemos que chegou bem.</p>${bt(rec, "Já recebi", "#2E6B4F")}<p style="font-size:13px;color:#6F625C">Se houver algum problema ou quiser devolver, use a página da sua encomenda: benditocloset.pt/encomenda.</p><hr style="border:0;border-top:1px solid #E2D8CC"><p style="font-size:13px;color:#6F625C">Your item ${esc(p.marca)} – ${esc(p.nome)} has been shipped. Tracking: ${esc(p.envio.codigo)}. When it arrives, please tap «Já recebi» (I've received it).</p>`);
+  await mail(env, r.email, "A sua peça foi enviada · código " + p.envio.codigo + " · Bendito Closet", html, `A sua peça ${p.marca} – ${p.nome} foi enviada pelo correio. Código: ${p.envio.codigo}\nSeguir: ${ctt}\nQuando receber, confirme aqui: ${rec}`);
 }
 async function closetRecebi(env, url) {
   const m = url.pathname.match(/^\/closet\/recebi\/(c-[a-z0-9-]{3,60})$/), p = m ? await cpLer(env, m[1]) : null;
@@ -1635,11 +1637,11 @@ async function avisarVendedoras(env, ses) {
       const parte = lst.reduce((a, p) => a + p.venda.parte, 0) + portes, linhas = lst.map(p => `${p.marca} – ${p.nome}: ${eurf(p.venda.valor)}`);
       lst[0].venda.portes = portes; await cpGravar(env, lst[0]);
       const corpo = `<p>Olá, ${esc((v.nome || "").split(" ")[0])}!</p><p><b>Vendeu-se no seu closet do Bendito!</b></p><p>${linhas.map(esc).join("<br>")}</p>
-<p><b>Envie nos próximos 3 dias úteis</b>, pela CTT, com seguimento, para:</p><p style="background:#F7F3EC;padding:12px 14px">${esc(r.morada)}${r.tel ? "<br>Tel.: " + esc(r.tel) : ""}</p>
+<p><b>Envie nos próximos 3 dias úteis</b>, pelo correio do seu país (em Portugal, CTT), com seguimento, para:</p><p style="background:#F7F3EC;padding:12px 14px">${esc(r.morada)}${r.tel ? "<br>Tel.: " + esc(r.tel) : ""}</p>
 <p>Depois de enviar, escreva o código de seguimento em benditocloset.pt/vender (botão «Já enviei»).</p>
 <p><b>Vai receber ${eurf(parte)}</b>: o valor das peças menos ${CLOSET_COMISSAO}% de comissão, mais ${eurf(portes)} dos portes que a cliente pagou. Transferimos para o seu IBAN depois de a cliente receber e de passar o prazo de devolução.</p>
 <p style="font-size:13px;color:#6F625C">Use estes dados só para este envio. Encomenda ${esc(r.ref)}.</p>`;
-      await mail(env, email, "Vendeu-se no seu closet: envie até 3 dias úteis · Bendito Closet", moldura("Vendeu-se no seu closet", corpo), `Vendeu-se no seu closet do Bendito!\n${linhas.join("\n")}\nEnvie em 3 dias úteis, pela CTT com seguimento, para:\n${r.morada}${r.tel ? "\nTel.: " + r.tel : ""}\nDepois escreva o código em benditocloset.pt/vender.\nVai receber ${eurf(parte)}.`);
+      await mail(env, email, "Vendeu-se no seu closet: envie até 3 dias úteis · Bendito Closet", moldura("Vendeu-se no seu closet", corpo), `Vendeu-se no seu closet do Bendito!\n${linhas.join("\n")}\nEnvie em 3 dias úteis, pelo correio do seu país com seguimento, para:\n${r.morada}${r.tel ? "\nTel.: " + r.tel : ""}\nDepois escreva o código em benditocloset.pt/vender.\nVai receber ${eurf(parte)}.`);
       await mail(env, "ola@benditocloset.pt", "Closet: venda de " + (v.nome || email), moldura("Venda num closet", `<p>Encomenda ${esc(r.ref)}: ${esc(v.nome || email)} já recebeu a morada para enviar.</p><p>${linhas.map(esc).join("<br>")}</p><p>A pagar a ela depois da entrega e do prazo de devolução: <b>${eurf(parte)}</b></p>`), `Venda num closet: ${linhas.join("; ")}. A pagar: ${eurf(parte)}.`);
     }
   } catch (e) {}
@@ -1730,7 +1732,7 @@ ${fm(p, "cp_aprovar", `<input name="preco" value="${esc(String(p.preco))}" input
   if (vend.length) {
     h += `<h3 style="font:400 18px Georgia,serif;margin:18px 0 6px">Vendidas: a pagar a quem vendeu</h3>`;
     for (const p of vend) { const v = await vendLer(env, p.email) || {}; const parte = (p.venda.parte || 0) + (p.venda.portes || 0);
-      h += `<div class="e"><b>${esc(p.marca)} – ${esc(p.nome)}</b> · encomenda ${esc(p.venda.ref || "")}<br>${esc(v.nome || p.donaNome)} · IBAN ${esc(v.iban || "por indicar")}<br>${p.envio ? `Enviada a ${esc(dataPt(p.envio.data))} · CTT <a href="${linkTrack("CTT", p.envio.codigo)}" target="_blank" rel="noopener">${esc(p.envio.codigo)}</a> · ${p.recebido ? "a cliente confirmou que recebeu a " + esc(dataPt(p.recebido)) : "a cliente ainda não confirmou"}` : "<b>Ainda sem código de envio</b>"}<br>${await (async () => { const est = p.venda && p.venda.ses ? JSON.parse((await env.LIMITS.get("enc:" + p.venda.ses)) || "{}") : {}; if (est.devolucao || est.problema) return '<b style="color:#9E1420">Pagamento suspenso: a cliente pediu devolução ou reclamou.</b><br>'; const d = cpPagarEm(p); return d ? (d.getTime() <= Date.now() ? '<b style="color:#2E6B4F">Já pode pagar.</b><br>' : `Pagar a partir de <b>${esc(dataPt(d))}</b>.<br>`) : ""; })()}${p.ct ? `<a href="${contratoUrl(p)}" target="_blank" rel="noopener">Contrato ${esc((p.contrato || {}).n || "")}</a><br>` : ""}A pagar: <b>${eurf(parte)}</b> (valor ${eurf(p.venda.valor)} − ${CLOSET_COMISSAO}% + portes ${eurf(p.venda.portes || 0)}) · pagar depois da entrega e de ${DIAS_DEV} dias<br>${fm(p, "cp_pago", "", ' onclick="return confirm(\'Confirma que já transferiu?\')"')}</div>`; }
+      h += `<div class="e"><b>${esc(p.marca)} – ${esc(p.nome)}</b> · encomenda ${esc(p.venda.ref || "")}<br>${esc(v.nome || p.donaNome)} · IBAN ${esc(v.iban || "por indicar")}<br>${p.envio ? `Enviada a ${esc(dataPt(p.envio.data))} · <a href="${linkSeg(p.envio.codigo)}" target="_blank" rel="noopener">${esc(p.envio.codigo)}</a> · ${p.recebido ? "a cliente confirmou que recebeu a " + esc(dataPt(p.recebido)) : "a cliente ainda não confirmou"}` : "<b>Ainda sem código de envio</b>"}<br>${await (async () => { const est = p.venda && p.venda.ses ? JSON.parse((await env.LIMITS.get("enc:" + p.venda.ses)) || "{}") : {}; if (est.devolucao || est.problema) return '<b style="color:#9E1420">Pagamento suspenso: a cliente pediu devolução ou reclamou.</b><br>'; const d = cpPagarEm(p); return d ? (d.getTime() <= Date.now() ? '<b style="color:#2E6B4F">Já pode pagar.</b><br>' : `Pagar a partir de <b>${esc(dataPt(d))}</b>.<br>`) : ""; })()}${p.ct ? `<a href="${contratoUrl(p)}" target="_blank" rel="noopener">Contrato ${esc((p.contrato || {}).n || "")}</a><br>` : ""}A pagar: <b>${eurf(parte)}</b> (valor ${eurf(p.venda.valor)} − ${CLOSET_COMISSAO}% + portes ${eurf(p.venda.portes || 0)}) · pagar depois da entrega e de ${DIAS_DEV} dias<br>${fm(p, "cp_pago", "", ' onclick="return confirm(\'Confirma que já transferiu?\')"')}</div>`; }
   }
   return h;
 }
