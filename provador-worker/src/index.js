@@ -164,7 +164,9 @@ async function estadoPecas(req, env, j) {
 // Peças fora da loja: "colab" (a Marianna marca na gestão, KV "colab") e "emprestadas" (caução retida na Stripe, metadata ids).
 // Quando a caução é libertada, a peça volta a estar disponível sozinha. Cache de 60 s para não chamar a Stripe a cada visita.
 const COLAB_INICIAL = ["adidas-calca-castanha"];
-async function colabLer(env) { const v = await env.LIMITS.get("colab"); try { return v ? JSON.parse(v) : COLAB_INICIAL.slice(); } catch (e) { return []; } }
+// Peças presas em collab pelo código (não dependem da gestão). 16/12/2026: casaco Adidas bordô para a Bru Viragino.
+const COLAB_FIXO = ["adidas-casaco-bordo", "adidas-casaco-bordo-ele"];
+async function colabLer(env) { const v = await env.LIMITS.get("colab"); let l = []; try { l = v ? JSON.parse(v) : COLAB_INICIAL.slice(); } catch (e) { l = []; } return [...new Set([...l, ...COLAB_FIXO])]; }
 async function pecasFora(env) {
   const ck = new Request("https://cache.bendito/fora"), c = caches.default;
   const hit = await c.match(ck); if (hit) return hit.json();
