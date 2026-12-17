@@ -606,6 +606,7 @@ html.maison .grid.rows,.grid.rows{display:block!important}
 html.maison .grid .card .photo,.grid .card .photo{aspect-ratio:2/3!important;height:auto!important;overflow:hidden}
 html.maison .grid .card .photo img,.grid .card .photo img{width:100%!important;height:100%!important;object-fit:cover!important;object-position:50% 50%!important}
 /* Fotos dos closets: nunca cortar cabeça nem pés */
+.clnd{display:block;font-size:12px;color:#8a6d5a;margin-top:4px}
 .card.self .photo img,.grid .card.self .photo img{object-fit:contain!important;background:#EFE7DD}
 html.maison .grid.rows .card .row .unica,html.maison .grid.rows .card .body .meta,.grid.rows .card .meta,.grid.rows .card .unica,.grid.rows .card .duvida,.grid.rows .card .note{display:none!important}
 .grid.rows .fnav{position:absolute;top:calc(50% - 60px);z-index:3;width:40px;height:40px;border-radius:50%;border:1px solid #0a0809;background:rgba(255,255,255,.92);color:#0a0809;font-size:22px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0 0 3px}
@@ -1918,7 +1919,7 @@ function mkCard(p){
       <div class="body">
         <span class="brandlabel">${p.marca}</span>
         <h2 class="title">${nomeDe(p)}</h2>
-        <span class="meta">${detDe(p)}</span>${estadoHTML(p)}
+        <span class="meta">${detDe(p)}</span>${estadoHTML(p)}${p.self&&p.status!=="vendido"?`<span class="meta clnd">${({pt:"Peça de um closet · não entra nos descontos da loja",en:"From a member's closet · not included in shop discounts",es:"Prenda de un armario · no entra en los descuentos de la tienda",fr:"Pièce d'un dressing · hors remises de la boutique",de:"Teil aus einem Closet · keine Shop-Rabatte",it:"Capo da un armadio · escluso dagli sconti del negozio"})[LANG]||"Peça de um closet · não entra nos descontos da loja"}</span>`:""}
         <div class="row"><span class="price">${precoHTML(p)}</span>${p.status!=="vendido"?`<span class="unica">${({pt:"Peça única",en:"One of a kind",es:"Pieza única",fr:"Pièce unique",de:"Einzelstück",it:"Pezzo unico"})[LANG]||"Peça única"}</span>`:""}${btn}</div>
         <span class="note" id="note-${p.id}">O WhatsApp da loja ainda está a ser configurado. Volte em breve!</span>
       </div>`;
@@ -2100,7 +2101,7 @@ function pintarDetalhe(){
   const bb = p.status==="vendido" ? "" : FORA(p) ? duvLink(p) : bagBtn(p) + duvLink(p);
   det.innerHTML = `<button type="button" class="x">‹ ${T().back}</button>
     <div class="dimg"><img src="${fotos[DI]}" alt="${nomeDe(p)}">${nav}<span class="status ${cls}">${label}</span></div>
-    <div class="dbody"><span class="brandlabel">${p.marca}</span><h2 class="title">${nomeDe(p)}</h2><span class="meta">${detDe(p)}</span>${estadoHTML(p)}
+    <div class="dbody"><span class="brandlabel">${p.marca}</span><h2 class="title">${nomeDe(p)}</h2><span class="meta">${detDe(p)}</span>${estadoHTML(p)}${p.self&&p.status!=="vendido"?`<span class="meta clnd">${({pt:"Peça de um closet · não entra nos descontos da loja",en:"From a member's closet · not included in shop discounts",es:"Prenda de un armario · no entra en los descuentos de la tienda",fr:"Pièce d'un dressing · hors remises de la boutique",de:"Teil aus einem Closet · keine Shop-Rabatte",it:"Capo da un armadio · escluso dagli sconti del negozio"})[LANG]||"Peça de um closet · não entra nos descontos da loja"}</span>`:""}
     <div class="row"><span class="price">${precoHTML(p)}</span>${btn}</div>${bb}${p.status==="vendido"||FORA(p)?"":`<p class="svmini">${T().svMini}</p>`+portesHTML(p)}${relHTML(p)}${popLink()}<button type="button" class="voltar">${T().backShop}</button></div>`;
 }
 /* Calculadora de portes (mesmas regras dos links de pagamento) */
