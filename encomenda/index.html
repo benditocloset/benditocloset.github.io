@@ -93,6 +93,8 @@ function show(list){
   r.innerHTML = list.map((o,i)=>{
     const st = o.reembolso==="total" ? t().stRef : o.problema==="pedido" ? t().stProb : o.devolucao ? t().stRet : o.enviada ? t().stSent : t().stOpen;
     let acts = "";
+    /* Ainda não enviada: pode sempre cancelar (mesmo que já tenha pedido devolução por engano) */
+    if (o.reembolso!=="total" && !o.enviada && (o.devolucao || o.problema)) acts += `<button class="btn" data-a="cancelar" data-i="${i}">${t().cancel}</button>`;
     if (o.reembolso!=="total" && !o.devolucao && !o.problema) {
       if (!o.enviada) acts += `<button class="btn" data-a="cancelar" data-i="${i}">${t().cancel}</button>`;
       acts += `<button class="btn o" data-a="abrir" data-i="${i}">${t().ret}</button>`;
