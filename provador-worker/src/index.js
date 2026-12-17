@@ -395,8 +395,10 @@ async function problemaEntrega(env, j, b, ses, r, est) {
 async function etiqueta(env, url) {
   const id = url.searchParams.get("id") || "", tok = url.searchParams.get("tok") || "";
   if (!/^cs_(live|test)_[A-Za-z0-9]{20,}$/.test(id) || tok !== await hmac(env, "enc:" + id)) return new Response("Link inválido", { status: 403 });
-  const morada = (await env.LIMITS.get("cfg:morada")) || "";
+  let morada = (await env.LIMITS.get("cfg:morada")) || "";
   let ses; try { ses = await stp(env, "checkout/sessions/" + id); } catch (e) { return new Response("Erro", { status: 502 }); }
+  // Peça de um closet: a devolução vai direto para a vendedora (decisão de 17/12/2026)
+  if (url.searchParams.get("tipo") !== "envio") { try { const cps = await cpDaEncomenda(env, ses); if (cps.length) { const v = await vendLer(env, cps[0].email); if (v && v.morada) morada = v.nome + "\n" + v.morada; } } catch (e) {} }
   const sd = (ses.collected_information && ses.collected_information.shipping_details) || ses.shipping_details || {}, a = sd.address || {};
   const rem = [sd.name || (ses.customer_details && ses.customer_details.name) || "", [a.line1, a.line2].filter(Boolean).join(", "), [a.postal_code, a.city].filter(Boolean).join(" "), a.country || ""].filter(Boolean);
   const ref = id.slice(-8).toUpperCase();
@@ -1005,6 +1007,11 @@ async function gestao(req, env, url) {
           const ses = await stp(env, "checkout/sessions/" + id), r = await resumoEncomenda(env, ses);
           if (r.reembolso !== "total") await stp(env, "refunds", "POST", { payment_intent: r.pi, reason: "requested_by_customer", "metadata[motivo]": "devolução recebida" });
           est.devolucao = "recebida"; est.reembolso = "total"; msg = "Reembolso feito: " + r.total.toFixed(2) + " €. A peça voltou a ficar disponível no site.";
+          // Closets: a peça volta à venda e o Bendito paga à vendedora os portes que ela pagou no envio
+          for (const p of await cpDaEncomenda(env, ses)) { try { if (p.st !== "vendida" || !p.venda || p.venda.ses !== id) continue;
+            const portesV = p.envio ? (p.venda.portes || r.portes || 0) : 0;
+            p.st = "aprovada"; p.devolucoes = (p.devolucoes || []).concat([{ ses: id, ref: r.ref, data: new Date().toISOString(), portes: portesV, pago: null }]); delete p.venda; await cpGravar(env, p);
+            await mail(env, p.email, "Devolução concluída · Bendito Closet", moldura("Devolução concluída", `<p>Olá, ${esc(nomeBonito(p.donaNome))}!</p><p>A devolução de <b>${esc(p.marca)} – ${esc(p.nome)}</b> está concluída e a peça voltou a estar à venda no seu closet. Se preferir, pode retirá-la em benditocloset.pt/vender.</p>${portesV ? `<p>Para não perder dinheiro, vamos transferir para o seu IBAN <b>${eur2(portesV)}</b>, o valor dos portes que pagou no envio.</p>` : ""}`), `A devolução de ${p.marca} – ${p.nome} está concluída e a peça voltou a estar à venda.${portesV ? " Vamos transferir " + eur2(portesV) + " dos portes." : ""}`); msg += " A peça do closet voltou à venda" + (portesV ? " e há " + eur2(portesV) + " de portes a pagar à vendedora (ver Abra o seu closet)." : "."); } catch (e) {} }
           await pcLibertar(env, ses); await limparCacheEstado();
         }
         await env.LIMITS.put("enc:" + id, JSON.stringify(est));
@@ -1277,7 +1284,10 @@ async function dadosRelatorio(env, mes) {
     let donas = 0;
     if (tipo === "Loja" && reemb < bruto) {
       const ids = String(md.pecas).split(",").filter(Boolean);
+      let portesDona = false;
       for (const id of ids) {
+        // Abra o seu closet: a vendedora recebe a peça menos 18% e também os portes que a cliente pagou
+        if (/^c-/.test(id)) { const cp = await cpLer(env, id); if (cp && cp.venda && cp.venda.ses === (s && s.id)) { donas += (cp.venda.parte || 0) + (!portesDona ? portes : 0); portesDona = true; continue; } }
         const pc = P[id]; if (!pc || !pc.closet) continue;
         if (!(pc.closet in consig)) { try { consig[pc.closet] = JSON.parse((await env.LIMITS.get("consigna:" + pc.closet)) || "null"); } catch (e) { consig[pc.closet] = null; } }
         const d = consig[pc.closet]; if (d && d.pct) donas += Math.round(pc.preco * d.pct) / 100;
@@ -1300,19 +1310,21 @@ async function dadosRelatorio(env, mes) {
     foraSite: soma(mv, "valor"), despesas: soma(md2, "valor"),
     transferido: Math.round(payouts.filter(p => p.status === "paid" && noMes(p.arrival_date || p.created)).reduce((t, p) => t + p.amount, 0)) / 100
   };
-  tot.resultado = Math.round((tot.liquido - tot.donas + tot.foraSite - tot.despesas) * 100) / 100;
+  tot.devPortes = 0; try { for (const p of await cpTodas(env)) for (const d of (p.devolucoes || [])) if (d.pago && diaLx(new Date(d.pago)).slice(0, 7) === mes) tot.devPortes += d.portes || 0; } catch (e) {}
+  tot.devPortes = Math.round(tot.devPortes * 100) / 100;
+  tot.resultado = Math.round((tot.liquido - tot.donas - tot.devPortes + tot.foraSite - tot.despesas) * 100) / 100;
   const sd = saldo ? { disp: (saldo.available || []).filter(x => x.currency === "eur").reduce((t, x) => t + x.amount, 0) / 100, pend: (saldo.pending || []).filter(x => x.currency === "eur").reduce((t, x) => t + x.amount, 0) / 100 } : null;
   return { mes, linhas, manual, tot, saldo: sd };
 }
 function csvRelatorio(r) {
   const n = v => (Math.round((+v || 0) * 100) / 100).toFixed(2).replace(".", ",");
   const q = v => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
-  const L = [["Data", "Tipo", "Referência", "Cliente", "E-mail", "Descrição", "Pago pela cliente", "Portes", "Desconto", "Reembolsado", "Taxa Stripe", "Líquido", "Parte das donas"].map(q).join(";")];
+  const L = [["Data", "Tipo", "Referência", "Cliente", "E-mail", "Descrição", "Pago pela cliente", "Portes", "Desconto", "Reembolsado", "Taxa Stripe", "Líquido", "Vai para a vendedora"].map(q).join(";")];
   for (const x of r.linhas) L.push([x.data, x.tipo, x.ref, x.cliente, x.email, x.desc, n(x.bruto), n(x.portes), n(x.desconto), n(x.reemb), n(x.taxa), n(x.liquido), n(x.donas)].map((v, i) => i >= 6 ? v : q(v)).join(";"));
   for (const x of r.manual) L.push([x.data, x.tipo === "venda" ? "Venda fora do site" : "Despesa", "", "", "", x.desc, x.tipo === "venda" ? n(x.valor) : "", "", "", "", "", x.tipo === "venda" ? n(x.valor) : "-" + n(x.valor), ""].map((v, i) => i >= 6 ? v : q(v)).join(";"));
   L.push("");
   const t = r.tot;
-  for (const [k, v] of [["Vendas", t.nVendas], ["Pago pelas clientes (site)", n(t.bruto)], ["Reembolsos", n(t.reemb)], ["Taxas Stripe", n(t.taxa)], ["Líquido Stripe", n(t.liquido)], ["Parte das donas (consignação)", n(t.donas)], ["Vendas fora do site", n(t.foraSite)], ["Despesas", n(t.despesas)], ["Resultado do mês", n(t.resultado)], ["Transferido para o banco", n(t.transferido)]]) L.push(q(k) + ";" + v);
+  for (const [k, v] of [["Vendas", t.nVendas], ["Pago pelas clientes (site)", n(t.bruto)], ["Reembolsos", n(t.reemb)], ["Taxas Stripe", n(t.taxa)], ["Líquido Stripe", n(t.liquido)], ["Vai para as vendedoras (closets e consignação)", n(t.donas)], ["Portes pagos a vendedoras (devoluções)", n(t.devPortes)], ["Vendas fora do site", n(t.foraSite)], ["Despesas", n(t.despesas)], ["Resultado do mês", n(t.resultado)], ["Transferido para o banco", n(t.transferido)]]) L.push(q(k) + ";" + v);
   return "﻿" + L.join("\r\n");
 }
 async function relatorio(req, env, url) {
@@ -1337,15 +1349,15 @@ async function relatorio(req, env, url) {
   const [a, m] = mes.split("-").map(Number), ant = new Date(Date.UTC(a, m - 2, 1)).toISOString().slice(0, 7), seg = new Date(Date.UTC(a, m, 1)).toISOString().slice(0, 7);
   const base = "/gestao/relatorio?" + q, t = r.tot;
   const card = (rot, v, cls) => `<div class="${cls || ""}"><small>${esc(rot)}</small><b>${esc(v)}</b></div>`;
-  const tab = r.linhas.length ? `<div class="wrap"><table><tr><th>Data</th><th>Venda</th><th class="n">Pago</th><th class="n">Taxa</th><th class="n">Líquido</th></tr>${r.linhas.map(x => `<tr><td>${esc(x.data.slice(8) + "/" + x.data.slice(5, 7))}</td><td><b>${esc(x.tipo)}</b> · ${esc(x.ref)}<br>${esc(x.desc)}<br><span class="s">${esc(x.cliente)}${x.portes ? " · portes " + eur2(x.portes) : ""}${x.desconto ? " · desconto " + eur2(x.desconto) : ""}${x.reemb ? " · <b>reembolsado " + eur2(x.reemb) + "</b>" : ""}${x.donas ? " · parte da dona " + eur2(x.donas) : ""}</span></td><td class="n">${eur2(x.bruto)}</td><td class="n">${eur2(x.taxa)}</td><td class="n">${eur2(x.liquido)}</td></tr>`).join("")}</table></div>` : "<p>Sem pagamentos na Stripe neste mês.</p>";
+  const tab = r.linhas.length ? `<div class="wrap"><table><tr><th>Data</th><th>Venda</th><th class="n">Pago</th><th class="n">Taxa</th><th class="n">Líquido</th></tr>${r.linhas.map(x => `<tr><td>${esc(x.data.slice(8) + "/" + x.data.slice(5, 7))}</td><td><b>${esc(x.tipo)}</b> · ${esc(x.ref)}<br>${esc(x.desc)}<br><span class="s">${esc(x.cliente)}${x.portes ? " · portes " + eur2(x.portes) : ""}${x.desconto ? " · desconto " + eur2(x.desconto) : ""}${x.reemb ? " · <b>reembolsado " + eur2(x.reemb) + "</b>" : ""}${x.donas ? " · vai para a vendedora " + eur2(x.donas) + " · fica no Bendito " + eur2(Math.round((x.liquido - x.donas) * 100) / 100) : ""}</span></td><td class="n">${eur2(x.bruto)}</td><td class="n">${eur2(x.taxa)}</td><td class="n">${eur2(x.liquido)}</td></tr>`).join("")}</table></div>` : "<p>Sem pagamentos na Stripe neste mês.</p>";
   const man = r.manual.length ? `<div class="wrap"><table>${r.manual.map(x => `<tr><td>${esc(x.data.slice(8) + "/" + x.data.slice(5, 7))}</td><td>${x.tipo === "venda" ? "Venda fora do site" : "Despesa"}<br>${esc(x.desc)}</td><td class="n">${x.tipo === "venda" ? "" : "−"}${eur2(x.valor)}</td><td class="n"><form method="post"><input type="hidden" name="acao" value="fin_del"><input type="hidden" name="id" value="${esc(x.id)}"><button>Apagar</button></form></td></tr>`).join("")}</table></div>` : "<p class=\"s\">Nada juntado à mão neste mês.</p>";
   const html = `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Relatório financeiro · Bendito Closet</title><style>${PAGINA_CSS}</style>
 <p><a href="/gestao?${q}">← Gestão da loja</a></p>
 <h1>Relatório financeiro</h1>
 <div class="nav"><a class="bt" href="${base}&mes=${ant}">← ${esc(MESES_PT[+ant.slice(5) - 1])}</a><b style="font:400 20px Georgia,serif;align-self:center">${esc(MESES_PT[m - 1])} de ${a}</b>${seg <= hoje.slice(0, 7) ? `<a class="bt" href="${base}&mes=${seg}">${esc(MESES_PT[+seg.slice(5) - 1])} →</a>` : "<span></span>"}</div>
 ${msg ? `<p class="m">${esc(msg)}</p>` : ""}
-<div class="k">${card("Vendas", String(t.nVendas))}${card("Pago pelas clientes", eur2(t.bruto))}${card("Reembolsos", eur2(t.reemb))}${card("Taxas da Stripe", eur2(t.taxa))}${card("Parte das donas", eur2(t.donas))}${card("Vendas fora do site", eur2(t.foraSite))}${card("Despesas", eur2(t.despesas))}${card("Resultado do mês", eur2(t.resultado), "r")}</div>
-<p class="s">Resultado = o que a Stripe deixa depois das taxas e dos reembolsos − a parte das donas das peças em consignação + vendas fora do site − despesas. Portes cobrados no mês: ${eur2(t.portes)} · descontos dados: ${eur2(t.desconto)}.</p>
+<div class="k">${card("Vendas", String(t.nVendas))}${card("Pago pelas clientes", eur2(t.bruto))}${card("Reembolsos", eur2(t.reemb))}${card("Taxas da Stripe", eur2(t.taxa))}${card("Vai para as vendedoras", eur2(t.donas))}${t.devPortes ? card("Portes pagos a vendedoras (devoluções)", eur2(t.devPortes)) : ""}${card("Vendas fora do site", eur2(t.foraSite))}${card("Despesas", eur2(t.despesas))}${card("Resultado do mês", eur2(t.resultado), "r")}</div>
+<p class="s">Resultado = o que fica no Bendito: o que a Stripe deixa depois das taxas e dos reembolsos − o que vai para as vendedoras dos closets (peça menos 18%, mais portes) − portes pagos a vendedoras nas devoluções + vendas fora do site − despesas. Portes cobrados no mês: ${eur2(t.portes)} · descontos dados: ${eur2(t.desconto)}.</p>
 <div class="k">${card("Transferido para o banco no mês", eur2(t.transferido))}${r.saldo ? card("Na Stripe, disponível", eur2(r.saldo.disp)) + card("Na Stripe, a caminho", eur2(r.saldo.pend)) : ""}</div>
 <p><a class="bt p" href="${base}&mes=${mes}&csv=1">Descarregar para a contabilidade (Excel)</a></p>
 <h2>Vendas pagas no site</h2>${tab}
@@ -1491,7 +1503,7 @@ const CLOSET_ESTADOS = ["Nova, com etiqueta", "Nunca usada", "Usada poucas vezes
 const CLOSET_LUXO = /\b(louis\s*vuitton|gucci|prada|chanel|herm[eè]s|dior|fendi|balenciaga|saint\s*laurent|yves\s*saint|ysl|bottega|c[eé]line|givenchy|valentino|versace|burberry|loewe|miu\s*miu|goyard|cartier|rolex|bulgari|bvlgari|tiffany|dolce|gabbana|mcqueen|balmain|chlo[eé]|moncler|golden\s*goose|jimmy\s*choo|louboutin|ferragamo|off-?white|jacquemus|moschino|canada\s*goose|omega|patek|audemars|chopard|van\s*cleef|mulberry|marc\s*jacobs)\b/i;
 const ehLuxo = m => CLOSET_LUXO.test(String(m || "")) || /^\s*lv\s*$/i.test(String(m || ""));
 // Contrato de venda à consignação (versão do texto) e regra de pagamento: chega quando a cliente confirma ou 7 dias depois do envio; paga-se 14 dias depois
-const CONTRATO_V = "1 · 16/12/2026", DIAS_CHEGA = 7, DIAS_DEV_LEGAL = 14;
+const CONTRATO_V = "2 · 17/12/2026", DIAS_CHEGA = 7, DIAS_DEV_LEGAL = 14;
 function cpPagarEm(p) { if (!p.envio) return null; const base = p.recebido ? Date.parse(p.recebido) : Date.parse(p.envio.data) + DIAS_CHEGA * 864e5; return new Date(base + DIAS_DEV_LEGAL * 864e5); }
 const dataPt = d => new Date(d).toLocaleDateString("pt-PT", { timeZone: "Europe/Lisbon" });
 const horaPt = d => new Date(d).toLocaleString("pt-PT", { timeZone: "Europe/Lisbon" });
@@ -1507,7 +1519,7 @@ ${it("3. Marcas de luxo", `<p>Peças de marcas de luxo só entram na loja com pr
 ${it("4. O que o Bendito Closet faz", `<p>Publica a peça no site; recebe o pagamento da cliente através da Stripe; avisa a Vendedora por e-mail logo após a venda, com a morada de envio; envia à cliente o código de seguimento; e trata do apoio à cliente e dos pedidos de devolução.</p>`)}
 ${it("5. Envio", `<p>Depois da venda, a Vendedora envia a peça em até 3 dias úteis, pelo correio do seu país (em Portugal, CTT), com seguimento, e regista o código em benditocloset.pt/vender. Os portes pagos pela cliente são entregues à Vendedora.</p>`)}
 ${it("6. Pagamento à Vendedora", `<p>A Vendedora recebe o preço de venda menos ${CLOSET_COMISSAO}% de comissão, mais os portes pagos pela cliente, por transferência para o IBAN que indicou. O pagamento é feito depois de a cliente receber a peça e de terminar o prazo de devolução de ${DIAS_DEV_LEGAL} dias. A peça considera-se recebida quando a cliente o confirma no link que recebe por e-mail ou, sem confirmação nem reclamação, ${DIAS_CHEGA} dias depois do envio. Se a cliente reclamar ou pedir a devolução, o pagamento fica suspenso até o caso ficar resolvido.</p>`)}
-${it("7. Devoluções", `<p>Se a cliente devolver a peça dentro do prazo, a venda fica sem efeito, não há pagamento nem comissão e a peça é restituída à Vendedora.</p>`)}
+${it("7. Devoluções", `<p>A cliente pode desistir da compra nos ${DIAS_DEV_LEGAL} dias seguintes a receber a peça. Nesse caso, a cliente paga os portes da devolução e envia a peça diretamente para a morada da Vendedora, que fica a constar na etiqueta de devolução. A Vendedora confirma em benditocloset.pt/vender quando receber a peça de volta. A venda fica sem efeito: a Vendedora não recebe o valor da peça e o Bendito Closet não cobra comissão. Para a Vendedora não perder dinheiro, o Bendito Closet paga-lhe os portes que ela pagou no envio, no mesmo valor dos portes que a cliente pagou na compra, desde que tenha registado o código de seguimento. A peça volta a ficar à venda no closet da Vendedora, que a pode retirar quando quiser.</p>`)}
 ${it("8. Peça falsa ou diferente da descrição", `<p>Se a peça não for original ou não corresponder às fotos e à descrição, o Bendito Closet pode retirá-la, anular a venda e fechar a conta da Vendedora. Nesse caso a Vendedora não recebe o valor da venda, suporta os custos de envio e de devolução e responde pelos prejuízos causados à cliente e ao Bendito Closet.</p>`)}
 ${it("9. Retirar a peça", `<p>A Vendedora pode retirar a peça da loja a qualquer momento, sem custos, enquanto não estiver vendida.</p>`)}
 ${it("10. Dados pessoais", `<p>Os dados da Vendedora são usados só para cumprir este contrato, nos termos do RGPD e da política de privacidade em benditocloset.pt/privacidade.</p>`)}
@@ -1539,7 +1551,12 @@ function cpParaLoja(p) {
   return { id: p.id, cat: p.cat, marca: p.marca, nome: p.nome, detalhe: det, preco: p.preco, foto: fotoUrl(p.id, 0, p.v), fotos: Array.from({ length: p.nf || 1 }, (_, i) => fotoUrl(p.id, i, p.v)), closet: p.k, self: 1 };
 }
 /* Peças aprovadas, no formato da lista PECAS do site */
-async function cpAprovadas(env) { return (await cpTodas(env)).filter(p => p.st === "aprovada" || p.st === "vendida").map(p => Object.assign(cpParaLoja(p), { status: p.st === "vendida" ? "vendido" : "disponivel" })); }
+// Só entram na loja peças de vendedoras com IBAN válido (17/12/2026)
+async function cpAprovadas(env) { const ok = {}; const out = [];
+  for (const p of await cpTodas(env)) { if (!(p.st === "aprovada" || p.st === "vendida")) continue; if (!(p.email in ok)) { const v = await vendLer(env, p.email); ok[p.email] = !!(v && ibanOk(v.iban || "")); } if (ok[p.email] || p.st === "vendida") out.push(p); }
+  return out.map(p => Object.assign(cpParaLoja(p), { status: p.st === "vendida" ? "vendido" : "disponivel" })); }
+/* Lista as peças de closets numa encomenda */
+async function cpDaEncomenda(env, ses) { const out = []; for (const cid of String((ses.metadata && ses.metadata.pecas) || "").split(",").filter(x => /^c-/.test(x))) { const p = await cpLer(env, cid); if (p) out.push(p); } return out; }
 
 // IBAN com verificação dos dígitos de controlo (mod 97)
 function ibanOk(iban) {
@@ -1597,7 +1614,8 @@ async function closetEu(req, env, j) {
   let b = {}; try { b = await req.json(); } catch (e) { return j({ error: "pedido" }, 400); }
   const email = await quem(env, b.sessao); if (!email) return j({ error: "sessao" }, 401);
   const v = await vendLer(env, email);
-  const pecas = v ? (await cpDe(env, email)).map(p => ({ id: p.id, marca: p.marca, nome: p.nome, preco: p.preco, st: p.st, motivo: p.motivo || "", foto: fotoUrl(p.id, 0), envio: p.envio || null, venda: p.venda || null, pago: p.pago || null, contrato: contratoUrl(p), recebido: p.recebido || null, pagarEm: cpPagarEm(p) ? cpPagarEm(p).toISOString() : null })) : [];
+  const pecas = v ? (await cpDe(env, email)).map(p => ({ id: p.id, marca: p.marca, nome: p.nome, preco: p.preco, st: p.st, motivo: p.motivo || "", foto: fotoUrl(p.id, 0), envio: p.envio || null, venda: p.venda || null, pago: p.pago || null, contrato: contratoUrl(p), recebido: p.recebido || null, devRecebida: p.devRecebida || null, devolucoes: (p.devolucoes || []).map(d => ({ portes: d.portes, pago: d.pago })), pagarEm: cpPagarEm(p) ? cpPagarEm(p).toISOString() : null })) : [];
+  for (const x of pecas) if (x.st === "vendida" && x.venda && x.venda.ses) { try { const est = JSON.parse((await env.LIMITS.get("enc:" + x.venda.ses)) || "{}"); x.devPedida = est.devolucao === "pedida"; } catch (e) {} if (x.venda) x.venda = { valor: x.venda.valor, parte: x.venda.parte, portes: x.venda.portes, ref: x.venda.ref }; }
   return j({ email, perfil: v ? Object.assign({}, v, { rostoUrl: v.rosto ? rostoUrl(v.k, v.rosto) : "" }) : v, pecas, comissao: CLOSET_COMISSAO, loja: v ? "https://benditocloset.pt/closet/?d=" + v.k : "" });
 }
 
@@ -1653,6 +1671,12 @@ async function closetAcao(req, env, j) {
   const email = await quem(env, b.sessao); if (!email) return j({ error: "sessao" }, 401);
   const p = await cpLer(env, String(b.id || "")); if (!p || p.email !== email) return j({ error: "peca" }, 404);
   if (b.acao === "retirar") { if (p.st === "vendida") return j({ error: "vendida" }, 409); p.st = "retirada"; await cpGravar(env, p); await limparCacheEstado(); return j({ ok: true }); }
+  if (b.acao === "dev_recebida") {
+    if (p.st !== "vendida" || !p.venda || !p.venda.ses) return j({ error: "dados" }, 400);
+    p.devRecebida = new Date().toISOString(); await cpGravar(env, p);
+    try { await mail(env, "ola@benditocloset.pt", "Closet: a vendedora recebeu a devolução · " + p.marca + " – " + p.nome, moldura("Devolução recebida pela vendedora", `<p>${esc(p.donaNome)} confirmou que recebeu de volta <b>${esc(p.marca)} – ${esc(p.nome)}</b> (encomenda ${esc(p.venda.ref || "")}).</p><p>Faça o reembolso à cliente em Gestão da loja → Encomendas → «Peça recebida → reembolsar».</p>`), `${p.donaNome} recebeu a devolução de ${p.marca} – ${p.nome}. Faça o reembolso na Gestão.`); } catch (e) {}
+    return j({ ok: true });
+  }
   if (b.acao === "enviado") {
     const cod = limpa(b.codigo, 30).toUpperCase().replace(/\s/g, ""); if (p.st !== "vendida" || !/^[A-Z0-9]{8,30}$/.test(cod)) return j({ error: "dados" }, 400);
     p.envio = { codigo: cod, data: new Date().toISOString() }; if (!p.rt) p.rt = rnd(12); await cpGravar(env, p);
@@ -1769,6 +1793,7 @@ async function closetGestaoAcao(env, f) {
     await env.LIMITS.put(`cpimg:${p.id}:0`, b.value, { metadata: b.metadata || { t: "image/jpeg" } }); await env.LIMITS.put(`cpimg:${p.id}:${n}`, a.value, { metadata: a.metadata || { t: "image/jpeg" } });
     p.v = (p.v || 0) + 1; await cpGravar(env, p); return `Nova capa escolhida para ${p.marca} – ${p.nome}.`;
   }
+  if (acao === "cp_dev_pago") { const ses = String(f.get("ses") || ""); const d = (p.devolucoes || []).find(x => x.ses === ses && !x.pago); if (d) { d.pago = new Date().toISOString(); await cpGravar(env, p); return `Portes pagos a ${p.donaNome}: ${eur2(d.portes)}.`; } return ""; }
   if (acao === "cp_pago" && p.st === "vendida" && p.venda && !p.pago) { p.pago = new Date().toISOString(); await cpGravar(env, p); return `Marcado como pago: ${p.donaNome}.`; }
   return "";
 }
@@ -1820,7 +1845,14 @@ ${fm(p, "cp_aprovar", `<input name="preco" value="${esc(String(p.preco))}" input
   if (vend.length) {
     h += `<h3 style="font:400 18px Georgia,serif;margin:18px 0 6px">Vendidas: a pagar a quem vendeu</h3>`;
     for (const p of vend) { const v = await vendLer(env, p.email) || {}; const parte = (p.venda.parte || 0) + (p.venda.portes || 0);
-      h += `<div class="e"><b>${esc(p.marca)} – ${esc(p.nome)}</b> · encomenda ${esc(p.venda.ref || "")}<br>${esc(v.nome || p.donaNome)} · IBAN ${esc(v.iban || "por indicar")}<br>${p.envio ? `Enviada a ${esc(dataPt(p.envio.data))} · <a href="${linkSeg(p.envio.codigo)}" target="_blank" rel="noopener">${esc(p.envio.codigo)}</a> · ${p.recebido ? "a cliente confirmou que recebeu a " + esc(dataPt(p.recebido)) : "a cliente ainda não confirmou"}` : "<b>Ainda sem código de envio</b>"}<br>${await (async () => { const est = p.venda && p.venda.ses ? JSON.parse((await env.LIMITS.get("enc:" + p.venda.ses)) || "{}") : {}; if (est.devolucao || est.problema) return '<b style="color:#9E1420">Pagamento suspenso: a cliente pediu devolução ou reclamou.</b><br>'; const d = cpPagarEm(p); return d ? (d.getTime() <= Date.now() ? '<b style="color:#2E6B4F">Já pode pagar.</b><br>' : `Pagar a partir de <b>${esc(dataPt(d))}</b>.<br>`) : ""; })()}${p.ct ? `<a href="${contratoUrl(p)}" target="_blank" rel="noopener">Contrato ${esc((p.contrato || {}).n || "")}</a><br>` : ""}A pagar: <b>${eurf(parte)}</b> (valor ${eurf(p.venda.valor)} − ${CLOSET_COMISSAO}% + portes ${eurf(p.venda.portes || 0)}) · pagar depois da entrega e de ${DIAS_DEV} dias<br>${fm(p, "cp_pago", "", ' onclick="return confirm(\'Confirma que já transferiu?\')"')}</div>`; }
+      h += `<div class="e"><b>${esc(p.marca)} – ${esc(p.nome)}</b> · encomenda ${esc(p.venda.ref || "")}<br>${esc(v.nome || p.donaNome)} · IBAN ${esc(v.iban || "por indicar")}<br>${p.envio ? `Enviada a ${esc(dataPt(p.envio.data))} · <a href="${linkSeg(p.envio.codigo)}" target="_blank" rel="noopener">${esc(p.envio.codigo)}</a> · ${p.recebido ? "a cliente confirmou que recebeu a " + esc(dataPt(p.recebido)) : "a cliente ainda não confirmou"}` : "<b>Ainda sem código de envio</b>"}<br>${await (async () => { const est = p.venda && p.venda.ses ? JSON.parse((await env.LIMITS.get("enc:" + p.venda.ses)) || "{}") : {}; if (est.devolucao || est.problema) return '<b style="color:#9E1420">Pagamento suspenso: a cliente pediu devolução ou reclamou.</b><br>'; const d = cpPagarEm(p); return d ? (d.getTime() <= Date.now() ? '<b style="color:#2E6B4F">Já pode pagar.</b><br>' : `Pagar a partir de <b>${esc(dataPt(d))}</b>.<br>`) : ""; })()}${p.ct ? `<a href="${contratoUrl(p)}" target="_blank" rel="noopener">Contrato ${esc((p.contrato || {}).n || "")}</a><br>` : ""}<span style="display:block;background:#fff;border:1px solid #E2D8CC;padding:8px 10px;margin:6px 0">A cliente pagou <b>${eurf(p.venda.valor + (p.venda.portes || 0))}</b> (peça ${eurf(p.venda.valor)} + portes ${eurf(p.venda.portes || 0)})<br>Vai para a vendedora: <b>${eurf(parte)}</b> (peça − ${CLOSET_COMISSAO}% + portes)<br>Fica no Bendito: <b>${eurf(Math.round((p.venda.valor - (p.venda.parte || 0)) * 100) / 100)}</b> (comissão de ${CLOSET_COMISSAO}%, antes da taxa do Stripe)</span>A pagar: <b>${eurf(parte)}</b> (valor ${eurf(p.venda.valor)} − ${CLOSET_COMISSAO}% + portes ${eurf(p.venda.portes || 0)}) · pagar depois da entrega e de ${DIAS_DEV} dias<br>${fm(p, "cp_pago", "", ' onclick="return confirm(\'Confirma que já transferiu?\')"')}</div>`; }
+  }
+  // Devoluções de closets: portes a pagar à vendedora (o Bendito paga, para ela não perder dinheiro)
+  const devs = []; for (const p of todas) for (const d of (p.devolucoes || [])) if (d.portes && !d.pago) devs.push([p, d]);
+  if (devs.length) {
+    h += `<h3 style="font:400 18px Georgia,serif;margin:18px 0 6px">Devoluções: portes a pagar à vendedora</h3><p style="font-size:13px;color:#6F625C">A cliente desistiu e a peça voltou para a vendedora. O Bendito paga-lhe os portes que ela pagou no envio (o mesmo valor que a cliente pagou de portes).</p>`;
+    for (const [p, d] of devs) { const v = await vendLer(env, p.email) || {};
+      h += `<div class="e"><b>${esc(p.marca)} – ${esc(p.nome)}</b> · encomenda ${esc(d.ref || "")}<br>${esc(v.nome || p.donaNome)} · IBAN ${esc(v.iban || "por indicar")}<br>Pagar: <b>${eurf(d.portes)}</b> (portes do envio) · sai do Bendito${fm(p, "cp_dev_pago", `<input type="hidden" name="ses" value="${esc(d.ses)}">`, ' style="background:#1C1517;color:#fff"').replace(/>[^<]*<\/button>/, ">Já paguei os portes</button>")}</div>`; }
   }
   return h;
 }
