@@ -525,9 +525,14 @@ const W = "https://bendito-provador-ia.nn45hn9bvr.workers.dev";
 async function mail(env, to, assunto, html, texto, responder) {
   if (!env.RESEND_KEY || !to) return false;
   try {
-    const r = await fetch("https://api.resend.com/emails", { method: "POST", headers: { "Authorization": "Bearer " + env.RESEND_KEY, "Content-Type": "application/json" },
-      body: JSON.stringify({ from: "Bendito Closet <ola@benditocloset.pt>", to: [to], reply_to: responder || "ola@benditocloset.pt", subject: assunto, html, text: texto }) });
-    return r.ok;
+    const corpo = JSON.stringify({ from: "Bendito Closet <ola@benditocloset.pt>", to: [to], reply_to: responder || "ola@benditocloset.pt", subject: assunto, html, text: texto });
+    // A Resend aceita 2 e-mails por segundo: se recusar por pressa (429), espera e tenta de novo
+    for (let t = 0; t < 4; t++) {
+      const r = await fetch("https://api.resend.com/emails", { method: "POST", headers: { "Authorization": "Bearer " + env.RESEND_KEY, "Content-Type": "application/json" }, body: corpo });
+      if (r.status !== 429 && r.status < 500) return r.ok;
+      await new Promise(ok => setTimeout(ok, 1200 * (t + 1)));
+    }
+    return false;
   } catch (e) { return false; }
 }
 // Estatísticas anónimas do site: só contagens por dia (sem IP, sem e-mail, sem cookies)
@@ -628,7 +633,15 @@ async function resumoDia(env, dia) {
     const nm = await nomesPecas(Object.fromEntries(arr.slice(0, 5)));
     match.top = nm || [];
   } catch (e) {}
-  return { match, dia, u: Object.fromEntries(Object.entries(o).filter(([k]) => k.endsWith("_u")).map(([k, v]) => [k.slice(0, -2), v])), vis: o.vis || 0, pv: o.pv || 0, pg: o.pg || {}, lk: o.lk || {}, qrc: o.qrc || {}, sp: await nomesPecas(o.sp), fp: await nomesPecas(o.fp), provador, provadorClick: o.provador || 0, jogo: o.jogo || 0, saco: o.saco || 0, fav: o.fav || 0,
+  // Abra o seu closet: quem abriu closet hoje e que peças foram publicadas
+  const closets = { novos: [], pecas: [] };
+  try {
+    let cur; do { const l = await env.LIMITS.list({ prefix: "vend:", cursor: cur });
+      for (const k of l.keys) { const v = JSON.parse((await env.LIMITS.get(k.name)) || "null"); if (v && v.desde && diaLx(new Date(v.desde)) === dia) closets.novos.push(`${v.nome} · ${v.email}${v.iban ? "" : " · sem IBAN"}`); }
+      cur = l.list_complete ? null : l.cursor; } while (cur);
+    for (const p of await cpTodas(env)) if (p.criado && diaLx(new Date(p.criado)) === dia) closets.pecas.push(`${p.donaNome}: ${p.marca} – ${p.nome} (${p.preco} €)${p.st === "pendente" ? " · em verificação" : ""}`);
+  } catch (e) {}
+  return { closets, match, dia, u: Object.fromEntries(Object.entries(o).filter(([k]) => k.endsWith("_u")).map(([k, v]) => [k.slice(0, -2), v])), vis: o.vis || 0, pv: o.pv || 0, pg: o.pg || {}, lk: o.lk || {}, qrc: o.qrc || {}, sp: await nomesPecas(o.sp), fp: await nomesPecas(o.fp), provador, provadorClick: o.provador || 0, jogo: o.jogo || 0, saco: o.saco || 0, fav: o.fav || 0,
     whatsapp: o.whatsapp || 0, cartao: o.cartao || 0, popup: o.popup || 0, mapa: o.mapa || 0, tarot: o.tarot || 0, previsao: o.previsao || 0, conselho: o.conselho || 0, conselhonl: o.conselhonl || 0, arte: o.arte || 0, artenl: o.artenl || 0, playlist: o.playlist || 0, musica: o.musica || 0, galeria: o.galeria || 0, galeriaVenda: o.galeriaVenda || 0, checkout: o.checkout || 0, contaNova: o.conta_nova || 0,
     pagos, valor, abertos, creditos: await creditosFashn(env), contas: await contasTotal(env), insc: await (async () => { try { return JSON.parse((await env.LIMITS.get("insc:" + dia)) || "[]"); } catch (e) { return []; } })() };
 }
@@ -662,10 +675,12 @@ function resumoHtml(r) {
   const qr = Object.entries(r.qrc || {}).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${QRN[k] || "Folheto " + k}: ${n} ${n === 1 ? "leitura" : "leituras"}`);
   const qrH = qr.length ? `<p style="font-size:14px;margin-top:14px"><b>Folhetos: quem apontou a câmara ao QR code</b><br>${qr.map(esc).join("<br>")}${uq ? "<br>" + uq + (uq === 1 ? " pessoa diferente" : " pessoas diferentes") : ""}</p>` : "";
   const sacoH = qrH + matchH + (sp.length ? `<p style="font-size:14px;margin-top:14px"><b>O que puseram no saco hoje</b><br>${sp.map(esc).join("<br>")}</p>` : "") + (fp.length ? `<p style="font-size:14px;margin-top:10px"><b>Favoritas de hoje</b><br>${fp.map(esc).join("<br>")}</p>` : "");
+  const cn = (r.closets && r.closets.novos) || [], cpz = (r.closets && r.closets.pecas) || [];
+  const closH = (cn.length ? `<p style="font-size:14px;margin-top:14px"><b>Quem abriu closet hoje</b><br>${cn.map(esc).join("<br>")}</p>` : `<p style="font-size:14px;margin-top:14px"><b>Quem abriu closet hoje</b><br>Ninguém.</p>`) + (cpz.length ? `<p style="font-size:14px;margin-top:10px"><b>Peças publicadas nos closets hoje</b><br>${cpz.map(esc).join("<br>")}</p>` : "");
   const tab = linhas.map(([a, b]) => `<tr><td style="padding:6px 12px 6px 0;border-bottom:1px solid #EFE7DD">${esc(a)}</td><td style="padding:6px 0;border-bottom:1px solid #EFE7DD;text-align:right"><b>${esc(String(b))}</b></td></tr>`).join("");
-  const html = `<table style="width:100%;border-collapse:collapse;font-size:15px">${tab}</table>` + sacoH + lkH + insH + (top ? `<p style="font-size:13px;color:#6F625C">Páginas mais vistas: ${esc(top)}</p>` : "") +
+  const html = `<table style="width:100%;border-collapse:collapse;font-size:15px">${tab}</table>` + closH + sacoH + lkH + insH + (top ? `<p style="font-size:13px;color:#6F625C">Páginas mais vistas: ${esc(top)}</p>` : "") +
     `<p style="font-size:12px;color:#8a7d76">Visitantes e cliques contam todas as pessoas, aceitem ou não os cookies (contagem anónima, sem dados pessoais).</p>`;
-  const txt = linhas.map(([a, b]) => a + ": " + b).join("\n") + (top ? "\nPáginas mais vistas: " + top : "") + (qr.length ? "\n\nFolhetos, quem apontou a câmara ao QR code:\n" + qr.join("\n") : "") + (lk.length ? "\n\nPágina de links do Instagram, onde clicaram:\n" + lk.join("\n") : "") + (mt.length ? "\n\nBendito Match, as mais amadas hoje:\n" + mt.join("\n") : "") + (sp.length ? "\n\nO que puseram no saco hoje:\n" + sp.join("\n") : "") + (fp.length ? "\n\nFavoritas de hoje:\n" + fp.join("\n") : "") + (ins.length ? "\n\nInscrições de hoje:\n" + ins.join("\n") : "");
+  const txt = linhas.map(([a, b]) => a + ": " + b).join("\n") + "\n\nQuem abriu closet hoje:\n" + (cn.length ? cn.join("\n") : "Ninguém.") + (cpz.length ? "\n\nPeças publicadas nos closets hoje:\n" + cpz.join("\n") : "") + (top ? "\nPáginas mais vistas: " + top : "") + (qr.length ? "\n\nFolhetos, quem apontou a câmara ao QR code:\n" + qr.join("\n") : "") + (lk.length ? "\n\nPágina de links do Instagram, onde clicaram:\n" + lk.join("\n") : "") + (mt.length ? "\n\nBendito Match, as mais amadas hoje:\n" + mt.join("\n") : "") + (sp.length ? "\n\nO que puseram no saco hoje:\n" + sp.join("\n") : "") + (fp.length ? "\n\nFavoritas de hoje:\n" + fp.join("\n") : "") + (ins.length ? "\n\nInscrições de hoje:\n" + ins.join("\n") : "");
   return { html, txt };
 }
 async function enviarResumo(env, dia, parcial) {
@@ -1474,6 +1489,13 @@ const fotoUrl = (id, n, v) => `${W}/closet/foto/${id}/${n}` + (v ? "?v=" + v : "
 
 async function cpLer(env, id) { try { return JSON.parse((await env.LIMITS.get("cp:" + id)) || "null"); } catch (e) { return null; } }
 async function cpGravar(env, p) { await env.LIMITS.put("cp:" + p.id, JSON.stringify(p)); }
+// Índice por pessoa: a lista do KV demora até 1 minuto a mostrar chaves novas
+async function cpDe(env, email) {
+  const ids = JSON.parse((await env.LIMITS.get("cpdo:" + email)) || "[]"), vistas = new Set(), out = [];
+  for (const p of await cpTodas(env)) if (p.email === email) { out.push(p); vistas.add(p.id); }
+  for (const id of ids) if (!vistas.has(id)) { const p = await cpLer(env, id); if (p && p.email === email) out.unshift(p); }
+  return out;
+}
 async function cpTodas(env) {
   const out = []; let cursor;
   do { const l = await env.LIMITS.list({ prefix: "cp:", cursor }); for (const k of l.keys) { const p = await cpLer(env, k.name.slice(3)); if (p) out.push(p); } cursor = l.list_complete ? null : l.cursor; } while (cursor);
@@ -1486,6 +1508,27 @@ function cpParaLoja(p) {
 /* Peças aprovadas, no formato da lista PECAS do site */
 async function cpAprovadas(env) { return (await cpTodas(env)).filter(p => p.st === "aprovada" || p.st === "vendida").map(p => Object.assign(cpParaLoja(p), { status: p.st === "vendida" ? "vendido" : "disponivel" })); }
 
+// IBAN com verificação dos dígitos de controlo (mod 97)
+function ibanOk(iban) {
+  if (!/^[A-Z]{2}\d{2}[A-Z0-9]{10,30}$/.test(iban)) return false;
+  const r = (iban.slice(4) + iban.slice(0, 4)).replace(/[A-Z]/g, c => String(c.charCodeAt(0) - 55));
+  let m = 0; for (const ch of r) m = (m * 10 + +ch) % 97; return m === 1;
+}
+const nomeBonito = n => { const p = String(n || "").trim().split(/\s+/)[0] || ""; return p.charAt(0).toUpperCase() + p.slice(1).toLowerCase(); };
+const rostoUrl = (k, v) => `${W}/closet/rosto/${k}?v=${v}`;
+async function closetRosto(env, url) {
+  const m = url.pathname.match(/^\/closet\/rosto\/([a-z0-9-]{2,40})$/); if (!m) return new Response("", { status: 404 });
+  const bin = await env.LIMITS.get("vrosto:" + m[1], "arrayBuffer"); if (!bin) return new Response("", { status: 404 });
+  return new Response(bin, { headers: { "Content-Type": "image/jpeg", "Cache-Control": "public, max-age=86400", "Access-Control-Allow-Origin": "*" } });
+}
+/* Closets com peças à venda, para a página inicial */
+async function closetLista(env, j) {
+  const por = new Map();
+  for (const p of await cpTodas(env)) if (p.st === "aprovada" && p.k) por.set(p.k, (por.get(p.k) || 0) + 1);
+  const out = [];
+  for (const [k, n] of por) { const d = JSON.parse((await env.LIMITS.get("consigna:" + k)) || "null"); if (d && d.self) out.push({ k, nome: nomeBonito(d.nome), rosto: d.rosto ? rostoUrl(k, d.rosto) : "", n }); }
+  return new Response(JSON.stringify({ closets: out.sort((a, b) => b.n - a.n).slice(0, 12) }), { headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*", "Cache-Control": "public, max-age=120" } });
+}
 async function vendLer(env, email) { try { return JSON.parse((await env.LIMITS.get("vend:" + email)) || "null"); } catch (e) { return null; } }
 
 async function closetPerfil(req, env, j) {
@@ -1493,17 +1536,22 @@ async function closetPerfil(req, env, j) {
   const email = await quem(env, b.sessao); if (!email) return j({ error: "sessao" }, 401);
   const nome = limpa(b.nome, 60), tel = limpa(b.tel, 25), morada = limpa(b.morada, 200), nif = limpa(b.nif, 20).replace(/\s/g, ""), iban = limpa(b.iban, 40).replace(/\s/g, "").toUpperCase();
   if (nome.length < 3 || !/^\+?[\d ]{9,20}$/.test(tel) || morada.length < 10) return j({ error: "dados" }, 400);
-  if (iban && !/^[A-Z]{2}\d{2}[A-Z0-9]{10,30}$/.test(iban)) return j({ error: "iban" }, 400);
+  if (!ibanOk(iban)) return j({ error: "iban" }, 400);
+  let rosto = null;
+  if (b.rosto) { const m = String(b.rosto).match(/^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/); if (!m) return j({ error: "rosto" }, 400);
+    rosto = Uint8Array.from(atob(m[1]), c => c.charCodeAt(0)); if (rosto.length < 3000 || rosto.length > 1500000 || rosto[0] !== 0xFF || rosto[1] !== 0xD8) return j({ error: "rosto" }, 400); }
   if (!b.regras) return j({ error: "regras" }, 400);
-  let v = await vendLer(env, email);
-  if (!v) {
+  let v = await vendLer(env, email), novo = false;
+  if (!v) { novo = true;
     let k = slug(nome.split(" ")[0] + "-" + (nome.split(" ").slice(-1)[0] || "")), i = 1;
     while (await env.LIMITS.get("consigna:" + k)) k = slug(nome.split(" ")[0]) + "-" + (++i);
     v = { k, desde: new Date().toISOString() };
   }
   Object.assign(v, { email, nome, tel, morada, nif, iban, regras: new Date().toISOString() });
+  if (rosto) { await env.LIMITS.put("vrosto:" + v.k, rosto); v.rosto = Date.now().toString(36); }
   await env.LIMITS.put("vend:" + email, JSON.stringify(v));
-  await env.LIMITS.put("consigna:" + v.k, JSON.stringify({ nome, email, pct: 100 - CLOSET_COMISSAO, self: true }));
+  await env.LIMITS.put("consigna:" + v.k, JSON.stringify({ nome, email, pct: 100 - CLOSET_COMISSAO, self: true, rosto: v.rosto || "" }));
+  if (novo) try { await mail(env, "ola@benditocloset.pt", "Novo closet aberto: " + nome, moldura("Novo closet aberto", `<p><b>${esc(nome)}</b> abriu um closet no Bendito.</p><p>E-mail: ${esc(email)}<br>Telemóvel: ${esc(tel)}<br>Closet: benditocloset.pt/closet/?d=${esc(v.k)}</p>`), `${nome} abriu um closet. E-mail: ${email}. Telemóvel: ${tel}.`); } catch (e) {}
   return j({ ok: true, perfil: v });
 }
 
@@ -1511,8 +1559,8 @@ async function closetEu(req, env, j) {
   let b = {}; try { b = await req.json(); } catch (e) { return j({ error: "pedido" }, 400); }
   const email = await quem(env, b.sessao); if (!email) return j({ error: "sessao" }, 401);
   const v = await vendLer(env, email);
-  const pecas = v ? (await cpTodas(env)).filter(p => p.email === email).map(p => ({ id: p.id, marca: p.marca, nome: p.nome, preco: p.preco, st: p.st, motivo: p.motivo || "", foto: fotoUrl(p.id, 0), envio: p.envio || null, venda: p.venda || null, pago: p.pago || null, contrato: contratoUrl(p), recebido: p.recebido || null, pagarEm: cpPagarEm(p) ? cpPagarEm(p).toISOString() : null })) : [];
-  return j({ email, perfil: v, pecas, comissao: CLOSET_COMISSAO, loja: v ? "https://benditocloset.pt/closet/?d=" + v.k : "" });
+  const pecas = v ? (await cpDe(env, email)).map(p => ({ id: p.id, marca: p.marca, nome: p.nome, preco: p.preco, st: p.st, motivo: p.motivo || "", foto: fotoUrl(p.id, 0), envio: p.envio || null, venda: p.venda || null, pago: p.pago || null, contrato: contratoUrl(p), recebido: p.recebido || null, pagarEm: cpPagarEm(p) ? cpPagarEm(p).toISOString() : null })) : [];
+  return j({ email, perfil: v ? Object.assign({}, v, { rostoUrl: v.rosto ? rostoUrl(v.k, v.rosto) : "" }) : v, pecas, comissao: CLOSET_COMISSAO, loja: v ? "https://benditocloset.pt/closet/?d=" + v.k : "" });
 }
 
 async function closetPeca(req, env, j) {
@@ -1549,6 +1597,7 @@ async function closetPeca(req, env, j) {
   p.contrato = { n: "BC-" + agora.slice(0, 10).replace(/-/g, "") + "-" + rnd(3).toUpperCase(), data: agora, v: CONTRATO_V, ip: req.headers.get("cf-connecting-ip") || "", ua: limpa(req.headers.get("user-agent"), 200) }; p.ct = rnd(12);
   if (prova) { await env.LIMITS.put("cpprova:" + id, prova.bin, { metadata: { t: prova.t } }); p.prova = prova.t; }
   await cpGravar(env, p); if (!luxo) await limparCacheEstado();
+  try { const ids = JSON.parse((await env.LIMITS.get("cpdo:" + email)) || "[]"); ids.push(id); await env.LIMITS.put("cpdo:" + email, JSON.stringify(ids.slice(-500))); } catch (e) {}
   const ctB = `<p style="margin:22px 0 6px"><a href="${contratoUrl(p)}" style="background:#1C1517;color:#fff;padding:11px 16px;text-decoration:none;display:inline-block">Ver e guardar o contrato (PDF)</a></p><div style="border:1px solid #E2D8CC;padding:4px 16px 12px;margin-top:14px;font-size:13px"><h2 style="font:400 18px Georgia,serif">Contrato de venda à consignação</h2>${contratoHtml(p, v)}</div>`;
   if (luxo) {
     try { await mail(env, email, "Recebemos a sua peça: está em verificação · Bendito Closet", moldura("Peça em verificação", `<p>Olá, ${esc(String(v.nome || "").split(" ")[0])}!</p><p>Recebemos <b>${esc(marca)} – ${esc(nome)}</b> e a prova de originalidade. Como é uma marca de luxo, verificamos a prova antes de pôr a peça à venda. Avisamos por e-mail assim que estiver na loja.</p>${ctB}`), `Recebemos ${marca} – ${nome}. Está em verificação; avisamos quando estiver à venda. Contrato: ${contratoUrl(p)}`); } catch (e) {}
@@ -1607,12 +1656,12 @@ async function closetContrato(env, url) {
 async function closetLoja(env, url, j) {
   const k = String(url.searchParams.get("d") || "").toLowerCase(); if (!/^[a-z0-9-]{2,40}$/.test(k)) return j({ error: "dados" }, 400);
   const d = JSON.parse((await env.LIMITS.get("consigna:" + k)) || "null"); if (!d || !d.self) return j({ error: "nao_existe" }, 404);
-  const pcs = (await cpTodas(env)).filter(p => p.k === k && (p.st === "aprovada" || p.st === "vendida"));
+  const pcs = (d.email ? await cpDe(env, d.email) : (await cpTodas(env)).filter(p => p.k === k)).filter(p => p.k === k && (p.st === "aprovada" || p.st === "vendida"));
   const vend = new Set(); try { const m = await pcsLer(env); for (const p of pcs) if (m[p.id] && m[p.id].v) vend.add(p.id); } catch (e) {}
-  return j({ nome: (d.nome || "").split(" ")[0], pecas: pcs.map(p => Object.assign(cpParaLoja(p), { status: (p.st === "vendida" || vend.has(p.id)) ? "vendido" : "disponivel" })) });
+  return j({ nome: nomeBonito(d.nome), rosto: d.rosto ? rostoUrl(k, d.rosto) : "", pecas: pcs.map(p => Object.assign(cpParaLoja(p), { status: (p.st === "vendida" || vend.has(p.id)) ? "vendido" : "disponivel" })) });
 }
 async function closetFoto(env, url) {
-  const m = url.pathname.match(/^\/closet\/foto\/(c-[a-z0-9-]{3,60})\/(\d)$/); if (!m) return new Response("", { status: 404 });
+  const m = url.pathname.match(/^\/closet\/foto\/(c-[a-z0-9-]{3,60})\/(\d{1,2})$/); if (!m) return new Response("", { status: 404 });
   const { value: bin, metadata: md } = await env.LIMITS.getWithMetadata(`cpimg:${m[1]}:${m[2]}`, "arrayBuffer"); if (!bin) return new Response("", { status: 404 });
   return new Response(bin, { headers: { "Content-Type": (md && md.t) || "image/jpeg", "Cache-Control": "public, max-age=300", "Access-Control-Allow-Origin": "*" } });
 }
@@ -1798,6 +1847,8 @@ async function tratar(req, env, ctx) {
     if (url.pathname === "/closet/peca" && req.method === "POST") return closetPeca(req, env, j);
     if (url.pathname === "/closet/acao" && req.method === "POST") return closetAcao(req, env, j);
     if (url.pathname.startsWith("/closet/foto/")) return closetFoto(env, url);
+    if (url.pathname.startsWith("/closet/rosto/")) return closetRosto(env, url);
+    if (url.pathname === "/closet/lista" && req.method === "GET") return closetLista(env, j);
     if (url.pathname.startsWith("/closet/recebi/")) return closetRecebi(env, url);
     if (url.pathname.startsWith("/closet/contrato/")) return closetContrato(env, url);
     if (url.pathname === "/closet/loja" && req.method === "GET") return closetLoja(env, url, j);
