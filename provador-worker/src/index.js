@@ -202,7 +202,7 @@ async function comprar(req, env, j) {
     sel.push({ id, ...p });
   }
   { const orig = new Set(sel.map(p => p.self ? "c:" + p.closet : "bendito")); if (orig.size > 1 && [...orig].some(o => o.startsWith("c:"))) return j({ error: "separar" }, 409); }
-  const doCloset = sel.some(p => p.self);
+  const doCloset = sel.some(p => p.self || p.closet);
   if (doCloset && quemCompra) for (const p of sel) if (p.self) { const c = await cpLer(env, p.id); if (c && c.email === quemCompra) return j({ error: "propria", id: p.id }, 409); }
   if (doCloset && !["ctt", "ilhas"].includes(String(b.ship))) return j({ error: "envio_closet" }, 409);
   // a mesma cliente a abrir o pagamento outra vez: fecha o pagamento anterior para não pagar duas vezes
