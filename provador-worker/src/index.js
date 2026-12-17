@@ -1706,6 +1706,18 @@ async function closetPeca(req, env, j) {
   return j({ ok: true, id });
 }
 
+// Convite para abrir o closet sem código (17/12/2026): o link leva um segredo; aqui só fica o hash, ligado à chave da dona (consigna:chave, com o e-mail no servidor)
+const CONVITES = { "b9617137e2314df5354b95bb87cae072ff6a75cb222758107693abc56d1faf50": "dani" };
+async function closetConvite(req, env, j) {
+  let b = {}; try { b = await req.json(); } catch (e) { return j({ error: "pedido" }, 400); }
+  const t = String(b.t || ""); if (!/^[a-f0-9]{32}$/.test(t)) return j({ error: "convite" }, 404);
+  const h = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)))].map(x => x.toString(16).padStart(2, "0")).join("");
+  const k = CONVITES[h]; if (!k) return j({ error: "convite" }, 404);
+  const d = JSON.parse((await env.LIMITS.get("consigna:" + k)) || "null"); if (!d || !d.email) return j({ error: "convite" }, 404);
+  const v = await vendLer(env, d.email); if (v && ibanOk(v.iban || "") && v.nick) return j({ error: "usado" }, 410);
+  const s = rnd(32); await env.LIMITS.put("sess:" + s, d.email, { expirationTtl: 90 * 86400 });
+  return j({ ok: true, sessao: s, email: d.email, nome: d.nome || "" });
+}
 // Peças que o Bendito preparou para alguém (campo closet:"chave" na lista da loja, dona registada em consigna:chave)
 // passam para o closet próprio dessa pessoa quando ela entra com o mesmo e-mail e tem perfil com IBAN (17/12/2026)
 async function closetImportar(req, env, j) {
@@ -2006,6 +2018,7 @@ async function tratar(req, env, ctx) {
     if (url.pathname === "/closet/eu" && req.method === "POST") return closetEu(req, env, j);
     if (url.pathname === "/closet/peca" && req.method === "POST") return closetPeca(req, env, j);
     if (url.pathname === "/closet/importar" && req.method === "POST") return closetImportar(req, env, j);
+    if (url.pathname === "/closet/convite" && req.method === "POST") return closetConvite(req, env, j);
     if (url.pathname === "/closet/acao" && req.method === "POST") return closetAcao(req, env, j);
     if (url.pathname.startsWith("/closet/foto/")) return closetFoto(env, url);
     if (url.pathname.startsWith("/closet/rosto/")) return closetRosto(env, url);

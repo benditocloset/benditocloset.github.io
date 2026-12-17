@@ -490,11 +490,15 @@ $("lista").onclick = async e => {
   const dr = e.target.closest("[data-devr]"); if (dr) { if (!confirm(T("dev_conf_q"))) return; await post("/closet/acao", { sessao: SESS, id: dr.dataset.devr, acao: "dev_recebida" }); carregar(); return; }
   if (v) { const c = prompt(T("prompt_ctt")); if (!c) return; const { ok } = await post("/closet/acao", { sessao: SESS, id: v.dataset.env, acao: "enviado", codigo: c }); if (!ok) return aviso(T("ctt_err")); carregar(); }
 };
-const MODO_ENTRAR = /[?&]entrar=1/.test(location.search);
+const MODO_ENTRAR = /[?&]entrar=1/.test(location.search); let CONVITE = null;
 function modoEntrar(on){ $("peca-form").classList.toggle("hid", on); if (on) { const h = document.querySelector(".topo h1"), l = document.querySelector(".topo .lead"), f = document.querySelector("#v-entrar h2"), fp = document.querySelector("#v-entrar p.small");
   const TX = { pt:["Entrar no meu closet","Entre com o seu e-mail para ver e gerir as suas peças.","Entre com o seu e-mail","Recebe um código de 6 números, sem palavra-passe."], en:["Sign in to my closet","Sign in with your e-mail to see and manage your pieces.","Sign in with your e-mail","You get a 6-digit code, no password."] }[L] || null;
   if (TX) { h.textContent = TX[0]; l.textContent = TX[1]; f.textContent = TX[2]; fp.textContent = TX[3]; } } }
-carregar().then(() => { if (MODO_ENTRAR && !PERFIL) modoEntrar(true); if (!SESS && MODO_ENTRAR) passo("v-entrar"); else if (SESS && !PERFIL) passo("v-perfil"); });
+(async () => { const m = location.hash.match(/^#convite=([a-f0-9]{32})$/); if (!m) return; history.replaceState(null, "", location.pathname);
+  const { ok, o } = await post("/closet/convite", { t: m[1] }); if (!ok || !o.sessao) return;
+  SESS = o.sessao; EMAIL = o.email; try { localStorage.setItem("bc-sessao", SESS); localStorage.setItem("bc-conta-email", EMAIL); } catch(x) {}
+  CONVITE = o; })().then(() => carregar()).then(() => { if (CONVITE && !PERFIL) { modoEntrar(true); if (CONVITE.nome && !$("p-nome").value) $("p-nome").value = CONVITE.nome; const h = document.querySelector(".topo h1"), l = document.querySelector(".topo .lead"); if (L === "pt") { h.textContent = "O seu closet no Bendito"; l.textContent = "Só falta completar os seus dados. Assim que guardar, as suas peças aparecem no seu closet."; } }
+  if (MODO_ENTRAR && !PERFIL) modoEntrar(true); if (!SESS && MODO_ENTRAR) passo("v-entrar"); else if (SESS && !PERFIL) passo("v-perfil"); });
 </script>
 
 <script src="/cookies.js" defer></script>
