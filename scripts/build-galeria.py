@@ -134,7 +134,7 @@ PAGE = r'''<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bendita Galeria · Bendito Closet</title>
-<meta name="description" content="Bendita Galeria: mais de 80 obras de arte digitais para imprimir em casa, de Pop Art, arte urbana, desenho de atelier, música, Carnaval, Porto e Rio. Em alta resolução, A4, A3 ou 50 × 70, desde 9 €.">
+<meta name="description" content="Bendita Galeria: mais de 90 obras de arte digitais para imprimir em casa, de Pop Art, arte urbana, desenho de atelier, música, Carnaval, Porto e Rio. Em alta resolução, A4, A3 ou 50 × 70, desde 9 €.">
 <meta property="og:title" content="Bendita Galeria · Bendito Closet">
 <meta property="og:description" content="Mais de 80 obras de arte para imprimir em casa, em alta resolução, desde 9 €.">
 <meta property="og:image" content="https://benditocloset.pt/galeria/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
