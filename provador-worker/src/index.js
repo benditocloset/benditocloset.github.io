@@ -1503,7 +1503,7 @@ const slug = s => String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase
 const fotoUrl = (id, n, v) => `${W}/closet/foto/${id}/${n}` + (v ? "?v=" + v : "");
 
 // Peças tiradas do ar à mão (ex.: o teste da Marianna de 17/12/2026)
-const CP_FORA = new Set(["c-primark-vestido-estampado-4f2985"]);
+const CP_FORA = new Set(["c-primark-vestido-estampado-4f2985", "c-fiorucci-short-jeans-anos-20-bb97dc"]);
 async function cpLer(env, id) { if (CP_FORA.has(id)) return null; try { return JSON.parse((await env.LIMITS.get("cp:" + id)) || "null"); } catch (e) { return null; } }
 async function cpGravar(env, p) { await env.LIMITS.put("cp:" + p.id, JSON.stringify(p)); }
 // Índice por pessoa: a lista do KV demora até 1 minuto a mostrar chaves novas
