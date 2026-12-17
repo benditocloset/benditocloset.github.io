@@ -143,9 +143,11 @@ html.maison .nl h3{color:#FBF3E6!important}html.maison .nl .k{color:#E9CF94!impo
       <button class="btn dark" type="button" id="save" data-t="save"></button>
       <button class="btn" type="button" id="share" data-t="share"></button>
     </div>
-    <style>#quero,#galb{display:flex;width:100%;box-sizing:border-box;justify-content:center;text-align:center;padding:17px 14px;border-radius:0;font:600 13px "DM Sans",sans-serif;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;white-space:nowrap}#quero{background:#1C1517;color:#fff;border:1px solid #1C1517;margin:20px 0 10px}#galb{background:#fff;color:#1C1517;border:1px solid #1C1517;margin:0 0 6px}</style>
+    <style>.maisob{margin:18px 0 6px}.maisob .lbl2{margin-bottom:8px}.maisob .row{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}.maisob a{flex:0 0 38%;scroll-snap-align:start;text-decoration:none;color:inherit}.maisob img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;border:8px solid #FCFBF8;box-shadow:0 4px 14px rgba(0,0,0,.12)}.maisob span{display:block;font:500 12px "DM Sans",sans-serif;margin-top:6px}@media(min-width:560px){.maisob a{flex-basis:23%}}
+#quero,#galb{display:flex;width:100%;box-sizing:border-box;justify-content:center;text-align:center;padding:17px 14px;border-radius:0;font:600 13px "DM Sans",sans-serif;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;white-space:nowrap}#quero{background:#1C1517;color:#fff;border:1px solid #1C1517;margin:20px 0 10px}#galb{background:#fff;color:#1C1517;border:1px solid #1C1517;margin:0 0 6px}</style>
     <a id="quero" href="/galeria/"></a>
     <a id="galb" href="/galeria/"></a>
+    <div id="maisob" class="maisob"></div>
     <div class="adv"><p id="rd"></p><p class="rule"><b data-t="tipk"></b> · <span id="rtip"></span></p></div>
     <div class="lbl2" data-t="piecesk"></div>
     <div class="pcs" id="pcs"></div>
@@ -181,12 +183,12 @@ function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clea
 function show(id){["intro","qz","res"].forEach(x=>$("#"+x).hidden=x!==id);scrollTo({top:0})}
 let Q=0,ANS=[],S=0,SEED=1,P={},FAM=-1,OBRA=null;
 /* Obras da Bendita Galeria de cada estilo: o resultado mostra uma delas, diferente de cada vez que a pessoa joga (17/12/2026) */
-const GAL={0:[["aquarela-organica","Aquarela orgânica"],["formas-pastel","Formas em pastel"],["formas-da-terra","Formas da terra"],["laco","Laço"]],
-  1:[["arco-e-linha","Arco e linha"],["tres-luas","Três luas"],["no-infinito","Nó infinito"],["no-infinito-noite","Nó infinito · noite"]],
-  2:[],
-  3:[["campo-de-papoilas","Campo de papoilas"],["barcos-ao-entardecer","Barcos ao entardecer"],["flores-na-toalha","Flores na toalha às riscas"],["flamingos","Flamingos"],["ribeira-fim-de-tarde","Ribeira ao fim da tarde"],["guarda-sois","Guarda-sóis"]],
-  4:[["porta-para-o-ceu","Porta para o céu"],["ceu-no-sapato","Céu no sapato"]],
-  5:[["chapeu-terracota","O chapéu terracota"],["maos-de-ouro","Mãos de ouro"],["cafe-em-lisboa","Café em Lisboa"],["fachadas-de-azulejo","Fachadas de azulejo"],["calcada-copacabana","Calçada de Copacabana"],["coqueiros","Coqueiros ao pôr do sol"]]};
+const GAL={0:[["aquarela-organica", "Aquarela orgânica"], ["formas-pastel", "Formas em pastel"], ["formas-da-terra", "Formas da terra"], ["laco", "Laço"], ["no-infinito", "Nó infinito"]],
+  1:[["arco-e-linha", "Arco e linha"], ["tres-luas", "Três luas"], ["no-infinito", "Nó infinito"], ["no-infinito-noite", "Nó infinito · noite"], ["laco", "Laço"], ["coqueiros", "Coqueiros ao pôr do sol"]],
+  2:[["flamingos", "Flamingos"], ["guarda-sois", "Guarda-sóis"], ["fachadas-de-azulejo", "Fachadas de azulejo"], ["calcada-copacabana", "Calçada de Copacabana"], ["mar-e-calcada", "Mar e calçada"], ["chapeu-terracota", "O chapéu terracota"]],
+  3:[["campo-de-papoilas", "Campo de papoilas"], ["barcos-ao-entardecer", "Barcos ao entardecer"], ["flores-na-toalha", "Flores na toalha às riscas"], ["flamingos", "Flamingos"], ["ribeira-fim-de-tarde", "Ribeira ao fim da tarde"], ["guarda-sois", "Guarda-sóis"], ["cafe-em-lisboa", "Café em Lisboa"]],
+  4:[["porta-para-o-ceu", "Porta para o céu"], ["ceu-no-sapato", "Céu no sapato"], ["no-infinito-noite", "Nó infinito · noite"], ["tres-luas", "Três luas"]],
+  5:[["chapeu-terracota", "O chapéu terracota"], ["maos-de-ouro", "Mãos de ouro"], ["cafe-em-lisboa", "Café em Lisboa"], ["fachadas-de-azulejo", "Fachadas de azulejo"], ["calcada-copacabana", "Calçada de Copacabana"], ["mar-e-calcada", "Mar e calçada"], ["coqueiros", "Coqueiros ao pôr do sol"]]};
 const obraDe=()=>{const g=GAL[S]||[];if(!g.length)return null;return g[(FAM>=0?FAM:SEED)%g.length]};
 const IMG={},READY=new Set();
 function img(src){if(IMG[src])return IMG[src];const i=new Image();IMG[src]=i;i.src="/"+src;return i}
@@ -208,7 +210,7 @@ function finish(){const c=[0,0,0,0,0,0];ANS.forEach((a,i)=>c[a]+=(i===4?1.5:1));
 function look(){return(POOL[S]||[]).filter(id=>P[id]).slice(0,4)}
 function result(){$("#rn").textContent=U.n[S];$("#rt").textContent=U.tag[S];$("#rd").textContent=U.d[S];$("#rtip").textContent=U.tip[S];
   $("#pcs").innerHTML=look().map(id=>{const p=P[id];return `<a href="/?peca=${p.id}&utm_source=arte"><img src="/${p.foto}" alt="" loading="lazy"><span>${p.marca}</span><em>${nm(p)} · ${p.preco} €</em></a>`}).join("");
-  {const GT={pt:"Ver a galeria · desde 9 €",br:"Ver a galeria · desde 9 €",en:"See the gallery · from €9",es:"Ver la galería · desde 9 €",fr:"Voir la galerie · dès 9 €",de:"Zur Galerie · ab 9 €",it:"Vedi la galleria · da 9 €"};const g=$("#galb");g.textContent=GT[LANG]||GT.pt;g.href="/galeria/";const QT={pt:"Quero este quadro em casa",br:"Quero este quadro em casa",en:"I want this artwork at home",es:"Quiero este cuadro en casa",fr:"Je veux ce tableau chez moi",de:"Dieses Bild will ich",it:"Voglio questo quadro"};const q=$("#quero");q.textContent=QT[LANG]||QT.pt;OBRA=obraDe();q.href=OBRA?"/galeria/?o="+OBRA[0]+"&utm_source=arte":"/galeria/?m="+S+"&s="+SEED+"&meu=1"}
+  {const GT={pt:"Ver a galeria · desde 9 €",br:"Ver a galeria · desde 9 €",en:"See the gallery · from €9",es:"Ver la galería · desde 9 €",fr:"Voir la galerie · dès 9 €",de:"Zur Galerie · ab 9 €",it:"Vedi la galleria · da 9 €"};const g=$("#galb");g.textContent=GT[LANG]||GT.pt;g.href="/galeria/";const QT={pt:"Quero este quadro em casa",br:"Quero este quadro em casa",en:"I want this artwork at home",es:"Quiero este cuadro en casa",fr:"Je veux ce tableau chez moi",de:"Dieses Bild will ich",it:"Voglio questo quadro"};const q=$("#quero");q.textContent=QT[LANG]||QT.pt;OBRA=obraDe();{const MT={pt:"Mais obras do seu mood na galeria",br:"Mais obras do seu mood na galeria",en:"More works for your mood in the gallery",es:"Más obras de tu mood en la galería",fr:"D'autres œuvres de votre mood dans la galerie",de:"Mehr Werke zu deinem Mood in der Galerie",it:"Altre opere del tuo mood nella galleria"};const g2=GAL[S]||[];$("#maisob").innerHTML=g2.length?`<div class="lbl2">${MT[LANG]||MT.pt}</div><div class="row">`+g2.map(o=>`<a href="/galeria/?o=${o[0]}&utm_source=arte"><img src="/galeria/obras/${o[0]}.jpg" alt="${o[1]}" loading="lazy"><span>${o[1]}</span></a>`).join("")+`</div>`:""}q.href=OBRA?"/galeria/?o="+OBRA[0]+"&utm_source=arte":"/galeria/?m="+S+"&s="+SEED+"&meu=1"}
   show("res");try{window.bcSom&&bcSom.musica(["abstract","calm","pop","dream","surreal","dance"][S],document.querySelector("#res .adv"),S+"-"+SEED)}catch(e){}draw();Promise.all(look().map(id=>ready(P[id].foto)).concat(OBRA?[ready("galeria/obras/"+OBRA[0]+".jpg")]:[])).then(()=>requestAnimationFrame(draw))}
 function rng(s){return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
 function art(c,x,y,w,h){const r=rng(SEED),pal=SW[S],R=(a,b)=>a+r()*(b-a);c.save();c.beginPath();c.rect(x,y,w,h);c.clip();
