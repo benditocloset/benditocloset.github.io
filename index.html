@@ -605,6 +605,8 @@ html.maison .grid.rows,.grid.rows{display:block!important}
 .grid.rows .ftrack>.card{scroll-snap-align:start;min-width:0}
 html.maison .grid .card .photo,.grid .card .photo{aspect-ratio:2/3!important;height:auto!important;overflow:hidden}
 html.maison .grid .card .photo img,.grid .card .photo img{width:100%!important;height:100%!important;object-fit:cover!important;object-position:50% 50%!important}
+/* Fotos dos closets: nunca cortar cabeça nem pés */
+.card.self .photo img,.grid .card.self .photo img{object-fit:contain!important;background:#EFE7DD}
 html.maison .grid.rows .card .row .unica,html.maison .grid.rows .card .body .meta,.grid.rows .card .meta,.grid.rows .card .unica,.grid.rows .card .duvida,.grid.rows .card .note{display:none!important}
 .grid.rows .fnav{position:absolute;top:calc(50% - 60px);z-index:3;width:40px;height:40px;border-radius:50%;border:1px solid #0a0809;background:rgba(255,255,255,.92);color:#0a0809;font-size:22px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0 0 3px}
 .grid.rows .fnav.fp{left:-6px}.grid.rows .fnav.fx{right:-6px}
@@ -1705,7 +1707,9 @@ const BF_TXT = {
   de:{aviso:"<b>Bendito Black Friday</b> · 27.–29. November · 15% auf alles. Merk dir schon deine Favoriten!", ativa:"<b>Bendito Black Friday</b> · verlängert bis 31. Dezember · 15% auf alles · Preise bereits reduziert", msg:"(Black-Friday-Preis, -15%)"},
   it:{aviso:"<b>Black Friday Bendito</b> · dal 27 al 29 novembre · 15% su tutto. Scegli subito i tuoi preferiti!", ativa:"<b>Black Friday Bendito</b> · prolungato fino al 31 dicembre · 15% su tutto · prezzi già scontati", msg:"(prezzo Black Friday, -15%)"}
 };
-const precoFinal = p => BF_ATIVA && p.status!=="vendido" ? Math.round(p.preco*(1-BF_DESC)*100)/100 : p.preco;
+/* Peças dos closets (Abra o seu closet) ficam fora de todos os descontos do site (decisão de 17/12/2026) */
+const temCloset = ids => ids.some(id => (PECAS.find(x => x.id === id) || {}).self);
+const precoFinal = p => BF_ATIVA && p.status!=="vendido" && !p.self ? Math.round(p.preco*(1-BF_DESC)*100)/100 : p.preco;
 /* Cupão de boas-vindas (BENDITO10) ativo neste aparelho: mostra também o preço final com os dois descontos */
 const temCup = () => { try { return CUP_OK(CUPAO); } catch(e) { return false; } };
 /* Jogo da memória completo neste aparelho: −5% em todas as compras */
@@ -1713,7 +1717,7 @@ const temJogo = () => { try { return localStorage.getItem("bc-jogo") === "1"; } 
 const fatorExtra = () => (temCup() ? 0.9 : 1) * (temJogo() ? 0.95 : 1);
 const CUP_PRECO = {pt:"com os seus descontos",en:"with your discounts",es:"con tus descuentos",fr:"avec vos remises",de:"mit deinen Rabatten",it:"con i tuoi sconti"};
 const precoHTML = p => (precoFinal(p)!==p.preco ? `<s>${euro(p.preco)}</s>${euro(precoFinal(p))}` : euro(p.preco))
-  + (fatorExtra() < 1 && p.status!=="vendido" && !FORA(p) ? `<span class="cupp">${euro(Math.round(precoFinal(p)*fatorExtra()*100)/100)} ${(temCup() ? CUP_PRECO : JOGO_PRECO)[LANG]||CUP_PRECO.pt}</span>` : "");
+  + (fatorExtra() < 1 && p.status!=="vendido" && !FORA(p) && !p.self ? `<span class="cupp">${euro(Math.round(precoFinal(p)*fatorExtra()*100)/100)} ${(temCup() ? CUP_PRECO : JOGO_PRECO)[LANG]||CUP_PRECO.pt}</span>` : "");
 const JOGO_PRECO = {pt:"com o desconto do jogo",en:"with your game discount",es:"con el descuento del juego",fr:"avec la remise du jeu",de:"mit dem Spielrabatt",it:"con lo sconto del gioco"};
 const JOGO_LINHA = {pt:"Desconto do jogo da memória ativo: mais −5%, em todas as compras",en:"Memory game discount active: an extra 5% off, on every order",es:"Descuento del juego activo: un 5% más, en todas las compras",fr:"Remise du jeu active : −5 % en plus, sur toutes vos commandes",de:"Spielrabatt aktiv: zusätzlich −5 %, bei jeder Bestellung",it:"Sconto del gioco attivo: un altro −5%, su tutti gli acquisti"};
 const CUP_LINHA = {pt:"O seu cupão de boas-vindas está ativo: mais −10% em cima, aplicado sozinho no pagamento",en:"Your welcome coupon is active: an extra 10% off on top, applied automatically at checkout",es:"Tu cupón de bienvenida está activo: un 10% más encima, aplicado solo al pagar",fr:"Votre code de bienvenue est actif : −10 % en plus, appliqué automatiquement au paiement",de:"Dein Willkommensgutschein ist aktiv: zusätzlich −10 %, automatisch beim Bezahlen abgezogen",it:"Il tuo coupon di benvenuto è attivo: un altro −10% in più, applicato da solo al pagamento"};
@@ -1802,7 +1806,7 @@ const CUP_OK = c => { if (c !== "BENDITO10") return false; try { return localSto
 /* Código do pagamento: cupão de boas-vindas (1.ª compra, −10%) + jogo da memória (sempre, −5%) + Black Friday (−15%), juntos num só cupão da Stripe */
 function envCode(){ const b = (CUP_OK(CUPAO) ? "BENDITO10" : "") + (temJogo() ? "JOGO5" : ""); return BF_ATIVA ? (b ? b + "BF" : "BLACKFRIDAY15") : b; }
 function bagSub(){ return BAG.reduce((s,id) => s + precoFinal(PECAS.find(x=>x.id===id)), 0); }
-function bagTotal(){ const t = bagSub(); return Math.round(t*fatorExtra()*100)/100; }
+function bagTotal(){ const t = bagSub(); return temCloset(BAG) ? t : Math.round(t*fatorExtra()*100)/100; }
 function bagPaint(){
   const d = document.getElementById("saco"), t = BT();
   const items = BAG.map(id => PECAS.find(x=>x.id===id));
@@ -1846,7 +1850,7 @@ document.addEventListener("click", e => {
 }, true);
 function waLink(p){
   const bft = BF_ATIVA ? " " + (BF_TXT[LANG]||BF_TXT.pt).msg : "";
-  const pr = CUP_OK(CUPAO) ? `${euro(precoFinal(p))} → ${euro(Math.round(precoFinal(p)*0.9*100)/100)} · ${T().cpMsg}` : euro(precoFinal(p));
+  const pr = CUP_OK(CUPAO) && !p.self ? `${euro(precoFinal(p))} → ${euro(Math.round(precoFinal(p)*0.9*100)/100)} · ${T().cpMsg}` : euro(precoFinal(p));
   const txt = T().msg(nomeDe(p), p.marca, pr + bft);
   return `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(txt)}`;
 }
@@ -1892,7 +1896,7 @@ addEventListener("scroll",()=>{const pop=document.getElementById("estpop");if(po
 function mkCard(p){
     const cls = ST[p.status] || "ok"; const label = T().st[p.status] || T().st.disponivel;
     const card = document.createElement("article");
-    card.className = "card" + (p.status==="vendido" ? " sold" : "");
+    card.className = "card" + (p.status==="vendido" ? " sold" : "") + (p.self ? " self" : "");
     const fotos = p.fotos || (p.foto ? [p.foto] : []);
     const photo = fotos.length
       ? `<img src="${MINI(fotos[0])}" alt="${nomeDe(p)}" data-i="0" data-id="${p.id}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='${fotos[0]}'">${fotos.length>1?`<span class="count">1/${fotos.length} · ${T().more}</span>`:""}`
@@ -2231,7 +2235,7 @@ let ENV = { ids: [], k: "ctt", fb: "" };
 function envPaint(){
   const d = document.getElementById("envio"), t = ET(), ids = ENV.ids;
   const ps = ids.map(id => PECAS.find(x => x.id === id)).filter(Boolean);
-  const sub = ps.reduce((a, p) => a + precoFinal(p), 0), pt = envPortes(ids, ENV.k), code = envCode();
+  const sub = ps.reduce((a, p) => a + precoFinal(p), 0), pt = envPortes(ids, ENV.k), code = temCloset(ids) ? "" : envCode();
   const eur = v => v === 0 ? t.free : euro(v);
   d.innerHTML = `<div class="eh"><h2>${t.t}</h2><button type="button" class="ex" aria-label="Fechar">×</button></div>
   <div class="eo">${["ctt","cex","ilhas","eu","uk"].map(k => `<label><input type="radio" name="envk" value="${k}" ${k===ENV.k?"checked":""}><span>${t[k]}</span><b>${eur(envPortes(ids,k))}</b></label>`).join("")}<small class="eonde" style="display:block;font-size:12.5px;line-height:1.45;opacity:.8;margin:2px 2px 6px">${t.onde}</small></div>
@@ -2288,7 +2292,7 @@ async function envGo(){
   const t = ET(), b = document.getElementById("envgo"), er = document.getElementById("enverr");
   b.disabled = true; b.textContent = t.wait; er.hidden = true;
   try {
-    const r = await fetch(ENV_W, { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({ ids: [...new Set(ENV.ids.map(REAL))], ship: ENV.k, lang: LANG, code: envCode(), sessao: (()=>{ try { return localStorage.getItem("bc-sessao") || ""; } catch(e) { return ""; } })() }) });
+    const r = await fetch(ENV_W, { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({ ids: [...new Set(ENV.ids.map(REAL))], ship: ENV.k, lang: LANG, code: temCloset(ENV.ids) ? "" : envCode(), sessao: (()=>{ try { return localStorage.getItem("bc-sessao") || ""; } catch(e) { return ""; } })() }) });
     const o = await r.json().catch(() => ({}));
     if (r.ok && o.url) { location.href = o.url; return; }
     if (r.status === 401 && o.error === "conta") { try { localStorage.removeItem("bc-sessao"); } catch(x) {} envConta(1); return; }

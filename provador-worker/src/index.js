@@ -235,7 +235,8 @@ async function comprar(req, env, j) {
   if (cus) { f.set("customer", cus); f.set("customer_update[shipping]", "auto"); f.set("customer_update[name]", "auto"); }
   else if (quemCompra) f.set("customer_email", quemCompra);
   else f.set("customer_creation", "always");
-  if (CUPOES[code]) f.set("discounts[0][coupon]", CUPOES[code]); else f.set("allow_promotion_codes", "true");
+  // Peças dos closets ficam fora de todos os descontos (17/12/2026): sem cupão e sem campo de código no pagamento
+  if (!doCloset) { if (CUPOES[code]) f.set("discounts[0][coupon]", CUPOES[code]); else f.set("allow_promotion_codes", "true"); }
   const lista = sel.map(p => p.id).join(",");
   f.set("metadata[pecas]", lista.slice(0, 490)); f.set("metadata[envio]", e.n); f.set("metadata[portes_eur]", String(portes));
   f.set("payment_intent_data[metadata][pecas]", lista.slice(0, 490)); f.set("payment_intent_data[metadata][envio]", e.n);
