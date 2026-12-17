@@ -203,6 +203,7 @@ async function comprar(req, env, j) {
   }
   { const orig = new Set(sel.map(p => p.self ? "c:" + p.closet : "bendito")); if (orig.size > 1 && [...orig].some(o => o.startsWith("c:"))) return j({ error: "separar" }, 409); }
   const doCloset = sel.some(p => p.self);
+  if (doCloset && quemCompra) for (const p of sel) if (p.self) { const c = await cpLer(env, p.id); if (c && c.email === quemCompra) return j({ error: "propria", id: p.id }, 409); }
   if (doCloset && !["ctt", "ilhas"].includes(String(b.ship))) return j({ error: "envio_closet" }, 409);
   // a mesma cliente a abrir o pagamento outra vez: fecha o pagamento anterior para não pagar duas vezes
   for (const sid of antigas) { try { await stp(env, "checkout/sessions/" + sid + "/expire", "POST"); } catch (e) {} }
@@ -535,11 +536,17 @@ async function mail(env, to, assunto, html, texto, responder) {
   try {
     const corpo = JSON.stringify({ from: "Bendito Closet <ola@benditocloset.pt>", to: [to], reply_to: responder || "ola@benditocloset.pt", subject: assunto, html, text: texto });
     // A Resend aceita 2 e-mails por segundo: se recusar por pressa (429), espera e tenta de novo
+    let ult = "";
     for (let t = 0; t < 4; t++) {
       const r = await fetch("https://api.resend.com/emails", { method: "POST", headers: { "Authorization": "Bearer " + env.RESEND_KEY, "Content-Type": "application/json" }, body: corpo });
-      if (r.status !== 429 && r.status < 500) return r.ok;
+      if (r.ok) return true;
+      ult = r.status + " " + (await r.text().catch(() => "")).slice(0, 300);
+      if (r.status !== 429 && r.status < 500) break;
       await new Promise(ok => setTimeout(ok, 1200 * (t + 1)));
     }
+    // Avisa a loja quando um e-mail não sai (no máximo 1 aviso por hora), com o erro da Resend
+    try { if (!responder || responder !== "aviso") { const k = "mailerr:" + new Date().toISOString().slice(0, 13); if (!(await env.LIMITS.get(k))) { await env.LIMITS.put(k, "1", { expirationTtl: 7200 });
+      await fetch("https://api.resend.com/emails", { method: "POST", headers: { "Authorization": "Bearer " + env.RESEND_KEY, "Content-Type": "application/json" }, body: JSON.stringify({ from: "Bendito Closet <ola@benditocloset.pt>", to: ["ola@benditocloset.pt"], subject: "E-mail do site não saiu: " + String(assunto).slice(0, 80), text: "Para: " + to + "\nAssunto: " + assunto + "\nErro: " + ult }) }); } } } catch (e) {}
     return false;
   } catch (e) { return false; }
 }
@@ -1582,6 +1589,7 @@ async function closetPeca(req, env, j) {
   let b = {}; try { b = await req.json(); } catch (e) { return j({ error: "pedido" }, 400); }
   const email = await quem(env, b.sessao); if (!email) return j({ error: "sessao" }, 401);
   const v = await vendLer(env, email); if (!v) return j({ error: "perfil" }, 400);
+  if (!ibanOk(v.iban || "") || !v.nick) return j({ error: "perfil", falta: !ibanOk(v.iban || "") ? "iban" : "nick" }, 400);
   const marca = limpa(b.marca, 40), nome = limpa(b.nome, 70), detalhe = limpa(b.detalhe, 400), tam = limpa(b.tam, 20);
   const cat = CLOSET_CATS.includes(b.cat) ? b.cat : "", estado = CLOSET_ESTADOS.includes(b.estado) ? b.estado : "";
   const preco = Math.round(+b.preco);
