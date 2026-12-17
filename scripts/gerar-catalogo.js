@@ -52,6 +52,10 @@ fs.writeFileSync(path.join(root, "sitemap.xml"),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
   urls.map(u => `  <url><loc>${esc(u)}</loc><lastmod>${hoje}</lastmod></url>`).join("\n") + `\n</urlset>\n`);
 const PAISES = ["PT","ES","FR","IT","DE","NL","BE","LU","IE","AT","DK","SE","FI","PL","CZ","SK","SI","HR","HU","RO","BG","GR","CY","MT","EE","LV","LT","CH","NO","GB"];
+// Avaliações reais publicadas no site (const AVALIACOES do index.html), na ficha da loja
+const AVAL = (() => { try { const m = fs.readFileSync(path.join(root, "index.html"), "utf8").match(/const AVALIACOES = (\[[\s\S]*?\]);/); return m ? JSON.parse(m[1].replace(/,\s*\]$/, "]")) : []; } catch (e) { return []; } })();
+const AVAL_LD = AVAL.length ? { aggregateRating: { "@type": "AggregateRating", ratingValue: (AVAL.reduce((a, r) => a + r.estrelas, 0) / AVAL.length).toFixed(1), reviewCount: AVAL.length, bestRating: 5, worstRating: 1 },
+  review: AVAL.map(r => ({ "@type": "Review", author: { "@type": "Person", name: r.nome }, reviewRating: { "@type": "Rating", ratingValue: r.estrelas, bestRating: 5 }, reviewBody: r.texto })) } : {};
 const DEVOLUCAO = { "@type": "MerchantReturnPolicy", applicableCountry: PAISES,
   returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow", merchantReturnDays: 14,
   returnMethod: "https://schema.org/ReturnByMail", returnFees: "https://schema.org/ReturnFeesCustomerResponsibility",
@@ -64,7 +68,7 @@ const ld = {
     { "@type": "OnlineStore", "@id": SITE + "/#loja", name: "Bendito Closet", url: SITE + "/",
       logo: SITE + "/img/logo-quadrado.png", image: SITE + "/img/og-bendito.jpg",
       description: "Boutique online de moda pre-loved de marca, em segunda mão: bolsas, casacos, roupas, sapatos e acessórios. Peças únicas, envio para Portugal e toda a União Europeia.",
-      areaServed: "European Union", hasMerchantReturnPolicy: DEVOLUCAO, sameAs: ["https://www.instagram.com/benditocloset.pt/"],
+      areaServed: "European Union", hasMerchantReturnPolicy: DEVOLUCAO, ...AVAL_LD, sameAs: ["https://www.instagram.com/benditocloset.pt/"],
       legalName: "Título Decimal, Unipessoal Lda", taxID: "PT516449362", vatID: "PT516449362", foundingDate: "2026",
       founder: { "@type": "Person", name: "Marianna Werneck" },
       address: { "@type": "PostalAddress", addressLocality: "Ermesinde", addressCountry: "PT" },
