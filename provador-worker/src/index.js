@@ -346,7 +346,11 @@ async function acaoCliente(req, env, j) {
       if (r.enviada) return j({ error: "ja_enviada" }, 409);
       await stp(env, "refunds", "POST", { payment_intent: r.pi, reason: "requested_by_customer", "metadata[motivo]": "cancelada pela cliente no site" });
       est.reembolso = "total"; est.cancelada = new Date().toISOString();
-      await pcLibertar(env, ses); await limparCacheEstado();
+      await pcLibertar(env, ses);
+      // peças de closets voltam a ficar à venda e a vendedora é avisada para não enviar
+      for (const cid of String((ses.metadata && ses.metadata.pecas) || "").split(",").filter(x => /^c-/.test(x))) { try { const p = await cpLer(env, cid); if (p && p.st === "vendida" && p.venda && p.venda.ses === id) { p.st = "aprovada"; delete p.venda; await cpGravar(env, p);
+        await mail(env, p.email, "Venda cancelada: não envie a peça · Bendito Closet", moldura("Venda cancelada", `<p>Olá, ${esc(nomeBonito(p.donaNome))}!</p><p>A cliente cancelou a compra de <b>${esc(p.marca)} – ${esc(p.nome)}</b> antes do envio. <b>Não envie a peça.</b> Ela já voltou a estar à venda no seu closet.</p>`), `A cliente cancelou a compra de ${p.marca} – ${p.nome}. Não envie a peça; já voltou a estar à venda.`); } } catch (e) {} }
+      await limparCacheEstado();
       await env.LIMITS.put("enc:" + id, JSON.stringify(est));
       return j({ ok: true, estado: "cancelada", encomenda: { ...r, pi: undefined, last4: undefined, reembolso: "total" } });
     }
