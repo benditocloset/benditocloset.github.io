@@ -77,7 +77,8 @@ function gerar() {
         offers: { "@type": "Offer", price: Number(p.preco).toFixed(2), priceCurrency: "EUR", url,
           availability: vendida ? "https://schema.org/SoldOut" : "https://schema.org/InStock",
           itemCondition: condicao(p.detalhe) === "new" ? "https://schema.org/NewCondition" : "https://schema.org/UsedCondition",
-          seller: { "@type": "OnlineStore", name: "Bendito Closet", url: SITE + "/" } } },
+          seller: { "@type": "OnlineStore", name: "Bendito Closet", url: SITE + "/" },
+          shippingDetails: require("./seo-envio.js").ENVIO, hasMerchantReturnPolicy: require("./seo-envio.js").DEVOLUCAO } },
       { "@type": "BreadcrumbList", itemListElement: [
         { "@type": "ListItem", position: 1, name: "Bendito Closet", item: SITE + "/" },
         { "@type": "ListItem", position: 2, name: cat, item: `${SITE}/peca/#${p.cat}` },

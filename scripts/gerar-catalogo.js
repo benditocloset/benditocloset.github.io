@@ -45,7 +45,7 @@ console.log(`catalogo.csv: ${n} peças`);
 // ── SEO para o Google: sitemap.xml + dados estruturados (JSON-LD) no index.html ──
 const hoje = new Date().toISOString().slice(0, 10);
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
-const paginas = ["/", "/looks/", "/lookbook/", "/lojas/", "/portfolio/", "/collab/", "/imprensa/", "/imprensa/natal/", "/closet-da-lu/", "/vender/", "/match/", "/galeria/", "/arte/", "/lojas/exemplos/maison-amande/", "/lojas/exemplos/bigodes/"];
+const paginas = ["/", "/looks/", "/lookbook/", "/lojas/", "/portfolio/", "/collab/", "/imprensa/", "/imprensa/natal/", "/closet-da-lu/", "/vender/", "/match/", "/galeria/", "/arte/"];
 const disp = PECAS.filter(p => p.foto && p.status === "disponivel");
 const urls = [...paginas.map(u => SITE + u), SITE + "/peca/", ...disp.map(p => `${SITE}/peca/${encodeURIComponent(p.id)}/`)];
 fs.writeFileSync(path.join(root, "sitemap.xml"),
@@ -82,7 +82,7 @@ const ld = {
           availability: "https://schema.org/InStock",
           itemCondition: condicao(p.detalhe) === "new" ? "https://schema.org/NewCondition" : "https://schema.org/UsedCondition",
           url: `${SITE}/peca/${encodeURIComponent(p.id)}/`, seller: { "@id": SITE + "/#loja" },
-          hasMerchantReturnPolicy: DEVOLUCAO } } })) }
+          hasMerchantReturnPolicy: DEVOLUCAO, shippingDetails: require("./seo-envio.js").ENVIO } } })) }
   ]
 };
 const bloco = `<script type="application/ld+json" id="ld">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>`;
