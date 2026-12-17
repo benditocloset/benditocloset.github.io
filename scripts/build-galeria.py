@@ -19,6 +19,9 @@ SEEDS = [[311, 1904, 2718, 5150, 6174, 7351, 8420, 9632], [512, 808, 4096, 9001,
 OBRAS_META = json.load(open('galeria/obras.json', encoding='utf-8'))
 SIZES = [["A4", 9, "21 × 29,7 cm"], ["A3", 14, "29,7 × 42 cm"], ["50x70", 19, "50 × 70 cm"]]
 
+ATLP={"musica":"Atelier Vinil","carnaval":"Atelier Confete","pop":"Atelier Cereja","urbana":"Atelier Muro","desenho":"Atelier Grafite","danca":"Atelier Compasso","pinturas":"Atelier Fim de Tarde","rio":"Atelier Fim de Tarde","porto":"Atelier Fim de Tarde","minimal":"Atelier Silêncio","abstratos":"Atelier Silêncio","moda":"Atelier Cetim","surreal":"Atelier Lua","mistica":"Atelier Lua"}
+LDGAL='<script type="application/ld+json">'+json.dumps({"@context":"https://schema.org","@type":"CollectionPage","name":"Bendita Galeria","url":"https://benditocloset.pt/galeria/","inLanguage":"pt-PT","description":"Obras de arte digitais para imprimir em casa, em alta resolução, desde 9 €.","isPartOf":{"@id":"https://benditocloset.pt/#site"},"mainEntity":{"@type":"ItemList","numberOfItems":len(OBRAS_META),"itemListElement":[{"@type":"ListItem","position":i+1,"item":{"@type":"VisualArtwork","name":o["t"],"url":"https://benditocloset.pt/galeria/?o="+o["id"],"image":"https://benditocloset.pt/galeria/obras/"+o["id"]+".jpg","artform":"Impressão digital","creator":{"@type":"Organization","name":ATLP.get(o["c"],"Bendita Galeria")+" · Bendita Galeria"},"offers":{"@type":"AggregateOffer","priceCurrency":"EUR","lowPrice":SIZES[0][1],"highPrice":SIZES[-1][1],"availability":"https://schema.org/InStock"}}} for i,o in enumerate(OBRAS_META)]}},ensure_ascii=False).replace("</","<\\/")+'</script>'
+
 G = {
  "pt": {"title": "Bendita Galeria · Bendito Closet", "eyebrow": "Bendito Closet · Arte", "h1a": "Bendita", "h1b": "Galeria",
   "lead": "Obras da nossa coleção, prontas a imprimir. Escolha a obra e o tamanho e receba o ficheiro em alta resolução logo depois de pagar.",
@@ -131,10 +134,11 @@ PAGE = r'''<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bendita Galeria · Bendito Closet</title>
-<meta name="description" content="Obras únicas criadas pelo jogo do mood de arte do Bendito Closet, em ficheiro digital para imprimir em A4, A3 ou 50 × 70.">
+<meta name="description" content="Bendita Galeria: mais de 80 obras de arte digitais para imprimir em casa, de Pop Art, arte urbana, desenho de atelier, música, Carnaval, Porto e Rio. Em alta resolução, A4, A3 ou 50 × 70, desde 9 €.">
 <meta property="og:title" content="Bendita Galeria · Bendito Closet">
-<meta property="og:description" content="Obras únicas, prontas a imprimir, desde 9 €.">
-<meta property="og:image" content="https://benditocloset.pt/estilo/og.jpg">
+<meta property="og:description" content="Mais de 80 obras de arte para imprimir em casa, em alta resolução, desde 9 €.">
+<meta property="og:image" content="https://benditocloset.pt/galeria/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+__LDGAL__
 <meta name="theme-color" content="#1C1517">
 <link rel="icon" href="/favicon.ico">
 <link rel="canonical" href="https://benditocloset.pt/galeria/">
@@ -368,7 +372,7 @@ document.fonts&&document.fonts.ready.then(()=>{if(CUR&&!$("#one").hidden){pvShow
 html = (PAGE.replace("__CSS__", css).replace("__EXTRA__", EXTRA).replace("__HEADTAIL__", headtail).replace("__FOOT__", foot)
         .replace("__LANGSEL__", LANGSEL).replace("__L__", json.dumps(G, ensure_ascii=False)).replace("__LOC__", json.dumps(oi.LOCALE))
         .replace("__SW__", json.dumps(ai.SW)).replace("__SEEDS__", json.dumps(SEEDS)).replace("__SIZES__", json.dumps(SIZES, ensure_ascii=False))
-        .replace("__LANGLINE__", LANGLINE).replace("__OBRAS__", json.dumps(OBRAS_META, ensure_ascii=False)).replace("__ART__", ART).replace("__ACERVO__", json.dumps(ACERVO)))
+        .replace("__LANGLINE__", LANGLINE).replace("__OBRAS__", json.dumps(OBRAS_META, ensure_ascii=False)).replace("__LDGAL__", LDGAL).replace("__ART__", ART).replace("__ACERVO__", json.dumps(ACERVO)))
 os.makedirs("galeria", exist_ok=True)
 open("galeria/index.html", "w", encoding="utf-8").write(html)
 print(len(html))
