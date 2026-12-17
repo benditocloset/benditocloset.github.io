@@ -16,7 +16,7 @@
 
 ## Comprar com segurança
 - Pagamento no site processado pela Stripe: cartão, MB WAY, Apple Pay, Google Pay e Klarna (3 prestações sem juros). O Bendito Closet nunca vê os dados do cartão.
-- Envio em até 2 dias úteis com código de seguimento. Portes grátis acima de 100 € em Portugal continental.
+- Envio em até 2 dias úteis com código de seguimento.
 - Devolução em 14 dias depois de receber: https://benditocloset.pt/encomenda/
 - Termos e condições: https://benditocloset.pt/termos/
 - Privacidade: https://benditocloset.pt/privacidade/

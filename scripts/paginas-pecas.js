@@ -96,7 +96,7 @@ function gerar() {
 <span class="estado${vendida ? " v" : ""}">${vendida ? "Vendida" : "Peça única · disponível"}</span>
 <p class="det">${esc(p.detalhe || "")}</p>
 ${vendida ? `<p>Esta peça já encontrou uma nova casa. Veja abaixo outras peças parecidas.</p><a class="bt p" href="/">Ver as peças disponíveis</a>` : `<a class="bt p" href="/?peca=${encodeURIComponent(p.id)}">Comprar</a><a class="bt" href="${esc(wa)}" rel="noopener">Perguntar pelo WhatsApp</a>`}
-<div class="notas"><p><b>Pre-loved de marca:</b> peça original, em segunda mão, com curadoria da Marianna Werneck.</p><p><b>Envio:</b> Portugal e União Europeia, com seguimento. Portes grátis acima de 100 € em Portugal.</p><p><b>Devolução:</b> 14 dias depois de receber. <a href="/#devolucoes">Como funciona</a></p></div>
+<div class="notas"><p><b>Pre-loved de marca:</b> peça original, em segunda mão, com curadoria da Marianna Werneck.</p><p><b>Envio:</b> Portugal e União Europeia, com seguimento.</p><p><b>Devolução:</b> 14 dias depois de receber. <a href="/#devolucoes">Como funciona</a></p></div>
 </div>
 </article>
 <h2>${vendida ? "Peças parecidas" : "Também pode gostar"}</h2>

@@ -103,10 +103,12 @@ async function caucao(req, env, j) {
 // Compra de peças: pagamento com o preço do site e só os portes escolhidos pela cliente (calculados aqui).
 // Portugal, União Europeia e Reino Unido (Reino Unido aberto a 14/12/2026 por decisão da Marianna; sem Suíça e Noruega).
 // Tabela aprovada a 25/11/2026: [roupa e acessórios, sapatos/malas/casacos]; CTT no continente grátis a partir de 100 €.
-// Portes grátis em Portugal continental (CTT e Correos Express) em qualquer compra até 31/12/2026 (decisão de 14/12/2026)
-const PORTES_GRATIS_ATE = Date.UTC(2027, 0, 1, 0, 0, 0);
+// Portes grátis acabaram a 17/12/2026 (decisão da Marianna): já não há portes grátis, nem a promoção até 31/12 nem acima de 100 €.
+const PORTES_GRATIS_ATE = 0;
+// Peças de 100 € ou mais: só o cupão de primeira compra (BENDITO10); não entram na Black Friday nem em nenhuma outra campanha, nem códigos (17/12/2026)
+const SEM_DESC_DESDE = 100;
 const ENVIO = {
-  ctt: { n: "Portugal continental · Entrega em casa com seguimento · 2 a 3 dias úteis", p: [9, 11], min: 2, max: 3, c: ["PT"], gratis: 100 },
+  ctt: { n: "Portugal continental · Entrega em casa com seguimento · 2 a 3 dias úteis", p: [9, 11], min: 2, max: 3, c: ["PT"] },
   cex: { n: "Portugal continental · Correos Express · 24h", p: [10, 12], min: 1, max: 1, c: ["PT"] },
   ilhas: { n: "Açores e Madeira · CTT · 3 a 5 dias úteis", p: [9, 12], min: 3, max: 5, c: ["PT"] },
   eu: { n: "União Europeia · DHL ou Correos Express", p: [18, 24], min: 2, max: 6, c: ["ES","FR","IT","DE","NL","BE","LU","IE","AT","DK","SE","FI","PL","CZ","SK","SI","HR","HU","RO","BG","GR","CY","MT","EE","LV","LT"] },
@@ -236,7 +238,12 @@ async function comprar(req, env, j) {
   else if (quemCompra) f.set("customer_email", quemCompra);
   else f.set("customer_creation", "always");
   // Peças dos closets ficam fora de todos os descontos (17/12/2026): sem cupão e sem campo de código no pagamento
-  if (!doCloset) { if (CUPOES[code]) f.set("discounts[0][coupon]", CUPOES[code]); else f.set("allow_promotion_codes", "true"); }
+  const caras = sel.some(p => p.preco >= SEM_DESC_DESDE), codBF = /BF(DEZ)?$|^BLACKFRIDAY15/.test(code), codJogo = /JOGO5/.test(code), codB10 = /^BENDITO10/.test(code);
+  if (!doCloset && caras && code) {
+    // Há peças de 100 € ou mais: o desconto entra peça a peça (nas caras só o BENDITO10), sem cupão nem campo de código
+    sel.forEach((p, i) => { const fat = (p.preco >= SEM_DESC_DESDE ? 1 : (codBF ? 0.85 : 1) * (codJogo ? 0.95 : 1)) * (codB10 ? 0.9 : 1); f.set(`line_items[${i}][price_data][unit_amount]`, String(Math.round(p.preco * fat * 100))); });
+    f.set("metadata[desconto]", code + " (peças de " + SEM_DESC_DESDE + " € ou mais só com BENDITO10)");
+  } else if (!doCloset && !caras) { if (CUPOES[code]) f.set("discounts[0][coupon]", CUPOES[code]); else f.set("allow_promotion_codes", "true"); }
   const lista = sel.map(p => p.id).join(",");
   f.set("metadata[pecas]", lista.slice(0, 490)); f.set("metadata[envio]", e.n); f.set("metadata[portes_eur]", String(portes));
   f.set("payment_intent_data[metadata][pecas]", lista.slice(0, 490)); f.set("payment_intent_data[metadata][envio]", e.n);
@@ -248,7 +255,7 @@ async function comprar(req, env, j) {
     erros.push("1.ª tentativa (com cupão " + f.get("discounts[0][coupon]") + "): " + o.erro);
     let fat = 1; if (/BF(DEZ)?$|^BLACKFRIDAY15/.test(code)) fat *= 0.85; if (/^BENDITO10/.test(code)) fat *= 0.9; if (/JOGO5/.test(code)) fat *= 0.95;
     f.delete("discounts[0][coupon]");
-    sel.forEach((p, i) => f.set(`line_items[${i}][price_data][unit_amount]`, String(Math.round(p.preco * fat * 100))));
+    sel.forEach((p, i) => f.set(`line_items[${i}][price_data][unit_amount]`, String(Math.round(p.preco * (p.preco >= SEM_DESC_DESDE ? (/^BENDITO10/.test(code) ? 0.9 : 1) : fat) * 100))));
     if (fat < 1) f.set("metadata[desconto]", code + " (" + Math.round((1 - fat) * 1000) / 10 + "% nos preços)");
     o = await criar();
   }
@@ -1149,7 +1156,7 @@ Se a resposta não estiver claramente nos factos, ou se a cliente pedir medidas,
 ${peca}
 FACTOS DA LOJA:
 - Compra no site: botão «Comprar» na peça ou «Pagar o saco»; a cliente escolhe o envio e paga na Stripe (cartão, MB WAY, Multibanco, Apple Pay, Google Pay ou Klarna).
-- Portes (roupa e acessórios / sapatos, malas e casacos): Portugal continental entrega em casa com seguimento 2-3 dias úteis 9 €/11 € (grátis acima de 100 €); Portugal continental Correos Express 24h 10 €/12 €; Açores e Madeira CTT 9 €/12 €; Europa DHL ou Correos Express 18 €/24 €.
+- Portes (roupa e acessórios / sapatos, malas e casacos): Portugal continental entrega em casa com seguimento 2-3 dias úteis 9 €/11 €; Portugal continental Correos Express 24h 10 €/12 €; Açores e Madeira CTT 9 €/12 €; Europa DHL ou Correos Express 18 €/24 €.
 - Cada peça é única. Se tem «Comprar» está disponível.
 - Empréstimo de peças para editoriais e produções: até 7 dias, pedido e contrato no site em benditocloset.pt/emprestimo, caução igual ao valor das peças só retida no cartão (não cobrada), portes de ida e volta grátis.
 ${faq}`;
