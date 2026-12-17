@@ -612,10 +612,35 @@ async function inscricao(req, env, j) {
   const lk = "insc:" + dia; let lista = []; try { lista = JSON.parse((await env.LIMITS.get(lk)) || "[]"); } catch (e) {}
   if (!lista.some(x => x.email === email && x.origem === origem)) {
     lista.push({ email, origem, lingua, h: new Date().toISOString().slice(11, 16) });
+    if (/^Pop-up/i.test(origem)) await oferecerObra(env, email, lingua);
     await env.LIMITS.put(lk, JSON.stringify(lista.slice(-300)), { expirationTtl: 60 * 60 * 24 * 400 });
     try { await mail(env, "ola@benditocloset.pt", "Nova inscrição: " + email + " (" + origem + ")", moldura("Nova inscrição", `<p><b>${esc(email)}</b></p><p>Onde: ${esc(origem)}<br>Língua: ${esc(lingua)}</p><p style="font-size:13px;color:#6F625C">A pessoa marcou que aceita receber e-mails.</p>`), "Nova inscrição: " + email + " (" + origem + ")"); } catch (e) {}
   }
   return j({ ok: true });
+}
+// Obra de presente para quem se inscreve no pop-up dos 10% ou cria conta (17/12/2026): uma por e-mail, escolhe entre 6, em alta resolução
+const GAL_PRESENTE = ["batom-pop", "arco-e-sol", "esplanada-ao-por-do-sol", "perolas-da-lua", "aquarela-organica", "flores-na-toalha"];
+async function oferecerObra(env, email, lang) {
+  try {
+    if (await env.LIMITS.get("presente-email:" + email)) return;
+    const t = rnd(24); await env.LIMITS.put("presente:" + t, JSON.stringify({ email, criado: new Date().toISOString() }), { expirationTtl: 400 * 86400 });
+    await env.LIMITS.put("presente-email:" + email, t, { expirationTtl: 400 * 86400 });
+    const link = "https://benditocloset.pt/galeria/?presente=" + t, pt = !lang || /^(pt|br)/.test(lang);
+    const T = pt ? ["Um presente para si: uma obra da Bendita Galeria", "Um presente para si", "Obrigada por se juntar ao Bendito Closet. Como boas-vindas, oferecemos-lhe uma obra de arte da nossa galeria, à sua escolha, em alta resolução para imprimir até 50 × 70 e pendurar em casa.", "Escolher a minha obra"]
+      : ["A gift for you: an artwork from the Bendita Gallery", "A gift for you", "Thank you for joining Bendito Closet. As a welcome, we're giving you an artwork from our gallery, your choice, in high resolution to print up to 50 × 70 and hang at home.", "Choose my artwork"];
+    await mail(env, email, T[0], moldura(T[1], `<p>${T[2]}</p>${botao(link, T[3])}`), T[1] + "\n\n" + T[2] + "\n" + link);
+    try { await somar(env, "presente_obra"); } catch (e) {}
+  } catch (e) {}
+}
+async function galeriaPresente(req, env, j) {
+  let b = {}; try { b = await req.json(); } catch (e) { return j({ error: "pedido" }, 400); }
+  const t = String(b.t || ""); if (!/^[A-Za-z0-9_-]{20,64}$/.test(t)) return j({ ok: false });
+  const p = JSON.parse((await env.LIMITS.get("presente:" + t)) || "null"); if (!p) return j({ ok: false });
+  if (!p.o && b.o) { const o = String(b.o); if (!GAL_PRESENTE.includes(o)) return j({ ok: false }); p.o = o; p.escolhido = new Date().toISOString(); await env.LIMITS.put("presente:" + t, JSON.stringify(p), { expirationTtl: 400 * 86400 });
+    try { await mail(env, "ola@benditocloset.pt", "Obra de presente escolhida: " + GAL_OBRAS[o], moldura("Obra de presente", `<p><b>${esc(p.email)}</b> escolheu <b>${esc(GAL_OBRAS[o])}</b> como presente de boas-vindas.</p>`), p.email + " escolheu " + GAL_OBRAS[o]); } catch (e) {} }
+  if (!p.o) return j({ ok: true, escolher: GAL_PRESENTE });
+  const k = await env.LIMITS.get("galkey:" + p.o); if (!k) return j({ ok: false, erro: "chave" });
+  return j({ ok: true, o: p.o, t: "50x70", k });
 }
 async function contasTotal(env) {
   let n = 0, cursor; try { do { const l = await env.LIMITS.list({ prefix: "cli:", cursor }); n += l.keys.length; cursor = l.list_complete ? null : l.cursor; } while (cursor); } catch (e) { return null; }
@@ -805,6 +830,7 @@ async function abrirSessao(env, email, lang) {
     try { await somar(env, "conta_nova"); await mail(env, "ola@benditocloset.pt", "Nova conta no site: " + email, moldura("Nova conta no site", `<p>Acabou de criar conta: <b>${esc(email)}</b></p><p>Língua: ${esc(String(lang || "pt"))}</p>`), "Nova conta no site: " + email); } catch (e) {}
     const t = BTXT[lang === "pt" ? "pt" : "en"];
     await mail(env, email, t[0], moldura(esc(t[1]), `<p>${esc(t[2])}</p><p>${esc(t[3])}</p>${botao("https://benditocloset.pt/conta/", t[4])}`), t[1] + "\n\n" + t[2] + "\n" + t[3] + "\nhttps://benditocloset.pt/conta/");
+    await oferecerObra(env, email, lang);
   }
   return s;
 }
@@ -1916,6 +1942,7 @@ async function tratar(req, env, ctx) {
     if (url.pathname === "/galeria/comprar" && req.method === "POST") return galeriaComprar(req, env, j);
     if (url.pathname === "/galeria/ficheiro" && req.method === "POST") return galeriaFicheiro(req, env, j);
     if (url.pathname === "/galeria/chave" && req.method === "POST") return galeriaChave(req, env, j);
+    if (url.pathname === "/galeria/presente" && req.method === "POST") return galeriaPresente(req, env, j);
     if (url.pathname === "/assinatura" && req.method === "POST") return guardarContrato(req, env, j);
     if (url.pathname === "/ajuda" && req.method === "POST") return ajuda(req, env, j);
     if (url.pathname === "/tarot" && req.method === "POST") return tarotLeitura(req, env, j);

@@ -325,14 +325,28 @@ function deliver3(draw,iw,ih,name){const cv=document.createElement("canvas");cv.
 function deliver2(draw,iw,ih,name){const k=3000/Math.max(iw,ih),cv=document.createElement("canvas");cv.width=Math.round(iw*k);cv.height=Math.round(ih*k);const c=cv.getContext("2d");c.fillStyle="#FCFBF8";c.fillRect(0,0,cv.width,cv.height);draw(c,cv.width,cv.height);
   cv.toBlob(b=>{const a=$("#pdl2");a.href=URL.createObjectURL(b);a.download=name;a.hidden=false;$("#pdl2h").hidden=false},"image/jpeg",.95)}
 function deliver(cv,name,label){cv.toBlob(b=>{const u=URL.createObjectURL(b),a=$("#pdl");a.href=u;a.download=name;a.hidden=false;const im=$("#pimg");im.src=u;im.hidden=false;$("#pst").textContent=label},"image/jpeg",.95)}
+async function entregarObra(o){const w=OBRAS.find(x=>x.id===o.o);if(!o.k){$("#pst").textContent=U.notpaid;return}const im=await unlock(o.o,o.k);
+      deliver(printFile(o.t,w.t,(c,x,y,ww,hh)=>drawImg(c,im,x,y,ww,hh,false)),"bendita-galeria-"+o.o+"-"+o.t+".jpg",w.t+" · "+o.t);
+      deliver2((c,ww,hh)=>c.drawImage(im,0,0,ww,hh),im.naturalWidth,im.naturalHeight,"bendita-galeria-"+o.o+"-3000px.jpg");
+      deliver3((c,ww,hh)=>c.drawImage(im,0,0,ww,hh),im.naturalWidth,im.naturalHeight,"bendita-galeria-"+o.o+"-moldura-25x30.jpg")}
+/* Obra de presente para quem se inscreve (pop-up dos 10% ou conta nova): escolhe uma de 6 e descarrega em alta resolução (17/12/2026) */
+const PRESENTE=["batom-pop","arco-e-sol","esplanada-ao-por-do-sol","perolas-da-lua","aquarela-organica","flores-na-toalha"];
+const PT_TXT={pt:["Um presente para si","Escolha uma obra da Bendita Galeria. É sua, em alta resolução, para imprimir até 50 × 70.","Quero esta","Este presente já foi usado ou não existe."],br:["Um presente para você","Escolha uma obra da Bendita Galeria. É sua, em alta resolução, para imprimir até 50 × 70.","Quero esta","Este presente já foi usado ou não existe."],en:["A gift for you","Pick a work from the Bendita Gallery. It's yours, in high resolution, to print up to 50 × 70.","I want this one","This gift has already been used or doesn't exist."],es:["Un regalo para ti","Elige una obra de la Bendita Galería. Es tuya, en alta resolución, para imprimir hasta 50 × 70.","Quiero esta","Este regalo ya se ha usado o no existe."],fr:["Un cadeau pour vous","Choisissez une œuvre de la Bendita Galerie. Elle est à vous, en haute résolution, à imprimer jusqu'en 50 × 70.","Je veux celle-ci","Ce cadeau a déjà été utilisé ou n'existe pas."],de:["Ein Geschenk für dich","Wähle ein Werk aus der Bendita Galerie. Es gehört dir, in hoher Auflösung, zum Drucken bis 50 × 70.","Dieses will ich","Dieses Geschenk wurde schon benutzt oder existiert nicht."],it:["Un regalo per te","Scegli un'opera della Bendita Galleria. È tua, in alta risoluzione, da stampare fino a 50 × 70.","Voglio questa","Questo regalo è già stato usato o non esiste."]};
+async function presente(tok){const T2=PT_TXT[LANG]||PT_TXT.pt;
+  const pedir=async o=>{const r=await fetch(API+"/galeria/presente",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(o?{t:tok,o}:{t:tok})});return r.json()};
+  let r0={};try{r0=await pedir()}catch(e){}
+  if(r0.o&&r0.k){show("paid");await (document.fonts?document.fonts.ready:Promise.resolve());await entregarObra(r0);return}
+  grid();const g=$("#gal");const box=document.createElement("div");box.style.cssText="grid-column:1/-1;background:#F3ECE3;border:1px solid #E2D8CC;padding:18px;margin-bottom:18px;text-align:center";
+  if(!r0.ok){box.innerHTML=`<p>${T2[3]}</p>`;g.prepend(box);return}
+  box.innerHTML=`<h2 style="font:400 30px 'Bodoni Moda',Georgia,serif;margin:0 0 6px">${T2[0]}</h2><p style="margin:0 0 14px">${T2[1]}</p><div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px" id="presg"></div>`;
+  g.prepend(box);scrollTo({top:box.getBoundingClientRect().top+scrollY-90});
+  $("#presg").innerHTML=PRESENTE.map(id=>{const o=OBRAS.find(x=>x.id===id);return o?`<button type="button" data-pres="${id}" style="background:none;border:0;padding:0;cursor:pointer;font:inherit"><img src="/galeria/obras/${id}.jpg" alt="" style="width:100%;aspect-ratio:3/4;object-fit:cover;border:8px solid #FCFBF8;box-sizing:border-box"><span style="display:block;margin:4px 0 2px">${o.t}</span><small style="text-decoration:underline">${T2[2]}</small></button>`:""}).join("");
+  $("#presg").addEventListener("click",async e=>{const b=e.target.closest("[data-pres]");if(!b)return;const r=await pedir(b.dataset.pres);if(r.o&&r.k){show("paid");await (document.fonts?document.fonts.ready:Promise.resolve());await entregarObra(r)}else alert(T2[3])})}
 async function paid(id){show("paid");
   try{const r=await fetch(API+"/galeria/ficheiro",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({s:id,lang:LANG})});const o=await r.json();
     if(!o.ok){$("#pst").textContent=U.notpaid;return}
     await (document.fonts?document.fonts.ready:Promise.resolve());
-    if(o.o){const w=OBRAS.find(x=>x.id===o.o);if(!o.k){$("#pst").textContent=U.notpaid;return}const im=await unlock(o.o,o.k);
-      deliver(printFile(o.t,w.t,(c,x,y,ww,hh)=>drawImg(c,im,x,y,ww,hh,false)),"bendita-galeria-"+o.o+"-"+o.t+".jpg",w.t+" · "+o.t);
-      deliver2((c,ww,hh)=>c.drawImage(im,0,0,ww,hh),im.naturalWidth,im.naturalHeight,"bendita-galeria-"+o.o+"-3000px.jpg");
-      deliver3((c,ww,hh)=>c.drawImage(im,0,0,ww,hh),im.naturalWidth,im.naturalHeight,"bendita-galeria-"+o.o+"-moldura-25x30.jpg")}
+    if(o.o){await entregarObra(o)}
     else{deliver(printFile(o.t,title(o.m,o.s),(c,x,y,ww,hh)=>{S=o.m;SEED=o.s;const d=Math.min(ww,hh),k=d/760;c.save();c.translate(x+(ww-d)/2,y+(hh-d)/2);c.scale(k,k);art(c,0,0,760,760);c.restore()}),"bendita-galeria-"+num(o.s)+"-"+o.t+".jpg",title(o.m,o.s)+" · "+o.t);
       deliver2((c,ww)=>{S=o.m;SEED=o.s;const k=ww/760;c.save();c.scale(k,k);art(c,0,0,760,760);c.restore()},3000,3000,"bendita-galeria-"+num(o.s)+"-3000px.jpg");
       deliver3((c,ww)=>{S=o.m;SEED=o.s;const k=ww/760;c.save();c.scale(k,k);art(c,0,0,760,760);c.restore()},3000,3000,"bendita-galeria-"+num(o.s)+"-moldura-25x30.jpg")}}
@@ -343,6 +357,7 @@ if(location.hash.startsWith("#chaves=")){(async()=>{let ok=0,n=0,err="";try{cons
   history.replaceState(null,"",location.pathname);alert("Bendita Galeria: "+ok+" de "+n+" obras prontas a vender."+(err?" Erro: "+err:""))})()}
 const pid=qs.get("pago");
 if(pid&&/^cs_(live|test)_[A-Za-z0-9]{20,}$/.test(pid))paid(pid);
+else if(/^[A-Za-z0-9_-]{20,64}$/.test(qs.get("presente")||""))presente(qs.get("presente"));
 else{grid();const oo=qs.get("o"),mm=qs.get("m"),ss=+qs.get("s");if(oo)openO(oo);else if(mm!==null&&+mm>=0&&+mm<6&&ss>0)open(+mm,ss,qs.get("meu")==="1")}
 document.fonts&&document.fonts.ready.then(()=>{if(CUR&&!$("#one").hidden){pvShow();room()}});
 })();
