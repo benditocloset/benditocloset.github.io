@@ -40,8 +40,8 @@ const W = "https://bendito-provador-ia.nn45hn9bvr.workers.dev", d = new URLSearc
 const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 fetch(W + "/closet/loja?d=" + encodeURIComponent(d)).then(r => r.json()).then(o => {
   if (!o || !o.nome) { document.getElementById("tit").textContent = "Closet não encontrado"; document.getElementById("sub").innerHTML = 'Veja <a href="/">todas as peças da loja</a>.'; return; }
-  document.title = "O closet da " + o.nome + " · Bendito Closet";
-  document.getElementById("tit").innerHTML = "O closet da <i>" + esc(o.nome) + "</i>";
+  document.title = o.nome + " · Closet no Bendito Closet";
+  document.getElementById("tit").innerHTML = "<i>" + esc(o.nome) + "</i>";
   if (o.rosto) { const r = document.getElementById("rosto"); r.innerHTML = `<img src="${esc(o.rosto)}" alt="${esc(o.nome)}" style="width:100%;height:100%;object-fit:cover">`; r.style.display = "block"; }
   const disp = o.pecas.filter(p => p.status !== "vendido").length;
   document.getElementById("sub").textContent = disp ? disp + (disp === 1 ? " peça à venda" : " peças à venda") + " · pagamento seguro no Bendito Closet" : "Sem peças à venda neste momento.";

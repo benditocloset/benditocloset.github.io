@@ -780,7 +780,7 @@ document.addEventListener('DOMContentLoaded',function(){
       var e = function(t){return String(t||"").replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
       o.closets.forEach(function(c){
         var a = document.createElement("a"); a.className = "clc"; a.href = "/closet/?d=" + encodeURIComponent(c.k);
-        a.innerHTML = '<span class="clf' + (c.rosto ? '' : ' clv') + '">' + (c.rosto ? '<img src="' + e(c.rosto) + '" alt="' + e(c.nome) + '" loading="lazy" decoding="async">' : '<span class="clp" style="font-size:64px">' + e(c.nome.charAt(0)) + '</span>') + '<span class="cln">CLOSET DA ' + e(c.nome.toUpperCase()) + '<small>BENDITO CLOSET</small></span></span><span class="clb">' + e(document.querySelector('#cl-novo').previousElementSibling.querySelector('.clb').textContent) + '</span>';
+        a.innerHTML = '<span class="clf' + (c.rosto ? '' : ' clv') + '">' + (c.rosto ? '<img src="' + e(c.rosto) + '" alt="' + e(c.nome) + '" loading="lazy" decoding="async">' : '<span class="clp" style="font-size:64px">' + e(c.nome.charAt(0)) + '</span>') + '<span class="cln">' + e(c.nome.toUpperCase()) + '<small>BENDITO CLOSET</small></span></span><span class="clb">' + e(document.querySelector('#cl-novo').previousElementSibling.querySelector('.clb').textContent) + '</span>';
         n.parentNode.insertBefore(a, n);
       });
     }).catch(function(){});
