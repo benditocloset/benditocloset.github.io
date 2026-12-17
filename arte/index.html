@@ -179,7 +179,15 @@ document.querySelectorAll("[data-tp]").forEach(e=>e.placeholder=U[e.dataset.tp])
 {const sel=$("#lg");sel.value=LANG;sel.addEventListener("change",()=>{const v=sel.value;try{localStorage.setItem("bc-or-lang",v);localStorage.setItem("bc-lang",v==="br"?"pt":v)}catch(e){}const u=new URL(location.href);u.searchParams.delete("lang");location.replace(u.toString())})}
 function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("on"),3200)}
 function show(id){["intro","qz","res"].forEach(x=>$("#"+x).hidden=x!==id);scrollTo({top:0})}
-let Q=0,ANS=[],S=0,SEED=1,P={};
+let Q=0,ANS=[],S=0,SEED=1,P={},FAM=-1,OBRA=null;
+/* Obras da Bendita Galeria de cada estilo: o resultado mostra uma delas, diferente de cada vez que a pessoa joga (17/12/2026) */
+const GAL={0:[["aquarela-organica","Aquarela orgânica"],["formas-pastel","Formas em pastel"],["formas-da-terra","Formas da terra"],["laco","Laço"]],
+  1:[["arco-e-linha","Arco e linha"],["tres-luas","Três luas"],["no-infinito","Nó infinito"],["no-infinito-noite","Nó infinito · noite"]],
+  2:[],
+  3:[["campo-de-papoilas","Campo de papoilas"],["barcos-ao-entardecer","Barcos ao entardecer"],["flores-na-toalha","Flores na toalha às riscas"],["flamingos","Flamingos"],["ribeira-fim-de-tarde","Ribeira ao fim da tarde"],["guarda-sois","Guarda-sóis"]],
+  4:[["porta-para-o-ceu","Porta para o céu"],["ceu-no-sapato","Céu no sapato"]],
+  5:[["chapeu-terracota","O chapéu terracota"],["maos-de-ouro","Mãos de ouro"],["cafe-em-lisboa","Café em Lisboa"],["fachadas-de-azulejo","Fachadas de azulejo"],["calcada-copacabana","Calçada de Copacabana"],["coqueiros","Coqueiros ao pôr do sol"]]};
+const obraDe=()=>{const g=GAL[S]||[];if(!g.length)return null;return g[(FAM>=0?FAM:SEED)%g.length]};
 const IMG={},READY=new Set();
 function img(src){if(IMG[src])return IMG[src];const i=new Image();IMG[src]=i;i.src="/"+src;return i}
 function ready(src){const i=img(src);if(READY.has(src))return Promise.resolve();const p=i.decode?i.decode():new Promise((r,j)=>{if(i.complete&&i.naturalWidth)r();else{i.onload=r;i.onerror=j}});return p.then(()=>READY.add(src)).catch(()=>{})}
@@ -193,16 +201,19 @@ $("#qback").addEventListener("click",()=>{if(Q===0){show("intro");return}Q--;ANS
 $("#qo").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;ANS[Q]=+b.dataset.i;if(Q<4){Q++;ask()}else{finish()}});
 $("#again").addEventListener("click",()=>{history.replaceState(null,"",location.pathname);show("intro")});
 function finish(){const c=[0,0,0,0,0,0];ANS.forEach((a,i)=>c[a]+=(i===4?1.5:1));let best=0;c.forEach((v,i)=>{if(v>c[best]||(v===c[best]&&ANS.lastIndexOf(i)>ANS.lastIndexOf(best)))best=i});
-  S=best;SEED=ANS.reduce((h,a,i)=>h*7+a+i,13)+Date.now()%100000;history.replaceState(null,"","?m="+S+"&s="+SEED);result();try{window.bcEv&&bcEv("arte")}catch(x){}}
+  S=best;SEED=ANS.reduce((h,a,i)=>h*7+a+i,13)+Date.now()%100000;
+  /* a mesma pessoa recebe uma obra diferente de cada vez que joga */
+  {const kN="bc-arte-n-"+S;let n=NaN;try{n=parseInt(localStorage.getItem(kN),10)}catch(e){}if(!(n>=0))n=Math.floor(Math.random()*60);FAM=n;try{localStorage.setItem(kN,String(n+1))}catch(e){}}
+  history.replaceState(null,"","?m="+S+"&s="+SEED+"&f="+FAM);result();try{window.bcEv&&bcEv("arte")}catch(x){}}
 function look(){return(POOL[S]||[]).filter(id=>P[id]).slice(0,4)}
 function result(){$("#rn").textContent=U.n[S];$("#rt").textContent=U.tag[S];$("#rd").textContent=U.d[S];$("#rtip").textContent=U.tip[S];
   $("#pcs").innerHTML=look().map(id=>{const p=P[id];return `<a href="/?peca=${p.id}&utm_source=arte"><img src="/${p.foto}" alt="" loading="lazy"><span>${p.marca}</span><em>${nm(p)} · ${p.preco} €</em></a>`}).join("");
-  {const GT={pt:"Ver a galeria · desde 9 €",br:"Ver a galeria · desde 9 €",en:"See the gallery · from €9",es:"Ver la galería · desde 9 €",fr:"Voir la galerie · dès 9 €",de:"Zur Galerie · ab 9 €",it:"Vedi la galleria · da 9 €"};const g=$("#galb");g.textContent=GT[LANG]||GT.pt;g.href="/galeria/";const QT={pt:"Quero este quadro em casa",br:"Quero este quadro em casa",en:"I want this artwork at home",es:"Quiero este cuadro en casa",fr:"Je veux ce tableau chez moi",de:"Dieses Bild will ich",it:"Voglio questo quadro"};const q=$("#quero");q.textContent=QT[LANG]||QT.pt;q.href="/galeria/?m="+S+"&s="+SEED+"&meu=1"}
-  show("res");try{window.bcSom&&bcSom.musica(["abstract","calm","pop","dream","surreal","dance"][S],document.querySelector("#res .adv"),S+"-"+SEED)}catch(e){}draw();Promise.all(look().map(id=>ready(P[id].foto))).then(()=>requestAnimationFrame(draw))}
+  {const GT={pt:"Ver a galeria · desde 9 €",br:"Ver a galeria · desde 9 €",en:"See the gallery · from €9",es:"Ver la galería · desde 9 €",fr:"Voir la galerie · dès 9 €",de:"Zur Galerie · ab 9 €",it:"Vedi la galleria · da 9 €"};const g=$("#galb");g.textContent=GT[LANG]||GT.pt;g.href="/galeria/";const QT={pt:"Quero este quadro em casa",br:"Quero este quadro em casa",en:"I want this artwork at home",es:"Quiero este cuadro en casa",fr:"Je veux ce tableau chez moi",de:"Dieses Bild will ich",it:"Voglio questo quadro"};const q=$("#quero");q.textContent=QT[LANG]||QT.pt;OBRA=obraDe();q.href=OBRA?"/galeria/?o="+OBRA[0]+"&utm_source=arte":"/galeria/?m="+S+"&s="+SEED+"&meu=1"}
+  show("res");try{window.bcSom&&bcSom.musica(["abstract","calm","pop","dream","surreal","dance"][S],document.querySelector("#res .adv"),S+"-"+SEED)}catch(e){}draw();Promise.all(look().map(id=>ready(P[id].foto)).concat(OBRA?[ready("galeria/obras/"+OBRA[0]+".jpg")]:[])).then(()=>requestAnimationFrame(draw))}
 function rng(s){return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
 function art(c,x,y,w,h){const r=rng(SEED),pal=SW[S],R=(a,b)=>a+r()*(b-a);c.save();c.beginPath();c.rect(x,y,w,h);c.clip();
   if(S===0){/* abstrata: cinco famílias de obra, escolhidas pela semente */
-    const hv=Math.imul(SEED,2654435761)>>>0,fam=hv%5;
+    const hv=Math.imul(SEED,2654435761)>>>0,fam=FAM>=0?FAM%5:hv%5;
     const PA=[["#E8132B","#2E5BD8","#F6C431"],["#C8553D","#2D3047","#E8C07D"],["#0F7173","#F05D23","#E7D7C1"],["#B5446E","#6B9AC4","#F2C14E"],["#1B1B1E","#D8572A","#C9B79C"],["#3D5A80","#EE6C4D","#98C1D9"]],P=PA[(hv>>>4)%PA.length];
     const BG=["#F3EEE4","#EFE6D8","#F6F1EA","#E9E3D7"][(hv>>>8)%4];c.fillStyle=BG;c.fillRect(x,y,w,h);
     if(fam===0){for(let k=0;k<26;k++){c.globalAlpha=R(.55,.95);c.strokeStyle=P[k%3];c.lineCap="round";c.lineWidth=R(10,70);c.beginPath();const sx=x+R(0,w),sy=y+R(0,h);c.moveTo(sx,sy);c.bezierCurveTo(sx+R(-260,260),sy+R(-260,260),sx+R(-260,260),sy+R(-260,260),sx+R(-300,300),sy+R(-300,300));c.stroke()}
@@ -229,7 +240,7 @@ function art(c,x,y,w,h){const r=rng(SEED),pal=SW[S],R=(a,b)=>a+r()*(b-a);c.save(
     else{/* horizonte e um ponto */const g=c.createLinearGradient(x,y,x,y+h);g.addColorStop(0,M[0]);g.addColorStop(.62,tone);g.addColorStop(.62,M[0]);g.addColorStop(1,M[0]);c.fillStyle=g;c.fillRect(x,y,w,h);c.fillStyle=ink;c.beginPath();c.arc(x+w*R(.25,.75),y+h*.62-w*.06,w*.025,0,7);c.fill();c.fillRect(x+w*.08,y+h*.62,w*.84,2)}}
   else if(S===2){/* pop art em serigrafia: o mesmo objeto de moda repetido em 4 quadros, cada um com as suas cores e a tinta preta desacertada */
     for(let q=0;q<5;q++)r();
-    const PF=(Math.imul(SEED^23831,2246822519)>>>5)%3;
+    const PF=FAM>=0?FAM%3:(Math.imul(SEED^23831,2246822519)>>>5)%3;
     if(PF===0){/* banda desenhada: duas mulheres de perfil numa conversa cult, balões e pontos Ben-Day */
       const PD={pt:[["Moda é arte que se veste.","Então hoje sou uma galeria."],["Isto é Bauhaus?","É o meu casaco de 1987."],["Menos é mais.","Vintage é sempre mais."],["Viste a exposição?","Querida, eu sou a exposição."],["O que é arte?","Tudo o que tem história."],["Leste o livro?","Li a capa. Era de época."]],
         br:[["Moda é arte que se veste.","Então hoje sou uma galeria."],["Isso é Bauhaus?","É meu casaco de 1987."],["Menos é mais.","Vintage é sempre mais."],["Você viu a exposição?","Querida, eu sou a exposição."],["O que é arte?","Tudo o que tem história."],["Leu o livro?","Li a capa. Era de época."]],
@@ -319,10 +330,10 @@ function draw(){const c=$("#cv").getContext("2d");
   c.fillStyle="#F4ECE0";c.fillRect(0,0,1080,1920);
   c.textAlign="center";c.fillStyle="#5A0F24";c.font='400 34px "Bodoni Moda", serif';spaced(c,"BENDITO CLOSET",540,110,14);
   c.font='600 26px "DM Sans", sans-serif';spaced(c,U.cvbrand,540,162,7);
-  const ax=160,ay=220,aw=760,ah=760;c.save();c.shadowColor="rgba(0,0,0,.35)";c.shadowBlur=40;c.shadowOffsetY=20;c.fillStyle="#2A1E14";c.fillRect(ax-46,ay-46,aw+92,ah+92);c.restore();
+  const ob=OBRA,ax=ob?255:160,ay=220,aw=ob?570:760,ah=760;c.save();c.shadowColor="rgba(0,0,0,.35)";c.shadowBlur=40;c.shadowOffsetY=20;c.fillStyle="#2A1E14";c.fillRect(ax-46,ay-46,aw+92,ah+92);c.restore();
   const fg=c.createLinearGradient(ax-46,ay-46,ax+aw+46,ay+ah+46);fg.addColorStop(0,"#C9A45C");fg.addColorStop(.5,"#F1DBA0");fg.addColorStop(1,"#A8843E");c.fillStyle=fg;c.fillRect(ax-40,ay-40,aw+80,ah+80);c.fillStyle="#FBF6EC";c.fillRect(ax-16,ay-16,aw+32,ah+32);
-  art(c,ax,ay,aw,ah);
-  c.fillStyle="#FFFFFF";c.fillRect(300,1050,480,92);c.strokeStyle="#D8CDBB";c.lineWidth=2;c.strokeRect(300,1050,480,92);c.fillStyle="#1C1517";c.font='600 22px "DM Sans", sans-serif';c.fillText(U.n[S].toUpperCase()+" · "+new Date().getFullYear(),540,1088);c.fillStyle="#6B5E57";c.font='400 20px "DM Sans", sans-serif';c.fillText(U.cvwork,540,1122);
+  if(ob){const src="galeria/obras/"+ob[0]+".jpg",oi=img(src);if(READY.has(src)&&oi.naturalWidth){c.save();c.beginPath();c.rect(ax,ay,aw,ah);c.clip();cover(c,oi,ax,ay,aw,ah);c.restore()}else{c.fillStyle="#EDE4D6";c.fillRect(ax,ay,aw,ah)}}else art(c,ax,ay,aw,ah);
+  c.fillStyle="#FFFFFF";c.fillRect(300,1050,480,92);c.strokeStyle="#D8CDBB";c.lineWidth=2;c.strokeRect(300,1050,480,92);c.fillStyle="#1C1517";c.font='600 22px "DM Sans", sans-serif';{let t1=ob?ob[1].toUpperCase():U.n[S].toUpperCase()+" · "+new Date().getFullYear();while(c.measureText(t1).width>450&&t1.length>6)t1=t1.slice(0,-2);c.fillText(t1,540,1088)}c.fillStyle="#6B5E57";c.font='400 20px "DM Sans", sans-serif';c.fillText(ob?"Bendita Galeria · "+U.n[S]:U.cvwork,540,1122);
   c.fillStyle="#1C1517";fit(c,U.n[S],'400 #px "Bodoni Moda", serif',110,940);c.fillText(U.n[S],540,1270);
   c.fillStyle="#9E1420";fit(c,U.tag[S],'italic 400 #px "Bodoni Moda", serif',50,940);c.fillText(U.tag[S],540,1338);
   const ids=look().slice(0,3);c.fillStyle="#5A0F24";c.font='600 22px "DM Sans", sans-serif';if(ids.length)spaced(c,U.cvlook,540,1406,8);
@@ -345,7 +356,7 @@ $("#nl").addEventListener("submit",e=>{e.preventDefault();const em=$("#nle").val
 fetch("/",{cache:"no-cache"}).then(r=>r.text()).then(h=>{
   const m=h.match(/const PECAS = (\[[\s\S]*?\n\]);/);const all=m?Function('"use strict";return '+m[1])():[];
   all.filter(p=>p.status==="disponivel"&&!p.mesma&&(p.foto||(p.fotos&&p.fotos[0]))).forEach(p=>P[p.id]={id:p.id,marca:p.marca,nome:p.nome,preco:p.preco,foto:(p.foto||p.fotos[0]).replace(/^\//,"")});
-  const mm=+qs.get("m"),ss=+qs.get("s");if(qs.get("m")!==null&&mm>=0&&mm<6){S=mm;SEED=ss||7;result()}
+  const mm=+qs.get("m"),ss=+qs.get("s");if(qs.get("m")!==null&&mm>=0&&mm<6){S=mm;SEED=ss||7;FAM=qs.get("f")!==null&&+qs.get("f")>=0?+qs.get("f"):-1;result()}
   document.fonts&&document.fonts.ready.then(()=>{if(!$("#res").hidden)draw()});
 });
 })();
