@@ -361,6 +361,7 @@ async function post(p, b){ try { const r = await fetch(W + p, { method:"POST", h
 function aviso(t, bom){ const a = $("aviso"); a.textContent = t; a.className = "msg" + (bom ? " ok" : ""); a.hidden = false; a.classList.remove("hid"); a.scrollIntoView({ behavior:"smooth", block:"center" }); }
 const eur = v => (+v || 0).toFixed(2).replace(".", ",") + " €";
 let PERFIL = null, PEND = false;
+let IMPORTOU = false;
 async function carregar(){
   if (!SESS) { $("v-closet").classList.add("hid"); return; }
   const { ok, s, o } = await post("/closet/eu", { sessao: SESS });
@@ -368,6 +369,7 @@ async function carregar(){
   if (!ok) return aviso(T("m_abrir"));
   EMAIL = o.email; PERFIL = o.perfil || null; try { if (PERFIL && PERFIL.k) localStorage.setItem("bc-closet-k", PERFIL.k); } catch(e) {}
   if (!PERFIL) { $("v-closet").classList.add("hid"); return; }
+  if (PERFIL.iban && !IMPORTOU) { IMPORTOU = true; try { const im = await post("/closet/importar", { sessao: SESS }); if (im.ok && im.o && im.o.n > 0) { aviso(({pt:"As peças que o Bendito preparou para si já estão no seu closet: "+im.o.n+". Enviámos os contratos para o seu e-mail.",en:"The pieces Bendito prepared for you are now in your closet: "+im.o.n+". We e-mailed you the contracts."})[L]||("As peças que o Bendito preparou para si já estão no seu closet: "+im.o.n), true); return carregar(); } } catch(x) {} }
   const p = PERFIL; $("p-nome").value = p.nome || ""; $("p-tel").value = p.tel || ""; $("p-nif").value = p.nif || ""; $("p-mor").value = p.morada || ""; $("p-iban").value = p.iban || ""; if (p.nick) $("p-nick").value = p.nick; if (p.rostoUrl && !ROSTO) $("p-rosto-v").innerHTML = `<img src="${esc(p.rostoUrl)}" alt="">`;
   $("ola").innerHTML = esc(T("ola", { n: (p.nome || "").split(" ")[0] })) + (p.iban ? "" : esc(T("falta_iban"))) + (p.rostoUrl ? "" : esc(T("falta_rosto"))) + (o.loja ? `<br>${esc(T("sua_loja"))} <a href="${esc(o.loja)}">${esc(o.loja.replace("https://", ""))}</a> · ${esc(T("partilhe"))}` : "");
   const Lp = o.pecas || [];
