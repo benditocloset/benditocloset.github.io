@@ -557,7 +557,7 @@ async function mail(env, to, assunto, html, texto, responder) {
   } catch (e) { return false; }
 }
 // Estatísticas anónimas do site: só contagens por dia (sem IP, sem e-mail, sem cookies)
-const EV_SITE = ["vis", "pv", "lk", "qr", "provador", "jogo", "saco", "whatsapp", "cartao", "popup", "fav", "mapa", "tarot", "previsao", "conselho", "conselhonl", "arte", "artenl", "playlist", "musica", "galeria"];
+const EV_SITE = ["cv", "vis", "pv", "lk", "qr", "provador", "jogo", "saco", "whatsapp", "cartao", "popup", "fav", "mapa", "tarot", "previsao", "conselho", "conselhonl", "arte", "artenl", "playlist", "musica", "galeria"];
 const diaLx = (d = new Date()) => d.toLocaleDateString("sv-SE", { timeZone: "Europe/Lisbon" });
 // Uma chave por contador (st:<dia>:<evento>), para dois cliques ao mesmo tempo não se apagarem um ao outro
 async function somar(env, ev, pagina) {
@@ -590,6 +590,8 @@ async function evento(req, env, ctx) {
   for (const ev of evs) { somarBuf(env, ctx, ev); if (ev === "pv") somarBuf(env, ctx, "pg", p); }
   const pid = String(b.i || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 40);
   if (pid && (evs.includes("saco") || evs.includes("fav"))) somarBuf(env, ctx, (evs.includes("saco") ? "sp" : "fp"), pid);
+  // Números de cada peça dos closets (vistas, no saco, favoritas), acumulados, para «O meu closet»
+  if (/^c-/.test(pid)) { for (const [ev, l] of [["cv", "v"], ["saco", "s"], ["fav", "f"]]) if (evs.includes(ev)) { const k = "cpn:" + pid + ":" + l; EV_BUF[k] = (EV_BUF[k] || 0) + 1; if (!EV_AGENDADO) { EV_AGENDADO = true; ctx.waitUntil(new Promise(r => setTimeout(r, 25000)).then(() => gravarBuf(env))); } } }
   if (pid && evs.includes("lk")) somarBuf(env, ctx, "lk", pid);
   if (pid && evs.includes("qr")) somarBuf(env, ctx, "qrc", pid);
   const us = (Array.isArray(b.u) ? b.u : []).map(String).filter(x => evs.includes(x) && x !== "pv" && x !== "vis").slice(0, 3);
@@ -1615,8 +1617,18 @@ async function closetEu(req, env, j) {
   const email = await quem(env, b.sessao); if (!email) return j({ error: "sessao" }, 401);
   const v = await vendLer(env, email);
   const pecas = v ? (await cpDe(env, email)).map(p => ({ id: p.id, marca: p.marca, nome: p.nome, preco: p.preco, st: p.st, motivo: p.motivo || "", foto: fotoUrl(p.id, 0), envio: p.envio || null, venda: p.venda || null, pago: p.pago || null, contrato: contratoUrl(p), recebido: p.recebido || null, devRecebida: p.devRecebida || null, devolucoes: (p.devolucoes || []).map(d => ({ portes: d.portes, pago: d.pago })), pagarEm: cpPagarEm(p) ? cpPagarEm(p).toISOString() : null })) : [];
+  // Resumo do dinheiro, histórico de pagamentos e números de cada peça
+  const din = { vendas: 0, vendido: 0, aReceber: 0, recebido: 0 }, pagamentos = [];
+  for (const p of (v ? await cpDe(env, email) : [])) {
+    const x = pecas.find(y => y.id === p.id); if (!x) continue;
+    if (p.venda && p.st === "vendida") { const val = Math.round(((p.venda.parte || 0) + (p.venda.portes || 0)) * 100) / 100; din.vendas++; din.vendido += val; if (p.pago) { din.recebido += val; pagamentos.push({ data: p.pago, valor: val, desc: p.marca + " – " + p.nome }); } else din.aReceber += val; }
+    for (const d of (p.devolucoes || [])) if (d.portes) { if (d.pago) { din.recebido += d.portes; pagamentos.push({ data: d.pago, valor: d.portes, desc: "Portes da devolução · " + p.marca + " – " + p.nome }); } else din.aReceber += d.portes; }
+    const n = {}; for (const l of ["v", "s", "f"]) n[l] = +((await env.LIMITS.get("cpn:" + p.id + ":" + l)) || 0); x.num = n;
+  }
+  for (const k of ["vendido", "aReceber", "recebido"]) din[k] = Math.round(din[k] * 100) / 100;
+  pagamentos.sort((a, b) => b.data.localeCompare(a.data));
   for (const x of pecas) if (x.st === "vendida" && x.venda && x.venda.ses) { try { const est = JSON.parse((await env.LIMITS.get("enc:" + x.venda.ses)) || "{}"); x.devPedida = est.devolucao === "pedida"; } catch (e) {} if (x.venda) x.venda = { valor: x.venda.valor, parte: x.venda.parte, portes: x.venda.portes, ref: x.venda.ref }; }
-  return j({ email, perfil: v ? Object.assign({}, v, { rostoUrl: v.rosto ? rostoUrl(v.k, v.rosto) : "" }) : v, pecas, comissao: CLOSET_COMISSAO, loja: v ? "https://benditocloset.pt/closet/?d=" + v.k : "" });
+  return j({ din, pagamentos, email, perfil: v ? Object.assign({}, v, { rostoUrl: v.rosto ? rostoUrl(v.k, v.rosto) : "" }) : v, pecas, comissao: CLOSET_COMISSAO, loja: v ? "https://benditocloset.pt/closet/?d=" + v.k : "" });
 }
 
 async function closetPeca(req, env, j) {
@@ -1671,6 +1683,12 @@ async function closetAcao(req, env, j) {
   const email = await quem(env, b.sessao); if (!email) return j({ error: "sessao" }, 401);
   const p = await cpLer(env, String(b.id || "")); if (!p || p.email !== email) return j({ error: "peca" }, 404);
   if (b.acao === "retirar") { if (p.st === "vendida") return j({ error: "vendida" }, 409); p.st = "retirada"; await cpGravar(env, p); await limparCacheEstado(); return j({ ok: true }); }
+  if (b.acao === "preco") {
+    // A vendedora muda o preço de uma peça ainda à venda
+    const novo = Math.round(+b.preco); if (!["aprovada", "pendente"].includes(p.st) || !(novo >= 3 && novo <= 5000)) return j({ error: "dados" }, 400);
+    p.precoHist = (p.precoHist || []).concat([{ de: p.preco, para: novo, data: new Date().toISOString() }]).slice(-20); p.preco = novo; await cpGravar(env, p); await limparCacheEstado();
+    return j({ ok: true, preco: novo });
+  }
   if (b.acao === "dev_recebida") {
     if (p.st !== "vendida" || !p.venda || !p.venda.ses) return j({ error: "dados" }, 400);
     p.devRecebida = new Date().toISOString(); await cpGravar(env, p);
