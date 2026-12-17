@@ -612,9 +612,9 @@ async function inscricao(req, env, j) {
   const lk = "insc:" + dia; let lista = []; try { lista = JSON.parse((await env.LIMITS.get(lk)) || "[]"); } catch (e) {}
   if (!lista.some(x => x.email === email && x.origem === origem)) {
     lista.push({ email, origem, lingua, h: new Date().toISOString().slice(11, 16) });
-    if (/^Pop-up/i.test(origem)) await oferecerObra(env, email, lingua);
+    let pres = ""; if (/^Pop-up/i.test(origem)) pres = await oferecerObra(env, email, lingua);
     await env.LIMITS.put(lk, JSON.stringify(lista.slice(-300)), { expirationTtl: 60 * 60 * 24 * 400 });
-    try { await mail(env, "ola@benditocloset.pt", "Nova inscrição: " + email + " (" + origem + ")", moldura("Nova inscrição", `<p><b>${esc(email)}</b></p><p>Onde: ${esc(origem)}<br>Língua: ${esc(lingua)}</p><p style="font-size:13px;color:#6F625C">A pessoa marcou que aceita receber e-mails.</p>`), "Nova inscrição: " + email + " (" + origem + ")"); } catch (e) {}
+    try { await mail(env, "ola@benditocloset.pt", "Nova inscrição: " + email + " (" + origem + ")", moldura("Nova inscrição", `<p><b>${esc(email)}</b></p><p>Onde: ${esc(origem)}<br>Língua: ${esc(lingua)}</p>${pres ? `<p>Obra de presente: ${esc(pres)}</p>` : ""}<p style="font-size:13px;color:#6F625C">A pessoa marcou que aceita receber e-mails.</p>`), "Nova inscrição: " + email + " (" + origem + ")"); } catch (e) {}
   }
   return j({ ok: true });
 }
@@ -622,15 +622,16 @@ async function inscricao(req, env, j) {
 const GAL_PRESENTE = ["batom-pop", "arco-e-sol", "esplanada-ao-por-do-sol", "perolas-da-lua", "aquarela-organica", "flores-na-toalha"];
 async function oferecerObra(env, email, lang) {
   try {
-    if (await env.LIMITS.get("presente-email:" + email)) return;
+    if (await env.LIMITS.get("presente-email:" + email)) return "já tinha recebido antes";
     const t = rnd(24); await env.LIMITS.put("presente:" + t, JSON.stringify({ email, criado: new Date().toISOString() }), { expirationTtl: 400 * 86400 });
     await env.LIMITS.put("presente-email:" + email, t, { expirationTtl: 400 * 86400 });
     const link = "https://benditocloset.pt/galeria/?presente=" + t, pt = !lang || /^(pt|br)/.test(lang);
     const T = pt ? ["Um presente para si: uma obra da Bendita Galeria", "Um presente para si", "Obrigada por se juntar ao Bendito Closet. Como boas-vindas, oferecemos-lhe uma obra de arte da nossa galeria, à sua escolha, em alta resolução para imprimir até 50 × 70 e pendurar em casa.", "Escolher a minha obra"]
       : ["A gift for you: an artwork from the Bendita Gallery", "A gift for you", "Thank you for joining Bendito Closet. As a welcome, we're giving you an artwork from our gallery, your choice, in high resolution to print up to 50 × 70 and hang at home.", "Choose my artwork"];
-    await mail(env, email, T[0], moldura(T[1], `<p>${T[2]}</p>${botao(link, T[3])}`), T[1] + "\n\n" + T[2] + "\n" + link);
-    try { await somar(env, "presente_obra"); } catch (e) {}
-  } catch (e) {}
+    const ok = await mail(env, email, T[0], moldura(T[1], `<p>${T[2]}</p>${botao(link, T[3])}`), T[1] + "\n\n" + T[2] + "\n" + link);
+    if (ok) { try { await somar(env, "presente_obra"); } catch (e) {} }
+    return (ok ? "e-mail enviado" : "o e-mail NÃO saiu") + " · link: " + link;
+  } catch (e) { return "erro: " + String(e && e.message || e).slice(0, 120); }
 }
 async function galeriaPresente(req, env, j) {
   let b = {}; try { b = await req.json(); } catch (e) { return j({ error: "pedido" }, 400); }
