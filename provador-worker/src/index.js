@@ -1890,6 +1890,16 @@ async function avisarVendedoras(env, ses) {
 /* Gestão: aprovar, recusar, marcar como pago */
 async function closetGestaoAcao(env, f) {
   const acao = String(f.get("acao") || ""), p = await cpLer(env, String(f.get("cp") || "")); if (!p) return "";
+  if (acao === "cp_contratos") {
+    const l = (await cpTodas(env)).filter(x => x.email === p.email && x.ct && x.st !== "recusada");
+    const nome = String(p.donaNome || "").split(" ")[0];
+    const lis = l.map(x => `<li style="margin:6px 0">${esc(x.marca)} – ${esc(x.nome)} · ${esc(String(x.preco))} € · <a href="${contratoUrl(x)}">contrato ${esc((x.contrato || {}).n || "")}</a></li>`).join("");
+    const corpo = `<p>Olá, ${esc(nome)}!</p><p>Enviamos de novo os contratos de venda à consignação das suas peças no Bendito Closet. Cada peça tem o seu contrato: abra o link para ver e guardar em PDF.</p><ul style="padding-left:18px">${lis}</ul><p>Em resumo: quando uma peça se vende, fica com ${100 - CLOSET_COMISSAO}% do preço de venda, mais os portes que a cliente pagou. O Bendito Closet fica com ${CLOSET_COMISSAO}% de comissão. Transferimos para o seu IBAN depois de a cliente receber a peça e de passar o prazo de devolução.</p><p>Pode ver e gerir as suas peças em benditocloset.pt/vender.</p>`;
+    const txt = l.map(x => `${x.marca} – ${x.nome} · ${x.preco} € · ${contratoUrl(x)}`).join("\n");
+    const ok = await mail(env, p.email, "Os seus contratos · Bendito Closet", moldura("Os seus contratos", corpo), txt);
+    await mail(env, "ola@benditocloset.pt", "Cópia: contratos enviados a " + p.donaNome, moldura("Cópia dos contratos", `<p>Enviado para ${esc(p.email)}:</p>` + corpo), txt);
+    return ok ? `Contratos reenviados a ${p.donaNome} (${l.length} peças). A cópia chegou ao ola@.` : "O e-mail não saiu. Tente de novo daqui a pouco.";
+  }
   if (acao === "cp_aprovar" && p.st === "pendente") {
     const preco = Math.round(+f.get("preco")); if (preco >= 3) p.preco = preco;
     p.st = "aprovada"; p.aprovada = new Date().toISOString(); await cpGravar(env, p); await limparCacheEstado();
@@ -1994,7 +2004,7 @@ async function matchGestaoHtml(env) {
 async function closetGestaoHtml(env, q) {
   const todas = await cpTodas(env), pend = todas.filter(p => p.st === "pendente"), vend = todas.filter(p => p.st === "vendida" && !p.pago);
   const eurf = v => (+v || 0).toFixed(2).replace(".", ",") + " €";
-  const fm = (p, acao, html, extra) => `<form method="post" style="display:inline-flex;gap:6px;flex-wrap:wrap;align-items:center;margin:4px 6px 0 0"><input type="hidden" name="cp" value="${esc(p.id)}"><input type="hidden" name="acao" value="${acao}">${html || ""}<button${extra || ""}>${{ cp_aprovar: "Aprovar", cp_recusar: "Recusar", cp_pago: "Já paguei", cp_tirar: "Tirar do site" }[acao]}</button></form>`;
+  const fm = (p, acao, html, extra) => `<form method="post" style="display:inline-flex;gap:6px;flex-wrap:wrap;align-items:center;margin:4px 6px 0 0"><input type="hidden" name="cp" value="${esc(p.id)}"><input type="hidden" name="acao" value="${acao}">${html || ""}<button${extra || ""}>${{ cp_aprovar: "Aprovar", cp_recusar: "Recusar", cp_pago: "Já paguei", cp_tirar: "Tirar do site", cp_contratos: "Reenviar os contratos à vendedora" }[acao]}</button></form>`;
   let h = `<p style="color:#6F625C">${todas.filter(p => p.st === "aprovada").length} à venda · ${pend.length} para aprovar · ${vend.length} vendidas por pagar · comissão ${CLOSET_COMISSAO}%</p>`;
   const fotosH = p => `<div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:4px">${Array.from({ length: p.nf || 1 }, (_, i) => `<div style="flex:0 0 auto;text-align:center;font-size:12px"><a href="${fotoUrl(p.id, i, p.v)}" target="_blank" rel="noopener"><img src="${fotoUrl(p.id, i, p.v)}" style="height:150px;width:auto;border:${i ? "1px solid #E6DCCF" : "3px solid #9E1420"}"></a><br>${i ? "" : "<b>capa</b> · "}<form method="post" enctype="multipart/form-data" style="display:inline"><input type="hidden" name="cp" value="${esc(p.id)}"><input type="hidden" name="acao" value="cp_foto"><input type="hidden" name="n" value="${i}"><label style="text-decoration:underline;cursor:pointer">trocar<input type="file" name="foto" accept="image/jpeg,image/png,image/webp" style="display:none" onchange="this.form.submit()"></label></form>${i ? ` · <form method="post" style="display:inline"><input type="hidden" name="cp" value="${esc(p.id)}"><input type="hidden" name="acao" value="cp_capa"><input type="hidden" name="n" value="${i}"><button style="border:0;background:none;padding:0;text-decoration:underline;font:inherit;cursor:pointer">capa</button></form>` : ""}</div>`).join("")}</div>`;
   h += pend.length ? pend.map(p => `<div class="e">${fotosH(p)}
@@ -2016,6 +2026,15 @@ ${fm(p, "cp_aprovar", `<input name="preco" value="${esc(String(p.preco))}" input
     h += `<h3 style="font:400 18px Georgia,serif;margin:18px 0 6px">Devoluções: portes a pagar à vendedora</h3><p style="font-size:13px;color:#6F625C">A cliente desistiu e a peça voltou para a vendedora. O Bendito paga-lhe os portes que ela pagou no envio (o mesmo valor que a cliente pagou de portes).</p>`;
     for (const [p, d] of devs) { const v = await vendLer(env, p.email) || {};
       h += `<div class="e"><b>${esc(p.marca)} – ${esc(p.nome)}</b> · encomenda ${esc(d.ref || "")}<br>${esc(v.nome || p.donaNome)} · IBAN ${esc(v.iban || "por indicar")}<br>Pagar: <b>${eurf(d.portes)}</b> (portes do envio) · sai do Bendito${fm(p, "cp_dev_pago", `<input type="hidden" name="ses" value="${esc(d.ses)}">`, ' style="background:#1C1517;color:#fff"').replace(/>[^<]*<\/button>/, ">Já paguei os portes</button>")}</div>`; }
+  }
+  // Contratos de cada vendedora: links e botão para reenviar (com cópia para a loja)
+  const porDona = {}; for (const p of todas) if (p.ct && p.st !== "recusada") (porDona[p.email] = porDona[p.email] || []).push(p);
+  const emails = Object.keys(porDona);
+  if (emails.length) {
+    h += `<h3 style="font:400 18px Georgia,serif;margin:18px 0 6px">Contratos dos closets</h3><p style="font-size:13px;color:#6F625C">Cada peça tem o seu contrato. O botão volta a enviar os contratos à vendedora e manda uma cópia para ola@benditocloset.pt.</p>`;
+    for (const em of emails) { const l = porDona[em];
+      h += `<div class="e"><b>${esc(l[0].nick || l[0].donaNome)}</b> · ${esc(l[0].donaNome)} (${esc(em)})<br>${l.map(p => `${esc(p.marca)} – ${esc(p.nome)} · ${esc(String(p.preco))} € · <a href="${contratoUrl(p)}" target="_blank" rel="noopener">contrato ${esc((p.contrato || {}).n || "")}</a>`).join("<br>")}<br>${fm(l[0], "cp_contratos", "", ' style="background:#1C1517;color:#fff"')}</div>`;
+    }
   }
   return h;
 }
