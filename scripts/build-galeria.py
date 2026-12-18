@@ -308,11 +308,14 @@ let CUR=null,SZ=1;const ACERVO=__ACERVO__;
 function sizes(){$("#sizes").innerHTML=SIZES.map((z,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===SZ}"><span><b>${z[0]}</b><em>${z[2]}</em></span><b>${z[1]} €</b></button>`).join("")}
 $("#sizes").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;SZ=+b.dataset.i;sizes();room()});
 function pvShow(){const cv=$("#pv"),c=cv.getContext("2d");c.fillStyle="#FCFBF8";c.fillRect(0,0,cv.width,cv.height);if(CUR.o){const im=imgOf(CUR.o);const go=()=>{c.fillStyle="#FCFBF8";c.fillRect(0,0,cv.width,cv.height);drawImg(c,im,0,0,cv.width,cv.height,true);room()};im.complete?go():im.addEventListener("load",go,{once:true})}else paint(cv,CUR.m,CUR.s)}
-function openO(id){const o=OBRAS.find(x=>x.id===id);if(!o)return;CUR={o:id,t:o.t};$("#oney").textContent=(ATL[o.c]?ATL[o.c]+" · ":"")+catName(o.c);$("#onen").textContent=o.t;$("#onet").textContent="";sizes();show("one");pvShow();room();history.replaceState(null,"","?o="+id)}
+const GEVS={};function GEV(id,k){if(!id)return;const c=GEVS[id]||[0,0];c[k]++;GEVS[id]=c}
+function gevSend(){const ks=Object.keys(GEVS);if(!ks.length)return;const b=JSON.stringify({v:GEVS});for(const k of ks)delete GEVS[k];try{navigator.sendBeacon(API+"/galeria/ev",new Blob([b],{type:"text/plain"}))}catch(e){}}
+addEventListener("pagehide",gevSend);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")gevSend()});
+function openO(id){const o=OBRAS.find(x=>x.id===id);if(!o)return;GEV(id,0);CUR={o:id,t:o.t};$("#oney").textContent=(ATL[o.c]?ATL[o.c]+" · ":"")+catName(o.c);$("#onen").textContent=o.t;$("#onet").textContent="";sizes();show("one");pvShow();room();history.replaceState(null,"","?o="+id)}
 function open(m,s,mine){CUR={m,s,t:title(m,s)};$("#oney").textContent=mine?U.yours:U.eyebrow;$("#onen").textContent=title(m,s);$("#onet").textContent=U.tags[m];sizes();show("one");pvShow();room();history.replaceState(null,"","?m="+m+"&s="+s)}
 $("#back").addEventListener("click",()=>{history.replaceState(null,"",location.pathname);show("list")});
 $("#buy").addEventListener("click",async()=>{const b=$("#buy");b.disabled=true;const body=CUR.o?{o:CUR.o,t:SIZES[SZ][0],lang:LANG}:{m:CUR.m,s:CUR.s,t:SIZES[SZ][0],lang:LANG};
-  try{const r=await fetch(API+"/galeria/comprar",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});const o=await r.json();if(o.url){try{window.bcEv&&bcEv("galeria")}catch(x){}location.href=o.url;return}toast(U.err)}catch(e){toast(U.err)}b.disabled=false});
+  try{if(CUR&&CUR.o){GEV(CUR.o,1);gevSend()}const r=await fetch(API+"/galeria/comprar",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});const o=await r.json();if(o.url){try{window.bcEv&&bcEv("galeria")}catch(x){}location.href=o.url;return}toast(U.err)}catch(e){toast(U.err)}b.disabled=false});
 /* ficheiro para imprimir: papel creme, obra inteira ao centro, legenda pequena por baixo */
 const PX={"A4":[2480,3508],"A3":[2923,4134],"50x70":[2953,4134]};
 function printFile(t,label,draw){const [W,H]=PX[t]||PX.A3,cv=document.createElement("canvas");cv.width=W;cv.height=H;const c=cv.getContext("2d");

@@ -518,6 +518,7 @@ async function galeriaFicheiro(req, env, j) {
   if (!(await env.LIMITS.get(k))) {
     await env.LIMITS.put(k, "1", { expirationTtl: 400 * 86400 });
     try { await somar(env, "galeriaVenda"); } catch (e) {}
+    if (o) try { await galSomar(env, o, 3); } catch (e) {}
     const email = ses.customer_details && ses.customer_details.email, nome = (o ? GAL_OBRAS[o] : `${GAL_N[m]} nº ${String(s).padStart(4, "0")}`) + ` · ${t}`;
     const link = "https://benditocloset.pt/galeria/?pago=" + id, total = ((ses.amount_total || 0) / 100).toFixed(2).replace(".", ",");
     try {
@@ -638,7 +639,7 @@ async function galeriaPresente(req, env, j) {
   let b = {}; try { b = await req.json(); } catch (e) { return j({ error: "pedido" }, 400); }
   const t = String(b.t || ""); if (!/^[A-Za-z0-9_-]{20,64}$/.test(t)) return j({ ok: false });
   const p = JSON.parse((await env.LIMITS.get("presente:" + t)) || "null"); if (!p) return j({ ok: false });
-  if (!p.o && b.o) { const o = String(b.o); if (!GAL_PRESENTE.includes(o)) return j({ ok: false }); p.o = o; p.escolhido = new Date().toISOString(); try { await somar(env, "presente_esc"); } catch (e) {} await env.LIMITS.put("presente:" + t, JSON.stringify(p), { expirationTtl: 400 * 86400 });
+  if (!p.o && b.o) { const o = String(b.o); if (!GAL_PRESENTE.includes(o)) return j({ ok: false }); p.o = o; p.escolhido = new Date().toISOString(); try { await somar(env, "presente_esc"); } catch (e) {} try { await galSomar(env, o, 2); } catch (e) {} await env.LIMITS.put("presente:" + t, JSON.stringify(p), { expirationTtl: 400 * 86400 });
     try { await mail(env, "ola@benditocloset.pt", "Obra de presente escolhida: " + GAL_OBRAS[o], moldura("Obra de presente", `<p><b>${esc(p.email)}</b> escolheu <b>${esc(GAL_OBRAS[o])}</b> como presente de boas-vindas.</p>`), p.email + " escolheu " + GAL_OBRAS[o]); } catch (e) {} }
   if (!p.o) return j({ ok: true, escolher: GAL_PRESENTE });
   const k = await env.LIMITS.get("galkey:" + p.o); if (!k) return j({ ok: false, erro: "chave" });
@@ -683,6 +684,8 @@ async function resumoDia(env, dia) {
     const nm = await nomesPecas(Object.fromEntries(arr.slice(0, 5)));
     match.top = nm || [];
   } catch (e) {}
+  let gal = [];
+  try { const go = JSON.parse((await env.LIMITS.get("gev:" + dia)) || "{}"); gal = Object.entries(go).map(([id, c]) => ({ nome: GAL_OBRAS[id] || id, a: c[0] || 0, c: c[1] || 0, p: c[2] || 0, v: c[3] || 0 })).sort((x, y) => (y.v * 100 + y.p * 20 + y.c * 5 + y.a) - (x.v * 100 + x.p * 20 + x.c * 5 + x.a)).slice(0, 8); } catch (e) {}
   // Abra o seu closet: quem abriu closet hoje e que peças foram publicadas
   const closets = { novos: [], pecas: [] };
   try {
@@ -691,7 +694,7 @@ async function resumoDia(env, dia) {
       cur = l.list_complete ? null : l.cursor; } while (cur);
     for (const p of await cpTodas(env)) if (p.criado && diaLx(new Date(p.criado)) === dia) closets.pecas.push(`${p.donaNome}: ${p.marca} – ${p.nome} (${p.preco} €)${p.st === "pendente" ? " · em verificação" : ""}`);
   } catch (e) {}
-  return { closets, match, dia, u: Object.fromEntries(Object.entries(o).filter(([k]) => k.endsWith("_u")).map(([k, v]) => [k.slice(0, -2), v])), vis: o.vis || 0, pv: o.pv || 0, pg: o.pg || {}, lk: o.lk || {}, qrc: o.qrc || {}, sp: await nomesPecas(o.sp), fp: await nomesPecas(o.fp), provador, provadorClick: o.provador || 0, jogo: o.jogo || 0, saco: o.saco || 0, fav: o.fav || 0,
+  return { closets, match, gal, dia, u: Object.fromEntries(Object.entries(o).filter(([k]) => k.endsWith("_u")).map(([k, v]) => [k.slice(0, -2), v])), vis: o.vis || 0, pv: o.pv || 0, pg: o.pg || {}, lk: o.lk || {}, qrc: o.qrc || {}, sp: await nomesPecas(o.sp), fp: await nomesPecas(o.fp), provador, provadorClick: o.provador || 0, jogo: o.jogo || 0, saco: o.saco || 0, fav: o.fav || 0,
     whatsapp: o.whatsapp || 0, cartao: o.cartao || 0, popup: o.popup || 0, mapa: o.mapa || 0, tarot: o.tarot || 0, previsao: o.previsao || 0, conselho: o.conselho || 0, conselhonl: o.conselhonl || 0, arte: o.arte || 0, artenl: o.artenl || 0, playlist: o.playlist || 0, musica: o.musica || 0, galeria: o.galeria || 0, galeriaVenda: o.galeriaVenda || 0, presEnv: o.presente_obra || 0, presEsc: o.presente_esc || 0, checkout: o.checkout || 0, contaNova: o.conta_nova || 0,
     pagos, valor, abertos, creditos: await creditosFashn(env), contas: await contasTotal(env), insc: await (async () => { try { return JSON.parse((await env.LIMITS.get("insc:" + dia)) || "[]"); } catch (e) { return []; } })() };
 }
@@ -716,6 +719,7 @@ function resumoHtml(r) {
   const pl = a => (a || []).map(x => `${x.nome}${x.preco ? " (" + x.preco + " €)" : ""}${x.n > 1 ? " · " + x.n + " vezes" : ""}`);
   const sp = pl(r.sp), fp = pl(r.fp);
   const mt = pl(r.match && r.match.top);
+  const galH = (r.gal && r.gal.length) ? `<p style="font-size:14px;margin-top:14px"><b>Bendita Galeria: as obras que chamaram a atenção hoje</b><br>${r.gal.map(x => esc(x.nome + ": " + [x.a ? x.a + (x.a === 1 ? " vez aberta" : " vezes aberta") : "", x.c ? x.c + " em comprar" : "", x.p ? x.p + (x.p === 1 ? " escolhida como presente" : " vezes escolhida como presente") : "", x.v ? x.v + (x.v === 1 ? " venda" : " vendas") : ""].filter(Boolean).join(" · "))).join("<br>")}</p>` : "";
   const matchH = mt.length ? `<p style="font-size:14px;margin-top:14px"><b>Bendito Match: as mais amadas hoje</b><br>${mt.map(esc).join("<br>")}</p>` : "";
   const LKN = { pecas: "Ver as peças", match: "Bendito Match", vender: "Abra o seu closet", imprensa: "Matéria dos coturnos Moschino", publico: "Saímos no Público", arte: "Mood de arte", galeria: "Bendita Galeria", spotify: "Playlist no Spotify", provador: "Provador com IA", lookbook: "Lookbook Inverno", revista: "Revista Bendito Edit", "closet-da-lu": "Closet da Lu", emprestimo: "Bendito Empresta", whatsapp: "WhatsApp" };
   const lk = Object.entries(r.lk || {}).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${LKN[k] || k}: ${n} ${n === 1 ? "clique" : "cliques"}`);
@@ -724,7 +728,7 @@ function resumoHtml(r) {
   const uq = (r.u || {}).qr || 0;
   const qr = Object.entries(r.qrc || {}).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${QRN[k] || "Folheto " + k}: ${n} ${n === 1 ? "leitura" : "leituras"}`);
   const qrH = qr.length ? `<p style="font-size:14px;margin-top:14px"><b>Folhetos: quem apontou a câmara ao QR code</b><br>${qr.map(esc).join("<br>")}${uq ? "<br>" + uq + (uq === 1 ? " pessoa diferente" : " pessoas diferentes") : ""}</p>` : "";
-  const sacoH = qrH + matchH + (sp.length ? `<p style="font-size:14px;margin-top:14px"><b>O que puseram no saco hoje</b><br>${sp.map(esc).join("<br>")}</p>` : "") + (fp.length ? `<p style="font-size:14px;margin-top:10px"><b>Favoritas de hoje</b><br>${fp.map(esc).join("<br>")}</p>` : "");
+  const sacoH = qrH + matchH + galH + (sp.length ? `<p style="font-size:14px;margin-top:14px"><b>O que puseram no saco hoje</b><br>${sp.map(esc).join("<br>")}</p>` : "") + (fp.length ? `<p style="font-size:14px;margin-top:10px"><b>Favoritas de hoje</b><br>${fp.map(esc).join("<br>")}</p>` : "");
   const cn = (r.closets && r.closets.novos) || [], cpz = (r.closets && r.closets.pecas) || [];
   const closH = (cn.length ? `<p style="font-size:14px;margin-top:14px"><b>Quem abriu closet hoje</b><br>${cn.map(esc).join("<br>")}</p>` : `<p style="font-size:14px;margin-top:14px"><b>Quem abriu closet hoje</b><br>Ninguém.</p>`) + (cpz.length ? `<p style="font-size:14px;margin-top:10px"><b>Peças publicadas nos closets hoje</b><br>${cpz.map(esc).join("<br>")}</p>` : "");
   const tab = linhas.map(([a, b]) => `<tr><td style="padding:6px 12px 6px 0;border-bottom:1px solid #EFE7DD">${esc(a)}</td><td style="padding:6px 0;border-bottom:1px solid #EFE7DD;text-align:right"><b>${esc(String(b))}</b></td></tr>`).join("");
@@ -1090,7 +1094,7 @@ async function gestao(req, env, url) {
       rows += `<div class="o"><b>${esc(r.ref)}</b> · ${esc(r.data)} · ${r.total.toFixed(2)} €<br>${esc(r.pecas)}<br><small>${esc(r.nome)} · ${esc(r.email)} · ${esc(r.envio)}</small>${r.morada ? `<div style="background:#fff;border:1px solid #1C1517;padding:10px 12px;margin:8px 0;font-size:16px"><b>Enviar para:</b><br>${esc(r.morada)}${r.tel ? "<br>Telefone: " + esc(r.tel) : ""}</div>` : ""}<br><i>${st}</i>${est_motivo(r)} · <a href="${etqUrl}&tipo=envio" target="_blank">Etiqueta de envio</a> · <a href="${etqUrl}" target="_blank">Etiqueta de devolução</a>${pbInfo}<div class="a">${pbAcoes}${acoes}</div></div>`;
     }
   } catch (e) { rows = "<p>Erro ao ler a Stripe: " + esc(e.message || e) + "</p>"; }
-  return new Response(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Encomendas · Bendito Closet</title><style>body{font:15px/1.5 system-ui,sans-serif;background:#FAF6F0;color:#1C1517;margin:0;padding:20px;max-width:720px;margin:auto}h1{font:400 30px Georgia,serif}.o{border-top:1px solid #ddd;padding:14px 0}.a{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}button{border:1px solid #1C1517;background:#fff;padding:8px 12px;font:inherit;cursor:pointer}.m{background:#fff;border:1px solid #1C1517;padding:10px}</style><h1>Encomendas</h1><p style="display:flex;gap:8px;flex-wrap:wrap"><a href="/gestao/relatorio?${q}" style="border:1px solid #1C1517;background:#1C1517;color:#fff;padding:9px 14px;text-decoration:none">Relatório financeiro</a><a href="#closets" style="border:1px solid #1C1517;background:#fff;color:#1C1517;padding:9px 14px;text-decoration:none">Abra o seu closet</a><a href="#match" style="border:1px solid #1C1517;background:#fff;color:#1C1517;padding:9px 14px;text-decoration:none">Bendito Match</a></p>${msg ? `<p class="m">${esc(msg)}</p>` : ""}${resH ? `<h2 style="font:400 22px Georgia,serif">Reservadas agora</h2>${resH}` : ""}<h2 style="font:400 22px Georgia,serif">Cauções de empréstimos</h2>${cau || "<p>Nenhuma caução retida.</p>"}<h2 id="closets" style="font:400 22px Georgia,serif">Abra o seu closet</h2>${await closetGestaoHtml(env, q).catch(e => "<p>Erro: " + esc(e.message || e) + "</p>")}<h2 id="match" style="font:400 22px Georgia,serif">Bendito Match: o que agrada mais</h2>${await matchGestaoHtml(env).catch(e => "<p>Erro: " + esc(e.message || e) + "</p>")}<h2 style="font:400 22px Georgia,serif">Peças em collab</h2>${colabH}<h2 style="font:400 22px Georgia,serif">Vendas</h2>${avisoCliente ? `<script>fetch("https://formsubmit.co/ajax/ola@benditocloset.pt",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:${JSON.stringify(JSON.stringify(avisoCliente)).replace(/</g, "\\u003c")}}).catch(()=>{})</script>` : ""}<details><summary>Morada de devolução (aparece nas etiquetas)</summary><form method="post"><input type="hidden" name="acao" value="morada"><textarea name="morada" rows="5" style="width:100%;font:inherit">${esc(await env.LIMITS.get("cfg:morada") || "")}</textarea><button>Guardar morada</button></form></details><p>Últimos 60 dias. Marque "enviada" quando enviar: a partir daí a cliente já não consegue cancelar sozinha, só pedir devolução.</p>${rows || "<p>Sem encomendas.</p>"}`, { headers: { "Content-Type": "text/html; charset=utf-8" } });
+  return new Response(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Encomendas · Bendito Closet</title><style>body{font:15px/1.5 system-ui,sans-serif;background:#FAF6F0;color:#1C1517;margin:0;padding:20px;max-width:720px;margin:auto}h1{font:400 30px Georgia,serif}.o{border-top:1px solid #ddd;padding:14px 0}.a{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}button{border:1px solid #1C1517;background:#fff;padding:8px 12px;font:inherit;cursor:pointer}.m{background:#fff;border:1px solid #1C1517;padding:10px}</style><h1>Encomendas</h1><p style="display:flex;gap:8px;flex-wrap:wrap"><a href="/gestao/relatorio?${q}" style="border:1px solid #1C1517;background:#1C1517;color:#fff;padding:9px 14px;text-decoration:none">Relatório financeiro</a><a href="#closets" style="border:1px solid #1C1517;background:#fff;color:#1C1517;padding:9px 14px;text-decoration:none">Abra o seu closet</a><a href="#match" style="border:1px solid #1C1517;background:#fff;color:#1C1517;padding:9px 14px;text-decoration:none">Bendito Match</a></p>${msg ? `<p class="m">${esc(msg)}</p>` : ""}${resH ? `<h2 style="font:400 22px Georgia,serif">Reservadas agora</h2>${resH}` : ""}<h2 style="font:400 22px Georgia,serif">Cauções de empréstimos</h2>${cau || "<p>Nenhuma caução retida.</p>"}<h2 id="closets" style="font:400 22px Georgia,serif">Abra o seu closet</h2>${await closetGestaoHtml(env, q).catch(e => "<p>Erro: " + esc(e.message || e) + "</p>")}<h2 id="match" style="font:400 22px Georgia,serif">Bendito Match: o que agrada mais</h2>${await matchGestaoHtml(env).catch(e => "<p>Erro: " + esc(e.message || e) + "</p>")}<h2 style="font:400 22px Georgia,serif">Bendita Galeria: obras que chamam a atenção</h2>${await galeriaGestaoHtml(env).catch(e => "<p>Erro: " + esc(e.message || e) + "</p>")}<h2 style="font:400 22px Georgia,serif">Peças em collab</h2>${colabH}<h2 style="font:400 22px Georgia,serif">Vendas</h2>${avisoCliente ? `<script>fetch("https://formsubmit.co/ajax/ola@benditocloset.pt",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:${JSON.stringify(JSON.stringify(avisoCliente)).replace(/</g, "\\u003c")}}).catch(()=>{})</script>` : ""}<details><summary>Morada de devolução (aparece nas etiquetas)</summary><form method="post"><input type="hidden" name="acao" value="morada"><textarea name="morada" rows="5" style="width:100%;font:inherit">${esc(await env.LIMITS.get("cfg:morada") || "")}</textarea><button>Guardar morada</button></form></details><p>Últimos 60 dias. Marque "enviada" quando enviar: a partir daí a cliente já não consegue cancelar sozinha, só pedir devolução.</p>${rows || "<p>Sem encomendas.</p>"}`, { headers: { "Content-Type": "text/html; charset=utf-8" } });
 }
 function est_motivo(r) { return ""; }
 
@@ -1914,6 +1918,41 @@ async function closetGestaoAcao(env, f) {
   if (acao === "cp_pago" && p.st === "vendida" && p.venda && !p.pago) { p.pago = new Date().toISOString(); await cpGravar(env, p); return `Marcado como pago: ${p.donaNome}.`; }
   return "";
 }
+// Bendita Galeria: que obras chamam a atenção (18/12/2026). Contagem anónima por obra e por dia:
+// [0] aberturas da obra, [1] cliques em comprar, [2] escolhida como presente, [3] vendas
+async function galSomar(env, id, k, n = 1) {
+  const dia = new Date().toISOString().slice(0, 10), key = "gev:" + dia;
+  const cur = JSON.parse(await env.LIMITS.get(key) || "{}"); const c = cur[id] || [0, 0, 0, 0]; while (c.length < 4) c.push(0); c[k] += n; cur[id] = c;
+  await env.LIMITS.put(key, JSON.stringify(cur), { expirationTtl: 86400 * 400 });
+}
+async function galeriaEv(req, env, j) {
+  let b; try { b = JSON.parse((await req.text()).slice(0, 20000)); } catch (e) { return j({ ok: false }, 400); }
+  const v = b && b.v && typeof b.v === "object" ? b.v : null; if (!v) return j({ ok: false }, 400);
+  const dia = new Date().toISOString().slice(0, 10), key = "gev:" + dia;
+  const cur = JSON.parse(await env.LIMITS.get(key) || "{}"); let n = 0;
+  for (const [id, a] of Object.entries(v)) {
+    if (!GAL_OBRAS[id] || !Array.isArray(a) || n++ > 100) continue;
+    const c = cur[id] || [0, 0, 0, 0]; while (c.length < 4) c.push(0);
+    c[0] += Math.min(20, Math.max(0, +a[0] || 0)); c[1] += Math.min(10, Math.max(0, +a[1] || 0)); cur[id] = c;
+  }
+  await env.LIMITS.put(key, JSON.stringify(cur), { expirationTtl: 86400 * 400 });
+  return j({ ok: true });
+}
+async function galeriaDias(env, dias) {
+  const tot = {};
+  for (let i = 0; i < dias; i++) {
+    const d = new Date(Date.now() - i * 86400000).toISOString().slice(0, 10);
+    const o = JSON.parse(await env.LIMITS.get("gev:" + d) || "{}");
+    for (const [id, c] of Object.entries(o)) { const t = tot[id] || [0, 0, 0, 0]; for (let k = 0; k < 4; k++) t[k] += c[k] || 0; tot[id] = t; }
+  }
+  return Object.entries(tot).map(([id, c]) => ({ id, nome: GAL_OBRAS[id] || id, a: c[0], c: c[1], p: c[2], v: c[3] }))
+    .sort((x, y) => (y.v * 100 + y.p * 20 + y.c * 5 + y.a) - (x.v * 100 + x.p * 20 + x.c * 5 + x.a));
+}
+async function galeriaGestaoHtml(env) {
+  const l = await galeriaDias(env, 30);
+  if (!l.length) return "<p>Ainda sem números. Começam a contar a partir de 18/12/2026, quando alguém abrir uma obra na galeria.</p>";
+  return `<p>Últimos 30 dias. Contagem anónima.</p><table style="width:100%;border-collapse:collapse;font-size:14px"><tr style="text-align:left"><th>Obra</th><th>Aberta</th><th>Comprar</th><th>Presente</th><th>Vendas</th></tr>${l.slice(0, 30).map(x => `<tr style="border-top:1px solid #eee"><td><a href="https://benditocloset.pt/galeria/?o=${encodeURIComponent(x.id)}">${esc(x.nome)}</a></td><td>${x.a}</td><td>${x.c}</td><td>${x.p}</td><td>${x.v}</td></tr>`).join("")}</table>`;
+}
 // Bendito Match: contagem anónima de corações e cruzes por peça (sem dados pessoais). Um envio por visita, juntado por dia.
 async function matchVotos(req, env, j) {
   let b; try { b = JSON.parse((await req.text()).slice(0, 20000)); } catch (e) { return j({ ok: false }, 400); }
@@ -2044,6 +2083,7 @@ async function tratar(req, env, ctx) {
     if (url.pathname.startsWith("/closet/contrato/")) return closetContrato(env, url);
     if (url.pathname === "/closet/loja" && req.method === "GET") return closetLoja(env, url, j);
     if (url.pathname === "/match/votos" && req.method === "POST") return matchVotos(req, env, j);
+    if (url.pathname === "/galeria/ev" && req.method === "POST") return galeriaEv(req, env, j);
     if (url.pathname === "/avaliacao" && req.method === "POST") return avaliacao(req, env, j);
     if (url.pathname === "/gestao/relatorio") return relatorio(req, env, url);
     if (url.pathname === "/gestao") return gestao(req, env, url);
