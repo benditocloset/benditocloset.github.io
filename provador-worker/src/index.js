@@ -1602,7 +1602,23 @@ async function closetRosto(env, url) {
   return new Response(bin, { headers: { "Content-Type": "image/jpeg", "Cache-Control": "public, max-age=86400", "Access-Control-Allow-Origin": "*" } });
 }
 /* Closets com peças à venda, para a página inicial */
+// Mudanças de nome de closet pedidas pela dona da loja (18/12/2026): aplicadas uma vez, no perfil, no registo do closet e nas peças
+const NICK_DONA = { "dani-schutte": "Closet da Dani Schutte" };
+async function nicksDaDona(env) {
+  for (const [k, nick] of Object.entries(NICK_DONA)) {
+    try {
+      if (await env.LIMITS.get("nickfix:" + k) === nick) continue;
+      const d = JSON.parse((await env.LIMITS.get("consigna:" + k)) || "null"); if (!d || !d.email) continue;
+      d.nick = nick; await env.LIMITS.put("consigna:" + k, JSON.stringify(d));
+      const v = await vendLer(env, d.email); if (v) { v.nick = nick; await env.LIMITS.put("vend:" + d.email, JSON.stringify(v)); }
+      for (const pc of await cpDe(env, d.email)) { pc.nick = nick; await cpGravar(env, pc); }
+      await limparCacheEstado();
+      await env.LIMITS.put("nickfix:" + k, nick);
+    } catch (e) {}
+  }
+}
 async function closetLista(env, j) {
+  await nicksDaDona(env);
   const por = new Map();
   for (const p of await cpTodas(env)) if (p.st === "aprovada" && p.k) por.set(p.k, (por.get(p.k) || 0) + 1);
   const out = [];
@@ -1817,6 +1833,7 @@ async function closetContrato(env, url) {
 
 /* Loja de cada pessoa: benditocloset.pt/closet/?d=<k> */
 async function closetLoja(env, url, j) {
+  await nicksDaDona(env);
   const k = String(url.searchParams.get("d") || "").toLowerCase(); if (!/^[a-z0-9-]{2,40}$/.test(k)) return j({ error: "dados" }, 400);
   const d = JSON.parse((await env.LIMITS.get("consigna:" + k)) || "null"); if (!d || !d.self) return j({ error: "nao_existe" }, 404);
   const pcs = (d.email ? await cpDe(env, d.email) : (await cpTodas(env)).filter(p => p.k === k)).filter(p => p.k === k && (p.st === "aprovada" || p.st === "vendida"));
