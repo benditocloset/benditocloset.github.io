@@ -272,8 +272,15 @@ async function comprar(req, env, j) {
   try { const m = await pcsLer(env); for (const p of sel) m[p.id] = { s: o.id, e: quemRes, ate: Date.now() + RES_MS }; await pcsGravar(env, m); } catch (e) { resOk = String(e.message || e); }
   try {
     await somar(env, "checkout");
-    const pcs = sel.map(p => p.marca + " – " + p.nome + " (" + p.preco + " €)").join("; ");
-    await mail(env, "ola@benditocloset.pt", "Alguém está a pagar no site · " + (sub + portes) + " €", moldura("Pagamento aberto no site", `<p><b>${esc(quemCompra || "Cliente sem conta (o e-mail fica na Stripe)")}</b> abriu o pagamento com cartão.</p><p><b>Peças:</b> ${esc(pcs)}<br><b>Portes:</b> ${portes} €</p><p>Se pagar, recebe o e-mail "Nova encomenda". Se não pagar, as peças voltam a ficar livres sozinhas.</p>`), quemCompra + " abriu o pagamento: " + pcs);
+    const nomes = [], closH = [], eurf = v => (+v || 0).toFixed(2).replace(".", ",") + " €";
+    for (const p of sel) {
+      let c = null; if (p.self || p.closet) { try { c = await cpLer(env, p.id); } catch (e) {} }
+      const dona = c ? (NICK_DONA[c.k] || c.nick || nomeBonito(c.donaNome || "")) : (p.closet ? "closet " + p.closet : "");
+      nomes.push(p.marca + " – " + p.nome + " (" + p.preco + " €)" + (dona ? " · do " + (/^closet/i.test(dona) ? dona : "closet " + dona) : ""));
+      if (p.self || p.closet) { const com = Math.round(p.preco * CLOSET_COMISSAO) / 100; closH.push(`${p.marca} – ${p.nome}: ${dona || "closet"} · a sua comissão (${CLOSET_COMISSAO}%) ${eurf(com)} · a vendedora recebe ${eurf(p.preco - com)} mais os portes`); }
+    }
+    const pcs = nomes.join("; ");
+    await mail(env, "ola@benditocloset.pt", (closH.length ? "Alguém está a pagar uma peça de um closet · " : "Alguém está a pagar no site · ") + (sub + portes) + " €", moldura("Pagamento aberto no site", `<p><b>${esc(quemCompra || "Cliente sem conta (o e-mail fica na Stripe)")}</b> abriu o pagamento com cartão.</p><p><b>Peças:</b> ${esc(pcs)}<br><b>Portes:</b> ${portes} €</p>${closH.length ? `<p style="background:#FBF3E6;padding:10px 12px"><b>Peça de closet (não é sua):</b><br>${closH.map(esc).join("<br>")}</p>` : ""}<p>Se pagar, recebe o e-mail "Nova encomenda". Se não pagar, as peças voltam a ficar livres sozinhas.</p>`), quemCompra + " abriu o pagamento: " + pcs);
   } catch (e) {}
   return j({ url: o.url, subtotal: sub, portes, pre: !!cus, res: resOk });
 }
