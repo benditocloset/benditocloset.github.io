@@ -216,8 +216,13 @@ async function comprar(req, env, j) {
   f.set("mode", "payment"); f.set("locale", lang);
   f.set("success_url", "https://benditocloset.pt/?compra=ok&s={CHECKOUT_SESSION_ID}");
   f.set("cancel_url", "https://benditocloset.pt/" + (ids.length === 1 ? "?peca=" + encodeURIComponent(ids[0]) : ""));
+  // Peças de closets: o pagamento diz de que closet é a peça e que é enviada pela vendedora
+  const donaDe = {};
+  for (const p of sel) if (p.self || p.closet) { let c = null; try { c = await cpLer(env, p.id); } catch (e) {} let n = c ? (NICK_DONA[c.k] || c.nick || nomeBonito(c.donaNome || "")) : ""; if (n && !/^closet/i.test(n)) n = "Closet " + n; donaDe[p.id] = n || "Closet"; }
+  const CL_TXT = { pt: n => `Peça do ${n} · enviada pela vendedora, através do Bendito Closet`, en: n => `From ${n} · shipped by the seller, through Bendito Closet`, es: n => `Pieza del ${n} · enviada por la vendedora, a través de Bendito Closet`, fr: n => `Pièce du ${n} · envoyée par la vendeuse, via Bendito Closet`, de: n => `Aus dem ${n} · von der Verkäuferin verschickt, über Bendito Closet`, it: n => `Capo del ${n} · spedito dalla venditrice, tramite Bendito Closet` };
   sel.forEach((p, i) => {
     f.set(`line_items[${i}][quantity]`, "1");
+    if (donaDe[p.id]) f.set(`line_items[${i}][price_data][product_data][description]`, (CL_TXT[lang] || CL_TXT.pt)(donaDe[p.id]).slice(0, 480));
     f.set(`line_items[${i}][price_data][currency]`, "eur");
     f.set(`line_items[${i}][price_data][unit_amount]`, String(Math.round(p.preco * 100)));
     f.set(`line_items[${i}][price_data][product_data][name]`, (p.marca + " – " + p.nome).slice(0, 250));
