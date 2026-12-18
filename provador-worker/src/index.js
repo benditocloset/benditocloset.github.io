@@ -120,6 +120,9 @@ const ENVIO = {
 const CUPOES = { BENDITO10: "4PD8sCeI", BLACKFRIDAY15: "BF15DEZ", BENDITO10BF: "B10BFDEZ", BLACKFRIDAY15DEZ: "BF15DEZ", BENDITO10BFDEZ: "B10BFDEZ", JOGO5: "JOGO5", JOGO5BF: "JOGO5BF", BENDITO10JOGO5: "BENDITO10JOGO5", BENDITO10JOGO5BF: "BENDITO10JOGO5BF" };
 // Depois da Black Friday (14/12/2026 23:59, Lisboa), os códigos com BF passam ao equivalente sem BF
 const BF_FIM_MS = Date.UTC(2027, 0, 1, 0, 0, 0);
+// Cupões de criadoras de conteúdo (contratos): −pct% nas peças abaixo de 100 €, somam-se aos outros descontos, nunca em peças de closets
+const CRIADORAS = { BRU10: { pct: 10, ate: Date.parse("2027-02-01T00:00:00Z"), nome: "Bru Viragino (@bruviragino)" } };
+const criaValida = c => { const x = CRIADORAS[c]; return x && Date.now() < x.ate ? c : ""; };
 const codigoValido = c => Date.now() < BF_FIM_MS ? c : (/^BLACKFRIDAY15/.test(c) ? "" : c.replace(/BF(DEZ)?$/, ""));
 const LOCAIS = ["pt", "en", "es", "fr", "de", "it"];
 // ===== Reserva e venda automáticas: cada peça só pode ser paga uma vez =====
@@ -185,7 +188,7 @@ async function comprar(req, env, j) {
   if (!env.STRIPE_KEY) return j({ error: "sem_chave" }, 503);
   let b = {}; try { b = await req.json(); } catch (e) { return j({ error: "pedido" }, 400); }
   const ids = Array.isArray(b.ids) ? [...new Set(b.ids.map(String))] : [];
-  const e = ENVIO[String(b.ship || "")], lang = LOCAIS.includes(b.lang) ? b.lang : "pt", code = codigoValido(String(b.code || "").toUpperCase());
+  const e = ENVIO[String(b.ship || "")], lang = LOCAIS.includes(b.lang) ? b.lang : "pt", rawCode = String(b.code || "").toUpperCase(), cria = criaValida((rawCode.split("+")[1] || "").trim()), code = codigoValido(rawCode.split("+")[0]);
   if (!e || !ids.length || ids.length > 20) return j({ error: "dados" }, 400);
   const ip = req.headers.get("CF-Connecting-IP") || "x", day = new Date().toISOString().slice(0, 10), k = `buy:${day}:${ip}`, n = +((await env.LIMITS.get(k)) || 0);
   if (n >= 40) return j({ error: "limite" }, 429);
@@ -246,7 +249,13 @@ async function comprar(req, env, j) {
   else f.set("customer_creation", "always");
   // Peças dos closets ficam fora de todos os descontos (17/12/2026): sem cupão e sem campo de código no pagamento
   const caras = sel.some(p => p.preco >= SEM_DESC_DESDE), codBF = /BF(DEZ)?$|^BLACKFRIDAY15/.test(code), codJogo = /JOGO5/.test(code), codB10 = /^BENDITO10/.test(code);
-  if (!doCloset && caras && code) {
+  if (!doCloset && cria) {
+    // Cupão de criadora: o desconto entra direto no preço de cada peça (as de 100 € ou mais só levam o BENDITO10)
+    const fc = 1 - CRIADORAS[cria].pct / 100;
+    sel.forEach((p, i) => { const fat = p.preco >= SEM_DESC_DESDE ? (codB10 ? 0.9 : 1) : (codBF ? 0.85 : 1) * (codJogo ? 0.95 : 1) * (codB10 ? 0.9 : 1) * fc; f.set(`line_items[${i}][price_data][unit_amount]`, String(Math.round(p.preco * fat * 100))); });
+    f.set("metadata[desconto]", (code ? code + " + " : "") + cria); f.set("metadata[cupao_criadora]", cria);
+    f.set("payment_intent_data[metadata][cupao_criadora]", cria);
+  } else if (!doCloset && caras && code) {
     // Há peças de 100 € ou mais: o desconto entra peça a peça (nas caras só o BENDITO10), sem cupão nem campo de código
     sel.forEach((p, i) => { const fat = (p.preco >= SEM_DESC_DESDE ? 1 : (codBF ? 0.85 : 1) * (codJogo ? 0.95 : 1)) * (codB10 ? 0.9 : 1); f.set(`line_items[${i}][price_data][unit_amount]`, String(Math.round(p.preco * fat * 100))); });
     f.set("metadata[desconto]", code + " (peças de " + SEM_DESC_DESDE + " € ou mais só com BENDITO10)");
@@ -474,8 +483,10 @@ async function confirmar(req, env, j) {
     if (!dup && env.RESEND_KEY && r.email) {
       const m = emailCompra(r, links, b.lang === "pt" ? "pt" : (LOCAIS.includes(b.lang) ? "en" : "pt"));
       enviado = await mail(env, r.email, m.assunto, m.html, m.texto);
-      await mail(env, "ola@benditocloset.pt", "Nova encomenda " + r.ref + " · " + r.total.toFixed(2).replace(".", ",") + " €",
-        moldura("Nova encomenda " + esc(r.ref), `<p>${esc(r.nome)} · ${esc(r.email)}</p><p><b>Peças:</b> ${esc(r.pecas)}<br><b>Envio:</b> ${esc(r.envio)}<br><b>Total:</b> ${r.total.toFixed(2).replace(".", ",")} €</p>${r.morada ? `<p><b>Enviar para:</b><br>${esc(r.morada)}${r.tel ? "<br>Telefone: " + esc(r.tel) : ""}</p>` : ""}<p>A cliente recebeu o recibo, o link da encomenda e a etiqueta de devolução. As etiquetas de envio e de devolução para imprimir estão na sua página de gestão.</p>${botao(W + "/etiqueta?id=" + encodeURIComponent(id) + "&tok=" + tok + "&tipo=envio", "Etiqueta de envio")}`),
+      const criaV = (ses.metadata || {}).cupao_criadora || "";
+      if (criaV) { try { const kc = "cria:" + criaV, lc = JSON.parse(await env.LIMITS.get(kc) || "[]"); lc.push({ d: new Date().toISOString().slice(0, 10), ref: r.ref, total: r.total }); await env.LIMITS.put(kc, JSON.stringify(lc.slice(-500))); } catch (e) {} }
+      await mail(env, "ola@benditocloset.pt", (criaV ? "Venda com o cupão " + criaV + " · " : "") + "Nova encomenda " + r.ref + " · " + r.total.toFixed(2).replace(".", ",") + " €",
+        moldura("Nova encomenda " + esc(r.ref), `${criaV ? `<p style="background:#FBF3E6;padding:10px 12px"><b>Venda com o cupão ${esc(criaV)}</b> · ${esc((CRIADORAS[criaV] || {}).nome || "")}</p>` : ""}<p>${esc(r.nome)} · ${esc(r.email)}</p><p><b>Peças:</b> ${esc(r.pecas)}<br><b>Envio:</b> ${esc(r.envio)}<br><b>Total:</b> ${r.total.toFixed(2).replace(".", ",")} €</p>${r.morada ? `<p><b>Enviar para:</b><br>${esc(r.morada)}${r.tel ? "<br>Telefone: " + esc(r.tel) : ""}</p>` : ""}<p>A cliente recebeu o recibo, o link da encomenda e a etiqueta de devolução. As etiquetas de envio e de devolução para imprimir estão na sua página de gestão.</p>${botao(W + "/etiqueta?id=" + encodeURIComponent(id) + "&tok=" + tok + "&tipo=envio", "Etiqueta de envio")}`),
         "Nova encomenda " + r.ref + "\n" + r.nome + " · " + r.email + "\n" + r.pecas + "\n" + r.envio + "\nTotal: " + r.total.toFixed(2) + " €" + (r.morada ? "\nEnviar para: " + r.morada + (r.tel ? " · " + r.tel : "") : ""));
     }
     return j({ dup, enviado, ref: r.ref, email: r.email, nome: r.nome, pecas: r.pecas, total: r.total, envio: r.envio,
