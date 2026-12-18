@@ -225,7 +225,7 @@ async function comprar(req, env, j) {
     if (donaDe[p.id]) f.set(`line_items[${i}][price_data][product_data][description]`, (CL_TXT[lang] || CL_TXT.pt)(donaDe[p.id]).slice(0, 480));
     f.set(`line_items[${i}][price_data][currency]`, "eur");
     f.set(`line_items[${i}][price_data][unit_amount]`, String(Math.round(p.preco * 100)));
-    f.set(`line_items[${i}][price_data][product_data][name]`, (p.marca + " – " + p.nome).slice(0, 250));
+    f.set(`line_items[${i}][price_data][product_data][name]`, (p.marca + " – " + p.nome + (donaDe[p.id] ? " · " + donaDe[p.id] : "")).slice(0, 250));
     if (p.foto) f.set(`line_items[${i}][price_data][product_data][images][0]`, /^https?:\/\//.test(p.foto) ? p.foto : "https://benditocloset.pt/" + p.foto.replace(/^\//, ""));
     f.set(`line_items[${i}][price_data][product_data][metadata][peca]`, p.id);
   });
