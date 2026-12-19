@@ -694,6 +694,7 @@ async function resumoDia(env, dia) {
   } catch (e) {}
   const provador = +((await env.LIMITS.get("all:" + dia)) || 0);
   let provLog = []; try { provLog = JSON.parse((await env.LIMITS.get("provlog:" + dia)) || "[]"); } catch (e) {}
+  let provPessoas = 0; try { const l = await env.LIMITS.list({ prefix: "ip:" + dia + ":" }); provPessoas = l.keys.length; } catch (e) {}
   // Atividade da Marianna (aparelhos marcados como dela): fica à parte
   const dona = { pv: o.d_pv || 0, prov: +((await env.LIMITS.get("dprov:" + dia)) || 0), match: o.d_match || 0, pg: o.dpg || {},
     outros: Object.entries(o).filter(([k, v]) => /^d_/.test(k) && !["d_pv", "d_vis", "d_match"].includes(k) && v).map(([k, v]) => [k.slice(2), v]) };
@@ -738,7 +739,7 @@ async function resumoDia(env, dia) {
   } catch (e) {}
   return { closets, match, gal, dia, u: Object.fromEntries(Object.entries(o).filter(([k]) => k.endsWith("_u")).map(([k, v]) => [k.slice(0, -2), v])), vis: o.vis || 0, pv: o.pv || 0, pg: o.pg || {}, lk: o.lk || {}, qrc: o.qrc || {}, sp: await nomesPecas(o.sp), fp: await nomesPecas(o.fp), provador, provadorClick: o.provador || 0, jogo: o.jogo || 0, saco: o.saco || 0, fav: o.fav || 0,
     whatsapp: o.whatsapp || 0, cartao: o.cartao || 0, popup: o.popup || 0, mapa: o.mapa || 0, tarot: o.tarot || 0, previsao: o.previsao || 0, conselho: o.conselho || 0, conselhonl: o.conselhonl || 0, arte: o.arte || 0, artenl: o.artenl || 0, playlist: o.playlist || 0, musica: o.musica || 0, galeria: o.galeria || 0, galeriaVenda: o.galeriaVenda || 0, presEnv: o.presente_obra || 0, presEsc: o.presente_esc || 0, checkout: o.checkout || 0, contaNova: o.conta_nova || 0,
-    pagos, valor, abertos, creditos, credUsados, dona, provLog, contas: await contasTotal(env), insc: await (async () => { try { return JSON.parse((await env.LIMITS.get("insc:" + dia)) || "[]"); } catch (e) { return []; } })() };
+    pagos, valor, abertos, creditos, credUsados, dona, provLog, provPessoas, contas: await contasTotal(env), insc: await (async () => { try { return JSON.parse((await env.LIMITS.get("insc:" + dia)) || "[]"); } catch (e) { return []; } })() };
 }
 function resumoHtml(r) {
   const eur = v => v.toFixed(2).replace(".", ",") + " €";
@@ -787,8 +788,8 @@ function resumoHtml(r) {
   const SEMPRE = ["Visitantes (pessoas diferentes)", "Páginas vistas", "Vendas pagas", "Créditos do provador (FASHN) que restam", "Contas no site (total)"];
   const VAL = Object.fromEntries(linhas);
   if (r.credUsados) VAL["Créditos do provador (FASHN) que restam"] = r.creditos + " · gastos hoje: " + r.credUsados;
-  const pc = (r.provLog || []).filter(x => !x.d).map(x => x.h);
-  if (pc.length) VAL["Provador com IA: fotos geradas"] = pc.length + " (às " + pc.join(", ") + ")";
+  const pc = (r.provLog || []).filter(x => !x.d).map(x => x.h), nf = Math.max(r.provador || 0, pc.length), np = r.provPessoas || 0;
+  if (nf) VAL["Provador com IA: fotos geradas"] = nf + (nf === 1 ? " foto" : " fotos") + (np ? " de " + np + (np === 1 ? " pessoa" : " pessoas diferentes") : "") + (pc.length ? " · às " + pc.join(", ") : "");
   const zero = v => v === 0 || v === "0";
   const parados = [];
   const td = (a, b) => `<tr><td style="padding:6px 12px 6px 0;border-bottom:1px solid #EFE7DD">${esc(a)}</td><td style="padding:6px 0;border-bottom:1px solid #EFE7DD;text-align:right"><b>${esc(String(b))}</b></td></tr>`;
