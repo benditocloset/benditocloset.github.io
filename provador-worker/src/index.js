@@ -690,6 +690,7 @@ async function resumoDia(env, dia) {
     }
   } catch (e) {}
   const provador = +((await env.LIMITS.get("all:" + dia)) || 0);
+  let provLog = []; try { provLog = JSON.parse((await env.LIMITS.get("provlog:" + dia)) || "[]"); } catch (e) {}
   // Atividade da Marianna (aparelhos marcados como dela): fica à parte
   const dona = { pv: o.d_pv || 0, prov: +((await env.LIMITS.get("dprov:" + dia)) || 0), match: o.d_match || 0, pg: o.dpg || {},
     outros: Object.entries(o).filter(([k, v]) => /^d_/.test(k) && !["d_pv", "d_vis", "d_match"].includes(k) && v).map(([k, v]) => [k.slice(2), v]) };
@@ -734,7 +735,7 @@ async function resumoDia(env, dia) {
   } catch (e) {}
   return { closets, match, gal, dia, u: Object.fromEntries(Object.entries(o).filter(([k]) => k.endsWith("_u")).map(([k, v]) => [k.slice(0, -2), v])), vis: o.vis || 0, pv: o.pv || 0, pg: o.pg || {}, lk: o.lk || {}, qrc: o.qrc || {}, sp: await nomesPecas(o.sp), fp: await nomesPecas(o.fp), provador, provadorClick: o.provador || 0, jogo: o.jogo || 0, saco: o.saco || 0, fav: o.fav || 0,
     whatsapp: o.whatsapp || 0, cartao: o.cartao || 0, popup: o.popup || 0, mapa: o.mapa || 0, tarot: o.tarot || 0, previsao: o.previsao || 0, conselho: o.conselho || 0, conselhonl: o.conselhonl || 0, arte: o.arte || 0, artenl: o.artenl || 0, playlist: o.playlist || 0, musica: o.musica || 0, galeria: o.galeria || 0, galeriaVenda: o.galeriaVenda || 0, presEnv: o.presente_obra || 0, presEsc: o.presente_esc || 0, checkout: o.checkout || 0, contaNova: o.conta_nova || 0,
-    pagos, valor, abertos, creditos, credUsados, dona, contas: await contasTotal(env), insc: await (async () => { try { return JSON.parse((await env.LIMITS.get("insc:" + dia)) || "[]"); } catch (e) { return []; } })() };
+    pagos, valor, abertos, creditos, credUsados, dona, provLog, contas: await contasTotal(env), insc: await (async () => { try { return JSON.parse((await env.LIMITS.get("insc:" + dia)) || "[]"); } catch (e) { return []; } })() };
 }
 function resumoHtml(r) {
   const eur = v => v.toFixed(2).replace(".", ",") + " €";
@@ -783,6 +784,8 @@ function resumoHtml(r) {
   const SEMPRE = ["Visitantes (pessoas diferentes)", "Páginas vistas", "Vendas pagas", "Créditos do provador (FASHN) que restam", "Contas no site (total)"];
   const VAL = Object.fromEntries(linhas);
   if (r.credUsados) VAL["Créditos do provador (FASHN) que restam"] = r.creditos + " · gastos hoje: " + r.credUsados;
+  const pc = (r.provLog || []).filter(x => !x.d).map(x => x.h);
+  if (pc.length) VAL["Provador com IA: fotos geradas"] = pc.length + " (às " + pc.join(", ") + ")";
   const zero = v => v === 0 || v === "0";
   const parados = [];
   const td = (a, b) => `<tr><td style="padding:6px 12px 6px 0;border-bottom:1px solid #EFE7DD">${esc(a)}</td><td style="padding:6px 0;border-bottom:1px solid #EFE7DD;text-align:right"><b>${esc(String(b))}</b></td></tr>`;
@@ -2201,6 +2204,7 @@ async function tratar(req, env, ctx) {
         if (r.status === 402 || /credit|balance|quota|insufficient/i.test(det)) { return j({ error: "limit_day", notify: await avisar(env, "creditos") }, 429); }
         return j({ error: "fashn", detail: det }, 502);
       }
+      try { const kl = "provlog:" + diaLx(); const lg = JSON.parse((await env.LIMITS.get(kl)) || "[]"); lg.push({ h: new Date().toLocaleTimeString("pt-PT", { timeZone: "Europe/Lisbon", hour: "2-digit", minute: "2-digit" }), d: dono ? 1 : 0 }); await env.LIMITS.put(kl, JSON.stringify(lg.slice(-200)), { expirationTtl: 86400 * 10 }); } catch (e) {}
       if (dono) { try { const kd = "dprov:" + day; await env.LIMITS.put(kd, String(+((await env.LIMITS.get(kd)) || 0) + 1), { expirationTtl: 172800 }); } catch (e) {} }
       if (!dono) {
         await env.LIMITS.put(kIp, String(nIp + 1), { expirationTtl: 172800 });
@@ -2240,6 +2244,7 @@ async function tratar(req, env, ctx) {
         if (r.status === 402 || /credit|balance|quota|insufficient/i.test(det)) { return j({ error: "limit_day", notify: await avisar(env, "creditos") }, 429); }
         return j({ error: "fashn", detail: det }, 502);
       }
+      try { const kl = "provlog:" + diaLx(); const lg = JSON.parse((await env.LIMITS.get(kl)) || "[]"); lg.push({ h: new Date().toLocaleTimeString("pt-PT", { timeZone: "Europe/Lisbon", hour: "2-digit", minute: "2-digit" }), d: dono ? 1 : 0 }); await env.LIMITS.put(kl, JSON.stringify(lg.slice(-200)), { expirationTtl: 86400 * 10 }); } catch (e) {}
       if (dono) { try { const kd = "dprov:" + day; await env.LIMITS.put(kd, String(+((await env.LIMITS.get(kd)) || 0) + 1), { expirationTtl: 172800 }); } catch (e) {} }
       if (!dono) {
         await env.LIMITS.put(kIp, String(nIp + 1), { expirationTtl: 172800 });
