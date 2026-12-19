@@ -2199,7 +2199,7 @@ async function tratar(req, env, ctx) {
       if (typeof b.garment_image !== "string" || !/^https:\/\/benditocloset\.pt\//.test(b.garment_image)) return j({ error: "bad_garment" }, 400);
       const category = ["tops", "bottoms", "one-pieces", "shoes", "bags", "accessories"].includes(b.category) ? b.category : "auto";
       const r = await fetch("https://api.fashn.ai/v1/run", { method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + env.FASHN_KEY },
-        body: JSON.stringify({ model_name: "tryon-max", inputs: { model_image: b.model_image, product_image: b.garment_image, generation_mode: "quality", prompt: (b.hint === "layer" ? LAYER : (PROMPT[category] || PROMPT.auto) + (HINT[b.hint] || "")) + (category === "accessories" ? KEEP_ACC : KEEP) + (category === "tops" ? (b.jeans ? JEANS_ALL : JEANS_BARE) : (FILL[category] || "")), resolution: "1k", return_base64: true, output_format: "jpeg" } }) });
+        body: JSON.stringify({ model_name: "tryon-max", inputs: { model_image: b.model_image, product_image: b.garment_image, generation_mode: "balanced", prompt: (b.hint === "layer" ? LAYER : (PROMPT[category] || PROMPT.auto) + (HINT[b.hint] || "")) + (category === "accessories" ? KEEP_ACC : KEEP) + (category === "tops" ? (b.jeans ? JEANS_ALL : JEANS_BARE) : (FILL[category] || "")), resolution: "1k", return_base64: true, output_format: "jpeg" } }) });
       let o = {}; try { o = await r.json(); } catch (e) {}
       if (!r.ok || !o.id) {
         const det = String((o.error && (o.error.name || o.error.message || o.error)) || r.status);
