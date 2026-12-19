@@ -786,8 +786,13 @@ function resumoHtml(r) {
     ["Abra o seu closet", ["Abra o seu closet: visitas à página"]],
     ["Conta e créditos", ["Contas no site (total)", "Créditos do provador (FASHN) que restam"]]
   ];
+  // Visitas a cada closet (Dani, Lu, …): vêm das páginas vistas
+  const NOMES_CL = { "closet-da-lu": "Closet da Lu", "closet-dani-schutte": "Closet da Dani", "closet-da-dani": "Closet da Dani", "closet-brasil": "Closet Brasil", "closet": "Closets (sem nome)" };
+  const clv = {}; Object.entries(r.pg || {}).forEach(([k, v]) => { if (/^closet/.test(k) && v) { const nm = NOMES_CL[k] || ("Closet " + k.replace(/^closet-?/, "")); clv[nm] = (clv[nm] || 0) + v; } });
+  if (Object.keys(clv).length) GR.splice(GR.length - 1, 0, ["Visitas aos closets (páginas vistas)", Object.keys(clv)]);
   const SEMPRE = ["Visitantes (pessoas diferentes)", "Páginas vistas", "Vendas pagas", "Créditos do provador (FASHN) que restam", "Contas no site (total)"];
   const VAL = Object.fromEntries(linhas);
+  Object.assign(VAL, clv);
   if (r.credUsados) VAL["Créditos do provador (FASHN) que restam"] = r.creditos + " · gastos hoje: " + r.credUsados;
   const pc = (r.provLog || []).filter(x => !x.d).map(x => x.h), nf = Math.max(r.provador || 0, pc.length), np = r.provPessoas || 0;
   if (nf) VAL["Provador com IA: fotos geradas"] = nf + (nf === 1 ? " foto" : " fotos") + (np ? " de " + np + (np === 1 ? " pessoa" : " pessoas diferentes") : "") + (pc.length ? " · às " + pc.join(", ") : "");

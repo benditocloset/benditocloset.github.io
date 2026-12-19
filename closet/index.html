@@ -49,5 +49,6 @@ fetch(W + "/closet/loja?d=" + encodeURIComponent(d)).then(r => r.json()).then(o 
 }).catch(() => { document.getElementById("sub").textContent = "Não foi possível carregar. Tente de novo."; });
 document.getElementById("part").onclick = async () => { const u = location.href; try { if (navigator.share) return await navigator.share({ title: document.title, url: u }); await navigator.clipboard.writeText(u); document.getElementById("part").textContent = "Link copiado!"; } catch(e) {} };
 </script>
+<script src="/cookies.js" defer></script>
 </body>
 </html>
