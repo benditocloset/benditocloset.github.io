@@ -149,7 +149,7 @@ function desenhar(){
   var top=pilha.lastChild;arrastar(top);
   var nx=f[2];if(nx){var im=new Image();im.src=foto(nx.foto)}
 }
-var VOTOS={},NV=0;function enviarVotos(){if(!NV)return;var b=JSON.stringify({v:VOTOS});VOTOS={};NV=0;try{if(!(navigator.sendBeacon&&navigator.sendBeacon(W+"/match/votos",new Blob([b],{type:"text/plain"}))))fetch(W+"/match/votos",{method:"POST",body:b,keepalive:true}).catch(function(){})}catch(e){}}
+var VOTOS={},NV=0;function enviarVotos(){if(!NV)return;var b=JSON.stringify({v:VOTOS,d:window.bcDono?1:0});VOTOS={};NV=0;try{if(!(navigator.sendBeacon&&navigator.sendBeacon(W+"/match/votos",new Blob([b],{type:"text/plain"}))))fetch(W+"/match/votos",{method:"POST",body:b,keepalive:true}).catch(function(){})}catch(e){}}
 addEventListener("pagehide",enviarVotos);document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden")enviarVotos()});
 function aviso(t){var a=document.getElementById("toast");a.textContent=t;a.className="on";clearTimeout(aviso.t);aviso.t=setTimeout(function(){a.className=""},1100)}
 function decidir(sim){

@@ -612,6 +612,8 @@ async function evento(req, env, ctx) {
   const evs = (Array.isArray(b.e) ? b.e : [b.e]).map(String).filter(x => EV_SITE.includes(x)).slice(0, 3);
   let p = String(b.p || "/").toLowerCase().replace(/[^a-z0-9/_-]/g, "").slice(0, 40);
   p = p.split("/").filter(Boolean)[0] || "inicio";
+  // Aparelho da Marianna: conta à parte, fora dos números da loja
+  if (b.d) { for (const ev of evs) { somarBuf(env, ctx, "d_" + ev); if (ev === "pv") somarBuf(env, ctx, "dpg", p); } return new Response(null, { status: 204, headers: { "Access-Control-Allow-Origin": origin } }); }
   for (const ev of evs) { somarBuf(env, ctx, ev); if (ev === "pv") somarBuf(env, ctx, "pg", p); }
   const pid = String(b.i || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 40);
   if (pid && (evs.includes("saco") || evs.includes("fav"))) somarBuf(env, ctx, (evs.includes("saco") ? "sp" : "fp"), pid);
@@ -679,15 +681,28 @@ async function nomesPecas(m) {
 }
 async function resumoDia(env, dia) {
   dia = dia || diaLx();
-  const o = { pg: {}, sp: {}, fp: {}, lk: {}, qrc: {} };
+  const o = { pg: {}, sp: {}, fp: {}, lk: {}, qrc: {}, dpg: {} };
   try {
     const l = await env.LIMITS.list({ prefix: "st:" + dia + ":" });
     for (const k of l.keys) {
       const partes = k.name.split(":"), v = +((await env.LIMITS.get(k.name)) || 0);
-      if (partes[2] === "pg" || partes[2] === "sp" || partes[2] === "fp" || partes[2] === "lk" || partes[2] === "qrc") o[partes[2]][partes[3]] = v; else o[partes[2]] = v;
+      if (partes[2] === "pg" || partes[2] === "sp" || partes[2] === "fp" || partes[2] === "lk" || partes[2] === "qrc" || partes[2] === "dpg") o[partes[2]][partes[3]] = v; else o[partes[2]] = v;
     }
   } catch (e) {}
   const provador = +((await env.LIMITS.get("all:" + dia)) || 0);
+  // Atividade da Marianna (aparelhos marcados como dela): fica à parte
+  const dona = { pv: o.d_pv || 0, prov: +((await env.LIMITS.get("dprov:" + dia)) || 0), match: o.d_match || 0, pg: o.dpg || {},
+    outros: Object.entries(o).filter(([k, v]) => /^d_/.test(k) && !["d_pv", "d_vis", "d_match"].includes(k) && v).map(([k, v]) => [k.slice(2), v]) };
+  // Créditos do provador: guarda o valor da primeira contagem do dia para saber quantos se gastaram
+  const creditos = await creditosFashn(env); let credUsados = null;
+  if (creditos != null && dia === diaLx()) try {
+    // ponto de partida: o último valor visto ontem (ou o primeiro de hoje)
+    const ont = diaLx(new Date(new Date(dia + "T12:00:00Z").getTime() - 86400000));
+    let ini = await env.LIMITS.get("credl:" + ont);
+    if (ini == null) { ini = await env.LIMITS.get("credi:" + dia); if (ini == null) await env.LIMITS.put("credi:" + dia, String(creditos), { expirationTtl: 86400 * 5 }); }
+    await env.LIMITS.put("credl:" + dia, String(creditos), { expirationTtl: 86400 * 5 });
+    if (ini != null) credUsados = Math.max(0, +ini - creditos);
+  } catch (e) {}
   let pagos = 0, valor = 0, abertos = 0;
   if (env.STRIPE_KEY) try {
     const ini = Math.floor(new Date(dia + "T00:00:00Z").getTime() / 1000) - 3600;
@@ -719,7 +734,7 @@ async function resumoDia(env, dia) {
   } catch (e) {}
   return { closets, match, gal, dia, u: Object.fromEntries(Object.entries(o).filter(([k]) => k.endsWith("_u")).map(([k, v]) => [k.slice(0, -2), v])), vis: o.vis || 0, pv: o.pv || 0, pg: o.pg || {}, lk: o.lk || {}, qrc: o.qrc || {}, sp: await nomesPecas(o.sp), fp: await nomesPecas(o.fp), provador, provadorClick: o.provador || 0, jogo: o.jogo || 0, saco: o.saco || 0, fav: o.fav || 0,
     whatsapp: o.whatsapp || 0, cartao: o.cartao || 0, popup: o.popup || 0, mapa: o.mapa || 0, tarot: o.tarot || 0, previsao: o.previsao || 0, conselho: o.conselho || 0, conselhonl: o.conselhonl || 0, arte: o.arte || 0, artenl: o.artenl || 0, playlist: o.playlist || 0, musica: o.musica || 0, galeria: o.galeria || 0, galeriaVenda: o.galeriaVenda || 0, presEnv: o.presente_obra || 0, presEsc: o.presente_esc || 0, checkout: o.checkout || 0, contaNova: o.conta_nova || 0,
-    pagos, valor, abertos, creditos: await creditosFashn(env), contas: await contasTotal(env), insc: await (async () => { try { return JSON.parse((await env.LIMITS.get("insc:" + dia)) || "[]"); } catch (e) { return []; } })() };
+    pagos, valor, abertos, creditos, credUsados, dona, contas: await contasTotal(env), insc: await (async () => { try { return JSON.parse((await env.LIMITS.get("insc:" + dia)) || "[]"); } catch (e) { return []; } })() };
 }
 function resumoHtml(r) {
   const eur = v => v.toFixed(2).replace(".", ",") + " €";
@@ -754,10 +769,32 @@ function resumoHtml(r) {
   const sacoH = qrH + matchH + galH + (sp.length ? `<p style="font-size:14px;margin-top:14px"><b>O que puseram no saco hoje</b><br>${sp.map(esc).join("<br>")}</p>` : "") + (fp.length ? `<p style="font-size:14px;margin-top:10px"><b>Favoritas de hoje</b><br>${fp.map(esc).join("<br>")}</p>` : "");
   const cn = (r.closets && r.closets.novos) || [], cpz = (r.closets && r.closets.pecas) || [];
   const closH = (cn.length ? `<p style="font-size:14px;margin-top:14px"><b>Quem abriu closet hoje</b><br>${cn.map(esc).join("<br>")}</p>` : `<p style="font-size:14px;margin-top:14px"><b>Quem abriu closet hoje</b><br>Ninguém.</p>`) + (cpz.length ? `<p style="font-size:14px;margin-top:10px"><b>Peças publicadas nos closets hoje</b><br>${cpz.map(esc).join("<br>")}</p>` : "");
-  const tab = linhas.map(([a, b]) => `<tr><td style="padding:6px 12px 6px 0;border-bottom:1px solid #EFE7DD">${esc(a)}</td><td style="padding:6px 0;border-bottom:1px solid #EFE7DD;text-align:right"><b>${esc(String(b))}</b></td></tr>`).join("");
-  const html = `<table style="width:100%;border-collapse:collapse;font-size:15px">${tab}</table>` + closH + sacoH + lkH + insH + (top ? `<p style="font-size:13px;color:#6F625C">Páginas mais vistas: ${esc(top)}</p>` : "") +
+  const ROT = { "Provador com IA: fotos geradas": "Provador com IA: fotos feitas por clientes", "Créditos do provador (FASHN) que restam": "Créditos do provador que restam" };
+  const GR = [
+    ["Visitas", ["Visitantes (pessoas diferentes)", "Páginas vistas"]],
+    ["Compras", ["Vendas pagas", "Pagamentos com cartão abertos", "Cliques em pagar com cartão", "Peças adicionadas ao saco", "Peças marcadas como favoritas", "Cliques no WhatsApp", "Inscrições no pop-up dos 10%", "Contas novas"]],
+    ["Bendito Match", ["Bendito Match: visitas à página", "Bendito Match: vezes que deslizaram as peças", "Bendito Match: corações (peças que foram para o saco)", "Bendito Match: peças passadas (X)"]],
+    ["Provador e jogos", ["Provador com IA: fotos geradas", "Jogo da memória: jogos terminados", "Jogo do mood de arte: visitas à página", "Jogo do mood de arte: jogos terminados", "Jogo do mood de arte: inscrições por e-mail"]],
+    ["Oráculo e Conselho", ["Oráculo: visitas à página do mapa astral", "Oráculo: mapas astrais feitos", "Oráculo: visitas à página do tarô", "Oráculo: tiragens de tarô feitas", "Oráculo: inscrições na previsão semanal", "Conselho da Dona Bendita: visitas à página", "Conselho da Dona Bendita: conselhos pedidos", "Conselho da Dona Bendita: inscrições por e-mail"]],
+    ["Bendita Galeria e música", ["Bendita Galeria: pagamentos abertos", "Bendita Galeria: obras vendidas", "Obra de presente: e-mails enviados", "Obra de presente: obras escolhidas", "Playlist: leitor do Spotify aberto no site", "Música de hoje: ouvida a partir de um resultado"]],
+    ["Abra o seu closet", ["Abra o seu closet: visitas à página"]],
+    ["Conta e créditos", ["Contas no site (total)", "Créditos do provador (FASHN) que restam"]]
+  ];
+  const SEMPRE = ["Visitantes (pessoas diferentes)", "Páginas vistas", "Vendas pagas", "Créditos do provador (FASHN) que restam", "Contas no site (total)"];
+  const VAL = Object.fromEntries(linhas);
+  if (r.credUsados) VAL["Créditos do provador (FASHN) que restam"] = r.creditos + " · gastos hoje: " + r.credUsados;
+  const zero = v => v === 0 || v === "0";
+  const parados = [];
+  const td = (a, b) => `<tr><td style="padding:6px 12px 6px 0;border-bottom:1px solid #EFE7DD">${esc(a)}</td><td style="padding:6px 0;border-bottom:1px solid #EFE7DD;text-align:right"><b>${esc(String(b))}</b></td></tr>`;
+  const tab = GR.map(([t, ls]) => { const rows = ls.filter(l => l in VAL && (SEMPRE.includes(l) || !zero(VAL[l]))); if (!rows.length) { parados.push(t); return ""; }
+    return `<tr><td colspan="2" style="padding:16px 0 4px;font:600 12px Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#9E1420">${esc(t)}</td></tr>` + rows.map(l => td((x => x.charAt(0).toUpperCase() + x.slice(1))((ROT[l] || l).replace(/^(Bendito Match|Oráculo|Conselho da Dona Bendita|Jogo do mood de arte|Bendita Galeria|Abra o seu closet): /, "")), VAL[l])).join(""); }).join("")
+    + (parados.length ? `<tr><td colspan="2" style="padding:10px 0;font-size:12.5px;color:#8a7d76">Sem movimento hoje: ${esc(parados.join(", "))}.</td></tr>` : "");
+  const dn = r.dona || {}; const dpg = Object.entries(dn.pg || {}).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([p, n]) => `${p} ${n}`).join(" · ");
+  const donaL = [dn.pv ? dn.pv + (dn.pv === 1 ? " página vista" : " páginas vistas") + (dpg ? " (" + dpg + ")" : "") : "", dn.prov ? dn.prov + (dn.prov === 1 ? " foto no provador" : " fotos no provador") : "", dn.match ? "testes no Match" : "", ...(dn.outros || []).map(([k, v]) => ({ tarot: "tarô", mapa: "mapa astral", provador: "provador aberto", saco: "peças ao saco", conselho: "conselhos" }[k] || k) + ": " + v)].filter(Boolean);
+  const donaH = donaL.length ? `<p style="font-size:13px;margin-top:16px;padding:10px 12px;background:#F4EFE8;color:#6F625C"><b>A sua atividade (não entra nos números acima)</b><br>${donaL.map(esc).join("<br>")}</p>` : "";
+  const html = `<table style="width:100%;border-collapse:collapse;font-size:15px">${tab}</table>` + donaH + closH + sacoH + lkH + insH + (top ? `<p style="font-size:13px;color:#6F625C">Páginas mais vistas: ${esc(top)}</p>` : "") +
     `<p style="font-size:12px;color:#8a7d76">Visitantes e cliques contam todas as pessoas, aceitem ou não os cookies (contagem anónima, sem dados pessoais).</p>`;
-  const txt = linhas.map(([a, b]) => a + ": " + b).join("\n") + "\n\nQuem abriu closet hoje:\n" + (cn.length ? cn.join("\n") : "Ninguém.") + (cpz.length ? "\n\nPeças publicadas nos closets hoje:\n" + cpz.join("\n") : "") + (top ? "\nPáginas mais vistas: " + top : "") + (qr.length ? "\n\nFolhetos, quem apontou a câmara ao QR code:\n" + qr.join("\n") : "") + (lk.length ? "\n\nPágina de links do Instagram, onde clicaram:\n" + lk.join("\n") : "") + (mt.length ? "\n\nBendito Match, as mais amadas hoje:\n" + mt.join("\n") : "") + (sp.length ? "\n\nO que puseram no saco hoje:\n" + sp.join("\n") : "") + (fp.length ? "\n\nFavoritas de hoje:\n" + fp.join("\n") : "") + (ins.length ? "\n\nInscrições de hoje:\n" + ins.join("\n") : "");
+  const txt = GR.map(([t, ls]) => { const rows = ls.filter(l => l in VAL && (SEMPRE.includes(l) || !zero(VAL[l]))); return rows.length ? t.toUpperCase() + "\n" + rows.map(l => (ROT[l] || l) + ": " + VAL[l]).join("\n") : ""; }).filter(Boolean).join("\n\n") + (parados.length ? "\n\nSem movimento hoje: " + parados.join(", ") + "." : "") + (donaL.length ? "\n\nA sua atividade (não entra nos números): " + donaL.join(" · ") : "") + "\n\nQuem abriu closet hoje:\n" + (cn.length ? cn.join("\n") : "Ninguém.") + (cpz.length ? "\n\nPeças publicadas nos closets hoje:\n" + cpz.join("\n") : "") + (top ? "\nPáginas mais vistas: " + top : "") + (qr.length ? "\n\nFolhetos, quem apontou a câmara ao QR code:\n" + qr.join("\n") : "") + (lk.length ? "\n\nPágina de links do Instagram, onde clicaram:\n" + lk.join("\n") : "") + (mt.length ? "\n\nBendito Match, as mais amadas hoje:\n" + mt.join("\n") : "") + (sp.length ? "\n\nO que puseram no saco hoje:\n" + sp.join("\n") : "") + (fp.length ? "\n\nFavoritas de hoje:\n" + fp.join("\n") : "") + (ins.length ? "\n\nInscrições de hoje:\n" + ins.join("\n") : "");
   return { html, txt };
 }
 async function enviarResumo(env, dia, parcial) {
@@ -1961,6 +1998,7 @@ async function galSomar(env, id, k, n = 1) {
 async function galeriaEv(req, env, j) {
   let b; try { b = JSON.parse((await req.text()).slice(0, 20000)); } catch (e) { return j({ ok: false }, 400); }
   const v = b && b.v && typeof b.v === "object" ? b.v : null; if (!v) return j({ ok: false }, 400);
+  if (b.d) return j({ ok: true });
   const dia = new Date().toISOString().slice(0, 10), key = "gev:" + dia;
   const cur = JSON.parse(await env.LIMITS.get(key) || "{}"); let n = 0;
   for (const [id, a] of Object.entries(v)) {
@@ -1990,6 +2028,7 @@ async function galeriaGestaoHtml(env) {
 async function matchVotos(req, env, j) {
   let b; try { b = JSON.parse((await req.text()).slice(0, 20000)); } catch (e) { return j({ ok: false }, 400); }
   const v = b && b.v && typeof b.v === "object" ? b.v : null; if (!v) return j({ ok: false }, 400);
+  if (b.d) { try { await somar(env, "d_match"); } catch (e) {} return j({ ok: true }); }
   const dia = new Date().toISOString().slice(0, 10), k = "mtd:" + dia;
   const cur = JSON.parse(await env.LIMITS.get(k) || "{}"); let n = 0;
   for (const [id, sim] of Object.entries(v)) {
@@ -2162,6 +2201,7 @@ async function tratar(req, env, ctx) {
         if (r.status === 402 || /credit|balance|quota|insufficient/i.test(det)) { return j({ error: "limit_day", notify: await avisar(env, "creditos") }, 429); }
         return j({ error: "fashn", detail: det }, 502);
       }
+      if (dono) { try { const kd = "dprov:" + day; await env.LIMITS.put(kd, String(+((await env.LIMITS.get(kd)) || 0) + 1), { expirationTtl: 172800 }); } catch (e) {} }
       if (!dono) {
         await env.LIMITS.put(kIp, String(nIp + 1), { expirationTtl: 172800 });
         await env.LIMITS.put(kAll, String(nAll + 1), { expirationTtl: 172800 });
@@ -2200,6 +2240,7 @@ async function tratar(req, env, ctx) {
         if (r.status === 402 || /credit|balance|quota|insufficient/i.test(det)) { return j({ error: "limit_day", notify: await avisar(env, "creditos") }, 429); }
         return j({ error: "fashn", detail: det }, 502);
       }
+      if (dono) { try { const kd = "dprov:" + day; await env.LIMITS.put(kd, String(+((await env.LIMITS.get(kd)) || 0) + 1), { expirationTtl: 172800 }); } catch (e) {} }
       if (!dono) {
         await env.LIMITS.put(kIp, String(nIp + 1), { expirationTtl: 172800 });
         await env.LIMITS.put(kAll, String(nAll + 1), { expirationTtl: 172800 });
