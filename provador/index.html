@@ -97,7 +97,7 @@ let ME=null,MEsrc="",P=[],PICK=[],BUSY=false,BODY=null;
 let DONO="",SESSAO="";try{const d=new URLSearchParams(location.search).get("dono");if(d&&d!=="1"&&d!=="0")localStorage.setItem("bc-dono-t",d);const old=localStorage.getItem("bc-dono");if(old&&old!=="1"){localStorage.setItem("bc-dono-t",old);localStorage.setItem("bc-dono","1")}DONO=localStorage.getItem("bc-dono-t")||"";SESSAO=localStorage.getItem("bc-sessao")||""}catch(e){}
 let LEFT=null,PER=5,ISDONO=false;
 function cost(){const n=PICK.length,el=$("#cost");if(!el)return;const pt=LANG==="pt";
- if(ISDONO){el.textContent=pt?"Acesso de dona: provas sem limite.":"Owner access: unlimited try-ons.";return}
+ if(ISDONO){el.textContent=pt?"Acesso de dona: sem o limite de 3 provas por dia. Mas cada foto gasta créditos da FASHN, também as suas.":"Owner access: no daily limit. Each photo still uses FASHN credits.";return}
  if(LEFT===null){el.textContent="";return}
  const tem=pt?`Tem ${LEFT} de ${PER} provas hoje.`:`You have ${LEFT} of ${PER} try-ons left today.`;
  if(!n){el.textContent=tem+(pt?" Cada peça usa 1 prova.":" Each piece uses 1 try-on.");return}
