@@ -1702,6 +1702,78 @@ async function closetLista(env, j) {
   for (const [k, n] of por) { const d = JSON.parse((await env.LIMITS.get("consigna:" + k)) || "null"); if (d && d.self) out.push({ k, nome: d.nick || nomeBonito(d.nome), rosto: d.rosto ? rostoUrl(k, d.rosto) : "", n }); }
   return new Response(JSON.stringify({ closets: out.sort((a, b) => b.n - a.n).slice(0, 12) }), { headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*", "Cache-Control": "public, max-age=120" } });
 }
+
+// ===== Perfis e "Seguir" (como na Vinted): todas as pessoas têm @ e podem seguir-se =====
+const RESERVADOS = new Set(["benditocloset", "bendito", "admin", "ola", "dona", "marianna", "loja"]);
+async function handleDe(env, email, criar) {
+  const v = await vendLer(env, email); if (v && v.k) return v.k;          // quem tem closet usa o endereço do closet
+  if (email === "ola@benditocloset.pt") return "benditocloset";
+  const c = JSON.parse((await env.LIMITS.get("cli:" + email)) || "{}"); if (c.handle) return c.handle;
+  if (!criar) return "";
+  const base = (slug(String(c.nome || "").split(" ")[0] || email.split("@")[0]) || "cliente").slice(0, 16);
+  let h = base, i = 0;
+  while (RESERVADOS.has(h) || (await env.LIMITS.get("nick:" + h)) || (await env.LIMITS.get("consigna:" + h))) h = base + "-" + String(100 + Math.floor(Math.random() * 900)) + (i++ > 5 ? i : "");
+  c.handle = h; await env.LIMITS.put("cli:" + email, JSON.stringify(c)); await env.LIMITS.put("nick:" + h, email);
+  return h;
+}
+async function segLer(env, k) { try { return JSON.parse((await env.LIMITS.get(k)) || "[]"); } catch (e) { return []; } }
+async function perfilInfo(env, h) {
+  if (h === "benditocloset") return { h, nome: "Bendito Closet", rosto: "https://benditocloset.pt/img/favicon-192.png", loja: true, pecas: [] };
+  const d = JSON.parse((await env.LIMITS.get("consigna:" + h)) || "null");
+  if (d && d.self) {
+    const pcs = (d.email ? await cpDe(env, d.email) : []).filter(p => p.k === h && (p.st === "aprovada" || p.st === "vendida"));
+    const vend = new Set(); try { const m = await pcsLer(env); for (const p of pcs) if (m[p.id] && m[p.id].v) vend.add(p.id); } catch (e) {}
+    return { h, nome: d.nick || nomeBonito(d.nome), rosto: d.rosto ? rostoUrl(h, d.rosto) : "", closet: true,
+      pecas: pcs.map(p => Object.assign(cpParaLoja(p), { status: (p.st === "vendida" || vend.has(p.id)) ? "vendido" : "disponivel" })) };
+  }
+  const email = await env.LIMITS.get("nick:" + h); if (!email) return null;
+  const c = JSON.parse((await env.LIMITS.get("cli:" + email)) || "{}");
+  return { h, nome: String(c.nome || "").split(" ")[0] || h, rosto: "", pecas: [] };
+}
+async function perfilVer(req, env, j) {
+  let b = {}; try { b = await req.json(); } catch (e) { return j({ error: "pedido" }, 400); }
+  const h = String(b.u || "").toLowerCase(); if (!/^[a-z0-9-]{2,40}$/.test(h)) return j({ error: "dados" }, 400);
+  await nicksDaDona(env);
+  const info = await perfilInfo(env, h); if (!info) return j({ error: "nao_existe" }, 404);
+  const seguidores = await segLer(env, "segd:" + h);
+  let euSigo = false, eu = "";
+  const email = b.sessao ? await quem(env, b.sessao) : "";
+  if (email) { eu = await handleDe(env, email, false); euSigo = (await segLer(env, "seg:" + email)).includes(h); }
+  const segue = (await (async () => { const em = h === "benditocloset" ? "ola@benditocloset.pt" : (JSON.parse((await env.LIMITS.get("consigna:" + h)) || "{}").email || (await env.LIMITS.get("nick:" + h)) || ""); return em ? (await segLer(env, "seg:" + em)).length : 0; })());
+  return j(Object.assign(info, { seguidores: seguidores.length, aSeguir: segue, euSigo, eu, souEu: eu === h }));
+}
+async function seguir(req, env, j) {
+  let b = {}; try { b = await req.json(); } catch (e) { return j({ error: "pedido" }, 400); }
+  const email = await quem(env, b.sessao); if (!email) return j({ error: "sessao" }, 401);
+  const h = String(b.u || "").toLowerCase(); if (!/^[a-z0-9-]{2,40}$/.test(h)) return j({ error: "dados" }, 400);
+  if (!(await perfilInfo(env, h))) return j({ error: "nao_existe" }, 404);
+  const eu = await handleDe(env, email, true); if (eu === h) return j({ error: "proprio" }, 400);
+  let meus = await segLer(env, "seg:" + email), deles = await segLer(env, "segd:" + h);
+  meus = meus.filter(x => x !== h); deles = deles.filter(x => x.e !== email);
+  if (b.on) { meus.unshift(h); deles.unshift({ h: eu, e: email, d: Date.now() }); }
+  await env.LIMITS.put("seg:" + email, JSON.stringify(meus.slice(0, 2000)));
+  await env.LIMITS.put("segd:" + h, JSON.stringify(deles.slice(0, 20000)));
+  return j({ ok: true, euSigo: !!b.on, seguidores: deles.length });
+}
+async function perfilEu(req, env, j) {
+  let b = {}; try { b = await req.json(); } catch (e) { return j({ error: "pedido" }, 400); }
+  const email = await quem(env, b.sessao); if (!email) return j({ error: "sessao" }, 401);
+  await nicksDaDona(env);
+  const h = await handleDe(env, email, true), meus = await segLer(env, "seg:" + email), segd = await segLer(env, "segd:" + h);
+  const lista = []; for (const x of meus.slice(0, 60)) { const i = await perfilInfo(env, x); if (i) lista.push({ h: x, nome: i.nome, rosto: i.rosto || "" }); }
+  const seg = []; for (const x of segd.slice(0, 60)) { const i = await perfilInfo(env, x.h); if (i) seg.push({ h: x.h, nome: i.nome, rosto: i.rosto || "" }); }
+  return j({ h, aSeguir: lista, seguidores: seg, nSeguidores: segd.length, nASeguir: meus.length });
+}
+// Quando um closet publica uma peça, avisa quem o segue
+async function avisarSeguidores(env, k, nomeCloset, marca, nome, id) {
+  try {
+    const segd = await segLer(env, "segd:" + k);
+    for (const x of segd.slice(0, 300)) {
+      await mail(env, x.e, nomeCloset + " publicou uma peça nova no Bendito Closet", moldura("Peça nova num closet que segue",
+        `<p><b>${esc(nomeCloset)}</b> acabou de publicar <b>${esc(marca)} – ${esc(nome)}</b>.</p><p style="margin:22px 0"><a href="https://benditocloset.pt/?peca=${encodeURIComponent(id)}" style="background:#1C1517;color:#fff;padding:11px 16px;text-decoration:none;display:inline-block">Ver a peça</a></p><p style="font-size:12px;color:#8a7d76">Recebe este e-mail porque segue @${esc(k)} no Bendito Closet. Para deixar de receber, abra benditocloset.pt/perfil/?u=${esc(k)} e toque em «A seguir».</p>`));
+    }
+  } catch (e) {}
+}
 async function vendLer(env, email) { try { return JSON.parse((await env.LIMITS.get("vend:" + email)) || "null"); } catch (e) { return null; } }
 
 async function closetPerfil(req, env, j) {
@@ -1720,7 +1792,7 @@ async function closetPerfil(req, env, j) {
   if (!v) { novo = true;
     // o endereço do closet vem do apelido, nunca do nome verdadeiro
     let k = slug(nick), i = 1;
-    while (await env.LIMITS.get("consigna:" + k)) k = slug(nick) + "-" + (++i);
+    while ((await env.LIMITS.get("consigna:" + k)) || (await env.LIMITS.get("nick:" + k)) || RESERVADOS.has(k)) k = slug(nick) + "-" + (++i);
     v = { k, desde: new Date().toISOString() };
   }
   const nickMudou = v.nick !== nick;
@@ -1795,6 +1867,7 @@ async function closetPeca(req, env, j) {
     return j({ ok: true, id, luxo: true });
   }
   try { await mail(env, email, "A sua peça já está no Bendito Closet!", moldura("Peça publicada", `<p>Olá, ${esc(String(v.nome || "").split(" ")[0])}!</p><p><b>${esc(marca)} – ${esc(nome)}</b> já está à venda por ${esc(String(preco))} €.</p><p>Quando se vender, avisamos por e-mail com a morada para enviar. Pode ver e gerir as suas peças em benditocloset.pt/vender.</p>${ctB}`), `${marca} – ${nome} já está à venda por ${preco} €. Contrato: ${contratoUrl(p)}`); } catch (e) {}
+  await avisarSeguidores(env, v.k, v.nick || nomeBonito(v.nome), marca, nome, id);
   try { await mail(env, "ola@benditocloset.pt", "Nova peça publicada: " + marca + " – " + nome, moldura("Nova peça publicada", `<p><b>${esc(v.nome)}</b> publicou uma peça no «Abra o seu closet». Já está à venda; se não gostar, tire-a em Gestão da loja.</p><p>${esc(marca)} – ${esc(nome)} · ${esc(String(preco))} €<br>${esc(estado)}${tam ? " · tamanho " + esc(tam) : ""}</p><p><img src="${fotoUrl(id, 0)}" width="240" style="max-width:240px;height:auto"></p><p>Para aprovar ou recusar: benditocloset.pt/conta → Gestão da loja → Abra o seu closet.</p>`), `Nova peça para aprovar: ${marca} – ${nome} (${preco} €), de ${v.nome}.`); } catch (e) {}
   return j({ ok: true, id });
 }
@@ -2187,6 +2260,9 @@ async function tratar(req, env, ctx) {
     if (url.pathname === "/conta/codigo" && req.method === "POST") return contaCodigo(req, env, j);
     if (url.pathname === "/conta/validar" && req.method === "POST") return contaValidar(req, env, j);
     if (url.pathname === "/conta/eu" && req.method === "POST") return contaEu(req, env, j);
+    if (url.pathname === "/perfil" && req.method === "POST") return perfilVer(req, env, j);
+    if (url.pathname === "/perfil/seguir" && req.method === "POST") return seguir(req, env, j);
+    if (url.pathname === "/perfil/eu" && req.method === "POST") return perfilEu(req, env, j);
     if (url.pathname === "/conta/perfil" && req.method === "POST") return contaPerfil(req, env, j);
     if (url.pathname === "/conta/fav" && req.method === "POST") return contaFav(req, env, j);
     if (url.pathname === "/conta/sair" && req.method === "POST") return contaSair(req, env, j);

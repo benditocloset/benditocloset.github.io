@@ -30,7 +30,8 @@ footer{border-top:1px solid #E6DCCF;padding:26px 20px;text-align:center;font-siz
 <p class="k">Bendito Closet</p>
 <h1 id="tit">Closet</h1>
 <p class="sub" id="sub">A carregar…</p>
-<div class="bts"><button class="bt p" id="part">Partilhar este closet</button></div>
+<p class="sub" id="segn" style="margin-top:-14px;font-size:14px;color:#6F625C"></p>
+<div class="bts"><button class="bt p" id="seg">Seguir</button><button class="bt" id="part">Partilhar este closet</button></div>
 <div class="grid" id="grid"></div>
 <div class="cta"><p>Também tem peças de marca paradas no armário?</p><a class="bt p" href="/vender/">Abrir o meu closet</a></div>
 </main>
@@ -48,6 +49,18 @@ fetch(W + "/closet/loja?d=" + encodeURIComponent(d)).then(r => r.json()).then(o 
   document.getElementById("grid").innerHTML = o.pecas.map(p => `<a class="${p.status === "vendido" ? "vend" : ""}" href="/?peca=${encodeURIComponent(p.id)}"><img src="${esc(p.foto)}" alt="${esc(p.marca + " " + p.nome)}" loading="lazy"><small>${esc(p.marca)}</small><span>${esc(p.nome)}</span><b>${esc(p.preco)} €</b></a>`).join("");
 }).catch(() => { document.getElementById("sub").textContent = "Não foi possível carregar. Tente de novo."; });
 document.getElementById("part").onclick = async () => { const u = location.href; try { if (navigator.share) return await navigator.share({ title: document.title, url: u }); await navigator.clipboard.writeText(u); document.getElementById("part").textContent = "Link copiado!"; } catch(e) {} };
+// Seguir este closet (como na Vinted)
+(function(){ let S=""; try{S=localStorage.getItem("bc-sessao")||"";}catch(e){}
+  const b=document.getElementById("seg"), n=document.getElementById("segn"); let P=null;
+  const post=(p,x)=>fetch(W+p,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(x)}).then(async r=>({ok:r.ok,s:r.status,o:await r.json().catch(()=>({}))}));
+  const pinta=()=>{ if(!P) return; b.hidden=!!P.souEu; b.textContent=P.euSigo?"A seguir ✓":"Seguir"; b.className="bt"+(P.euSigo?"":" p"); n.innerHTML=`<a href="/perfil/?u=${encodeURIComponent(d)}">${P.seguidores} ${P.seguidores===1?"seguidor":"seguidores"}</a> · @${d}`; };
+  post("/perfil",{u:d,sessao:S}).then(({ok,o})=>{ if(ok){P=o;pinta();} else b.hidden=true; });
+  b.onclick=async()=>{ if(!S){ try{localStorage.setItem("bc-volta",location.href);}catch(e){} location.href="/conta/"; return; }
+    if(!P) return; const on=!P.euSigo; P.euSigo=on; P.seguidores+=on?1:-1; pinta();
+    const {ok,s,o}=await post("/perfil/seguir",{sessao:S,u:d,on});
+    if(s===401){ try{localStorage.removeItem("bc-sessao");localStorage.setItem("bc-volta",location.href);}catch(e){} location.href="/conta/"; return; }
+    if(ok){P.seguidores=o.seguidores;P.euSigo=o.euSigo;pinta();} };
+})();
 </script>
 <script src="/cookies.js" defer></script>
 </body>

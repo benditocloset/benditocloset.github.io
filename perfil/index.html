@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Perfil · Bendito Closet</title>
+<meta name="description" content="Perfil no Bendito Closet: siga closets e pessoas e veja as peças à venda.">
+<meta name="robots" content="noindex,follow">
+<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="/img/app-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;1,6..96,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#F7F3EC;color:#1C1517;font:300 16px/1.6 Jost,system-ui,sans-serif}a{color:inherit}
+header{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid #E6DCCF}
+header .logo{font:500 13px Jost,sans-serif;letter-spacing:.34em;text-transform:uppercase;text-decoration:none}header nav a{font-size:13px;letter-spacing:.12em;text-transform:uppercase;text-decoration:none;margin-left:16px}
+main{max-width:1080px;margin:0 auto;padding:30px 20px 50px}.k{font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:#9E1420;margin:0;text-align:center}
+h1{font:400 clamp(34px,6vw,52px)/1.08 "Bodoni Moda",Georgia,serif;margin:10px 0 6px;text-align:center}.sub{text-align:center;margin:0 0 24px}
+.bts{text-align:center;margin-bottom:26px}.bt{display:inline-block;text-decoration:none;padding:12px 20px;font:500 12px Jost,sans-serif;letter-spacing:.2em;text-transform:uppercase;border:1px solid #1C1517;background:transparent;color:#1C1517;cursor:pointer;margin:4px}.bt.p{background:#1C1517;color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:16px}.grid a{text-decoration:none}.grid img{width:100%;aspect-ratio:2/3;object-fit:cover;object-position:top;display:block;background:#EFE7DD}
+.grid small{display:block;font-size:11px;letter-spacing:.18em;text-transform:uppercase;margin-top:8px}.grid span{display:block;font-size:14px;line-height:1.35}.grid b{font-weight:500}
+.vend{position:relative}.vend:after{content:"Vendida";position:absolute;top:10px;left:10px;background:#1C1517;color:#fff;font-size:11px;letter-spacing:.14em;text-transform:uppercase;padding:3px 8px}.vend img{opacity:.55}
+.cta{margin-top:46px;text-align:center;border-top:1px solid #E6DCCF;padding-top:30px}
+footer{border-top:1px solid #E6DCCF;padding:26px 20px;text-align:center;font-size:13px;color:#6F625C}footer a{margin:0 8px}
+
+.pf{display:flex;align-items:center;gap:22px;max-width:620px;margin:0 auto 18px}
+.av{width:96px;height:96px;border-radius:50%;overflow:hidden;background:#EFE7DD;flex:0 0 96px;display:flex;align-items:center;justify-content:center;font:400 40px "Bodoni Moda",Georgia,serif;color:#9E1420}
+.av img{width:100%;height:100%;object-fit:cover}
+.pf h1{text-align:left;font-size:30px;margin:0}.at{color:#6F625C;font-size:14px;margin:2px 0 10px}
+.nums{display:flex;gap:22px;font-size:14px}.nums b{display:block;font:500 18px Jost,sans-serif}
+.acts{max-width:620px;margin:0 auto 28px;display:flex;gap:8px}.acts .bt{flex:1;margin:0}
+.bt.on{background:transparent;color:#1C1517}
+.lst{max-width:620px;margin:0 auto}.lst a{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #E6DCCF;text-decoration:none}.lst .av{width:44px;height:44px;flex-basis:44px;font-size:20px}
+.vazio{text-align:center;color:#6F625C;margin:20px 0}
+</style>
+</head>
+<body>
+<header><a class="logo" href="/">Bendito Closet</a><nav><a href="/peca/">Peças</a><a href="/conta/">Conta</a></nav></header>
+<main>
+<div class="pf"><div class="av" id="av"></div><div><h1 id="nm">…</h1><p class="at" id="at"></p>
+<div class="nums"><span><b id="np">0</b>peças</span><span><b id="ns">0</b>seguidores</span><span><b id="na">0</b>a seguir</span></div></div></div>
+<div class="acts"><button class="bt p" id="seg" hidden>Seguir</button><button class="bt" id="part">Partilhar perfil</button></div>
+<div class="grid" id="grid"></div>
+<p class="vazio" id="vz" hidden></p>
+</main>
+<footer><p>Pagamento seguro no site · envio com seguimento</p><p><a href="/">Loja</a><a href="https://wa.me/351936796783">WhatsApp +351 936 796 783</a><a href="/privacidade/">Privacidade</a></p></footer>
+<script>
+const W="https://bendito-provador-ia.nn45hn9bvr.workers.dev", U=(new URLSearchParams(location.search).get("u")||"").toLowerCase();
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const $=id=>document.getElementById(id);
+let S=""; try{S=localStorage.getItem("bc-sessao")||"";}catch(e){}
+let P=null;
+const post=(p,b)=>fetch(W+p,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)}).then(async r=>({ok:r.ok,s:r.status,o:await r.json().catch(()=>({}))}));
+function botao(){ const b=$("seg"); if(!P||P.souEu){b.hidden=true;return;} b.hidden=false; b.textContent=P.euSigo?"A seguir ✓":"Seguir"; b.classList.toggle("on",!!P.euSigo); b.classList.toggle("p",!P.euSigo); $("ns").textContent=P.seguidores; }
+async function carregar(){
+  const {ok,o}=await post("/perfil",{u:U,sessao:S});
+  if(!ok){ $("nm").textContent="Perfil não encontrado"; $("vz").innerHTML='Veja <a href="/">as peças da loja</a>.'; $("vz").hidden=false; return; }
+  P=o; document.title=o.nome+" (@"+o.h+") · Bendito Closet";
+  $("nm").innerHTML="<i>"+esc(o.nome)+"</i>"; $("at").textContent="@"+o.h+(o.closet?" · closet no Bendito":o.loja?" · a loja":"");
+  $("av").innerHTML=o.rosto?`<img src="${esc(o.rosto)}" alt="">`:esc((o.nome||"?")[0].toUpperCase());
+  const disp=(o.pecas||[]).filter(p=>p.status!=="vendido");
+  $("np").textContent=o.loja?"+90":disp.length; $("na").textContent=o.aSeguir;
+  botao();
+  if(o.loja){ $("vz").innerHTML='<a class="bt p" href="/">Ver todas as peças da loja</a>'; $("vz").hidden=false; return; }
+  if(!o.pecas.length){ $("vz").textContent=o.closet?"Sem peças à venda neste momento.":"Ainda não tem closet aberto."; $("vz").hidden=false; return; }
+  $("grid").innerHTML=o.pecas.map(p=>`<a class="${p.status==="vendido"?"vend":""}" href="/?peca=${encodeURIComponent(p.id)}"><img src="${esc(p.foto)}" alt="${esc(p.marca+" "+p.nome)}" loading="lazy"><small>${esc(p.marca)}</small><span>${esc(p.nome)}</span><b>${esc(p.preco)} €</b></a>`).join("");
+}
+$("seg").onclick=async()=>{
+  if(!S){ try{localStorage.setItem("bc-volta",location.href);}catch(e){} location.href="/conta/?seguir="+encodeURIComponent(U); return; }
+  const on=!P.euSigo; P.euSigo=on; P.seguidores+=on?1:-1; botao();
+  const {ok,s,o}=await post("/perfil/seguir",{sessao:S,u:U,on});
+  if(s===401){ try{localStorage.removeItem("bc-sessao");localStorage.setItem("bc-volta",location.href);}catch(e){} location.href="/conta/"; return; }
+  if(ok){ P.seguidores=o.seguidores; P.euSigo=o.euSigo; botao(); }
+};
+$("part").onclick=async()=>{ const u=location.href; try{ if(navigator.share) return await navigator.share({title:document.title,url:u}); await navigator.clipboard.writeText(u); $("part").textContent="Link copiado"; }catch(e){} };
+carregar();
+</script>
+<script src="/cookies.js" defer></script>
+</body>
+</html>

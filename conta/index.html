@@ -83,6 +83,8 @@ a{color:inherit}
     <p class="mut" id="quem"></p>
     <h2 data-t="encT"></h2>
     <div id="lista"></div>
+    <h2>O meu perfil</h2>
+    <div id="perf" class="mut">A carregar…</div>
     <h2 data-t="favT"></h2>
     <div id="favs"></div>
     <h2 data-t="dadT"></h2>
@@ -167,6 +169,15 @@ async function carregar(){
   if (!ok) { try { localStorage.removeItem("bc-sessao"); } catch(e){} SESS = ""; return ecraEntrar(); }
   try { localStorage.setItem("bc-conta-email", o.email); } catch(e){}
   mostrar(o);
+  perfilMostrar();
+}
+async function perfilMostrar(){
+  const {ok, o} = await post("/perfil/eu", {sessao:SESS}); if (!ok) { $("perf").textContent = ""; return; }
+  const av = p => p.rosto ? `<img src="${p.rosto}" alt="" style="width:36px;height:36px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:8px">` : "";
+  const li = arr => arr.map(p => `<a href="/perfil/?u=${encodeURIComponent(p.h)}" style="display:block;padding:6px 0">${av(p)}${p.nome.replace(/[<>&]/g,"")} <span style="opacity:.6">@${p.h}</span></a>`).join("");
+  $("perf").innerHTML = `<p><a href="/perfil/?u=${encodeURIComponent(o.h)}"><b>@${o.h}</b></a> · ${o.nSeguidores} ${o.nSeguidores===1?"seguidor":"seguidores"} · a seguir ${o.nASeguir}</p>`
+    + (o.aSeguir.length ? `<p style="margin:10px 0 2px"><b>A seguir</b></p>${li(o.aSeguir)}` : `<p>Ainda não segue ninguém. Abra um closet e toque em «Seguir».</p>`)
+    + (o.seguidores.length ? `<p style="margin:14px 0 2px"><b>Seguidores</b></p>${li(o.seguidores)}` : "");
 }
 $("fe").addEventListener("submit", async e => {
   e.preventDefault(); $("eerr").hidden = true;
@@ -183,7 +194,7 @@ $("fc").addEventListener("submit", async e => {
   const b = e.target.querySelector("button"); b.disabled = true;
   const {ok, s, o} = await post("/conta/codigo", {email:CEM, codigo:c});
   b.disabled = false;
-  if (ok && o.sessao) { SESS = o.sessao; try { localStorage.setItem("bc-sessao", SESS); } catch(x){} $("enviado").hidden = true; $("fc").hidden = true; $("fe").hidden = false; carregar(); return; }
+  if (ok && o.sessao) { SESS = o.sessao; try { localStorage.setItem("bc-sessao", SESS); const v = localStorage.getItem("bc-volta"); if (v) { localStorage.removeItem("bc-volta"); location.href = v; return; } } catch(x){} $("enviado").hidden = true; $("fc").hidden = true; $("fe").hidden = false; carregar(); return; }
   if (s === 410) { $("fc").hidden = true; $("enviado").hidden = true; $("fe").hidden = false; $("eerr").textContent = t().exp; $("eerr").hidden = false; return; }
   $("cerr").textContent = t().bad; $("cerr").hidden = false;
 });
