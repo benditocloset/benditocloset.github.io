@@ -246,10 +246,11 @@ async function comprar(req, env, j) {
   e.c.forEach((c, i) => f.set(`shipping_address_collection[allowed_countries][${i}]`, c));
   f.set("phone_number_collection[enabled]", "true");
   f.set("expires_at", String(Math.floor((Date.now() + RES_MS) / 1000) + 10));
+  const emailDado = !quemCompra && /^[^@\s]{1,64}@[^@\s]{1,120}\.[^@\s]{2,20}$/.test(String(b.email || "").trim()) ? String(b.email).trim().toLowerCase() : "";
   const cus = quemCompra ? await clienteStripe(env, quemCompra, e.c) : null;
   if (cus) { f.set("customer", cus); f.set("customer_update[shipping]", "auto"); f.set("customer_update[name]", "auto"); }
   else if (quemCompra) f.set("customer_email", quemCompra);
-  else f.set("customer_creation", "always");
+  else { f.set("customer_creation", "always"); if (emailDado) { f.set("customer_email", emailDado); f.set("metadata[email_dado]", emailDado); } }
   // Peças dos closets ficam fora de todos os descontos (17/12/2026): sem cupão e sem campo de código no pagamento
   const caras = sel.some(p => p.preco >= SEM_DESC_DESDE), codBF = /BF(DEZ)?$|^BLACKFRIDAY15/.test(code), codJogo = /JOGO5/.test(code), codB10 = /^BENDITO10/.test(code);
   if (!doCloset && cria) {
@@ -297,7 +298,7 @@ async function comprar(req, env, j) {
       if (p.self || p.closet) { const com = Math.round(p.preco * CLOSET_COMISSAO) / 100; closH.push(`${p.marca} – ${p.nome}: ${dona || "closet"} · a sua comissão (${CLOSET_COMISSAO}%) ${eurf(com)} · a vendedora recebe ${eurf(p.preco - com)} mais os portes`); }
     }
     const pcs = nomes.join("; ");
-    await mail(env, "ola@benditocloset.pt", (closH.length ? "Alguém está a pagar uma peça de um closet · " : "Alguém está a pagar no site · ") + (sub + portes) + " €", moldura("Pagamento aberto no site", `<p><b>${esc(quemCompra || "Cliente sem conta (o e-mail fica na Stripe)")}</b> abriu o pagamento com cartão.</p><p><b>Peças:</b> ${esc(pcs)}<br><b>Portes:</b> ${portes} €</p>${closH.length ? `<p style="background:#FBF3E6;padding:10px 12px"><b>Peça de closet (não é sua):</b><br>${closH.map(esc).join("<br>")}</p>` : ""}<p>Se pagar, recebe o e-mail "Nova encomenda". Se não pagar, as peças voltam a ficar livres sozinhas.</p>`), quemCompra + " abriu o pagamento: " + pcs);
+    await mail(env, "ola@benditocloset.pt", (closH.length ? "Alguém está a pagar uma peça de um closet · " : "Alguém está a pagar no site · ") + (sub + portes) + " €", moldura("Pagamento aberto no site", `<p><b>${esc(quemCompra || (emailDado ? emailDado + " (sem conta, deixou o e-mail)" : "Cliente sem conta, não deixou e-mail"))}</b> abriu o pagamento com cartão.</p>${!quemCompra && emailDado ? "<p>Se não pagar em 30 minutos, pode escrever-lhe com o link da peça: ela deixou o e-mail só para isso.</p>" : ""}<p><b>Peças:</b> ${esc(pcs)}<br><b>Portes:</b> ${portes} €</p>${closH.length ? `<p style="background:#FBF3E6;padding:10px 12px"><b>Peça de closet (não é sua):</b><br>${closH.map(esc).join("<br>")}</p>` : ""}<p>Se pagar, recebe o e-mail "Nova encomenda". Se não pagar, as peças voltam a ficar livres sozinhas.</p>`), quemCompra + " abriu o pagamento: " + pcs);
   } catch (e) {}
   return j({ url: o.url, subtotal: sub, portes, pre: !!cus, res: resOk });
 }
