@@ -130,7 +130,7 @@ function fitNote(p){const pt=LANG==="pt",ty=VTO[p.id];if(!p.tam)return "";
 function fits(){const sel=PICK.map(id=>P.find(p=>p.id===id)).filter(Boolean),n=sel.map(fitNote).filter(Boolean);$("#fitT").textContent=n.length?"📏 "+n.join(" ")+(LANG==="pt"?" A IA mostra o estilo, não o tamanho: pode provar na mesma.":" The AI shows the style, not the fit: you can still try it."):"";return n}
 try{const a=localStorage.getItem("bc-size"),b=localStorage.getItem("bc-shoe");if(a)$("#mySize").value=a;if(b)$("#myShoe").value=b}catch(e){}
 $("#mySize").onchange=e=>{try{localStorage.setItem("bc-size",e.target.value)}catch(x){}paint()};$("#myShoe").onchange=e=>{try{localStorage.setItem("bc-shoe",e.target.value)}catch(x){}paint()};
-function paint(){$("#pcs").innerHTML=P.map(p=>`<button type="button" data-id="${p.id}" aria-pressed="${PICK.includes(p.id)}"><span class="ph"><img src="/${p.foto}" alt="${p.marca}" loading="lazy"></span><small>${p.marca}${p.tam?" · "+(VTO[p.id]==="shoes"?"nº ":"")+p.tam:""}</small><b>${fmt(p.preco)}</b></button>`).join("");fits();const sel=PICK.map(id=>P.find(p=>p.id===id)).filter(Boolean);$("#pickT").textContent=sel.length?(LANG==="pt"?(sel.length>1?"Escolhidas: ":"Escolhida: "):"Selected: ")+sel.map(s=>s.marca+" · "+fmt(s.preco)).join(" + "):(LANG==="pt"?"Pode escolher até 3 peças (por exemplo, calças + blusa). Deslize para o lado para ver todas →":"You can pick up to 3 pieces (e.g. trousers + top). Swipe sideways to see all →")}
+function paint(){$("#pcs").innerHTML=P.map(p=>`<button type="button" data-id="${p.id}" aria-pressed="${PICK.includes(p.id)}"><span class="ph"><img src="${/^https?:/.test(p.foto)?p.foto:"/"+p.foto}" alt="${p.marca}" loading="lazy"></span><small>${p.marca}${p.tam?" · "+(VTO[p.id]==="shoes"?"nº ":"")+p.tam:""}</small><b>${fmt(p.preco)}</b></button>`).join("");fits();const sel=PICK.map(id=>P.find(p=>p.id===id)).filter(Boolean);$("#pickT").textContent=sel.length?(LANG==="pt"?(sel.length>1?"Escolhidas: ":"Escolhida: "):"Selected: ")+sel.map(s=>s.marca+" · "+fmt(s.preco)).join(" + "):(LANG==="pt"?"Pode escolher até 3 peças (por exemplo, calças + blusa). Deslize para o lado para ver todas →":"You can pick up to 3 pieces (e.g. trousers + top). Swipe sideways to see all →")}
 $("#pcs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const id=b.dataset.id,c=VTO[id];
  if(PICK.includes(id))PICK=PICK.filter(x=>x!==id);
  else{
@@ -158,7 +158,7 @@ $("#go").onclick=async()=>{if(!ME){alert(M.need);$("#file").click();return}
   for(let i=0;i<sel.length;i++){const p=sel[i];
    show('<div class="spin"></div><p>'+(sel.length>1?(LANG==="pt"?`Peça ${i+1} de ${sel.length}: ${p.marca}. `:`Piece ${i+1} of ${sel.length}: ${p.marca}. `):"")+M.wait+'</p>');
    const nm=(p.nome||"").toLowerCase(),hint=/rel[oó]gio|watch/.test(nm)?"watch":/[óo]culos|glasses/.test(nm)?"glasses":VTO[p.id]==="bags"?"bag":"";
-   const o=await run("/run",{model_image:cur,garment_image:"https://benditocloset.pt/"+p.foto,category:VTO[p.id],hint,jeans:$("#jeans").checked&&!sel.some(x=>VTO[x.id]==="bottoms"||VTO[x.id]==="one-pieces")&&VTO[p.id]==="tops"});if(o.fail){show('<p>'+lim(o.fail)+'</p>');return}
+   const o=await run("/run",{model_image:cur,garment_image:/^https?:/.test(p.foto)?p.foto:"https://benditocloset.pt/"+p.foto,category:VTO[p.id],hint,jeans:$("#jeans").checked&&!sel.some(x=>VTO[x.id]==="bottoms"||VTO[x.id]==="one-pieces")&&VTO[p.id]==="tops"});if(o.fail){show('<p>'+lim(o.fail)+'</p>');return}
    const r=await poll(o.id);if(!r.out){show('<p>'+M.err+'</p>');return}
    src=asData(r.out);cur=src}
   try{sessionStorage.setItem("bc-ai-last",src)}catch(e){}
@@ -169,11 +169,13 @@ $("#go").onclick=async()=>{if(!ME){alert(M.need);$("#file").click();return}
   $("#stack").onclick=()=>{const n=new Image();n.onload=()=>{ME=n;MEsrc=shrink(n,1600);$("#meImg").src=MEsrc;BODY={sh:true,hip:true,feet:true};$("#meOk").textContent=M.stackOk;$("#meOk").style.color="";$("#res").hidden=true;PICK=[];paint();ready();$("#pcs").scrollIntoView({behavior:"smooth",block:"center"})};n.src=src};
   try{typeof fbq==="function"&&fbq("trackCustom","ProvadorIA")}catch(e){}try{window.bcEv&&bcEv("provador")}catch(e){}
  }catch(e){show('<p>'+M.err+'</p>')}finally{BUSY=false;ready();refreshLeft()}};
-fetch("/",{cache:"no-cache"}).then(r=>r.text()).then(h=>{const m=h.match(/const PECAS = (\[[\s\S]*?\n\]);/);const all=m?Function('"use strict";return '+m[1])():[];
+Promise.all([fetch("/",{cache:"no-cache"}).then(r=>r.text()),fetch(TRYON_API+"/pecas/estado",{cache:"no-store"}).then(r=>r.json()).catch(()=>({}))]).then(([h,est])=>{const m=h.match(/const PECAS = (\[[\s\S]*?\n\]);/);const all=m?Function('"use strict";return '+m[1])():[];
+ /* peças dos closets (ex.: Closet da Dani) entram também; vendidas, reservadas, em collab ou emprestadas saem */
+ const fora=new Set([...(est.vendidas||[]),...(est.reservadas||[]),...(est.colab||[]),...(est.emprestadas||[])]);(est.closet||[]).forEach(c=>{if(c&&c.id&&!all.some(x=>x.id===c.id))all.push(c)});all.forEach(p=>{if(fora.has(p.id))p.status="vendido"});
  const CT={sapatos:"shoes",bolsas:"bags"};if(DONO)CT.acessorios="accessories";/* relógio e óculos: só a dona vê, para testar (a IA ainda não os põe bem) */all.forEach(p=>{if(VTO[p.id]||p.mesma)return;if(CT[p.cat]){VTO[p.id]=CT[p.cat];return}
   /* peças novas entram sozinhas: calças, calções, leggings e saias por baixo; vestidos e macacões inteiros; o resto por cima */
   const n=(p.nome||"").toLowerCase();if(p.cat==="casacos")VTO[p.id]="tops";else if(p.cat==="roupas")VTO[p.id]=/cal[çc]a|cal[çc][ãa]o|legging|pantalona|saia|short|jeans|ganga/.test(n)&&!/casaco|blus|camis/.test(n)?"bottoms":/vestido|macac|jumpsuit|sarong|sa[íi]da de praia/.test(n)?"one-pieces":"tops"});
- P=all.filter(p=>p.status!=="vendido"&&VTO[p.id]&&(p.foto||(p.fotos&&p.fotos[0]))).map(p=>({id:p.id,marca:p.marca,nome:p.nome,preco:p.preco,tam:((p.detalhe||"").match(/tamanho\s+([A-Z0-9]+)/i)||[])[1]||"",foto:(p.foto||p.fotos[0]).replace(/^\//,"")}));
+ P=all.filter(p=>p.status!=="vendido"&&VTO[p.id]&&(p.foto||(p.fotos&&p.fotos[0]))).map(p=>({id:p.id,marca:p.marca,nome:p.nome,preco:p.preco,tam:((p.detalhe||"").match(/tamanho\s+([A-Z0-9]+)/i)||[])[1]||"",foto:(p.foto||p.fotos[0]).replace(/^\//,""),cl:p.closet||""}));
 refreshLeft();
  const q=new URLSearchParams(location.search).get("peca");if(q&&P.some(p=>p.id===q))PICK=[q];paint()}).catch(()=>{$("#pcs").textContent="—"});
 })();
