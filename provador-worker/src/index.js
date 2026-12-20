@@ -1670,7 +1670,7 @@ async function cpTodas(env) {
 }
 function cpParaLoja(p) {
   const det = [p.detalhe, p.tam ? "tamanho " + p.tam : "", (p.estado || "").toLowerCase(), "do closet " + (p.nick || nomeBonito(p.donaNome))].filter(Boolean).join(" · ");
-  return { id: p.id, cat: p.cat, marca: p.marca, nome: p.nome, tam: p.tam || "", detalhe: det, preco: p.preco, foto: fotoUrl(p.id, 0, p.v), fotos: Array.from({ length: p.nf || 1 }, (_, i) => fotoUrl(p.id, i, p.v)), closet: p.k, self: 1 };
+  return { id: p.id, cat: p.cat, marca: p.marca, nome: p.nome, tam: p.tam || "", detalhe: det, preco: p.preco, foto: fotoUrl(p.id, 0, p.v), fotos: Array.from({ length: p.nf || 1 }, (_, i) => fotoUrl(p.id, i, p.v)), closet: p.k, self: 1, novo: p.criado || "" };
 }
 /* Peças aprovadas, no formato da lista PECAS do site */
 // Só entram na loja peças de vendedoras com IBAN válido (17/12/2026)
