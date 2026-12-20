@@ -108,7 +108,7 @@ async function caucao(req, env, j) {
 // Tabela aprovada a 25/11/2026: [roupa e acessórios, sapatos/malas/casacos]; CTT no continente grátis a partir de 100 €.
 // Portes grátis acabaram a 17/12/2026 (decisão da Marianna): já não há portes grátis, nem a promoção até 31/12 nem acima de 100 €.
 const PORTES_GRATIS_ATE = 0;
-// Peças de 100 € ou mais: só o cupão de primeira compra (BENDITO10); não entram na Black Friday nem em nenhuma outra campanha, nem códigos (17/12/2026)
+// Peças de 100 € ou mais: sem desconto nenhum, nem o cupão de boas-vindas BENDITO10 (decisão de 20/12/2026)
 const SEM_DESC_DESDE = 100;
 const ENVIO = {
   ctt: { n: "Portugal continental · Entrega em casa com seguimento · 2 a 3 dias úteis", p: [9, 11], min: 2, max: 3, c: ["PT"] },
@@ -264,19 +264,19 @@ async function comprar(req, env, j) {
   if (doCloset && !soCloset && (code || cria)) {
     // Loja + closet no mesmo pagamento: o desconto entra só nas peças da loja, direto no preço; as dos closets ficam a preço cheio, sem campo de código
     const fc = cria ? 1 - CRIADORAS[cria].pct / 100 : 1;
-    sel.forEach((p, i) => { if (clP(p)) return; const fat = p.preco >= SEM_DESC_DESDE ? (codB10 ? 0.9 : 1) : (codBF ? 0.85 : 1) * (codJogo ? 0.95 : 1) * (codB10 ? 0.9 : 1) * fc; f.set(`line_items[${i}][price_data][unit_amount]`, String(Math.round(p.preco * fat * 100))); });
+    sel.forEach((p, i) => { if (clP(p)) return; const fat = p.preco >= SEM_DESC_DESDE ? 1 : (codBF ? 0.85 : 1) * (codJogo ? 0.95 : 1) * (codB10 ? 0.9 : 1) * fc; f.set(`line_items[${i}][price_data][unit_amount]`, String(Math.round(p.preco * fat * 100))); });
     f.set("metadata[desconto]", [code, cria].filter(Boolean).join(" + ") + " (só nas peças da loja; closets sem desconto)");
     if (cria) { f.set("metadata[cupao_criadora]", cria); f.set("payment_intent_data[metadata][cupao_criadora]", cria); }
   } else if (!doCloset && cria) {
-    // Cupão de criadora: o desconto entra direto no preço de cada peça (as de 100 € ou mais só levam o BENDITO10)
+    // Cupão de criadora: o desconto entra direto no preço de cada peça (as de 100 € ou mais ficam sem desconto)
     const fc = 1 - CRIADORAS[cria].pct / 100;
-    sel.forEach((p, i) => { const fat = p.preco >= SEM_DESC_DESDE ? (codB10 ? 0.9 : 1) : (codBF ? 0.85 : 1) * (codJogo ? 0.95 : 1) * (codB10 ? 0.9 : 1) * fc; f.set(`line_items[${i}][price_data][unit_amount]`, String(Math.round(p.preco * fat * 100))); });
+    sel.forEach((p, i) => { const fat = p.preco >= SEM_DESC_DESDE ? 1 : (codBF ? 0.85 : 1) * (codJogo ? 0.95 : 1) * (codB10 ? 0.9 : 1) * fc; f.set(`line_items[${i}][price_data][unit_amount]`, String(Math.round(p.preco * fat * 100))); });
     f.set("metadata[desconto]", (code ? code + " + " : "") + cria); f.set("metadata[cupao_criadora]", cria);
     f.set("payment_intent_data[metadata][cupao_criadora]", cria);
   } else if (!doCloset && caras && code) {
-    // Há peças de 100 € ou mais: o desconto entra peça a peça (nas caras só o BENDITO10), sem cupão nem campo de código
-    sel.forEach((p, i) => { const fat = (p.preco >= SEM_DESC_DESDE ? 1 : (codBF ? 0.85 : 1) * (codJogo ? 0.95 : 1)) * (codB10 ? 0.9 : 1); f.set(`line_items[${i}][price_data][unit_amount]`, String(Math.round(p.preco * fat * 100))); });
-    f.set("metadata[desconto]", code + " (peças de " + SEM_DESC_DESDE + " € ou mais só com BENDITO10)");
+    // Há peças de 100 € ou mais: o desconto entra peça a peça (as caras ficam sem desconto), sem cupão nem campo de código
+    sel.forEach((p, i) => { const fat = p.preco >= SEM_DESC_DESDE ? 1 : (codBF ? 0.85 : 1) * (codJogo ? 0.95 : 1) * (codB10 ? 0.9 : 1); f.set(`line_items[${i}][price_data][unit_amount]`, String(Math.round(p.preco * fat * 100))); });
+    f.set("metadata[desconto]", code + " (peças de " + SEM_DESC_DESDE + " € ou mais sem desconto)");
   } else if (!doCloset && !caras) { if (CUPOES[code]) f.set("discounts[0][coupon]", CUPOES[code]); else f.set("allow_promotion_codes", "true"); }
   const lista = sel.map(p => p.id).join(",");
   f.set("metadata[pecas]", lista.slice(0, 490)); f.set("metadata[envio]", e.n); f.set("metadata[portes_eur]", String(portes));
@@ -290,7 +290,7 @@ async function comprar(req, env, j) {
     erros.push("1.ª tentativa (com cupão " + f.get("discounts[0][coupon]") + "): " + o.erro);
     let fat = 1; if (/BF(DEZ)?$|^BLACKFRIDAY15/.test(code)) fat *= 0.85; if (/^BENDITO10/.test(code)) fat *= 0.9; if (/JOGO5/.test(code)) fat *= 0.95;
     f.delete("discounts[0][coupon]");
-    sel.forEach((p, i) => f.set(`line_items[${i}][price_data][unit_amount]`, String(Math.round(p.preco * (p.preco >= SEM_DESC_DESDE ? (/^BENDITO10/.test(code) ? 0.9 : 1) : fat) * 100))));
+    sel.forEach((p, i) => f.set(`line_items[${i}][price_data][unit_amount]`, String(Math.round(p.preco * (p.preco >= SEM_DESC_DESDE ? 1 : fat) * 100))));
     if (fat < 1) f.set("metadata[desconto]", code + " (" + Math.round((1 - fat) * 1000) / 10 + "% nos preços)");
     o = await criar();
   }
