@@ -208,16 +208,24 @@ async function comprar(req, env, j) {
     if (st === "reservado") { if (m.e !== quemRes) return j({ error: "reservada", id }, 409); antigas.add(m.s); }
     sel.push({ id, ...p });
   }
-  { const orig = new Set(sel.map(p => p.self ? "c:" + p.closet : "bendito")); if (orig.size > 1 && [...orig].some(o => o.startsWith("c:"))) return j({ error: "separar" }, 409); }
-  const doCloset = sel.some(p => p.self || p.closet);
+  // Tudo num só pagamento (20/12/2026): a loja envia as suas peças e cada closet envia as dele; os portes de cada envio somam-se
+  const origemDe = p => p.self ? "c:" + (p.closet || p.id) : "bendito";
+  const grupos = {}; for (const p of sel) (grupos[origemDe(p)] = grupos[origemDe(p)] || []).push(p);
+  const nEnvios = Object.keys(grupos).length;
+  const doCloset = sel.some(p => p.self || p.closet), soCloset = sel.every(p => p.self || p.closet), clP = p => !!(p.self || p.closet);
   if (doCloset && quemCompra) for (const p of sel) if (p.self) { const c = await cpLer(env, p.id); if (c && c.email === quemCompra) return j({ error: "propria", id: p.id }, 409); }
   if (doCloset && !["ctt", "ilhas"].includes(String(b.ship))) return j({ error: "envio_closet" }, 409);
   // a mesma cliente a abrir o pagamento outra vez: fecha o pagamento anterior para não pagar duas vezes
   for (const sid of antigas) { try { await stp(env, "checkout/sessions/" + sid + "/expire", "POST"); } catch (e) {} }
   const sub = sel.reduce((a, p) => a + p.preco, 0);
-  const big = sel.some(p => !["roupas", "acessorios"].includes(p.cat));
-  let portes = e.p[big ? 1 : 0];
-  if (((Date.now() < PORTES_GRATIS_ATE && (b.ship === "ctt" || b.ship === "cex")) || (e.gratis && sub >= e.gratis)) && !doCloset) portes = 0;  // nos closets quem vende paga a CTT: os portes são-lhe devolvidos
+  const portesPeca = {}; let portes = 0;
+  for (const [o, ps] of Object.entries(grupos)) {
+    let v = e.p[ps.some(p => !["roupas", "acessorios"].includes(p.cat)) ? 1 : 0];
+    const subG = ps.reduce((a, p) => a + p.preco, 0);
+    if (o === "bendito" && !ps.some(clP) && ((Date.now() < PORTES_GRATIS_ATE && (b.ship === "ctt" || b.ship === "cex")) || (e.gratis && subG >= e.gratis))) v = 0;
+    if (o !== "bendito") portesPeca[ps[0].id] = v;  // nos closets quem vende paga a CTT: os portes do envio dela são-lhe devolvidos
+    portes += v;
+  }
   const f = new URLSearchParams();
   f.set("mode", "payment"); f.set("locale", lang);
   f.set("success_url", "https://benditocloset.pt/?compra=ok&s={CHECKOUT_SESSION_ID}");
@@ -236,7 +244,7 @@ async function comprar(req, env, j) {
     f.set(`line_items[${i}][price_data][product_data][metadata][peca]`, p.id);
   });
   f.set("shipping_options[0][shipping_rate_data][type]", "fixed_amount");
-  f.set("shipping_options[0][shipping_rate_data][display_name]", e.n);
+  f.set("shipping_options[0][shipping_rate_data][display_name]", (nEnvios > 1 ? ({ pt: nEnvios + " envios (loja e closet)", en: nEnvios + " parcels (shop and closet)", es: nEnvios + " envíos (tienda y clóset)", fr: nEnvios + " colis (boutique et dressing)", de: nEnvios + " Pakete (Shop und Closet)", it: nEnvios + " spedizioni (negozio e armadio)" }[lang] || nEnvios + " envios") + " · " + e.n : e.n).slice(0, 100));
   f.set("shipping_options[0][shipping_rate_data][fixed_amount][amount]", String(portes * 100));
   f.set("shipping_options[0][shipping_rate_data][fixed_amount][currency]", "eur");
   f.set("shipping_options[0][shipping_rate_data][delivery_estimate][minimum][unit]", "business_day");
@@ -253,7 +261,13 @@ async function comprar(req, env, j) {
   else { f.set("customer_creation", "always"); if (emailDado) { f.set("customer_email", emailDado); f.set("metadata[email_dado]", emailDado); } }
   // Peças dos closets ficam fora de todos os descontos (17/12/2026): sem cupão e sem campo de código no pagamento
   const caras = sel.some(p => p.preco >= SEM_DESC_DESDE), codBF = /BF(DEZ)?$|^BLACKFRIDAY15/.test(code), codJogo = /JOGO5/.test(code), codB10 = /^BENDITO10/.test(code);
-  if (!doCloset && cria) {
+  if (doCloset && !soCloset && (code || cria)) {
+    // Loja + closet no mesmo pagamento: o desconto entra só nas peças da loja, direto no preço; as dos closets ficam a preço cheio, sem campo de código
+    const fc = cria ? 1 - CRIADORAS[cria].pct / 100 : 1;
+    sel.forEach((p, i) => { if (clP(p)) return; const fat = p.preco >= SEM_DESC_DESDE ? (codB10 ? 0.9 : 1) : (codBF ? 0.85 : 1) * (codJogo ? 0.95 : 1) * (codB10 ? 0.9 : 1) * fc; f.set(`line_items[${i}][price_data][unit_amount]`, String(Math.round(p.preco * fat * 100))); });
+    f.set("metadata[desconto]", [code, cria].filter(Boolean).join(" + ") + " (só nas peças da loja; closets sem desconto)");
+    if (cria) { f.set("metadata[cupao_criadora]", cria); f.set("payment_intent_data[metadata][cupao_criadora]", cria); }
+  } else if (!doCloset && cria) {
     // Cupão de criadora: o desconto entra direto no preço de cada peça (as de 100 € ou mais só levam o BENDITO10)
     const fc = 1 - CRIADORAS[cria].pct / 100;
     sel.forEach((p, i) => { const fat = p.preco >= SEM_DESC_DESDE ? (codB10 ? 0.9 : 1) : (codBF ? 0.85 : 1) * (codJogo ? 0.95 : 1) * (codB10 ? 0.9 : 1) * fc; f.set(`line_items[${i}][price_data][unit_amount]`, String(Math.round(p.preco * fat * 100))); });
@@ -266,6 +280,7 @@ async function comprar(req, env, j) {
   } else if (!doCloset && !caras) { if (CUPOES[code]) f.set("discounts[0][coupon]", CUPOES[code]); else f.set("allow_promotion_codes", "true"); }
   const lista = sel.map(p => p.id).join(",");
   f.set("metadata[pecas]", lista.slice(0, 490)); f.set("metadata[envio]", e.n); f.set("metadata[portes_eur]", String(portes));
+  if (Object.keys(portesPeca).length) { const pp = Object.entries(portesPeca).map(([k, v]) => k + ":" + v).join(",").slice(0, 490); f.set("metadata[portes_pecas]", pp); f.set("payment_intent_data[metadata][portes_pecas]", pp); }
   f.set("payment_intent_data[metadata][pecas]", lista.slice(0, 490)); f.set("payment_intent_data[metadata][envio]", e.n);
   f.set("payment_intent_data[description]", "Bendito Closet · " + sel.map(p => p.marca + " " + p.nome).join("; ").slice(0, 300));
   const criar = async () => { const r = await fetch("https://api.stripe.com/v1/checkout/sessions", { method: "POST", headers: { "Authorization": "Bearer " + env.STRIPE_KEY, "Content-Type": "application/x-www-form-urlencoded" }, body: f.toString() }); const o = await r.json().catch(() => ({})); return (r.ok && o.url) ? o : { erro: (o.error && o.error.message) || ("stripe " + r.status) }; };
@@ -1116,7 +1131,7 @@ async function gestao(req, env, url) {
           est.devolucao = "recebida"; est.reembolso = "total"; msg = "Reembolso feito: " + r.total.toFixed(2) + " €. A peça voltou a ficar disponível no site.";
           // Closets: a peça volta à venda e o Bendito paga à vendedora os portes que ela pagou no envio
           for (const p of await cpDaEncomenda(env, ses)) { try { if (p.st !== "vendida" || !p.venda || p.venda.ses !== id) continue;
-            const portesV = p.envio ? (p.venda.portes || r.portes || 0) : 0;
+            const portesV = p.envio ? (p.venda.portes != null && portesPorPeca(ses.metadata) ? p.venda.portes : (p.venda.portes || r.portes || 0)) : 0;
             p.st = "aprovada"; p.devolucoes = (p.devolucoes || []).concat([{ ses: id, ref: r.ref, data: new Date().toISOString(), portes: portesV, pago: null }]); delete p.venda; await cpGravar(env, p);
             await mail(env, p.email, "Devolução concluída · Bendito Closet", moldura("Devolução concluída", `<p>Olá, ${esc(nomeBonito(p.donaNome))}!</p><p>A devolução de <b>${esc(p.marca)} – ${esc(p.nome)}</b> está concluída e a peça voltou a estar à venda no seu closet. Se preferir, pode retirá-la em benditocloset.pt/vender.</p>${portesV ? `<p>Para não perder dinheiro, vamos transferir para o seu IBAN <b>${eur2(portesV)}</b>, o valor dos portes que pagou no envio.</p>` : ""}`), `A devolução de ${p.marca} – ${p.nome} está concluída e a peça voltou a estar à venda.${portesV ? " Vamos transferir " + eur2(portesV) + " dos portes." : ""}`); msg += " A peça do closet voltou à venda" + (portesV ? " e há " + eur2(portesV) + " de portes a pagar à vendedora (ver Abra o seu closet)." : "."); } catch (e) {} }
           await pcLibertar(env, ses); await limparCacheEstado();
@@ -1394,7 +1409,7 @@ async function dadosRelatorio(env, mes) {
       let portesDona = false;
       for (const id of ids) {
         // Abra o seu closet: a vendedora recebe a peça menos 18% e também os portes que a cliente pagou
-        if (/^c-/.test(id)) { const cp = await cpLer(env, id); if (cp && cp.venda && cp.venda.ses === (s && s.id)) { donas += (cp.venda.parte || 0) + (!portesDona ? portes : 0); portesDona = true; continue; } }
+        if (/^c-/.test(id)) { const cp = await cpLer(env, id); if (cp && cp.venda && cp.venda.ses === (s && s.id)) { const ppm = portesPorPeca(md); donas += (cp.venda.parte || 0) + (ppm ? (ppm[id] || 0) : (!portesDona ? portes : 0)); portesDona = true; continue; } }
         const pc = P[id]; if (!pc || !pc.closet) continue;
         if (!(pc.closet in consig)) { try { consig[pc.closet] = JSON.parse((await env.LIMITS.get("consigna:" + pc.closet)) || "null"); } catch (e) { consig[pc.closet] = null; } }
         const d = consig[pc.closet]; if (d && d.pct) donas += Math.round(pc.preco * d.pct) / 100;
@@ -1997,24 +2012,28 @@ async function closetFoto(env, url) {
 }
 
 /* Depois do pagamento: marca a peça como vendida e manda a quem vendeu a morada para enviar */
+// Portes de cada envio de closet, guardados no pagamento ("c-abc:9,c-def:11"); null nos pagamentos antigos
+function portesPorPeca(md) { const s = md && md.portes_pecas; if (!s) return null; const o = {}; for (const x of String(s).split(",")) { const [k, v] = x.split(":"); if (k) o[k] = +v || 0; } return o; }
 async function avisarVendedoras(env, ses) {
   try {
     if (ses.payment_status !== "paid" || !(ses.metadata && ses.metadata.pecas)) return;
     const ids = ses.metadata.pecas.split(",").filter(id => /^c-/.test(id)); if (!ids.length) return;
     if (await env.LIMITS.get("cp-aviso:" + ses.id)) return;
     await env.LIMITS.put("cp-aviso:" + ses.id, "1", { expirationTtl: 400 * 86400 });
-    const r = await resumoEncomenda(env, ses), portes = ((ses.total_details && ses.total_details.amount_shipping) || 0) / 100;
+    const r = await resumoEncomenda(env, ses), portesTot = ((ses.total_details && ses.total_details.amount_shipping) || 0) / 100;
+    const ppMap = portesPorPeca(ses.metadata);
     const li = await stp(env, "checkout/sessions/" + ses.id + "/line_items?limit=50&expand[]=data.price.product");
     const pago = {}; for (const l of (li.data || [])) { const pid = l.price && l.price.product && l.price.product.metadata && l.price.product.metadata.peca; if (pid) pago[pid] = (l.amount_total || 0) / 100; }
     const porDona = {};
     for (const id of ids) { const p = await cpLer(env, id); if (!p) continue; const valor = pago[id] != null ? pago[id] : p.preco;
-      p.st = "vendida"; p.venda = { ses: ses.id, ref: r.ref, data: new Date().toISOString(), valor, parte: Math.round(valor * (100 - CLOSET_COMISSAO)) / 100 }; await cpGravar(env, p);
+      p.st = "vendida"; p.venda = { ses: ses.id, ref: r.ref, data: new Date().toISOString(), valor, parte: Math.round(valor * (100 - CLOSET_COMISSAO)) / 100 }; if (ppMap) p.venda.portes = ppMap[id] || 0; await cpGravar(env, p);
       (porDona[p.email] = porDona[p.email] || []).push(p); }
     const eurf = v => v.toFixed(2).replace(".", ",") + " €";
     for (const [email, lst] of Object.entries(porDona)) {
       const v = await vendLer(env, email) || { nome: lst[0].donaNome };
+      const portes = ppMap ? lst.reduce((a, p) => a + (p.venda.portes || 0), 0) : portesTot;
       const parte = lst.reduce((a, p) => a + p.venda.parte, 0) + portes, linhas = lst.map(p => `${p.marca} – ${p.nome}: ${eurf(p.venda.valor)}`);
-      lst[0].venda.portes = portes; await cpGravar(env, lst[0]);
+      if (!ppMap) { lst[0].venda.portes = portes; await cpGravar(env, lst[0]); }
       const corpo = `<p>Olá, ${esc((v.nome || "").split(" ")[0])}!</p><p><b>Vendeu-se no seu closet do Bendito!</b></p><p>${linhas.map(esc).join("<br>")}</p>
 <p><b>Envie nos próximos 3 dias úteis</b>, pelo correio do seu país (em Portugal, CTT), com seguimento, para:</p><p style="background:#F7F3EC;padding:12px 14px">${esc(r.morada)}${r.tel ? "<br>Tel.: " + esc(r.tel) : ""}</p>
 <p>Depois de enviar, escreva o código de seguimento em benditocloset.pt/vender (botão «Já enviei»).</p>
