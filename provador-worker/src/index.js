@@ -570,6 +570,18 @@ async function galeriaFicheiro(req, env, j) {
   }
   return o ? j({ ok: true, o, t, k: chave }) : j({ ok: true, m, s, t });
 }
+// Descarga da dona (21/12/2026): a Marianna descarrega qualquer obra da galeria em alta, sem pagar, com o link privado #dono=… (só o hash do código fica no código)
+const DONO_HASH = "fba6407792a984fff6bb3ddcaf76b7ae11740ab9ce5175b912f9639514d75bdd";
+async function galeriaDono(req, env, j) {
+  let b = {}; try { b = await req.json(); } catch (e) { return j({ error: "pedido" }, 400); }
+  const o = String(b.o || ""), t = String(b.t || "");
+  if (!GAL_OBRAS[o] || !t || t.length > 100) return j({ ok: false });
+  const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t));
+  const hx = [...new Uint8Array(d)].map(x => x.toString(16).padStart(2, "0")).join("");
+  if (hx !== DONO_HASH) return j({ ok: false });
+  const k = await env.LIMITS.get("galkey:" + o); if (!k) return j({ ok: false, erro: "chave" });
+  return j({ ok: true, o, t: "A3", k });
+}
 // a chave de cada obra é gravada uma única vez (a primeira gravação ganha) e nunca é mostrada antes do pagamento
 async function galeriaChave(req, env, j) {
   let b = {}; try { b = await req.json(); } catch (e) { return j({ error: "pedido" }, 400); }
@@ -2240,6 +2252,7 @@ async function tratar(req, env, ctx) {
     if (url.pathname === "/galeria/comprar" && req.method === "POST") return galeriaComprar(req, env, j);
     if (url.pathname === "/galeria/ficheiro" && req.method === "POST") return galeriaFicheiro(req, env, j);
     if (url.pathname === "/galeria/chave" && req.method === "POST") return galeriaChave(req, env, j);
+    if (url.pathname === "/galeria/dono" && req.method === "POST") return galeriaDono(req, env, j);
     if (url.pathname === "/galeria/presente" && req.method === "POST") return galeriaPresente(req, env, j);
     if (url.pathname === "/assinatura" && req.method === "POST") return guardarContrato(req, env, j);
     if (url.pathname === "/ajuda" && req.method === "POST") return ajuda(req, env, j);

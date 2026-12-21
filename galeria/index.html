@@ -458,8 +458,9 @@ async function paid(id){show("paid");
 if(location.hash.startsWith("#chaves=")){(async()=>{let ok=0,n=0,err="";try{const K=JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(8).replace(/-/g,"+").replace(/_/g,"/")))));
   for(const [o,k] of Object.entries(K)){n++;try{const r=await fetch(API+"/galeria/chave",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({o,k})});const j=await r.json();if(j.ok||j.existe)ok++;else err=JSON.stringify(j)}catch(e){err=String(e)}}}catch(e){err=String(e)}
   history.replaceState(null,"",location.pathname);alert("Bendita Galeria: "+ok+" de "+n+" obras prontas a vender."+(err?" Erro: "+err:""))})()}
-const pid=qs.get("pago");
-if(pid&&/^cs_(live|test)_[A-Za-z0-9]{20,}$/.test(pid))paid(pid);
+const pid=qs.get("pago"),DONO=location.hash.startsWith("#dono=")?location.hash.slice(6):"";
+if(DONO&&qs.get("o")){(async()=>{show("paid");try{const r=await fetch(API+"/galeria/dono",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({o:qs.get("o"),t:DONO})});const o=await r.json();if(o.ok&&o.k){await (document.fonts?document.fonts.ready:Promise.resolve());await entregarObra(o)}else $("#pst").textContent="Link da dona inválido ou obra sem chave."}catch(e){$("#pst").textContent="Erro: "+e}})()}
+else if(pid&&/^cs_(live|test)_[A-Za-z0-9]{20,}$/.test(pid))paid(pid);
 else if(/^[A-Za-z0-9_-]{20,64}$/.test(qs.get("presente")||""))presente(qs.get("presente"));
 else{grid();const oo=qs.get("o"),mm=qs.get("m"),ss=+qs.get("s");if(oo)openO(oo);else if(mm!==null&&+mm>=0&&+mm<6&&ss>0)open(+mm,ss,qs.get("meu")==="1")}
 document.fonts&&document.fonts.ready.then(()=>{if(CUR&&!$("#one").hidden){pvShow();room()}});
