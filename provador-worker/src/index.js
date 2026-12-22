@@ -1836,7 +1836,7 @@ async function closetEu(req, env, j) {
   let b = {}; try { b = await req.json(); } catch (e) { return j({ error: "pedido" }, 400); }
   const email = await quem(env, b.sessao); if (!email) return j({ error: "sessao" }, 401);
   const v = await vendLer(env, email);
-  const pecas = v ? (await cpDe(env, email)).map(p => ({ id: p.id, marca: p.marca, nome: p.nome, preco: p.preco, st: p.st, motivo: p.motivo || "", pausa: p.st === "pendente" ? (p.pausa || "") : "", foto: fotoUrl(p.id, 0), envio: p.envio || null, venda: p.venda || null, pago: p.pago || null, contrato: contratoUrl(p), recebido: p.recebido || null, devRecebida: p.devRecebida || null, devolucoes: (p.devolucoes || []).map(d => ({ portes: d.portes, pago: d.pago })), pagarEm: cpPagarEm(p) ? cpPagarEm(p).toISOString() : null })) : [];
+  const pecas = v ? (await cpDe(env, email)).map(p => ({ id: p.id, marca: p.marca, nome: p.nome, preco: p.preco, st: p.st, tam: p.tam || "", motivo: p.motivo || "", pausa: p.st === "pendente" ? (p.pausa || "") : "", foto: fotoUrl(p.id, 0), envio: p.envio || null, venda: p.venda || null, pago: p.pago || null, contrato: contratoUrl(p), recebido: p.recebido || null, devRecebida: p.devRecebida || null, devolucoes: (p.devolucoes || []).map(d => ({ portes: d.portes, pago: d.pago })), pagarEm: cpPagarEm(p) ? cpPagarEm(p).toISOString() : null })) : [];
   // Resumo do dinheiro, histórico de pagamentos e números de cada peça
   const din = { vendas: 0, vendido: 0, aReceber: 0, recebido: 0 }, pagamentos = [];
   for (const p of (v ? await cpDe(env, email) : [])) {
@@ -2018,6 +2018,12 @@ async function closetAcao(req, env, j) {
     const novo = Math.round(+b.preco); if (!["aprovada", "pendente"].includes(p.st) || !(novo >= 3 && novo <= 5000)) return j({ error: "dados" }, 400);
     p.precoHist = (p.precoHist || []).concat([{ de: p.preco, para: novo, data: new Date().toISOString() }]).slice(-20); p.preco = novo; await cpGravar(env, p); await limparCacheEstado();
     return j({ ok: true, preco: novo });
+  }
+  if (b.acao === "tam") {
+    // A vendedora muda o tamanho de uma peça ainda à venda (22/12/2026)
+    const t = limpa(b.tam, 20); if (!["aprovada", "pendente"].includes(p.st) || !t) return j({ error: "dados" }, 400);
+    p.tam = t; await cpGravar(env, p); await limparCacheEstado();
+    return j({ ok: true, tam: t });
   }
   if (b.acao === "dev_recebida") {
     if (p.st !== "vendida" || !p.venda || !p.venda.ses) return j({ error: "dados" }, 400);
