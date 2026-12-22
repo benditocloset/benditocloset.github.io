@@ -188,6 +188,9 @@ $("fe").addEventListener("submit", async e => {
   CEM = email; $("fe").hidden = true; $("enviado").textContent = t().sent(email); $("enviado").hidden = false; $("fc").hidden = false; setTimeout(() => $("cod").focus(), 50);
 });
 let CEM = "";
+/* 22/12/2026: entra sozinho quando os 6 números estão escritos (ajuda o preenchimento automático do código e gestores de palavras-passe) */
+let codIa = false;
+$("cod").addEventListener("input", () => { const c = $("cod").value.replace(/\D/g, ""); if (c.length === 6 && !codIa) { codIa = true; setTimeout(() => { codIa = false; }, 4000); try { $("fc").requestSubmit(); } catch (x) { $("fc").dispatchEvent(new Event("submit", { cancelable: true })); } } });
 $("fc").addEventListener("submit", async e => {
   e.preventDefault(); $("cerr").hidden = true;
   const c = $("cod").value.replace(/\D/g, ""); if (c.length !== 6) return;
