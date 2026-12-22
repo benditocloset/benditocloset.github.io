@@ -1731,6 +1731,36 @@ async function cpDe(env, email) {
   for (const id of ids) if (!vistas.has(id)) { const p = await cpLer(env, id); if (p && p.email === email) out.unshift(p); }
   return out;
 }
+// Lembretes de envio dos closets (22/12/2026): 2 dias úteis sem código → lembrete à vendedora; 4 dias úteis → último aviso e alerta à Marianna
+function diasUteisDesde(iso) { const d = new Date(iso); d.setUTCHours(0, 0, 0, 0); const hoje = new Date(); hoje.setUTCHours(0, 0, 0, 0); let n = 0; while (d < hoje) { d.setUTCDate(d.getUTCDate() + 1); const w = d.getUTCDay(); if (w !== 0 && w !== 6) n++; } return n; }
+async function closetLembretes(env) {
+  for (const p of await cpTodas(env)) {
+    if (p.st !== "vendida" || !p.venda || !p.venda.data || p.envio || p.pago || !p.email) continue;
+    const u = diasUteisDesde(p.venda.data), peca = `${p.marca} – ${p.nome}`, ref = p.venda.ref || "";
+    if (u >= 2 && !p.lemb1) {
+      await mail(env, p.email, "Lembrete: envie a sua peça vendida · " + peca, moldura("Falta enviar a sua peça", `<p>Olá${p.donaNome ? ", " + esc(String(p.donaNome).split(" ")[0]) : ""}!</p><p>A peça <b>${esc(peca)}</b> (encomenda ${esc(ref)}) foi vendida há ${u} dias úteis e ainda não tem código de envio.</p><p>O prazo é de 3 dias úteis. Envie pelos CTT para a morada que recebeu no e-mail da venda e escreva o código de seguimento em <b>benditocloset.pt/vender</b>.</p><p>Se tiver algum problema, responda a este e-mail.</p>`), `A peça ${peca} (encomenda ${ref}) foi vendida há ${u} dias úteis e ainda não tem código de envio. O prazo é de 3 dias úteis. Envie pelos CTT e escreva o código em benditocloset.pt/vender.`, "ola@benditocloset.pt");
+      p.lemb1 = new Date().toISOString(); await cpGravar(env, p);
+    } else if (u >= 4 && !p.lemb2) {
+      await mail(env, p.email, "Último aviso: a sua peça vendida ainda não foi enviada · " + peca, moldura("A sua venda pode ser cancelada", `<p>A peça <b>${esc(peca)}</b> (encomenda ${esc(ref)}) ainda não foi enviada, ${u} dias úteis depois da venda.</p><p>Se não a enviar até amanhã, a venda pode ser cancelada e a cliente reembolsada. Depois de enviar, escreva o código em <b>benditocloset.pt/vender</b>.</p>`), `A peça ${peca} (encomenda ${ref}) ainda não foi enviada, ${u} dias úteis depois da venda. Se não a enviar até amanhã, a venda pode ser cancelada.`, "ola@benditocloset.pt");
+      await mail(env, "ola@benditocloset.pt", "Peça de closet não enviada há " + u + " dias úteis · " + peca, moldura("Peça de closet não enviada", `<p><b>${esc(peca)}</b> · encomenda ${esc(ref)}<br>Vendedora: ${esc(p.donaNome || "")} (${esc(p.email)})<br>Vendida a ${esc(String(p.venda.data).slice(0, 10))}, sem código de envio.</p><p>A vendedora recebeu o lembrete e hoje o último aviso. Se continuar sem enviar, cancele e reembolse a cliente na Gestão da loja (Encomendas).</p>`), `${peca} · encomenda ${ref} · vendedora ${p.email} · vendida a ${String(p.venda.data).slice(0, 10)}, sem código de envio.`);
+      p.lemb2 = new Date().toISOString(); await cpGravar(env, p);
+    }
+  }
+}
+// Denúncia de anúncio de closet (22/12/2026): chega por e-mail à Marianna, que decide se tira a peça
+async function closetDenuncia(req, env, j) {
+  let b = {}; try { b = await req.json(); } catch (e) { return j({ error: "pedido" }, 400); }
+  const MOT = { foto: "As fotos não correspondem à peça", falsa: "Pode ser falsificada", desc: "A descrição engana", outro: "Outro motivo" };
+  const id = String(b.id || "").slice(0, 80), mot = String(b.motivo || ""), txt = String(b.texto || "").trim().slice(0, 600);
+  if (!MOT[mot] || !/^[a-z0-9-]{2,80}$/i.test(id)) return j({ error: "dados" }, 400);
+  const ip = req.headers.get("CF-Connecting-IP") || "x", day = new Date().toISOString().slice(0, 10), k = `den:${day}:${ip}`, n = +((await env.LIMITS.get(k)) || 0);
+  if (n >= 5 || await env.LIMITS.get(`den1:${id}:${ip}`)) return j({ ok: true });
+  const p = await cpLer(env, id); if (!p) return j({ error: "peca" }, 404);
+  await env.LIMITS.put(k, String(n + 1), { expirationTtl: 172800 }); await env.LIMITS.put(`den1:${id}:${ip}`, "1", { expirationTtl: 604800 });
+  const peca = `${p.marca} – ${p.nome}`;
+  await mail(env, "ola@benditocloset.pt", "Denúncia de anúncio: " + peca, moldura("Denúncia de anúncio", `<p><b>${esc(peca)}</b> · ${esc(String(p.preco))} €<br>Closet: ${esc(p.nick || "")} · ${esc(p.donaNome || "")} (${esc(p.email || "")})</p><p><b>Motivo:</b> ${esc(MOT[mot])}${txt ? `<br><b>O que a pessoa escreveu:</b> ${esc(txt)}` : ""}</p><p>Veja a peça em benditocloset.pt/?peca=${esc(id)}. Se não servir, tire-a do site na Gestão da loja (Abra o seu closet → Tirar do site); a vendedora recebe o motivo por e-mail.</p>`), `Denúncia: ${peca}\nMotivo: ${MOT[mot]}${txt ? "\nTexto: " + txt : ""}\nPeça: benditocloset.pt/?peca=${id}`);
+  return j({ ok: true });
+}
 async function cpTodas(env) {
   const out = []; let cursor;
   do { const l = await env.LIMITS.list({ prefix: "cp:", cursor }); for (const k of l.keys) { const p = await cpLer(env, k.name.slice(3)); if (p) out.push(p); } cursor = l.list_complete ? null : l.cursor; } while (cursor);
@@ -2335,7 +2365,13 @@ async function closetGestaoHtml(env, q) {
   const todas = await cpTodas(env), pend = todas.filter(p => p.st === "pendente"), vend = todas.filter(p => p.st === "vendida" && !p.pago);
   const eurf = v => (+v || 0).toFixed(2).replace(".", ",") + " €";
   const fm = (p, acao, html, extra) => `<form method="post" style="display:inline-flex;gap:6px;flex-wrap:wrap;align-items:center;margin:4px 6px 0 0"><input type="hidden" name="cp" value="${esc(p.id)}"><input type="hidden" name="acao" value="${acao}">${html || ""}<button${extra || ""}>${{ cp_aprovar: "Aprovar", cp_recusar: "Recusar", cp_pausar: "Pausar (fotos)", cp_tam: "Mudar tamanho", cp_pago: "Já paguei", cp_tirar: "Tirar do site", cp_contratos: "Reenviar os contratos à vendedora" }[acao]}</button></form>`;
-  let h = `<p style="color:#6F625C">${todas.filter(p => p.st === "aprovada").length} à venda · ${pend.length} para aprovar · ${vend.length} vendidas por pagar · comissão ${CLOSET_COMISSAO}%</p>`;
+  // Indicadores (22/12/2026): closets abertos e ativos, peças publicadas e % vendidas
+  let nAbertos = 0; try { let c; do { const l = await env.LIMITS.list({ prefix: "vend:", cursor: c }); nAbertos += l.keys.length; c = l.list_complete ? null : l.cursor; } while (c); } catch (e) {}
+  const ativos = new Set(todas.filter(p => p.st === "aprovada").map(p => p.email)).size;
+  const nPubl = todas.filter(p => ["aprovada", "vendida", "retirada"].includes(p.st)).length, nVend = todas.filter(p => p.st === "vendida").length;
+  const kpi = (n, t) => `<div style="flex:1 1 120px;background:#fff;border:1px solid #E2D8CC;padding:12px 14px"><div style="font:600 26px Georgia,serif">${n}</div><div style="font-size:13px;color:#6F625C">${t}</div></div>`;
+  let h = `<div style="display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px">${kpi(nAbertos, "closets abertos")}${kpi(ativos, "closets ativos (com peças à venda)")}${kpi(nPubl, "peças publicadas")}${kpi((nPubl ? Math.round(nVend / nPubl * 100) : 0) + "%", "peças vendidas (" + nVend + " de " + nPubl + ")")}</div>`;
+  h += `<p style="color:#6F625C">${todas.filter(p => p.st === "aprovada").length} à venda · ${pend.length} para aprovar · ${vend.length} vendidas por pagar · comissão ${CLOSET_COMISSAO}%</p>`;
   const fotosH = p => `<div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:4px">${Array.from({ length: p.nf || 1 }, (_, i) => `<div style="flex:0 0 auto;text-align:center;font-size:12px"><a href="${fotoUrl(p.id, i, p.v)}" target="_blank" rel="noopener"><img src="${fotoUrl(p.id, i, p.v)}" style="height:150px;width:auto;border:${i ? "1px solid #E6DCCF" : "3px solid #9E1420"}"></a><br>${i ? "" : "<b>capa</b> · "}<form method="post" enctype="multipart/form-data" style="display:inline"><input type="hidden" name="cp" value="${esc(p.id)}"><input type="hidden" name="acao" value="cp_foto"><input type="hidden" name="n" value="${i}"><label style="text-decoration:underline;cursor:pointer">trocar<input type="file" name="foto" accept="image/jpeg,image/png,image/webp" style="display:none" onchange="this.form.submit()"></label></form>${i ? ` · <form method="post" style="display:inline"><input type="hidden" name="cp" value="${esc(p.id)}"><input type="hidden" name="acao" value="cp_capa"><input type="hidden" name="n" value="${i}"><button style="border:0;background:none;padding:0;text-decoration:underline;font:inherit;cursor:pointer">capa</button></form>` : ""}</div>`).join("")}</div>`;
   h += pend.length ? pend.map(p => `<div class="e">${fotosH(p)}
 <p><b>${esc(p.marca)} – ${esc(p.nome)}</b> · ${esc(String(p.preco))} €<br>${esc(p.estado)}${p.tam ? " · tamanho " + esc(p.tam) : ""} · ${esc(p.cat)}<br>${esc(p.detalhe || "")}<br><span style="color:#6F625C">De ${esc(p.donaNome)} (${esc(p.email)}) · ${esc(new Date(p.criado).toLocaleString("pt-PT", { timeZone: "Europe/Lisbon" }))}</span>${p.pausa ? `<br><b style="color:#9E1420">Em pausa pelas fotos:</b> ${esc(p.pausa)} (troque as fotos e aprove, ou recuse)` : ""}${p.prova ? `<br><b>Marca de luxo:</b> <a href="/gestao?${q}&prova=${esc(p.id)}" target="_blank" rel="noopener">ver a prova de originalidade</a> (confira antes de aprovar)` : ""}${p.ct ? ` · <a href="${contratoUrl(p)}" target="_blank" rel="noopener">contrato</a>` : ""}</p>
@@ -2375,7 +2411,7 @@ ${fm(p, "cp_tam", `<input name="tam" value="${esc(p.tam || "")}" placeholder="Ta
 export default {
   async scheduled(ev, env, ctx) { env = envSeguro(env);
     /* 9h: o dia de ontem completo, incluindo a noite depois das 21h */
-    if (ev.cron === "0 9 * * *") { ctx.waitUntil(enviarResumo(env, diaLx(new Date(Date.now() - 12 * 3600e3)), "n")); return; }
+    if (ev.cron === "0 9 * * *") { ctx.waitUntil(enviarResumo(env, diaLx(new Date(Date.now() - 12 * 3600e3)), "n")); ctx.waitUntil(closetLembretes(env).catch(() => {})); return; }
     ctx.waitUntil(enviarResumo(env, undefined, ev.cron === "0 12 * * *" ? "m" : ev.cron === "0 17 * * *" ? "t" : "")); },
   async fetch(req, env, ctx) {
     env = envSeguro(env);
@@ -2436,6 +2472,7 @@ async function tratar(req, env, ctx) {
     if (url.pathname === "/closet/importar" && req.method === "POST") return closetImportar(req, env, j);
     if (url.pathname === "/closet/convite" && req.method === "POST") return closetConvite(req, env, j);
     if (url.pathname === "/closet/acao" && req.method === "POST") return closetAcao(req, env, j);
+    if (url.pathname === "/closet/denuncia" && req.method === "POST") return closetDenuncia(req, env, j);
     if (url.pathname.startsWith("/closet/foto/")) return closetFoto(env, url);
     if (url.pathname.startsWith("/closet/rosto/")) return closetRosto(env, url);
     if (url.pathname === "/closet/lista" && req.method === "GET") return closetLista(env, j);
