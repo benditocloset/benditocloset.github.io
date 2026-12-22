@@ -2015,14 +2015,16 @@ function renderRows(lista){
   const base = ok.filter(p => !p.mesma);
   const novos = base.slice(0, 12);
   const filas = [["novo", rt("novo"), novos, null]];
+  let CLROW = null;
   /* Fila «Dos closets» (22/12/2026): as peças de todas as vendedoras juntas, na página principal, para juntar no saco com as da loja e pagar tudo de uma vez */
   { const dt = p => Date.parse(p.novo || "") || 0;
     const cl = PECAS.filter(p => p.vend && (p.foto || p.fotos) && p.status !== "vendido").sort((a, b) => dt(b) - dt(a));
-    if (cl.length) filas.push(["closets", ({pt:"Dos closets",en:"From the closets",es:"De los armarios",fr:"Des dressings",de:"Aus den Closets",it:"Dagli armadi"})[LANG] || "Dos closets", cl, null]); }
+    if (cl.length) CLROW = (["closets", ({pt:"Dos closets",en:"From the closets",es:"De los armarios",fr:"Des dressings",de:"Aus den Closets",it:"Dagli armadi"})[LANG] || "Dos closets", cl, null]); }
   const uni = base.filter(UNI); if (uni.length) filas.push(["unissex", rt("uniA"), uni, "unissex"]);
   const ele = ok.filter(p => p.mesma); if (ele.length) filas.push(["unissex-ele", rt("uniB"), ele, "unissex-ele"]);
   document.querySelectorAll(".filters button[data-f]").forEach(btn => { const c = btn.dataset.f; if (c === "all") return;
     const it = base.filter(p => p.cat === c); if (it.length) filas.push([c, btn.textContent.trim(), it, c]); });
+  if (CLROW) filas.push(CLROW); /* «Dos closets» fica sempre na última fila (pedido de 22/12/2026) */
     filas.forEach(([k, titulo, it, cat]) => {
     const sec = document.createElement("section"); sec.className = "frow"; sec.dataset.k = k;
     sec.innerHTML = `<div class="fh"><h3>${titulo}</h3><span class="fn">${it.length} ${rt("n")}</span>${cat ? `<button type="button" class="fall" data-cat="${cat}">${rt("all")} <span aria-hidden="true">→</span></button>` : ""}</div>
