@@ -1836,7 +1836,7 @@ async function closetEu(req, env, j) {
   let b = {}; try { b = await req.json(); } catch (e) { return j({ error: "pedido" }, 400); }
   const email = await quem(env, b.sessao); if (!email) return j({ error: "sessao" }, 401);
   const v = await vendLer(env, email);
-  const pecas = v ? (await cpDe(env, email)).map(p => ({ id: p.id, marca: p.marca, nome: p.nome, preco: p.preco, st: p.st, motivo: p.motivo || "", foto: fotoUrl(p.id, 0), envio: p.envio || null, venda: p.venda || null, pago: p.pago || null, contrato: contratoUrl(p), recebido: p.recebido || null, devRecebida: p.devRecebida || null, devolucoes: (p.devolucoes || []).map(d => ({ portes: d.portes, pago: d.pago })), pagarEm: cpPagarEm(p) ? cpPagarEm(p).toISOString() : null })) : [];
+  const pecas = v ? (await cpDe(env, email)).map(p => ({ id: p.id, marca: p.marca, nome: p.nome, preco: p.preco, st: p.st, motivo: p.motivo || "", pausa: p.st === "pendente" ? (p.pausa || "") : "", foto: fotoUrl(p.id, 0), envio: p.envio || null, venda: p.venda || null, pago: p.pago || null, contrato: contratoUrl(p), recebido: p.recebido || null, devRecebida: p.devRecebida || null, devolucoes: (p.devolucoes || []).map(d => ({ portes: d.portes, pago: d.pago })), pagarEm: cpPagarEm(p) ? cpPagarEm(p).toISOString() : null })) : [];
   // Resumo do dinheiro, histórico de pagamentos e números de cada peça
   const din = { vendas: 0, vendido: 0, aReceber: 0, recebido: 0 }, pagamentos = [];
   for (const p of (v ? await cpDe(env, email) : [])) {
@@ -1849,6 +1849,52 @@ async function closetEu(req, env, j) {
   pagamentos.sort((a, b) => b.data.localeCompare(a.data));
   for (const x of pecas) if (x.st === "vendida" && x.venda && x.venda.ses) { try { const est = JSON.parse((await env.LIMITS.get("enc:" + x.venda.ses)) || "{}"); x.devPedida = est.devolucao === "pedida"; } catch (e) {} if (x.venda) x.venda = { valor: x.venda.valor, parte: x.venda.parte, portes: x.venda.portes, ref: x.venda.ref }; }
   return j({ din, pagamentos, email, perfil: v ? Object.assign({}, v, { rostoUrl: v.rosto ? rostoUrl(v.k, v.rosto) : "" }) : v, pecas, comissao: CLOSET_COMISSAO, loja: v ? "https://benditocloset.pt/closet/?d=" + v.k : "" });
+}
+
+// ===== Controlo de qualidade das fotos (22/12/2026), como a Vinted =====
+// Cada peça nova passa por uma verificação automática das fotos. Se uma foto não cumprir o padrão do Bendito,
+// o anúncio fica em pausa (st "pendente" + p.pausa), a vendedora recebe o motivo por e-mail e a Marianna decide na gestão
+// (pode trocar as fotos e aprovar, ou recusar). Se a verificação falhar por erro técnico, a peça é publicada como antes.
+function b64(bin) { let s = ""; for (let i = 0; i < bin.length; i += 32768) s += String.fromCharCode.apply(null, bin.subarray(i, i + 32768)); return btoa(s); }
+const QC_TXT = (info, capa) => `You review listing photos for Bendito Closet, a curated second-hand fashion shop in Portugal with a high quality standard.
+The seller says this listing is: category "${info.cat}", brand "${info.marca}", title "${info.nome}".
+This is ${capa ? "the COVER photo (the first one buyers see)" : "one of the extra photos"}.
+Reject (ok=false) only when there is a CLEAR problem:
+1. It does not show a clothing item, shoes, bag or accessory, or it clearly shows a different kind of item than described.
+2. It is a screenshot, a photo copied from a website or catalogue, or it has watermarks, logos of other sites or text written over it.
+3. It is too dark, blurry or with strong yellow or orange light, so the colour and details cannot be seen.
+4. ${capa ? "The item is crumpled, rolled up, folded in a pile or cut off at the edges, so its shape cannot be seen." : "The item is so crumpled or cut off that nothing useful can be seen."}
+5. The background is messy or dirty (unmade bed, piles of clothes, dirty floor, clutter) and takes the attention away from the item.
+These are fine: a close-up of the label, the fabric or a detail; the item worn by a person; a plain tidy background.
+Answer ONLY with JSON: {"ok":true} or {"ok":false,"motivo":"<one short, kind sentence in European Portuguese (Portugal), addressed to the seller as 'a sua foto', saying exactly what is wrong and how to fix it>"}`;
+function qcLer(r) {
+  let t = r && (r.response !== undefined ? r.response : r); if (t && typeof t === "object") return t;
+  t = String(t || ""); const m = t.match(/\{[\s\S]*\}/); if (!m) return null;
+  try { return JSON.parse(m[0]); } catch (e) { return null; }
+}
+async function qcUma(env, bin, info, capa) {
+  const txt = QC_TXT(info, capa);
+  try {
+    const r = await env.AI.run("@cf/meta/llama-4-scout-17b-16e-instruct", { messages: [{ role: "user", content: [{ type: "text", text: txt }, { type: "image_url", image_url: { url: "data:image/jpeg;base64," + b64(bin) } }] }], max_tokens: 160, temperature: 0.1 });
+    const o = qcLer(r); if (o && typeof o.ok === "boolean") return o;
+  } catch (e) {}
+  try {
+    const run = () => env.AI.run("@cf/meta/llama-3.2-11b-vision-instruct", { messages: [{ role: "user", content: txt }], image: Array.from(bin), max_tokens: 160, temperature: 0.1 });
+    let r; try { r = await run(); } catch (e) { if (/agree/i.test(String(e && e.message || e))) { await env.AI.run("@cf/meta/llama-3.2-11b-vision-instruct", { prompt: "agree" }).catch(() => {}); r = await run(); } else throw e; }
+    const o = qcLer(r); if (o && typeof o.ok === "boolean") return o;
+  } catch (e) {}
+  return null;   // erro técnico: não bloqueia
+}
+async function qcFotos(env, bins, info) {
+  const rs = await Promise.all(bins.slice(0, 3).map((b, i) => qcUma(env, b, info, i === 0)));
+  const maus = rs.map((o, i) => o && o.ok === false ? { i, motivo: limpa(o.motivo, 220) || "A foto não cumpre o padrão de qualidade do Bendito." } : null).filter(Boolean);
+  if (!maus.length) return { ok: true };
+  const nome = i => i === 0 ? "Foto de capa" : "Foto " + (i + 1);
+  return { ok: false, motivo: maus.map(m => `${nome(m.i)}: ${m.motivo}`).join(" ") };
+}
+const QC_DICAS = `<p><b>Como tirar fotos que passam à primeira:</b></p><ul style="padding-left:18px"><li>Luz do dia, perto de uma janela, sem flash nem luz amarela.</li><li>A peça inteira, esticada e sem vincos, em cima de um fundo liso e claro (ou vestida).</li><li>Fundo arrumado: sem cama desfeita, roupa amontoada ou objetos à volta.</li><li>3 a 5 fotos: frente, costas, etiqueta e um pormenor do tecido.</li><li>Fotos suas, tiradas agora: nada de imagens da internet nem capturas de ecrã.</li></ul>`;
+async function qcAvisar(env, p, primeiroNome) {
+  try { await mail(env, p.email, "O seu anúncio ficou em pausa · Bendito Closet", moldura("Anúncio em pausa", `<p>Olá, ${esc(primeiroNome)}!</p><p>O seu anúncio <b>${esc(p.marca)} – ${esc(p.nome)}</b> ficou em pausa e, por agora, não aparece na loja. As fotos não cumprem o padrão de qualidade do Bendito Closet.</p><p><b>O que encontrámos:</b> ${esc(p.pausa)}</p><p>Queremos que as suas peças apareçam no seu melhor, porque fotos boas vendem muito mais depressa. Envie-nos fotos novas respondendo a este e-mail ou pelo WhatsApp 936 796 783: trocamos as fotos e o anúncio volta a ficar à venda. Também pode publicar a peça de novo em benditocloset.pt/vender.</p>${QC_DICAS}<p>Obrigada pela compreensão!<br>Marianna · Bendito Closet</p>`), `O seu anúncio ${p.marca} – ${p.nome} ficou em pausa: as fotos não cumprem o padrão de qualidade do Bendito Closet. ${p.pausa} Envie fotos novas respondendo a este e-mail ou pelo WhatsApp 936 796 783.`, "ola@benditocloset.pt"); } catch (e) {}
 }
 
 async function closetPeca(req, env, j) {
@@ -1878,20 +1924,29 @@ async function closetPeca(req, env, j) {
     if (bin.length < 5000 || bin.length > 2500000 || bin[0] !== 0xFF || bin[1] !== 0xD8) return j({ error: "foto" }, 400);
     bins.push(bin);
   }
+  const qc = luxo ? { ok: true } : await qcFotos(env, bins, { marca, nome, cat }).catch(() => ({ ok: true }));
   const id = "c-" + slug(marca + "-" + nome).slice(0, 28) + "-" + rnd(3);
   for (let i = 0; i < bins.length; i++) await env.LIMITS.put(`cpimg:${id}:${i}`, bins[i]);
   const agora = new Date().toISOString();
-  const p = { id, k: v.k, email, donaNome: v.nome, nick: v.nick || "", marca, nome, cat, tam, estado, detalhe, preco, nf: bins.length, st: luxo ? "pendente" : "aprovada", criado: agora, auto: !luxo };
-  if (!luxo) p.aprovada = agora;
+  const pausa = !qc.ok;
+  const p = { id, k: v.k, email, donaNome: v.nome, nick: v.nick || "", marca, nome, cat, tam, estado, detalhe, preco, nf: bins.length, st: (luxo || pausa) ? "pendente" : "aprovada", criado: agora, auto: !luxo && !pausa };
+  if (pausa) p.pausa = qc.motivo;
+  if (!luxo && !pausa) p.aprovada = agora;
   p.contrato = { n: "BC-" + agora.slice(0, 10).replace(/-/g, "") + "-" + rnd(3).toUpperCase(), data: agora, v: CONTRATO_V, ip: req.headers.get("cf-connecting-ip") || "", ua: limpa(req.headers.get("user-agent"), 200) }; p.ct = rnd(12);
   if (prova) { await env.LIMITS.put("cpprova:" + id, prova.bin, { metadata: { t: prova.t } }); p.prova = prova.t; }
-  await cpGravar(env, p); if (!luxo) await limparCacheEstado();
+  await cpGravar(env, p); if (!luxo && !pausa) await limparCacheEstado();
   try { const ids = JSON.parse((await env.LIMITS.get("cpdo:" + email)) || "[]"); ids.push(id); await env.LIMITS.put("cpdo:" + email, JSON.stringify(ids.slice(-500))); } catch (e) {}
   const ctB = `<p style="margin:22px 0 6px"><a href="${contratoUrl(p)}" style="background:#1C1517;color:#fff;padding:11px 16px;text-decoration:none;display:inline-block">Ver e guardar o contrato (PDF)</a></p><div style="border:1px solid #E2D8CC;padding:4px 16px 12px;margin-top:14px;font-size:13px"><h2 style="font:400 18px Georgia,serif">Contrato de venda à consignação</h2>${contratoHtml(p, v)}</div>`;
   if (luxo) {
     try { await mail(env, email, "Recebemos a sua peça: está em verificação · Bendito Closet", moldura("Peça em verificação", `<p>Olá, ${esc(String(v.nome || "").split(" ")[0])}!</p><p>Recebemos <b>${esc(marca)} – ${esc(nome)}</b> e a prova de originalidade. Como é uma marca de luxo, verificamos a prova antes de pôr a peça à venda. Avisamos por e-mail assim que estiver na loja.</p>${ctB}`), `Recebemos ${marca} – ${nome}. Está em verificação; avisamos quando estiver à venda. Contrato: ${contratoUrl(p)}`); } catch (e) {}
     try { await mail(env, "ola@benditocloset.pt", "Peça de luxo para verificar: " + marca + " – " + nome, moldura("Peça de luxo para verificar", `<p><b>${esc(v.nome)}</b> quer vender <b>${esc(marca)} – ${esc(nome)}</b> por ${esc(String(preco))} € e enviou a prova de originalidade.</p><p><img src="${fotoUrl(id, 0)}" width="240" style="max-width:240px;height:auto"></p><p>Veja a prova e aprove ou recuse em: benditocloset.pt/conta → Gestão da loja → Abra o seu closet. Só entra na loja depois de aprovar.</p>`), `Peça de luxo para verificar: ${marca} – ${nome} (${preco} €), de ${v.nome}.`); } catch (e) {}
     return j({ ok: true, id, luxo: true });
+  }
+  if (pausa) {
+    try { await mail(env, p.email, "Recebemos a sua peça · contrato · Bendito Closet", moldura("Recebemos a sua peça", `<p>Olá, ${esc(String(v.nome || "").split(" ")[0])}!</p><p>Recebemos <b>${esc(marca)} – ${esc(nome)}</b>. Aqui fica o contrato.</p>${ctB}`), `Recebemos ${marca} – ${nome}. Contrato: ${contratoUrl(p)}`); } catch (e) {}
+    await qcAvisar(env, p, String(v.nome || "").split(" ")[0]);
+    try { await mail(env, "ola@benditocloset.pt", "Anúncio em pausa (fotos): " + marca + " – " + nome, moldura("Anúncio em pausa pelas fotos", `<p>A verificação automática pôs em pausa <b>${esc(marca)} – ${esc(nome)}</b> (${esc(String(preco))} €), de <b>${esc(v.nome)}</b>.</p><p>Motivo enviado à vendedora: ${esc(p.pausa)}</p><p><img src="${fotoUrl(id, 0)}" width="240" style="max-width:240px;height:auto"></p><p>Em benditocloset.pt/conta → Gestão da loja → Abra o seu closet pode trocar as fotos e aprovar, ou recusar.</p>`), `Anúncio em pausa (fotos): ${marca} – ${nome}, de ${v.nome}. Motivo: ${p.pausa}`); } catch (e) {}
+    return j({ ok: true, id, pausa: p.pausa });
   }
   try { await mail(env, email, "A sua peça já está no Bendito Closet!", moldura("Peça publicada", `<p>Olá, ${esc(String(v.nome || "").split(" ")[0])}!</p><p><b>${esc(marca)} – ${esc(nome)}</b> já está à venda por ${esc(String(preco))} €.</p><p>Quando se vender, avisamos por e-mail com a morada para enviar. Pode ver e gerir as suas peças em benditocloset.pt/vender.</p>${ctB}`), `${marca} – ${nome} já está à venda por ${preco} €. Contrato: ${contratoUrl(p)}`); } catch (e) {}
   await avisarSeguidores(env, v.k, v.nick || nomeBonito(v.nome), marca, nome, id);
@@ -2076,6 +2131,11 @@ async function closetGestaoAcao(env, f) {
     try { await mail(env, p.email, "A sua peça já está no Bendito Closet!", moldura("Peça aprovada", `<p>Olá, ${esc(p.donaNome.split(" ")[0])}!</p><p><b>${esc(p.marca)} – ${esc(p.nome)}</b> foi aprovada e já está à venda por ${esc(String(p.preco))} €.</p><p>Vamos divulgá-la no Instagram do Bendito. Quando se vender, avisamos por e-mail com a morada para enviar.</p>`) + "", `A sua peça ${p.marca} – ${p.nome} foi aprovada e já está à venda por ${p.preco} €.`); } catch (e) {}
     return `Aprovada: ${p.marca} – ${p.nome}. Já aparece na loja.`;
   }
+  if (acao === "cp_pausar" && p.st === "aprovada") {
+    p.st = "pendente"; p.auto = false; p.pausa = limpa(f.get("motivo"), 220) || "As fotos não mostram bem a peça. Precisamos de fotos com luz do dia, com a peça inteira e esticada, em fundo liso e claro."; await cpGravar(env, p); await limparCacheEstado();
+    await qcAvisar(env, p, p.donaNome.split(" ")[0]);
+    return `Em pausa: ${p.marca} – ${p.nome}. Saiu da loja e a vendedora recebeu o motivo por e-mail. Quando chegarem fotos novas, troque-as aqui e aprove.`;
+  }
   if (acao === "cp_tirar" && p.st === "aprovada") {
     p.st = "recusada"; p.motivo = limpa(f.get("motivo"), 200) || "Não encaixa na curadoria do Bendito neste momento."; await cpGravar(env, p); await limparCacheEstado();
     try { await mail(env, p.email, "Sobre a sua peça no Bendito Closet", moldura("Peça retirada", `<p>Olá, ${esc(p.donaNome.split(" ")[0])}!</p><p>Retirámos <b>${esc(p.marca)} – ${esc(p.nome)}</b> da loja.</p><p>Motivo: ${esc(p.motivo)}</p><p>Pode corrigir e publicar de novo em benditocloset.pt/vender.</p>`), `Retirámos ${p.marca} – ${p.nome}. Motivo: ${p.motivo}`); } catch (e) {}
@@ -2176,16 +2236,16 @@ async function matchGestaoHtml(env) {
 async function closetGestaoHtml(env, q) {
   const todas = await cpTodas(env), pend = todas.filter(p => p.st === "pendente"), vend = todas.filter(p => p.st === "vendida" && !p.pago);
   const eurf = v => (+v || 0).toFixed(2).replace(".", ",") + " €";
-  const fm = (p, acao, html, extra) => `<form method="post" style="display:inline-flex;gap:6px;flex-wrap:wrap;align-items:center;margin:4px 6px 0 0"><input type="hidden" name="cp" value="${esc(p.id)}"><input type="hidden" name="acao" value="${acao}">${html || ""}<button${extra || ""}>${{ cp_aprovar: "Aprovar", cp_recusar: "Recusar", cp_pago: "Já paguei", cp_tirar: "Tirar do site", cp_contratos: "Reenviar os contratos à vendedora" }[acao]}</button></form>`;
+  const fm = (p, acao, html, extra) => `<form method="post" style="display:inline-flex;gap:6px;flex-wrap:wrap;align-items:center;margin:4px 6px 0 0"><input type="hidden" name="cp" value="${esc(p.id)}"><input type="hidden" name="acao" value="${acao}">${html || ""}<button${extra || ""}>${{ cp_aprovar: "Aprovar", cp_recusar: "Recusar", cp_pausar: "Pausar (fotos)", cp_pago: "Já paguei", cp_tirar: "Tirar do site", cp_contratos: "Reenviar os contratos à vendedora" }[acao]}</button></form>`;
   let h = `<p style="color:#6F625C">${todas.filter(p => p.st === "aprovada").length} à venda · ${pend.length} para aprovar · ${vend.length} vendidas por pagar · comissão ${CLOSET_COMISSAO}%</p>`;
   const fotosH = p => `<div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:4px">${Array.from({ length: p.nf || 1 }, (_, i) => `<div style="flex:0 0 auto;text-align:center;font-size:12px"><a href="${fotoUrl(p.id, i, p.v)}" target="_blank" rel="noopener"><img src="${fotoUrl(p.id, i, p.v)}" style="height:150px;width:auto;border:${i ? "1px solid #E6DCCF" : "3px solid #9E1420"}"></a><br>${i ? "" : "<b>capa</b> · "}<form method="post" enctype="multipart/form-data" style="display:inline"><input type="hidden" name="cp" value="${esc(p.id)}"><input type="hidden" name="acao" value="cp_foto"><input type="hidden" name="n" value="${i}"><label style="text-decoration:underline;cursor:pointer">trocar<input type="file" name="foto" accept="image/jpeg,image/png,image/webp" style="display:none" onchange="this.form.submit()"></label></form>${i ? ` · <form method="post" style="display:inline"><input type="hidden" name="cp" value="${esc(p.id)}"><input type="hidden" name="acao" value="cp_capa"><input type="hidden" name="n" value="${i}"><button style="border:0;background:none;padding:0;text-decoration:underline;font:inherit;cursor:pointer">capa</button></form>` : ""}</div>`).join("")}</div>`;
   h += pend.length ? pend.map(p => `<div class="e">${fotosH(p)}
-<p><b>${esc(p.marca)} – ${esc(p.nome)}</b> · ${esc(String(p.preco))} €<br>${esc(p.estado)}${p.tam ? " · tamanho " + esc(p.tam) : ""} · ${esc(p.cat)}<br>${esc(p.detalhe || "")}<br><span style="color:#6F625C">De ${esc(p.donaNome)} (${esc(p.email)}) · ${esc(new Date(p.criado).toLocaleString("pt-PT", { timeZone: "Europe/Lisbon" }))}</span>${p.prova ? `<br><b>Marca de luxo:</b> <a href="/gestao?${q}&prova=${esc(p.id)}" target="_blank" rel="noopener">ver a prova de originalidade</a> (confira antes de aprovar)` : ""}${p.ct ? ` · <a href="${contratoUrl(p)}" target="_blank" rel="noopener">contrato</a>` : ""}</p>
+<p><b>${esc(p.marca)} – ${esc(p.nome)}</b> · ${esc(String(p.preco))} €<br>${esc(p.estado)}${p.tam ? " · tamanho " + esc(p.tam) : ""} · ${esc(p.cat)}<br>${esc(p.detalhe || "")}<br><span style="color:#6F625C">De ${esc(p.donaNome)} (${esc(p.email)}) · ${esc(new Date(p.criado).toLocaleString("pt-PT", { timeZone: "Europe/Lisbon" }))}</span>${p.pausa ? `<br><b style="color:#9E1420">Em pausa pelas fotos:</b> ${esc(p.pausa)} (troque as fotos e aprove, ou recuse)` : ""}${p.prova ? `<br><b>Marca de luxo:</b> <a href="/gestao?${q}&prova=${esc(p.id)}" target="_blank" rel="noopener">ver a prova de originalidade</a> (confira antes de aprovar)` : ""}${p.ct ? ` · <a href="${contratoUrl(p)}" target="_blank" rel="noopener">contrato</a>` : ""}</p>
 ${fm(p, "cp_aprovar", `<input name="preco" value="${esc(String(p.preco))}" inputmode="numeric" style="width:70px;padding:8px;border:1px solid #1C1517"> €`, ' style="background:#1C1517;color:#fff"')}${fm(p, "cp_recusar", `<input name="motivo" placeholder="Motivo (vai por e-mail)" style="padding:8px;border:1px solid #1C1517;min-width:200px">`)}</div>`).join("") : "<p>Nenhuma peça à espera de aprovação.</p>";
   const publ = todas.filter(p => p.st === "aprovada" && p.auto).sort((a, b) => (b.criado || "").localeCompare(a.criado || "")).slice(0, 30);
   if (publ.length) {
     h += `<h3 style="font:400 18px Georgia,serif;margin:18px 0 6px">Publicadas pelas vendedoras (já à venda)</h3><p style="font-size:13px;color:#6F625C">Entram na loja na hora. Se alguma não servir, tire-a do site: a vendedora recebe o motivo por e-mail.</p>`;
-    h += publ.map(p => `<div class="e">${fotosH(p)}<p><b>${esc(p.marca)} – ${esc(p.nome)}</b> · ${esc(String(p.preco))} €<br>${esc(p.estado)}${p.tam ? " · tamanho " + esc(p.tam) : ""} · ${esc(p.cat)}<br><span style="color:#6F625C">De ${esc(p.donaNome)} (${esc(p.email)}) · ${esc(new Date(p.criado).toLocaleString("pt-PT", { timeZone: "Europe/Lisbon" }))}</span></p>${fm(p, "cp_tirar", `<input name="motivo" placeholder="Motivo (vai por e-mail)" style="padding:8px;border:1px solid #1C1517;min-width:200px">`)}</div>`).join("");
+    h += publ.map(p => `<div class="e">${fotosH(p)}<p><b>${esc(p.marca)} – ${esc(p.nome)}</b> · ${esc(String(p.preco))} €<br>${esc(p.estado)}${p.tam ? " · tamanho " + esc(p.tam) : ""} · ${esc(p.cat)}<br><span style="color:#6F625C">De ${esc(p.donaNome)} (${esc(p.email)}) · ${esc(new Date(p.criado).toLocaleString("pt-PT", { timeZone: "Europe/Lisbon" }))}</span></p>${fm(p, "cp_pausar", `<input name="motivo" placeholder="O que está mal nas fotos (vai por e-mail)" style="padding:8px;border:1px solid #1C1517;min-width:220px">`)}${fm(p, "cp_tirar", `<input name="motivo" placeholder="Motivo (vai por e-mail)" style="padding:8px;border:1px solid #1C1517;min-width:200px">`)}</div>`).join("");
   }
   if (vend.length) {
     h += `<h3 style="font:400 18px Georgia,serif;margin:18px 0 6px">Vendidas: a pagar a quem vendeu</h3>`;
