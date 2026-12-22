@@ -1687,7 +1687,7 @@ let FILTRO = "all";
 fetch("https://bendito-provador-ia.nn45hn9bvr.workers.dev/pecas/estado", { cache: "no-store" }).then(r => r.json()).then(o => {
   let mud = false;
   /* Peças do «Abra o seu closet» (sobem as donas, a Marianna aprova): entram como novidades */
-  (o.closet || []).forEach(c => { if (c && c.id && !PECAS.find(x => x.id === c.id)) { const k = PECAS.findIndex(x => x.id === "versace-oculos"); PECAS.splice(k >= 0 ? k : 0, 0, c); mud = true; } });
+  (o.closet || []).forEach(c => { if (c && c.id) c.vend = 1; if (c && c.id && !PECAS.find(x => x.id === c.id)) { const k = PECAS.findIndex(x => x.id === "versace-oculos"); PECAS.splice(k >= 0 ? k : 0, 0, c); mud = true; } });
   if (mud) { try { const q = new URLSearchParams(location.search).get("peca"); if (q && /^c-/.test(q) && typeof abrirDetalhe === "function") abrirDetalhe(q); } catch(x) {} }
   (o.vendidas || []).forEach(id => { const p = PECAS.find(x => x.id === id); if (p && p.status !== "vendido") { p.status = "vendido"; mud = true; } });
   (o.reservadas || []).forEach(id => { const p = PECAS.find(x => x.id === id); if (p && p.status === "disponivel") { p.status = "reservado"; mud = true; } });
@@ -1934,6 +1934,8 @@ function render(f){
   grid.innerHTML = "";
   const k = PECAS.findIndex(x => x.id === "versace-oculos");
   let lista = PECAS.slice(0, k).reverse().concat(PECAS.slice(k));
+  /* Peças publicadas pelas vendedoras (Abra o seu closet) não entram na montra principal nem nas Novidades (21/12/2026): ficam na secção «Os closets de quem veste bem» e na página de cada closet */
+  lista = lista.filter(p => !p.vend);
   /* Novidades (20/12/2026): peças com data de entrada (novo:"…", e as dos closets) vêm primeiro, da mais recente para a mais antiga */
   { const dt = p => { const v = p.novo; return typeof v === "number" ? v : (Date.parse(v || "") || 0); };
     lista = lista.filter(dt).sort((a, b) => dt(b) - dt(a)).concat(lista.filter(p => !dt(p))); }
