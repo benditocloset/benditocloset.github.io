@@ -626,7 +626,11 @@ async function somar(env, ev, pagina) {
 const EV_BUF = {}; let EV_AGENDADO = false;
 async function gravarBuf(env) {
   const lote = Object.assign({}, EV_BUF); for (const x in EV_BUF) delete EV_BUF[x]; EV_AGENDADO = false;
-  for (const [kk, n] of Object.entries(lote)) { try { const v = +((await env.LIMITS.get(kk)) || 0); await env.LIMITS.put(kk, String(v + n), { expirationTtl: 400 * 86400 }); } catch (e) {} }
+  // 22/12/2026: as contagens do relatório (st:) vão todas numa só gravação por lote (stb:), para não esgotar o limite diário de gravações do KV
+  const st = {}, outros = {};
+  for (const [kk, n] of Object.entries(lote)) (kk.startsWith("st:") ? st : outros)[kk] = n;
+  if (Object.keys(st).length) { try { const dia = Object.keys(st)[0].split(":")[1]; await env.LIMITS.put("stb:" + dia + ":" + Date.now() + rnd(2), JSON.stringify(st), { expirationTtl: 400 * 86400 }); } catch (e) {} }
+  for (const [kk, n] of Object.entries(outros)) { try { const v = +((await env.LIMITS.get(kk)) || 0); await env.LIMITS.put(kk, String(v + n), { expirationTtl: 400 * 86400 }); } catch (e) {} }
 }
 function somarBuf(env, ctx, ev, pagina) {
   const k = "st:" + diaLx() + ":" + ev + (pagina ? ":" + pagina : "");
@@ -714,11 +718,12 @@ async function resumoDia(env, dia) {
   dia = dia || diaLx();
   const o = { pg: {}, sp: {}, fp: {}, lk: {}, qrc: {}, dpg: {} };
   try {
+    const soma = (nome, v) => { const partes = nome.split(":"); if (["pg", "sp", "fp", "lk", "qrc", "dpg"].includes(partes[2])) o[partes[2]][partes[3]] = (o[partes[2]][partes[3]] || 0) + v; else o[partes[2]] = (o[partes[2]] || 0) + v; };
     const l = await env.LIMITS.list({ prefix: "st:" + dia + ":" });
-    for (const k of l.keys) {
-      const partes = k.name.split(":"), v = +((await env.LIMITS.get(k.name)) || 0);
-      if (partes[2] === "pg" || partes[2] === "sp" || partes[2] === "fp" || partes[2] === "lk" || partes[2] === "qrc" || partes[2] === "dpg") o[partes[2]][partes[3]] = v; else o[partes[2]] = v;
-    }
+    for (const k of l.keys) soma(k.name, +((await env.LIMITS.get(k.name)) || 0));
+    // Lotes (stb:) gravados de uma vez desde 22/12/2026
+    let cur;
+    do { const lb = await env.LIMITS.list({ prefix: "stb:" + dia + ":", cursor: cur }); for (const k of lb.keys) { try { const b = JSON.parse((await env.LIMITS.get(k.name)) || "{}"); for (const [nome, v] of Object.entries(b)) soma(nome, +v || 0); } catch (e) {} } cur = lb.list_complete ? null : lb.cursor; } while (cur);
   } catch (e) {}
   const provador = +((await env.LIMITS.get("all:" + dia)) || 0);
   let provLog = []; try { provLog = JSON.parse((await env.LIMITS.get("provlog:" + dia)) || "[]"); } catch (e) {}
