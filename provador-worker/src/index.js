@@ -57,7 +57,7 @@ async function pecasDoSiteBase() {
     const g = k => { const r = l.match(new RegExp("\\b" + k + ":\\s*\"([^\"]*)\"")); return r ? r[1] : ""; };
     const pr = l.match(/\bpreco:\s*([\d.]+)/);
     const fo = l.match(/\bfotos?:\s*\[?\s*"([^"]+)"/);
-    P[id[1]] = { mesma: g("mesma"), closet: g("closet"), cat: g("cat"), marca: g("marca"), nome: g("nome"), detalhe: g("detalhe"), status: g("status"), preco: pr ? +pr[1] : 0, foto: fo ? fo[1] : "" };
+    P[id[1]] = { mesma: g("mesma"), closet: g("closet"), cat: g("cat"), marca: g("marca"), nome: g("nome"), detalhe: g("detalhe"), status: g("status"), preco: pr ? +pr[1] : 0, foto: fo ? fo[1] : "", promo: (l.match(/\bpromo:\s*([\d.]+)/) || [])[1] ? +l.match(/\bpromo:\s*([\d.]+)/)[1] : 0, promoAte: g("promoAte") };
   }
   return P;
 }
@@ -110,6 +110,8 @@ async function caucao(req, env, j) {
 const PORTES_GRATIS_ATE = 0;
 // Peças de 100 € ou mais: sem desconto nenhum, nem o cupão de boas-vindas BENDITO10 (decisão de 20/12/2026)
 const SEM_DESC_DESDE = 100;
+// Promoção de uma peça (ex.: Calendário do Advento, 22/12/2026): cobra promo até promoAte; a peça continua fora dos outros descontos
+const pv = p => (p && p.promo > 0 && p.promoAte && Date.now() < Date.parse(p.promoAte)) ? p.promo : p.preco;
 const ENVIO = {
   ctt: { n: "Portugal continental · Entrega em casa com seguimento · 2 a 3 dias úteis", p: [9, 11], min: 2, max: 3, c: ["PT"] },
   cex: { n: "Portugal continental · Correos Express · 24h", p: [10, 12], min: 1, max: 1, c: ["PT"] },
@@ -217,11 +219,11 @@ async function comprar(req, env, j) {
   if (doCloset && !["ctt", "ilhas"].includes(String(b.ship))) return j({ error: "envio_closet" }, 409);
   // a mesma cliente a abrir o pagamento outra vez: fecha o pagamento anterior para não pagar duas vezes
   for (const sid of antigas) { try { await stp(env, "checkout/sessions/" + sid + "/expire", "POST"); } catch (e) {} }
-  const sub = sel.reduce((a, p) => a + p.preco, 0);
+  const sub = sel.reduce((a, p) => a + pv(p), 0);
   const portesPeca = {}; let portes = 0;
   for (const [o, ps] of Object.entries(grupos)) {
     let v = e.p[ps.some(p => !["roupas", "acessorios"].includes(p.cat)) ? 1 : 0];
-    const subG = ps.reduce((a, p) => a + p.preco, 0);
+    const subG = ps.reduce((a, p) => a + pv(p), 0);
     if (o === "bendito" && !ps.some(clP) && ((Date.now() < PORTES_GRATIS_ATE && (b.ship === "ctt" || b.ship === "cex")) || (e.gratis && subG >= e.gratis))) v = 0;
     if (o !== "bendito") portesPeca[ps[0].id] = v;  // nos closets quem vende paga a CTT: os portes do envio dela são-lhe devolvidos
     portes += v;
@@ -238,7 +240,7 @@ async function comprar(req, env, j) {
     f.set(`line_items[${i}][quantity]`, "1");
     if (donaDe[p.id]) f.set(`line_items[${i}][price_data][product_data][description]`, (CL_TXT[lang] || CL_TXT.pt)(donaDe[p.id]).slice(0, 480));
     f.set(`line_items[${i}][price_data][currency]`, "eur");
-    f.set(`line_items[${i}][price_data][unit_amount]`, String(Math.round(p.preco * 100)));
+    f.set(`line_items[${i}][price_data][unit_amount]`, String(Math.round(pv(p) * 100)));
     f.set(`line_items[${i}][price_data][product_data][name]`, (p.marca + " – " + p.nome + (donaDe[p.id] ? " · " + donaDe[p.id] : "")).slice(0, 250));
     if (p.foto) f.set(`line_items[${i}][price_data][product_data][images][0]`, /^https?:\/\//.test(p.foto) ? p.foto : "https://benditocloset.pt/" + p.foto.replace(/^\//, ""));
     f.set(`line_items[${i}][price_data][product_data][metadata][peca]`, p.id);
@@ -264,18 +266,18 @@ async function comprar(req, env, j) {
   if (doCloset && !soCloset && (code || cria)) {
     // Loja + closet no mesmo pagamento: o desconto entra só nas peças da loja, direto no preço; as dos closets ficam a preço cheio, sem campo de código
     const fc = cria ? 1 - CRIADORAS[cria].pct / 100 : 1;
-    sel.forEach((p, i) => { if (clP(p)) return; const fat = p.preco >= SEM_DESC_DESDE ? 1 : (codBF ? 0.85 : 1) * (codJogo ? 0.95 : 1) * (codB10 ? 0.9 : 1) * fc; f.set(`line_items[${i}][price_data][unit_amount]`, String(Math.round(p.preco * fat * 100))); });
+    sel.forEach((p, i) => { if (clP(p)) return; const fat = p.preco >= SEM_DESC_DESDE ? 1 : (codBF ? 0.85 : 1) * (codJogo ? 0.95 : 1) * (codB10 ? 0.9 : 1) * fc; f.set(`line_items[${i}][price_data][unit_amount]`, String(Math.round(pv(p) * fat * 100))); });
     f.set("metadata[desconto]", [code, cria].filter(Boolean).join(" + ") + " (só nas peças da loja; closets sem desconto)");
     if (cria) { f.set("metadata[cupao_criadora]", cria); f.set("payment_intent_data[metadata][cupao_criadora]", cria); }
   } else if (!doCloset && cria) {
     // Cupão de criadora: o desconto entra direto no preço de cada peça (as de 100 € ou mais ficam sem desconto)
     const fc = 1 - CRIADORAS[cria].pct / 100;
-    sel.forEach((p, i) => { const fat = p.preco >= SEM_DESC_DESDE ? 1 : (codBF ? 0.85 : 1) * (codJogo ? 0.95 : 1) * (codB10 ? 0.9 : 1) * fc; f.set(`line_items[${i}][price_data][unit_amount]`, String(Math.round(p.preco * fat * 100))); });
+    sel.forEach((p, i) => { const fat = p.preco >= SEM_DESC_DESDE ? 1 : (codBF ? 0.85 : 1) * (codJogo ? 0.95 : 1) * (codB10 ? 0.9 : 1) * fc; f.set(`line_items[${i}][price_data][unit_amount]`, String(Math.round(pv(p) * fat * 100))); });
     f.set("metadata[desconto]", (code ? code + " + " : "") + cria); f.set("metadata[cupao_criadora]", cria);
     f.set("payment_intent_data[metadata][cupao_criadora]", cria);
   } else if (!doCloset && caras && code) {
     // Há peças de 100 € ou mais: o desconto entra peça a peça (as caras ficam sem desconto), sem cupão nem campo de código
-    sel.forEach((p, i) => { const fat = p.preco >= SEM_DESC_DESDE ? 1 : (codBF ? 0.85 : 1) * (codJogo ? 0.95 : 1) * (codB10 ? 0.9 : 1); f.set(`line_items[${i}][price_data][unit_amount]`, String(Math.round(p.preco * fat * 100))); });
+    sel.forEach((p, i) => { const fat = p.preco >= SEM_DESC_DESDE ? 1 : (codBF ? 0.85 : 1) * (codJogo ? 0.95 : 1) * (codB10 ? 0.9 : 1); f.set(`line_items[${i}][price_data][unit_amount]`, String(Math.round(pv(p) * fat * 100))); });
     f.set("metadata[desconto]", code + " (peças de " + SEM_DESC_DESDE + " € ou mais sem desconto)");
   } else if (!doCloset && !caras) { if (CUPOES[code]) f.set("discounts[0][coupon]", CUPOES[code]); else f.set("allow_promotion_codes", "true"); }
   const lista = sel.map(p => p.id).join(",");
@@ -290,7 +292,7 @@ async function comprar(req, env, j) {
     erros.push("1.ª tentativa (com cupão " + f.get("discounts[0][coupon]") + "): " + o.erro);
     let fat = 1; if (/BF(DEZ)?$|^BLACKFRIDAY15/.test(code)) fat *= 0.85; if (/^BENDITO10/.test(code)) fat *= 0.9; if (/JOGO5/.test(code)) fat *= 0.95;
     f.delete("discounts[0][coupon]");
-    sel.forEach((p, i) => f.set(`line_items[${i}][price_data][unit_amount]`, String(Math.round(p.preco * (p.preco >= SEM_DESC_DESDE ? 1 : fat) * 100))));
+    sel.forEach((p, i) => f.set(`line_items[${i}][price_data][unit_amount]`, String(Math.round(pv(p) * (p.preco >= SEM_DESC_DESDE ? 1 : fat) * 100))));
     if (fat < 1) f.set("metadata[desconto]", code + " (" + Math.round((1 - fat) * 1000) / 10 + "% nos preços)");
     o = await criar();
   }
