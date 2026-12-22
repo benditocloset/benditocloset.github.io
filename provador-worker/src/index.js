@@ -940,11 +940,29 @@ async function abrirSessao(env, email, lang) {
   }
   return s;
 }
+// 22/12/2026: códigos de entrada assinados (HMAC). O código deixa de depender de ser lido de volta do armazenamento
+// (que estava a devolver «expirado» logo a seguir), mas continua válido só ~30 a 60 minutos e com limite de tentativas.
+async function loginHmac(env, txt) {
+  const k = await crypto.subtle.importKey("raw", new TextEncoder().encode("login|" + String(env.OWNER_TOKEN || env.RESEND_KEY || "bc")), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  return new Uint8Array(await crypto.subtle.sign("HMAC", k, new TextEncoder().encode(txt)));
+}
+const loginJanela = () => Math.floor(Date.now() / 1800e3);
+async function loginCodigo(env, email, w) { const h = await loginHmac(env, "cod|" + email + "|" + w); return String(100000 + (((h[0] << 24) >>> 0) + (h[1] << 16) + (h[2] << 8) + h[3]) % 900000); }
+async function loginTok(env, email, w) { const h = await loginHmac(env, "tok|" + email + "|" + w); const e = btoa(email).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); return "s" + w + "." + e + "." + [...h.slice(0, 16)].map(x => x.toString(16).padStart(2, "0")).join(""); }
+async function loginTentativa(env, email) { const k = "codn:" + email + ":" + loginJanela(); const n = +((await env.LIMITS.get(k)) || 0); if (n >= 8) return false; await env.LIMITS.put(k, String(n + 1), { expirationTtl: 3700 }); return true; }
+
 async function contaCodigo(req, env, j) {
   let b = {}; try { b = await req.json(); } catch (e) { return j({ error: "pedido" }, 400); }
   const email = String(b.email || "").trim().toLowerCase(), c = String(b.codigo || "").replace(/\D/g, "");
   if (!emailOk(email) || c.length !== 6) return j({ error: "dados" }, 400);
-  const raw = await env.LIMITS.get("cod:" + email); if (!raw) return j({ error: "expirado" }, 410);
+  const raw = await env.LIMITS.get("cod:" + email);
+  if (!raw) {
+    // Sem registo guardado: confere o código assinado desta janela de 30 minutos e da anterior
+    if (!(await loginTentativa(env, email))) return j({ error: "expirado" }, 410);
+    const w = loginJanela();
+    if (c === await loginCodigo(env, email, w) || c === await loginCodigo(env, email, w - 1)) return j({ sessao: await abrirSessao(env, email, b.lang), email });
+    return j({ error: "codigo" }, 400);
+  }
   const r = JSON.parse(raw);
   if (r.c !== c) {
     r.n++; if (r.n >= 5) { await env.LIMITS.delete("cod:" + email); return j({ error: "expirado" }, 410); }
@@ -963,8 +981,8 @@ async function contaEntrar(req, env, j) {
     const n = +((await env.LIMITS.get(k)) || 0); if (n >= max) return j({ error: "limite" }, 429);
     await env.LIMITS.put(k, String(n + 1), { expirationTtl: 172800 });
   }
-  const tok = rnd(24); await env.LIMITS.put("login:" + tok, email, { expirationTtl: 1800 });
-  const cod = String(100000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 900000));
+  const tok = await loginTok(env, email, loginJanela()); await env.LIMITS.put("login:" + tok, email, { expirationTtl: 1800 });
+  const cod = await loginCodigo(env, email, loginJanela());
   await env.LIMITS.put("cod:" + email, JSON.stringify({ c: cod, n: 0, tok }), { expirationTtl: 1800 });
   const t = LTXT[lang], link = "https://benditocloset.pt/conta/?t=" + tok;
   const ok = await mail(env, email, t.a + " · " + cod, moldura(esc(t.t), `<p style="text-align:center;color:#6F625C;font-size:12px;letter-spacing:.2em;text-transform:uppercase;margin:0">${esc(t.c)}</p><p style="text-align:center;font-family:Georgia,serif;font-size:36px;letter-spacing:.18em;margin:6px 0 18px">${cod}</p><p style="text-align:center">${esc(t.p)}</p>${botao(link, t.b)}<p style="text-align:center;font-size:13px;color:#6F625C">${esc(t.n)}</p>`), t.t + "\n\n" + t.c + ": " + cod + "\n\n" + t.p + "\n" + link + "\n\n" + t.n);
@@ -972,7 +990,16 @@ async function contaEntrar(req, env, j) {
 }
 async function contaValidar(req, env, j) {
   let b = {}; try { b = await req.json(); } catch (e) { return j({ error: "pedido" }, 400); }
-  const t = String(b.t || ""); if (!/^[a-f0-9]{48}$/.test(t)) return j({ error: "dados" }, 400);
+  const t = String(b.t || "");
+  const ms = t.match(/^s(\d{1,9})\.([A-Za-z0-9_-]{3,200})\.([a-f0-9]{32})$/);
+  if (ms) {
+    // Link assinado: confere a assinatura e a janela de tempo, sem depender do armazenamento
+    const w = +ms[1], now = loginJanela(); let em = ""; try { em = atob(ms[2].replace(/-/g, "+").replace(/_/g, "/")); } catch (e) {}
+    if (!emailOk(em) || !(w === now || w === now - 1) || t !== await loginTok(env, em, w)) return j({ error: "expirado" }, 410);
+    try { await env.LIMITS.delete("login:" + t); } catch (e) {}
+    return j({ sessao: await abrirSessao(env, em, b.lang), email: em });
+  }
+  if (!/^[a-f0-9]{48}$/.test(t)) return j({ error: "dados" }, 400);
   const email = await env.LIMITS.get("login:" + t); if (!email) return j({ error: "expirado" }, 410);
   await env.LIMITS.delete("login:" + t); await env.LIMITS.delete("cod:" + email);
   return j({ sessao: await abrirSessao(env, email, b.lang), email });
