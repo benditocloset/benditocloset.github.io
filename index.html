@@ -775,6 +775,7 @@ document.addEventListener('DOMContentLoaded',function(){
       <a class="clc" href="/closet-da-lu/"><span class="clf"><img src="/img/lu.jpg" alt="Lu" loading="lazy" decoding="async"><span class="cln">CLOSET DA LU<small>BENDITO CLOSET</small></span></span><span class="clb" data-i18n="clV">Ver closet</span></a>
       <a class="clc" id="cl-novo" href="/vender/"><span class="clf clv"><span class="clp">+</span><span class="cln">O SEU CLOSET<small>BENDITO CLOSET</small></span></span><span class="clb" data-i18n="clA">Abrir o meu</span></a>
     </div>
+    <div id="cl-pecas" class="grid rows" style="margin-top:48px;text-align:left"></div>
     <script>
     /* Closets de quem abriu closet no site e tem peças à venda */
     fetch("https://bendito-provador-ia.nn45hn9bvr.workers.dev/closet/lista").then(function(r){return r.json()}).then(function(o){
@@ -1935,6 +1936,7 @@ function waLink(p){
 }
 function render(f){
   FILTRO = f; sincMesma();
+  try { renderClPecas(); } catch(e) {}
   grid.innerHTML = "";
   const k = PECAS.findIndex(x => x.id === "versace-oculos");
   let lista = PECAS.slice(0, k).reverse().concat(PECAS.slice(k));
@@ -2003,6 +2005,26 @@ function mkCard(p){
         <span class="note" id="note-${p.id}">O WhatsApp da loja ainda está a ser configurado. Volte em breve!</span>
       </div>`;
     return card;
+}
+/* Peças de todos os closets juntas, na secção dos closets (22/12/2026): a cliente junta peças de vários closets (e da loja) no mesmo saco e paga tudo de uma vez */
+function renderClPecas(){
+  const box = document.getElementById("cl-pecas"); if (!box) return;
+  const it = PECAS.filter(p => p.vend && (p.foto || p.fotos) && p.status !== "vendido");
+  box.innerHTML = ""; if (!it.length) return;
+  const tt = ({pt:"Peças dos closets",en:"Pieces from the closets",es:"Prendas de los armarios",fr:"Pièces des dressings",de:"Teile aus den Closets",it:"Capi dagli armadi"})[LANG] || "Peças dos closets";
+  const st = ({pt:"Junte peças de vários closets no saco e pague tudo de uma vez",en:"Add pieces from different closets to your bag and pay for everything at once",es:"Junta prendas de varios armarios en la bolsa y paga todo de una vez",fr:"Ajoutez des pièces de plusieurs dressings au panier et payez tout en une fois",de:"Teile aus mehreren Closets in die Tasche legen und alles auf einmal bezahlen",it:"Metti nella borsa capi di più armadi e paga tutto in una volta"})[LANG] || "";
+  const sec = document.createElement("section"); sec.className = "frow";
+  sec.innerHTML = `<div class="fh"><h3>${tt}</h3><span class="fn">${it.length} ${rt("n")}</span></div><p style="margin:-6px 0 14px;font-size:13px;color:#6F625C">${st}</p>
+    <div class="fwrap"><button type="button" class="fnav fp" aria-label="‹">‹</button><div class="ftrack"></div><button type="button" class="fnav fx" aria-label="›">›</button></div>`;
+  const tr = sec.querySelector(".ftrack"); it.forEach(p => tr.appendChild(mkCard(p)));
+  box.appendChild(sec);
+  const upd = () => { sec.querySelector(".fp").disabled = tr.scrollLeft < 8; sec.querySelector(".fx").disabled = tr.scrollLeft + tr.clientWidth > tr.scrollWidth - 8; };
+  tr.addEventListener("scroll", upd, { passive:true }); setTimeout(upd, 60);
+  if (!box.dataset.on) { box.dataset.on = 1; box.addEventListener("click", e => {
+    const n = e.target.closest(".fnav"); if (n) { const t = n.parentElement.querySelector(".ftrack"); t.scrollBy({ left: (n.classList.contains("fx") ? 1 : -1) * t.clientWidth * 0.85, behavior:"smooth" }); return; }
+    const img = e.target.closest(".photo img"); if (img) { abrirDetalhe(img.dataset.id, 0); return; }
+    const ti = e.target.closest(".card .title"); if (ti) { const im = ti.closest(".card").querySelector(".photo img"); if (im) abrirDetalhe(im.dataset.id, 0); }
+  }); }
 }
 /* Página inicial em filas por categoria que deslizam para o lado (como as lojas de luxo), com setas e "Ver tudo" */
 const ROW_T = { novo:{pt:"Novidades",en:"New in",es:"Novedades",fr:"Nouveautés",de:"Neu",it:"Novità"}, ele:{pt:"Para ele",en:"For him",es:"Para él",fr:"Pour lui",de:"Für ihn",it:"Per lui"}, uniA:{pt:"Unissex · nela",en:"Unisex · on her",es:"Unisex · en ella",fr:"Unisexe · sur elle",de:"Unisex · an ihr",it:"Unisex · su di lei"}, uniB:{pt:"Unissex · nele",en:"Unisex · on him",es:"Unisex · en él",fr:"Unisexe · sur lui",de:"Unisex · an ihm",it:"Unisex · su di lui"},
