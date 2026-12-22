@@ -915,7 +915,28 @@ async function eDona(req, env) {
   const s = req.headers.get("X-Bendito-Sessao") || "";
   return !!s && (await quem(env, s)) === "ola@benditocloset.pt";
 }
-async function quem(env, s) { s = String(s || ""); return /^[a-f0-9]{64}$/.test(s) ? ((await env.LIMITS.get("sess:" + s)) || "") : ""; }
+// 22/12/2026: sessões assinadas (HMAC). A sessão nova funciona logo, sem esperar que o armazenamento a mostre de volta.
+// As sessões antigas (64 letras) continuam a funcionar como antes.
+async function sessHmac(env, txt) {
+  const k = await crypto.subtle.importKey("raw", new TextEncoder().encode("sess|" + String(env.OWNER_TOKEN || env.RESEND_KEY || "bc")), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  return [...new Uint8Array(await crypto.subtle.sign("HMAC", k, new TextEncoder().encode(txt)))].slice(0, 20).map(x => x.toString(16).padStart(2, "0")).join("");
+}
+async function novaSessao(env, email) {
+  const body = "e." + btoa(email).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "") + "." + (Math.floor(Date.now() / 1000) + 90 * 86400);
+  return body + "." + await sessHmac(env, body);
+}
+const SESS_RX = /^(e\.([A-Za-z0-9_-]{3,300})\.(\d{9,11}))\.([a-f0-9]{40})$/;
+async function quem(env, s) {
+  s = String(s || "");
+  const m = s.match(SESS_RX);
+  if (m) {
+    if (+m[3] < Date.now() / 1000 || m[4] !== await sessHmac(env, m[1])) return "";
+    if (await env.LIMITS.get("sessx:" + m[4])) return "";   // saiu da conta
+    let em = ""; try { em = atob(m[2].replace(/-/g, "+").replace(/_/g, "/")); } catch (e) {}
+    return emailOk(em) ? em : "";
+  }
+  return /^[a-f0-9]{64}$/.test(s) ? ((await env.LIMITS.get("sess:" + s)) || "") : "";
+}
 const LTXT = {
   pt: { c: "O seu código", a: "Entrar na sua conta · Bendito Closet", t: "Entrar na sua conta", p: "Escreva o código no site, ou toque no botão para entrar. Vale durante 30 minutos.", b: "Entrar", n: "Se não foi a Mari que pediu este e-mail, pode ignorá-lo." },
   en: { c: "Your code", a: "Sign in to your account · Bendito Closet", t: "Sign in to your account", p: "Type the code on the website, or tap the button to sign in. Valid for 30 minutes.", b: "Sign in", n: "If you didn't request this email, you can ignore it." },
@@ -930,7 +951,7 @@ const BTXT = {
   en: ["Your Bendito Closet account is ready", "Welcome", "From now on, whenever you sign in with this email, you'll see all your orders in one place, cancel or request returns without searching, and checkout opens with your details.", "Save your address in your account so you don't have to type it again.", "Go to my account"]
 };
 async function abrirSessao(env, email, lang) {
-  const s = rnd(32); await env.LIMITS.put("sess:" + s, email, { expirationTtl: 90 * 86400 });
+  const s = await novaSessao(env, email);
   if (!(await env.LIMITS.get("cli:" + email))) {
     await env.LIMITS.put("cli:" + email, JSON.stringify({ criado: new Date().toISOString() }));
     try { await somar(env, "conta_nova"); await mail(env, "ola@benditocloset.pt", "Nova conta no site: " + email, moldura("Nova conta no site", `<p>Acabou de criar conta: <b>${esc(email)}</b></p><p>Língua: ${esc(String(lang || "pt"))}</p>`), "Nova conta no site: " + email); } catch (e) {}
@@ -1040,6 +1061,7 @@ async function contaPerfil(req, env, j) {
 async function contaSair(req, env, j) {
   let b = {}; try { b = await req.json(); } catch (e) { return j({ error: "pedido" }, 400); }
   const s = String(b.sessao || ""); if (/^[a-f0-9]{64}$/.test(s)) await env.LIMITS.delete("sess:" + s);
+  const ms = s.match(SESS_RX); if (ms) await env.LIMITS.put("sessx:" + ms[4], "1", { expirationTtl: 91 * 86400 });
   return j({ ok: true });
 }
 // Página de gestão da Marianna (link privado com o token de dona)
@@ -1990,7 +2012,7 @@ async function closetConvite(req, env, j) {
   const k = CONVITES[h]; if (!k) return j({ error: "convite" }, 404);
   const d = JSON.parse((await env.LIMITS.get("consigna:" + k)) || "null"); if (!d || !d.email) return j({ error: "convite" }, 404);
   const v = await vendLer(env, d.email); if (v && ibanOk(v.iban || "") && v.nick) return j({ error: "usado" }, 410);
-  const s = rnd(32); await env.LIMITS.put("sess:" + s, d.email, { expirationTtl: 90 * 86400 });
+  const s = await novaSessao(env, d.email);
   return j({ ok: true, sessao: s, email: d.email, nome: d.nome || "" });
 }
 // Peças que o Bendito preparou para alguém (campo closet:"chave" na lista da loja, dona registada em consigna:chave)
