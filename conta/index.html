@@ -62,9 +62,9 @@ a{color:inherit}
       <p class="err" id="eerr" hidden></p>
     </form>
     <p class="msg" id="enviado" hidden></p>
-    <form id="fc" action="javascript:void 0" hidden>
+    <form id="fc" method="get" action="/conta/" hidden>
       <label for="cod" data-t="cod"></label>
-      <input id="cod" inputmode="numeric" autocomplete="one-time-code" maxlength="6" style="letter-spacing:.3em">
+      <input id="cod" name="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="6" style="letter-spacing:.3em">
       <button class="btn" type="submit" data-t="codB"></button>
       <p class="err" id="cerr" hidden></p>
     </form>
@@ -185,7 +185,7 @@ $("fe").addEventListener("submit", async e => {
   const {ok, s} = await post("/conta/entrar", {email, lang:L});
   b.disabled = false;
   if (!ok) { $("eerr").textContent = s===429 ? t().lim : t().err; $("eerr").hidden = false; return; }
-  CEM = email; $("fe").hidden = true; $("enviado").textContent = t().sent(email); $("enviado").hidden = false; $("fc").hidden = false; setTimeout(() => $("cod").focus(), 50);
+  CEM = email; try { sessionStorage.setItem("bc-cem", email); } catch(x){} $("fe").hidden = true; $("enviado").textContent = t().sent(email); $("enviado").hidden = false; $("fc").hidden = false; setTimeout(() => $("cod").focus(), 50);
 });
 let CEM = "";
 /* 22/12/2026: entra sozinho quando os 6 números estão escritos (ajuda o preenchimento automático do código e gestores de palavras-passe) */
@@ -214,6 +214,14 @@ $("denovo").onclick = ev => { ev.preventDefault(); clearTimeout(window.__volta);
 paint();
 (async () => {
   const q = new URLSearchParams(location.search), tk = q.get("t");
+  /* Se o formulário do código foi enviado sem JavaScript (recarregou a página com ?codigo=), entra na mesma */
+  const qc = (q.get("codigo") || "").replace(/\D/g, ""); let qe = ""; try { qe = sessionStorage.getItem("bc-cem") || ""; } catch(x){}
+  if (qc.length === 6 && qe && !SESS) {
+    try { history.replaceState(null, "", location.pathname); } catch(e){}
+    const {ok, o} = await post("/conta/codigo", {email:qe, codigo:qc, lang:L});
+    if (ok && o.sessao) { SESS = o.sessao; try { localStorage.setItem("bc-sessao", SESS); sessionStorage.removeItem("bc-cem"); const v = localStorage.getItem("bc-volta"); if (v) { localStorage.removeItem("bc-volta"); location.href = v; return; } } catch(e){} }
+    else return ecraEntrar(t().bad);
+  }
   if (tk) {
     /* 22/12/2026: os filtros de segurança do e-mail (Outlook/Hotmail, Gmail) abrem o link sozinhos e gastavam-no antes da pessoa.
        Agora o link só entra quando a pessoa toca no botão. */
