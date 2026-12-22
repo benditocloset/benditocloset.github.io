@@ -212,7 +212,17 @@ paint();
 (async () => {
   const q = new URLSearchParams(location.search), tk = q.get("t");
   if (tk) {
+    /* 22/12/2026: os filtros de segurança do e-mail (Outlook/Hotmail, Gmail) abrem o link sozinhos e gastavam-no antes da pessoa.
+       Agora o link só entra quando a pessoa toca no botão. */
     try { history.replaceState(null, "", location.pathname); } catch(e){}
+    await new Promise(res => {
+      $("aguarde").hidden = true; $("entrar").hidden = true; $("conta").hidden = true;
+      const bx = document.createElement("div"); bx.style.cssText = "text-align:center;padding:40px 16px";
+      const lb = {pt:"Entrar na minha conta",en:"Sign in to my account",es:"Entrar en mi cuenta",fr:"Me connecter",de:"Anmelden",it:"Entra nel mio account"}[L] || "Entrar na minha conta";
+      bx.innerHTML = '<button type="button" style="background:#1C1517;color:#fff;border:0;padding:16px 26px;font:600 15px/1 inherit;letter-spacing:.12em;text-transform:uppercase;cursor:pointer">' + lb + '</button>';
+      (document.querySelector("main") || document.body).prepend(bx);
+      bx.querySelector("button").onclick = () => { bx.remove(); res(); };
+    });
     const {ok, o} = await post("/conta/validar", {t:tk});
     if (ok && o.sessao) { SESS = o.sessao; try { localStorage.setItem("bc-sessao", SESS); } catch(e){} }
     else if (!SESS) return ecraEntrar(t().exp);
