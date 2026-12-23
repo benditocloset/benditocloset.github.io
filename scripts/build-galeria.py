@@ -216,7 +216,7 @@ function room(){if(!CUR)return;if(VIEW==="sala")return sala();const cv=$("#room"
   g=c.createLinearGradient(0,fy0,0,H);g.addColorStop(0,"#B9B6B0");g.addColorStop(1,"#8F8C87");c.fillStyle=g;c.fillRect(0,fy0,W,H-fy0);
   for(let k=0;k<1800;k++){c.fillStyle=`rgba(${Math.random()<.5?255:60},${Math.random()<.5?255:60},${Math.random()<.5?255:60},.05)`;c.fillRect(Math.random()*W,fy0+Math.random()*(H-fy0),2,2)}
   c.fillStyle="rgba(0,0,0,.12)";c.fillRect(0,fy0,W,3);
-  const z=SIZES[SZ][0],dim={"A4":[21,29.7],"A3":[29.7,42],"50x70":[50,70]}[z],fr=1.6,mat=Math.max(5,dim[0]*.14);
+  const z=SIZES[SZ][0],dim=LAND()?{"A4":[29.7,21],"A3":[42,29.7],"50x70":[70,50]}[z]:{"A4":[21,29.7],"A3":[29.7,42],"50x70":[50,70]}[z],fr=1.6,mat=Math.max(5,dim[0]*.14);
   const fw=(dim[0]+2*fr+2*mat)*cm,fh=(dim[1]+2*fr+2*mat)*cm,cx=W*.46,eye=fy0-132*cm,fx=cx-fw/2,fyy=eye-fh/2;
   /* foco de luz */
   c.fillStyle="#1C1C1C";c.fillRect(W*.12,0,W*.76,6);const lx=cx,ly=8;c.fillStyle="#222";c.beginPath();c.ellipse(lx,ly+16,14,22,-.35,0,7);c.fill();
@@ -255,7 +255,7 @@ function sala(){const cv=$("#room"),c=cv.getContext("2d"),W=cv.width,H=cv.height
   for(let k=0;k<900;k++){c.fillStyle="rgba(70,40,15,.06)";c.fillRect(Math.random()*W,fy0+Math.random()*(H-fy0),Math.random()*30+6,1.2)}
   const cx=W*.5;
   /* quadro */
-  const z=SIZES[SZ][0],dim={"A4":[21,29.7],"A3":[29.7,42],"50x70":[50,70]}[z],fr=1.6,mat=Math.max(5,dim[0]*.14);
+  const z=SIZES[SZ][0],dim=LAND()?{"A4":[29.7,21],"A3":[42,29.7],"50x70":[70,50]}[z]:{"A4":[21,29.7],"A3":[29.7,42],"50x70":[50,70]}[z],fr=1.6,mat=Math.max(5,dim[0]*.14);
   const fw=(dim[0]+2*fr+2*mat)*cm,fh=(dim[1]+2*fr+2*mat)*cm,backTop=fy0-86*cm,fx=cx-fw/2,fyy=backTop-25*cm-fh;
   c.save();c.shadowColor="rgba(60,40,20,.30)";c.shadowBlur=22;c.shadowOffsetX=5;c.shadowOffsetY=12;c.fillStyle="#141414";c.fillRect(fx,fyy,fw,fh);c.restore();
   c.fillStyle="#141414";c.fillRect(fx,fyy,fw,fh);c.fillStyle="rgba(255,255,255,.18)";c.fillRect(fx,fyy,fw,1.5);
@@ -307,7 +307,8 @@ function grid(){const g=$("#gal");g.innerHTML="";const order=["moda","desenho","
 let CUR=null,SZ=1;const ACERVO=__ACERVO__;
 function sizes(){$("#sizes").innerHTML=SIZES.map((z,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===SZ}"><span><b>${z[0]}</b><em>${z[2]}</em></span><b>${z[1]} €</b></button>`).join("")}
 $("#sizes").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;SZ=+b.dataset.i;sizes();room()});
-function pvShow(){const cv=$("#pv"),c=cv.getContext("2d");c.fillStyle="#FCFBF8";c.fillRect(0,0,cv.width,cv.height);if(CUR.o){const im=imgOf(CUR.o);const go=()=>{c.fillStyle="#FCFBF8";c.fillRect(0,0,cv.width,cv.height);drawImg(c,im,0,0,cv.width,cv.height,true);room()};im.complete?go():im.addEventListener("load",go,{once:true})}else paint(cv,CUR.m,CUR.s)}
+function pvShow(){const cv=$("#pv");if(CUR.o){const l=LAND();if(cv.width!==(l?735:520)){cv.width=l?735:520;cv.height=l?520:735}}else if(cv.width!==520){cv.width=520;cv.height=735}const c=cv.getContext("2d");c.fillStyle="#FCFBF8";c.fillRect(0,0,cv.width,cv.height);if(CUR.o){const im=imgOf(CUR.o);const go=()=>{c.fillStyle="#FCFBF8";c.fillRect(0,0,cv.width,cv.height);drawImg(c,im,0,0,cv.width,cv.height,true);room()};im.complete?go():im.addEventListener("load",go,{once:true})}else paint(cv,CUR.m,CUR.s)}
+function LAND(){const o=CUR&&CUR.o&&OBRAS.find(x=>x.id===CUR.o);return !!(o&&o.w>o.h)}
 const GEVS={};function GEV(id,k){if(!id)return;const c=GEVS[id]||[0,0];c[k]++;GEVS[id]=c}
 function gevSend(){const ks=Object.keys(GEVS);if(!ks.length)return;const b=JSON.stringify({v:GEVS,d:window.bcDono?1:0});for(const k of ks)delete GEVS[k];try{navigator.sendBeacon(API+"/galeria/ev",new Blob([b],{type:"text/plain"}))}catch(e){}}
 addEventListener("pagehide",gevSend);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")gevSend()});
@@ -318,7 +319,7 @@ $("#buy").addEventListener("click",async()=>{const b=$("#buy");b.disabled=true;c
   try{if(CUR&&CUR.o){GEV(CUR.o,1);gevSend()}const r=await fetch(API+"/galeria/comprar",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});const o=await r.json();if(o.url){try{window.bcEv&&bcEv("galeria")}catch(x){}location.href=o.url;return}toast(U.err)}catch(e){toast(U.err)}b.disabled=false});
 /* ficheiro para imprimir: papel creme, obra inteira ao centro, legenda pequena por baixo */
 const PX={"A4":[2480,3508],"A3":[2923,4134],"50x70":[2953,4134]};
-function printFile(t,label,draw){const [W,H]=PX[t]||PX.A3,cv=document.createElement("canvas");cv.width=W;cv.height=H;const c=cv.getContext("2d");
+function printFile(t,label,draw,land){const [W,H]=land?[...(PX[t]||PX.A3)].reverse():PX[t]||PX.A3,cv=document.createElement("canvas");cv.width=W;cv.height=H;const c=cv.getContext("2d");
   c.fillStyle="#FBF8F2";c.fillRect(0,0,W,H);const mg=Math.round(W*.06),bt=Math.round(W*.09),aw=W-2*mg,ah=H-mg-bt;draw(c,mg,mg,aw,ah);
   c.fillStyle="#6B5E57";c.textAlign="center";c.font=`500 ${Math.round(W*.0125)}px "DM Sans", sans-serif`;c.fillText((label+" · Bendita Galeria · Bendito Closet · "+new Date().getFullYear()).toUpperCase(),W/2,H-bt*.42);
   return cv}
@@ -333,7 +334,7 @@ function deliver2(draw,iw,ih,name){const k=3000/Math.max(iw,ih),cv=document.crea
   cv.toBlob(b=>{const a=$("#pdl2");a.href=URL.createObjectURL(b);a.download=name;a.hidden=false;$("#pdl2h").hidden=false},"image/jpeg",.95)}
 function deliver(cv,name,label){cv.toBlob(b=>{const u=URL.createObjectURL(b),a=$("#pdl");a.href=u;a.download=name;a.hidden=false;const im=$("#pimg");im.src=u;im.hidden=false;$("#pst").textContent=label},"image/jpeg",.95)}
 async function entregarObra(o){const w=OBRAS.find(x=>x.id===o.o);if(!o.k){$("#pst").textContent=U.notpaid;return}const im=await unlock(o.o,o.k);
-      deliver(printFile(o.t,w.t,(c,x,y,ww,hh)=>drawImg(c,im,x,y,ww,hh,false)),"bendita-galeria-"+o.o+"-"+o.t+".jpg",w.t+" · "+o.t);
+      deliver(printFile(o.t,w.t,(c,x,y,ww,hh)=>drawImg(c,im,x,y,ww,hh,false),w.w>w.h),"bendita-galeria-"+o.o+"-"+o.t+".jpg",w.t+" · "+o.t);
       deliver2((c,ww,hh)=>c.drawImage(im,0,0,ww,hh),im.naturalWidth,im.naturalHeight,"bendita-galeria-"+o.o+"-3000px.jpg");
       deliver3((c,ww,hh)=>c.drawImage(im,0,0,ww,hh),im.naturalWidth,im.naturalHeight,"bendita-galeria-"+o.o+"-moldura-25x30.jpg")}
 /* Obra de presente para quem se inscreve (pop-up dos 10% ou conta nova): escolhe uma de 6 e descarrega em alta resolução (17/12/2026) */
