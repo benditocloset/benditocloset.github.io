@@ -1759,6 +1759,30 @@ async function closetLembretes(env) {
     }
   }
 }
+// A vendedora já não tem a peça vendida (23/12/2026): reembolsa a cliente sozinho (a encomenda toda, se for só esta peça;
+// senão só esta peça), tira a peça do closet, pede desculpa à cliente com sugestões e avisa a vendedora e a Marianna.
+async function closetSemPecaAuto(env, p) {
+  if (!env.STRIPE_KEY || !p.venda || !p.venda.ses) return null;
+  const ses = await stp(env, "checkout/sessions/" + p.venda.ses), r = await resumoEncomenda(env, ses);
+  if (!r.pi) return null;
+  const est = JSON.parse((await env.LIMITS.get("enc:" + ses.id)) || "{}");
+  const ids = String((ses.metadata && ses.metadata.pecas) || "").split(",").filter(Boolean), so = ids.length <= 1;
+  const ppMap = portesPorPeca(ses.metadata), peca = `${p.marca} – ${p.nome}`, eurf = v => v.toFixed(2).replace(".", ",") + " €";
+  let valor;
+  if (so) { valor = r.total; if (r.reembolso !== "total") await stp(env, "refunds", "POST", { payment_intent: r.pi, reason: "requested_by_customer", "metadata[motivo]": "a vendedora já não tinha a peça (automático)" }); est.reembolso = "total"; est.cancelada = new Date().toISOString(); await pcLibertar(env, ses); }
+  else { valor = Math.round(((p.venda.valor || 0) + (ppMap ? (p.venda.portes || 0) : 0)) * 100) / 100; if (!(valor > 0)) return null;
+    await stp(env, "refunds", "POST", { payment_intent: r.pi, amount: String(Math.round(valor * 100)), reason: "requested_by_customer", "metadata[motivo]": "a vendedora já não tinha a peça " + p.id + " (automático)" });
+    est.parciais = (est.parciais || []).concat([{ peca: p.id, valor, data: new Date().toISOString() }]); }
+  await env.LIMITS.put("enc:" + ses.id, JSON.stringify(est));
+  const v4 = (parseInt(String((p.contrato || {}).v || "")) || 0) >= 4;
+  p.st = "retirada"; p.cancelVend = (p.cancelVend || []).concat([{ ses: ses.id, ref: r.ref, data: new Date().toISOString(), v4, valor }]); delete p.venda; delete p.lemb1; delete p.lemb2; await cpGravar(env, p); await limparCacheEstado();
+  let n = 1; try { const vv = await vendLer(env, p.email); if (vv) { vv.cancelamentos = (vv.cancelamentos || 0) + 1; n = vv.cancelamentos; await env.LIMITS.put("vend:" + p.email, JSON.stringify(vv)); } } catch (e) {}
+  let sug = ""; try { sug = await sugestoesHtml(env, p); } catch (e) {}
+  if (r.email) await mail(env, r.email, "Pedimos desculpa: " + (so ? "a sua encomenda foi cancelada" : "uma peça da sua encomenda foi cancelada") + " · " + r.ref, moldura("Pedimos desculpa", `<p>Olá!</p><p>Pedimos muita desculpa: a peça <b>${esc(peca)}</b>, de um closet de uma vendedora, afinal já não estava disponível.</p><p>${so ? `Cancelámos a encomenda ${esc(r.ref)} e fizemos o reembolso total de <b>${eurf(valor)}</b>.` : `Tirámos esta peça da encomenda ${esc(r.ref)} e devolvemos <b>${eurf(valor)}</b>. As outras peças seguem normalmente.`} O valor aparece no extrato em 5 a 10 dias úteis.</p>${sug}<p>Obrigada pela compreensão,<br>Marianna, do Bendito Closet</p>`), `Pedimos desculpa: ${peca} já não estava disponível. Reembolso de ${eurf(valor)} (encomenda ${r.ref}).`);
+  await mail(env, p.email, "Venda cancelada: não envie a peça · " + peca, moldura("Venda cancelada", `<p>Olá${p.donaNome ? ", " + esc(String(p.donaNome).split(" ")[0]) : ""}!</p><p>Obrigada por avisar. A venda de <b>${esc(peca)}</b> foi cancelada, a cliente foi reembolsada e a peça saiu do seu closet. <b>Não envie nada.</b></p>${v4 ? "<p>Como previsto no contrato, a taxa do pagamento que não é devolvida no reembolso fica a seu cargo e será descontada de pagamentos futuros.</p>" : ""}<p>Para não voltar a acontecer, quando vender uma peça noutro lado retire-a logo do seu closet em benditocloset.pt/vender.</p>`), `A venda de ${peca} foi cancelada e a cliente reembolsada. Não envie nada.`);
+  await mail(env, "ola@benditocloset.pt", "Feito sozinho: venda cancelada e reembolsada · " + peca, moldura("Venda de closet cancelada", `<p><b>${esc(peca)}</b> · encomenda ${esc(r.ref)}<br>Vendedora: ${esc(p.donaNome || "")} (${esc(p.email)})</p><p>A vendedora avisou que já não tinha a peça. O site ${so ? "cancelou a encomenda e devolveu" : "tirou a peça da encomenda e devolveu"} <b>${eurf(valor)}</b> à cliente, pediu-lhe desculpa com sugestões e tirou a peça do closet. Não precisa de fazer nada.</p><p>É o ${n}.º cancelamento desta vendedora por não ter a peça.${v4 ? " Pelo contrato (versão 4), ela paga a taxa da Stripe que não foi devolvida." : ""}${n >= 2 ? " <b>Já aconteceu mais de uma vez: pode fechar o closet dela.</b>" : ""}</p>`), `Feito sozinho: ${peca} cancelada, ${eurf(valor)} devolvidos à cliente (${r.ref}). ${n}.º cancelamento desta vendedora.`);
+  return { so, valor };
+}
 // Sugestões de peças parecidas para o e-mail de desculpas (23/12/2026)
 async function sugestoesHtml(env, p) {
   const P = await pecasDoSite(env), cat = String(p.cat || "").toLowerCase();
@@ -2164,9 +2188,13 @@ async function closetAcao(req, env, j) {
     if (p.st !== "vendida" || p.envio || !p.venda) return j({ error: "dados" }, 400);
     if (!p.semPeca) {
       p.semPeca = new Date().toISOString(); await cpGravar(env, p);
-      const peca = `${p.marca} – ${p.nome}`;
-      try { await mail(env, "ola@benditocloset.pt", "Cancelar já: a vendedora não tem a peça · " + peca, moldura("A vendedora já não tem a peça", `<p><b>${esc(peca)}</b> · encomenda ${esc(p.venda.ref || "")}<br>Vendedora: ${esc(p.donaNome || "")} (${esc(p.email)})</p><p>Ela avisou que já não tem a peça. Cancele e reembolse a cliente na Gestão da loja (Encomendas → «Cancelar e reembolsar»). A cliente recebe um pedido de desculpas com sugestões de peças parecidas.</p><p>${(parseInt(String((p.contrato || {}).v || "")) || 0) >= 4 ? "Pelo contrato (versão 4), a vendedora paga a taxa do pagamento que a Stripe não devolve." : "O contrato desta peça é anterior à regra da taxa (versão 4)."}</p>`), `Cancelar: ${p.donaNome} não tem ${peca} (encomenda ${p.venda.ref || ""}).`); } catch (e) {}
-      try { await mail(env, p.email, "Recebemos o seu aviso · " + peca, moldura("Obrigada por avisar", `<p>Olá${p.donaNome ? ", " + esc(String(p.donaNome).split(" ")[0]) : ""}!</p><p>Recebemos o aviso de que já não tem <b>${esc(peca)}</b>. <b>Não envie nada.</b> Vamos cancelar a venda e reembolsar a cliente.</p><p>Para não voltar a acontecer, quando vender uma peça noutro lado retire-a logo do seu closet em benditocloset.pt/vender.</p>`), `Recebemos o aviso de que já não tem ${peca}. Não envie nada: vamos cancelar a venda e reembolsar a cliente.`); } catch (e) {}
+      // 23/12/2026 (pedido da Marianna): cancela e reembolsa sozinho; ela só recebe o aviso do que foi feito
+      let feito = null; try { feito = await closetSemPecaAuto(env, p); } catch (e) { feito = null; }
+      if (!feito) {
+        const peca = `${p.marca} – ${p.nome}`;
+        try { await mail(env, "ola@benditocloset.pt", "Cancelar já: a vendedora não tem a peça · " + peca, moldura("A vendedora já não tem a peça", `<p><b>${esc(peca)}</b> · encomenda ${esc(p.venda.ref || "")}<br>Vendedora: ${esc(p.donaNome || "")} (${esc(p.email)})</p><p>Ela avisou que já não tem a peça, mas o cancelamento automático falhou. Cancele e reembolse a cliente na Gestão da loja (Encomendas → «Cancelar e reembolsar»).</p>`), `Cancelar: ${p.donaNome} não tem ${peca} (encomenda ${p.venda.ref || ""}).`); } catch (e) {}
+        try { await mail(env, p.email, "Recebemos o seu aviso · " + peca, moldura("Obrigada por avisar", `<p>Olá${p.donaNome ? ", " + esc(String(p.donaNome).split(" ")[0]) : ""}!</p><p>Recebemos o aviso de que já não tem <b>${esc(peca)}</b>. <b>Não envie nada.</b> Vamos cancelar a venda e reembolsar a cliente.</p>`), `Recebemos o aviso de que já não tem ${peca}. Não envie nada.`); } catch (e) {}
+      }
     }
     return j({ ok: true });
   }
