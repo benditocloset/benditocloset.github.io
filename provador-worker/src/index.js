@@ -1943,13 +1943,17 @@ function nickPublico(apelido, art) { return "Closet " + (art === "da" || art ===
 
 // Fotos de modelo preparadas pelo Bendito para peças dos closets: entram sozinhas como capa (as fotos da vendedora ficam)
 const FOTOS_MODELO = [
-  { k: "fm:hossin-marisa", email: "marisasantos@sapo.pt", marca: /hossin/i, url: "https://benditocloset.pt/img/closets/hossin-kispo-azul-modelo.jpg" }
+  { k: "fm:hossin-marisa", email: "marisasantos@sapo.pt", marca: /hossin/i, url: "https://benditocloset.pt/img/closets/hossin-kispo-azul-modelo.jpg" },
+  { k: "fm:paloma-cano", email: "elsacfigueira@gmail.com", nome: /cano alto/i, url: "https://benditocloset.pt/img/closets/paloma-botas-cano-alto-modelo.jpg" },
+  { k: "fm:paloma-quentes", email: "elsacfigueira@gmail.com", nome: /botas quentes/i, url: "https://benditocloset.pt/img/closets/paloma-botas-quentes-modelo.jpg" },
+  { k: "fm:paloma-camisolao", email: "elsacfigueira@gmail.com", nome: /camisol/i, url: "https://benditocloset.pt/img/closets/paloma-camisolao-amarelo-modelo.jpg" },
+  { k: "fm:caramelo-sweat", email: "fernando6_marques@hotmail.com", nome: /sweat/i, url: "https://benditocloset.pt/img/closets/caramelo-sweat-imperio-modelo.jpg" }
 ];
 async function fotosModeloAuto(env) {
   for (const fm of FOTOS_MODELO) {
     try {
       if (await env.LIMITS.get(fm.k)) continue;
-      const p = (await cpDe(env, fm.email)).find(x => fm.marca.test(x.marca || "") && ["aprovada", "pendente"].includes(x.st));
+      const p = (await cpDe(env, fm.email)).find(x => (fm.marca ? fm.marca.test(x.marca || "") : true) && (fm.nome ? fm.nome.test(x.nome || "") : true) && ["aprovada", "pendente"].includes(x.st));
       if (!p) continue;
       const r = await fetch(fm.url); if (!r.ok) continue;
       const bin = await r.arrayBuffer(); if (bin.byteLength < 5000) continue;
