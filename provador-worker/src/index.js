@@ -1940,6 +1940,28 @@ function artigoDe(t) { const w = semAc(t).trim().split(/\s+/)[0] || ""; return (
 function apelidoDe(nick) { let t = String(nick || "").replace(/\s+/g, " ").trim().replace(/^closet\s+(d[aoe]s?\s+)?/i, ""); const ws = t.split(" ").filter(w => !NICK_SOLTAS.has(semAc(w))); return (ws.length ? ws : t.split(" ")).join(" "); }
 function temNomeReal(apelido, nome) { const a = semAc(apelido); return semAc(nome).split(/[^a-z]+/).some(w => w.length >= 3 && new RegExp("(^|[^a-z])" + w + "($|[^a-z])").test(a)); }
 function nickPublico(apelido, art) { return "Closet " + (art === "da" || art === "do" ? art : artigoDe(apelido)) + " " + apelido; }
+
+// Fotos de modelo preparadas pelo Bendito para peças dos closets: entram sozinhas como capa (as fotos da vendedora ficam)
+const FOTOS_MODELO = [
+  { k: "fm:hossin-marisa", email: "marisasantos@sapo.pt", marca: /hossin/i, url: "https://benditocloset.pt/img/closets/hossin-kispo-azul-modelo.jpg" }
+];
+async function fotosModeloAuto(env) {
+  for (const fm of FOTOS_MODELO) {
+    try {
+      if (await env.LIMITS.get(fm.k)) continue;
+      const p = (await cpDe(env, fm.email)).find(x => fm.marca.test(x.marca || "") && ["aprovada", "pendente"].includes(x.st));
+      if (!p) continue;
+      const r = await fetch(fm.url); if (!r.ok) continue;
+      const bin = await r.arrayBuffer(); if (bin.byteLength < 5000) continue;
+      const n = p.nf || 1; if (n >= CLOSET_MAX_FOTOS) continue;
+      const a = await env.LIMITS.getWithMetadata(`cpimg:${p.id}:0`, "arrayBuffer");
+      if (a.value) await env.LIMITS.put(`cpimg:${p.id}:${n}`, a.value, { metadata: a.metadata || { t: "image/jpeg" } });
+      await env.LIMITS.put(`cpimg:${p.id}:0`, bin, { metadata: { t: "image/jpeg" } });
+      p.nf = n + 1; p.v = (p.v || 0) + 1; p.fotoModelo = new Date().toISOString(); await cpGravar(env, p);
+      await env.LIMITS.put(fm.k, p.id); await limparCacheEstado();
+    } catch (e) {}
+  }
+}
 async function closetNicksAuto(env) {
   try {
     if (await env.LIMITS.get("mig:nickcl1")) return;
@@ -1969,6 +1991,7 @@ async function nicksDaDona(env) {
     } catch (e) {}
   }
   await closetNicksAuto(env);
+  await fotosModeloAuto(env);
 }
 async function closetLista(env, j) {
   await nicksDaDona(env);
