@@ -1962,13 +1962,28 @@ async function fotosModeloAuto(env) {
     } catch (e) {}
   }
 }
+const APELIDOS_LIVRES = ["Pérola", "Camélia", "Safira", "Violeta", "Canela", "Malva", "Seda", "Jade", "Magnólia", "Gardénia", "Orquídea", "Coral"];
+function apelidoLivre(k) { let h = 0; for (const ch of String(k)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return APELIDOS_LIVRES[h % APELIDOS_LIVRES.length]; }
+async function closetNicksFix2(env) {
+  try {
+    if (await env.LIMITS.get("mig:nickcl2")) return;
+    let cur; do { const l = await env.LIMITS.list({ prefix: "consigna:", cursor: cur }); cur = l.list_complete ? null : l.cursor;
+      for (const key of l.keys) { const k = key.name.slice(9); if (NICK_DONA[k]) continue;
+        const d = JSON.parse((await env.LIMITS.get(key.name)) || "null"); if (!d || !d.self || d.nick !== "Closet da Bendita") continue;
+        const nick = nickPublico(apelidoLivre(k)); d.nick = nick; await env.LIMITS.put(key.name, JSON.stringify(d));
+        const v = await vendLer(env, d.email); if (v) { v.nick = nick; await env.LIMITS.put("vend:" + d.email, JSON.stringify(v)); }
+        for (const pc of await cpDe(env, d.email)) { pc.nick = nick; await cpGravar(env, pc); } }
+    } while (cur);
+    await env.LIMITS.put("mig:nickcl2", new Date().toISOString()); await limparCacheEstado();
+  } catch (e) {}
+}
 async function closetNicksAuto(env) {
   try {
     if (await env.LIMITS.get("mig:nickcl1")) return;
     let cur; do { const l = await env.LIMITS.list({ prefix: "consigna:", cursor: cur }); cur = l.list_complete ? null : l.cursor;
       for (const key of l.keys) { const k = key.name.slice(9); if (NICK_DONA[k]) continue;
         const d = JSON.parse((await env.LIMITS.get(key.name)) || "null"); if (!d || !d.self || !d.nick || /^closet\s+d[ao]\s/i.test(d.nick)) continue;
-        let ap = apelidoDe(d.nick); if (temNomeReal(ap, d.nome)) ap = "Bendita";
+        let ap = apelidoDe(d.nick); if (temNomeReal(ap, d.nome)) ap = apelidoLivre(k);
         const nick = nickPublico(ap.charAt(0).toUpperCase() + ap.slice(1));
         d.nick = nick; await env.LIMITS.put(key.name, JSON.stringify(d));
         const v = await vendLer(env, d.email); if (v) { v.nick = nick; await env.LIMITS.put("vend:" + d.email, JSON.stringify(v)); }
@@ -1991,6 +2006,7 @@ async function nicksDaDona(env) {
     } catch (e) {}
   }
   await closetNicksAuto(env);
+  await closetNicksFix2(env);
   await fotosModeloAuto(env);
 }
 async function closetLista(env, j) {
