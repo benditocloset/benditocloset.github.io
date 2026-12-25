@@ -1950,6 +1950,7 @@ function render(f){
     lista = lista.filter(dt).sort((a, b) => dt(b) - dt(a)).concat(lista.filter(p => !dt(p))); }
   if (ORDEM === "barato") lista = lista.slice().sort((a,b) => a.preco - b.preco);
   if (ORDEM === "caro") lista = lista.slice().sort((a,b) => b.preco - a.preco);
+  if (ORDEM === "novo" && Date.now() < Date.parse("2027-01-07T00:00:00Z")) { const br = p => DESTAQUE_BRILHO.includes(p.id); lista = lista.filter(br).concat(lista.filter(p => !br(p))); }
   lista = lista.filter(p => p.status !== "vendido").concat(lista.filter(p => p.status === "vendido"));
   grid.classList.toggle("rows", f==="all");
   if (f==="all") { renderRows(lista); return; }
@@ -2015,11 +2016,15 @@ const ROW_T = { novo:{pt:"Novidades",en:"New in",es:"Novedades",fr:"Nouveautés"
 const rt = k => ROW_T[k][LANG] || ROW_T[k].pt;
 /* Unissex: peças com fotos nele (entradas "mesma") ou com "unissex" no nome/detalhe */
 function UNI(p){ return PECAS.some(a => a.mesma === p.id) || /unisse?x/i.test(p.nome + " " + (p.detalhe || "")); }
+const DESTAQUE_BRILHO = ["vestido-lantejoulas-nude","shein-body-dourado","nastygal-vestido-cobre","shein-bomber-lantejoulas","vestido-vermelho-longo","pullbear-pantalona-lantejoulas","golden-goose-superstar","sandalia-prata","shein-sapatos-lantejoulas","pelo-rosa","zara-body-preto-aro","shein-body-azul","primark-casaco-malha-dourado","primark-bolsa-brocado"];
 function renderRows(lista){
   const ok = lista.filter(p => (p.foto || p.fotos) && p.status !== "vendido");
   const base = ok.filter(p => !p.mesma);
   const novos = base.slice(0, 12);
   const filas = [["novo", rt("novo"), novos, null]];
+  /* Fila «Brilhe na passagem de ano» (25/12/2026): as peças mais chamativas logo no topo da montra, até 6 de janeiro */
+  if (Date.now() < Date.parse("2027-01-07T00:00:00Z")) { const br = DESTAQUE_BRILHO.map(id => base.find(p => p.id === id)).filter(Boolean);
+    if (br.length >= 4) filas.unshift(["brilho", ({pt:"Brilhe na passagem de ano",en:"Shine on New Year's Eve",es:"Brilla en Nochevieja",fr:"Brillez au Nouvel An",de:"Glänzen an Silvester",it:"Brilla a Capodanno ✨"})[LANG] || "Brilhe na passagem de ano", br, null]); }
   /* Fila «Marcas de luxo» (22/12/2026): as peças de marcas de luxo disponíveis, a seguir às novidades, com o link para a página de autenticidade */
   { const LX = /\b(louis\s*vuitton|gucci|prada|chanel|herm[eè]s|dior|fendi|balenciaga|saint\s*laurent|ysl|bottega|c[eé]line|givenchy|valentino|versace|burberry|loewe|miu\s*miu|cartier|rolex|bulgari|bvlgari|tiffany|dolce|gabbana|mcqueen|balmain|chlo[eé]|moncler|golden\s*goose|jimmy\s*choo|louboutin|ferragamo|off-?white|jacquemus|moschino|canada\s*goose|omega|mulberry|marc\s*jacobs)\b/i;
     const lux = base.filter(p => !p.vend && LX.test(p.marca || "")).sort((a, b) => b.preco - a.preco);
