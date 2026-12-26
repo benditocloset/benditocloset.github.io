@@ -1047,7 +1047,7 @@ const PECAS = [
   { id:"primark-jaq",   cat:"casacos", marca:"Primark", nome:"Jaqueta biker verde",    detalhe:"Pele sintética · tamanho 40 · nunca usado",   preco:8,  status:"disponivel", foto:"img/biker-verde-modelo.jpg" }
 ];
 /* Peças do Closet da Dani (17/12/2026): ficam na lista da loja, mas contam como peças de closet (fora dos descontos); a Marianna paga à Dani 82% por transferência */
-PECAS.forEach(p => { if (p.closet && !p.self) p.self = 1; });
+PECAS.forEach(p => { if (p.closet && !p.self) { p.self = 1; p.doSite = 1; } });   /* doSite: peça de closet guardada na lista da loja, segue no envio do Bendito (igual ao worker) */
 /* ====== AVALIAÇÕES ======
    Só avaliações reais, enviadas pelas clientes e com autorização para publicar.
    Exemplo: { nome:"Ana", cidade:"Lisboa", peca:"Vestido floral", texto:"…", estrelas:5, resposta:"Obrigada, Ana! …" }
@@ -2345,7 +2345,7 @@ const ENV_TXT = {
 };
 const ET = () => ENV_TXT[LANG] || ENV_TXT.pt;
 /* Tudo num só pagamento (20/12/2026): a loja envia as suas peças e cada closet envia as dele; os portes de cada envio somam-se */
-const envGrupos = ids => { const g = {}; ids.map(id => PECAS.find(x => x.id === id)).filter(Boolean).forEach(p => { const o = p.self ? "c:" + (p.closet || p.id) : "b"; (g[o] = g[o] || []).push(p); }); return g; };
+const envGrupos = ids => { const g = {}; ids.map(id => PECAS.find(x => x.id === id)).filter(Boolean).forEach(p => { const o = p.self && !p.doSite ? "c:" + (p.closet || p.id) : "b"; (g[o] = g[o] || []).push(p); }); return g; };
 function envPortes(ids, k){
   const e = ENV_TAB[k]; let tot = 0;
   for (const [o, ps] of Object.entries(envGrupos(ids))) {

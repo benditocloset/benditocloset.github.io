@@ -2316,6 +2316,7 @@ async function closetImportar(req, env, j) {
   for (const l of m[1].split("\n")) {
     const g = k => { const r = l.match(new RegExp("\\b" + k + ":\\s*\"([^\"]*)\"")); return r ? r[1] : ""; };
     const id0 = g("id"), ck = g("closet"); if (!id0 || !chaves.includes(ck) || g("status") === "vendido") continue;
+    if (g("envia") === "bendito") continue;   // peças que estão em casa da Marianna: ficam na lista da loja e seguem no envio do Bendito (26/12/2026)
     if (await env.LIMITS.get("importado:" + id0)) continue;
     const fs = ((l.match(/\bfotos:\s*\[([^\]]*)\]/) || [])[1] || "").match(/"([^"]+)"/g) || [];
     const bins = [];
