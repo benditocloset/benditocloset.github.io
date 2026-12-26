@@ -124,7 +124,7 @@ function esc(s){return String(s||"").replace(/[&<>"]/g,function(c){return{"&":"&
 function misturar(a){var g={};a.forEach(function(p){(g[p.cat]=g[p.cat]||[]).push(p)});Object.keys(g).forEach(function(k){g[k].sort(function(){return Math.random()-.5})});var o=[],ks=["roupas","sapatos","casacos","bolsas","acessorios"].filter(function(k){return g[k]});Object.keys(g).forEach(function(k){if(ks.indexOf(k)<0)ks.push(k)});var mais=true;while(mais){mais=false;ks.forEach(function(k){if(g[k].length){o.push(g[k].shift());mais=true}})}return o}
 Promise.all([fetch("/match/pecas.json",{cache:"no-store"}).then(function(r){return r.json()}),fetch(W+"/pecas/estado",{cache:"no-store"}).then(function(r){return r.json()}).catch(function(){return{}})]).then(function(r){
   var base=r[0],e=r[1]||{},fora={};[].concat(e.vendidas||[],e.reservadas||[],e.colab||[],e.emprestadas||[]).forEach(function(id){fora[id]=1});
-  (e.closet||[]).forEach(function(c){var f=c.foto||(c.fotos&&c.fotos[0]);if(f&&c.cat)base.push({id:c.id,marca:c.marca,nome:c.nome,cat:c.cat,preco:c.preco,tam:c.tam||"",foto:f})});
+  /* peças dos closets não entram no Bendito Match (pedido da Marianna, 26/12/2026) */
   P=misturar(base.filter(function(p){return !fora[p.id]}));
   LIKE=LIKE.filter(function(id){return P.some(function(p){return p.id===id})});
   /* o saco também perde as peças que já foram vendidas ou estão reservadas, para o número bater com o da loja */
