@@ -650,7 +650,7 @@ document.addEventListener('DOMContentLoaded',function(){
   <script>if(new Date()>=new Date("2027-01-01T00:00:00")){var _l=document.getElementById("btn-lu");if(_l)_l.remove();}</script>
   <!-- Campanha em destaque (26/12/2026): entrada estilo Gucci, a abrir o site com o Closet da Dani -->
   <section class="camp" aria-labelledby="camp-t">
-    <a class="camp-imgs" href="/peca/dani-vestido-longo-conchas/" aria-label="Closet da Dani">
+    <a class="camp-imgs" href="/closet/?d=dani-schutte" aria-label="Closet da Dani">
       <img src="/img/dani-vestido-longo-conchas-modelo.jpg" alt="Vestido longo de conchas, do Closet da Dani" width="1024" height="1536" fetchpriority="high" decoding="async">
       <img src="/img/dani-vestido-longo-losangos-modelo.jpg" alt="Vestido longo de losangos, do Closet da Dani" width="1024" height="1536" decoding="async">
       <img src="/img/dani-vestido-farm-geometrico-modelo.jpg" alt="Vestido Farm geométrico, do Closet da Dani" width="1024" height="1536" decoding="async">
@@ -659,7 +659,7 @@ document.addEventListener('DOMContentLoaded',function(){
       <span class="camp-k" data-i18n="dzK">Novidade · Coleção</span>
       <h2 id="camp-t">Closet <em>da Dani</em></h2>
       <p data-i18n="dzP">Vestidos Farm e peças únicas, em tamanho P. Cada uma existe uma só vez.</p>
-      <a class="camp-go" href="#fila-dani" data-i18n="dzB">Descobrir a coleção</a>
+      <a class="camp-go" href="/closet/?d=dani-schutte" data-i18n="dzB">Descobrir a coleção</a>
     </div>
   </section>
   <style>
@@ -2124,7 +2124,7 @@ function renderRows(lista){
   if (CLROW) filas.push(CLROW); /* «Dos closets» fica sempre na última fila (pedido de 22/12/2026) */
     filas.forEach(([k, titulo, it, cat]) => {
     const sec = document.createElement("section"); sec.className = "frow"; sec.dataset.k = k; if (k === "dani") sec.id = "fila-dani";
-    sec.innerHTML = `<div class="fh"><h3>${titulo}</h3><span class="fn">${it.length} ${rt("n")}</span>${cat ? `<button type="button" class="fall" data-cat="${cat}">${rt("all")} <span aria-hidden="true">→</span></button>` : ""}${k === "luxo" ? `<a href="/autenticidade/" style="margin-left:auto;font-size:13px;color:inherit;text-decoration:underline;text-underline-offset:3px">${({pt:"Como verificamos a autenticidade",en:"How we check authenticity",es:"Cómo verificamos la autenticidad",fr:"Comment nous vérifions l’authenticité",de:"So prüfen wir die Echtheit",it:"Come verifichiamo l’autenticità"})[LANG] || "Como verificamos a autenticidade"} →</a>` : ""}</div>
+    sec.innerHTML = `<div class="fh"><h3>${titulo}</h3><span class="fn">${it.length} ${rt("n")}</span>${cat ? `<button type="button" class="fall" data-cat="${cat}">${rt("all")} <span aria-hidden="true">→</span></button>` : ""}${k === "dani" ? `<a href="/closet/?d=dani-schutte" style="margin-left:auto;font-size:13px;color:inherit;text-decoration:underline;text-underline-offset:3px">${({pt:"Ver o closet",en:"See the closet",es:"Ver el armario",fr:"Voir le dressing",de:"Zum Closet",it:"Vedi l’armadio"})[LANG] || "Ver o closet"} →</a>` : ""}${k === "luxo" ? `<a href="/autenticidade/" style="margin-left:auto;font-size:13px;color:inherit;text-decoration:underline;text-underline-offset:3px">${({pt:"Como verificamos a autenticidade",en:"How we check authenticity",es:"Cómo verificamos la autenticidad",fr:"Comment nous vérifions l’authenticité",de:"So prüfen wir die Echtheit",it:"Come verifichiamo l’autenticità"})[LANG] || "Como verificamos a autenticidade"} →</a>` : ""}</div>
       <div class="fwrap"><button type="button" class="fnav fp" aria-label="‹">‹</button><div class="ftrack"></div><button type="button" class="fnav fx" aria-label="›">›</button></div>`;
     const tr = sec.querySelector(".ftrack"); it.forEach(p => tr.appendChild(mkCard(p)));
     grid.appendChild(sec);

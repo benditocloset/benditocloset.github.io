@@ -39,7 +39,16 @@ footer{border-top:1px solid #E6DCCF;padding:26px 20px;text-align:center;font-siz
 <script>
 const W = "https://bendito-provador-ia.nn45hn9bvr.workers.dev", d = new URLSearchParams(location.search).get("d") || "";
 const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-fetch(W + "/closet/loja?d=" + encodeURIComponent(d)).then(r => r.json()).then(o => {
+const NOMES = { "dani-schutte": "Closet da Dani" };
+Promise.all([
+  fetch(W + "/closet/loja?d=" + encodeURIComponent(d)).then(r => r.json()).catch(() => null),
+  fetch("/closet/pecas-site.json").then(r => r.json()).catch(() => ({}))
+]).then(([o, ps]) => {
+  /* peças do closet guardadas pela loja (26/12/2026) entram primeiro */
+  const doSite = (ps && ps[d]) || [];
+  if ((!o || !o.nome) && doSite.length) o = { nome: NOMES[d] || "Closet", rosto: "", pecas: [] };
+  if (o && o.nome) { const ja = new Set((o.pecas || []).map(p => p.id)); o.pecas = doSite.filter(p => !ja.has(p.id)).concat(o.pecas || []); }
+
   if (!o || !o.nome) { document.getElementById("tit").textContent = "Closet não encontrado"; document.getElementById("sub").innerHTML = 'Veja <a href="/">todas as peças da loja</a>.'; return; }
   document.title = o.nome + " · Closet no Bendito Closet";
   document.getElementById("tit").innerHTML = "<i>" + esc(o.nome) + "</i>";

@@ -109,5 +109,11 @@ console.log(`peca/: ${pg.total} páginas (${pg.disp} disponíveis)`);
   }).filter(p => p.foto);
   fs.mkdirSync(path.join(root, "match"), { recursive: true });
   fs.writeFileSync(path.join(root, "match", "pecas.json"), JSON.stringify(lista));
+  /* Peças de closets guardadas na lista da loja (ex.: Closet da Dani): a página /closet/?d=… junta-as às que a dona sobe */
+  const pc = {};
+  PECAS.filter(p => p.closet && !p.vend && p.foto).forEach(p => { (pc[p.closet] = pc[p.closet] || []).push({ id: p.id, marca: p.marca, nome: p.nome, preco: p.preco, foto: "/" + p.foto, status: p.status === "vendido" ? "vendido" : "disponivel", novo: p.novo || "" }); });
+  Object.values(pc).forEach(l => l.sort((a, b) => (Date.parse(b.novo) || 0) - (Date.parse(a.novo) || 0)));
+  fs.mkdirSync(path.join(root, "closet"), { recursive: true });
+  fs.writeFileSync(path.join(root, "closet", "pecas-site.json"), JSON.stringify(pc));
   console.log("match/pecas.json: " + lista.length + " peças");
 }

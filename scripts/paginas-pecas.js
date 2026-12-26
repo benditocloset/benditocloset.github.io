@@ -69,7 +69,10 @@ function gerar() {
     const cat = CAT[p.cat] || "Peças";
     const titulo = curto(`${p.marca} ${nome} · ${p.preco} € · pre-loved`, 62) + " | Bendito Closet";
     const desc = curto(`${p.marca} ${nome} em segunda mão por ${p.preco} €. ${(p.detalhe || "").replace(/\s*·\s*/g, ", ")}. Peça única, envio para Portugal e UE.`, 158);
-    const rel = disp.filter(x => x.id !== p.id && x.cat === p.cat).slice(0, 6);
+    /* Peças de um closet (26/12/2026): a página leva para o closet da dona, com as outras peças dela primeiro */
+    const CLN = { "dani-schutte": "Closet da Dani" }, cln = p.closet && CLN[p.closet];
+    const doCl = cln ? disp.filter(x => x.id !== p.id && x.closet === p.closet) : [];
+    const rel = cln ? doCl.concat(disp.filter(x => x.id !== p.id && x.cat === p.cat && x.closet !== p.closet)).slice(0, Math.max(6, doCl.length)) : disp.filter(x => x.id !== p.id && x.cat === p.cat).slice(0, 6);
     if (rel.length < 6) rel.push(...disp.filter(x => x.id !== p.id && x.cat !== p.cat && !rel.includes(x)).slice(0, 6 - rel.length));
     const ld = { "@context": "https://schema.org", "@graph": [
       { "@type": "Product", "@id": url + "#peca", name: `${p.marca} ${nome}`, sku: p.id, brand: { "@type": "Brand", name: p.marca }, category: cat,
@@ -87,21 +90,21 @@ function gerar() {
     const wa = `https://wa.me/351936796783?text=${encodeURIComponent(`Olá! Tenho interesse na peça ${p.marca} ${nome} (${p.preco} €): ${url}`)}`;
     const html = cabeca({ titulo, desc, url, img: `${SITE}/${fotos[0]}`, extra, noindex: vendida }) + `
 <main>
-<p class="mig"><a href="/">Bendito Closet</a> › <a href="/peca/#${esc(p.cat)}">${esc(cat)}</a> › ${esc(p.marca)}</p>
+<p class="mig"><a href="/">Bendito Closet</a> › ${cln ? `<a href="/closet/?d=${esc(p.closet)}">${esc(cln)}</a>` : `<a href="/peca/#${esc(p.cat)}">${esc(cat)}</a> › ${esc(p.marca)}`}</p>
 <article class="peca">
 <div class="fotos">${fotos.map((f, i) => `<img src="/${esc(f)}" alt="${esc(`${p.marca} ${nome}${i ? " – foto " + (i + 1) : ""} · Bendito Closet`)}"${i ? ' loading="lazy"' : ' fetchpriority="high"'}>`).join("")}</div>
 <div class="info">
-<p class="marca">${esc(p.marca)}</p>
+${cln ? `<p class="marca"><a href="/closet/?d=${esc(p.closet)}" style="color:inherit">${esc(cln)}</a>${p.marca && p.marca !== "Sem marca" ? " · " + esc(p.marca) : ""}</p>` : `<p class="marca">${esc(p.marca)}</p>`}
 <h1>${esc(nome)}</h1>
 <p class="preco">${esc(p.preco)} €</p>
 <span class="estado${vendida ? " v" : ""}">${vendida ? "Vendida" : "Peça única · disponível"}</span>
 <p class="det">${esc(p.detalhe || "")}</p>
 ${vendida ? `<p>Esta peça já encontrou uma nova casa. Veja abaixo outras peças parecidas.</p><a class="bt p" href="/">Ver as peças disponíveis</a>` : `<a class="bt p" href="/?peca=${encodeURIComponent(p.id)}">Comprar</a><a class="bt" href="${esc(wa)}" rel="noopener">Perguntar pelo WhatsApp</a>`}
-<div class="notas"><p><b>Pre-loved de marca:</b> peça original, em segunda mão, com curadoria da Marianna Werneck.</p><p><b>Envio:</b> Portugal e União Europeia, com seguimento.</p><p><b>Devolução:</b> 14 dias depois de receber. <a href="/#devolucoes">Como funciona</a></p></div>
+<div class="notas">${cln ? `<p><b>Do ${esc(cln)}:</b> peça de um closet, verificada e enviada pelo Bendito Closet. Pode juntar no mesmo saco com as peças da loja e pagar tudo de uma vez, também com Klarna · não entra em descontos nem cupões.</p>` : `<p><b>Pre-loved de marca:</b> peça original, em segunda mão, com curadoria da Marianna Werneck.</p>`}<p><b>Envio:</b> Portugal e União Europeia, com seguimento.</p><p><b>Devolução:</b> 14 dias depois de receber. <a href="/#devolucoes">Como funciona</a></p></div>
 </div>
 </article>
-<h2>${vendida ? "Peças parecidas" : "Também pode gostar"}</h2>
-<div class="rel">${rel.map(cartao).join("")}</div>
+<h2>${cln ? "Mais do " + esc(cln) : (vendida ? "Peças parecidas" : "Também pode gostar")}</h2>
+${cln ? `<p><a class="bt" href="/closet/?d=${esc(p.closet)}" style="display:inline-block;margin:0 0 18px">Ver o ${esc(cln)} →</a></p>` : ""}<div class="rel">${rel.map(cartao).join("")}</div>
 </main>
 ` + RODAPE;
     fs.mkdirSync(path.join(dir, p.id), { recursive: true });
