@@ -102,7 +102,8 @@ console.log(`peca/: ${pg.total} páginas (${pg.disp} disponíveis)`);
 // Bendito Match (/match): peças disponíveis, uma por peça real, com a primeira foto que não seja da Marianna
 {
   const tam = d => { const m = /tamanho ([^·,]+)/i.exec(d || ""); return m ? m[1].trim() : ""; };
-  const lista = PECAS.filter(p => p.status === "disponivel" && p.foto && !p.closet && !p.self).map(p => {   // sem peças dos closets (26/12/2026)
+  const MATCH_CLOSETS = ["dani-schutte"];   // closets que entram no Match (26/12/2026: só o da Dani)
+  const lista = PECAS.filter(p => p.status === "disponivel" && p.foto && (!(p.closet || p.self) || MATCH_CLOSETS.includes(p.closet))).map(p => {
     const fotos = (p.fotos || [p.foto]).filter(f => f && !/marianna/i.test(f));
     return { id: p.id, marca: p.marca, nome: p.nome, cat: p.cat, preco: p.preco, tam: tam(p.detalhe), foto: fotos[0] || "" };
   }).filter(p => p.foto);
