@@ -1897,7 +1897,7 @@ async function cpGravar(env, p) { await env.LIMITS.put("cp:" + p.id, JSON.string
 async function corrigirPecas(env) {
   const FLAG = "fix:2026-12-27-estrelas-sem-brilho";
   try {
-    if (await env.LIMITS.get(FLAG)) return;
+    if (await env.LIMITS.get(FLAG)) throw 0;
     let mudou = 0;
     for (const p of await cpTodas(env)) {
       // 27/12/2026: o vestido preto de estrelas da Dress To (Closet da Dani) tem estrelas estampadas, sem brilho
@@ -1907,6 +1907,24 @@ async function corrigirPecas(env) {
     }
     await env.LIMITS.put(FLAG, String(mudou || "0"));
     if (mudou) await limparCacheEstado();
+  } catch (e) {}
+  await pausaElegancia(env);
+}
+async function pausaElegancia(env) {
+  // 27/12/2026: casaco Lanidor do Closet da Elegância com foto só de um pedaço do padrão: fica em pausa até chegarem fotos novas
+  // (sem e-mail automático: a Marianna escreve à vendedora pelo Gmail)
+  const F2 = "fix:2026-12-27-pausa-closet-elegancia";
+  try {
+    if (await env.LIMITS.get(F2)) return;
+    let n = 0;
+    for (const p of await cpDe(env, "verabulhosa@gmail.com")) {
+      if (p.st !== "aprovada") continue;
+      p.st = "pendente"; p.auto = false;
+      p.pausa = "Foto de capa: a foto mostra só um pedaço da peça. Precisamos da peça inteira, de frente e de costas, com luz do dia e fundo liso e claro.";
+      await cpGravar(env, p); n++;
+    }
+    await env.LIMITS.put(F2, String(n));
+    if (n) await limparCacheEstado();
   } catch (e) {}
 }
 // Índice por pessoa: a lista do KV demora até 1 minuto a mostrar chaves novas
@@ -2261,6 +2279,7 @@ async function closetPerfil(req, env, j) {
     while ((await env.LIMITS.get("consigna:" + k)) || (await env.LIMITS.get("nick:" + k)) || RESERVADOS.has(k)) k = slug(nick) + "-" + (++i);
     v = { k, desde: new Date().toISOString() };
   }
+  if (!rosto && !v.rosto) return j({ error: "rosto_obr" }, 400);   // 27/12/2026: a foto do perfil passou a ser obrigatória
   const nickMudou = v.nick !== nick;
   Object.assign(v, { email, nome, nick, tel, morada, nif, iban, regras: new Date().toISOString() });
   if (rosto) { await env.LIMITS.put("vrosto:" + v.k, rosto); v.rosto = Date.now().toString(36); }
@@ -2302,9 +2321,9 @@ Reject (ok=false) only when there is a CLEAR problem:
 1. It does not show a clothing item, shoes, bag or accessory, or it clearly shows a different kind of item than described.
 2. It is a screenshot, a photo copied from a website or catalogue, or it has watermarks, logos of other sites or text written over it.
 3. It is too dark, blurry or with strong yellow or orange light, so the colour and details cannot be seen.
-4. ${capa ? "The item is crumpled, rolled up, folded in a pile or cut off at the edges, so its shape cannot be seen." : "The item is so crumpled or cut off that nothing useful can be seen."}
+4. ${capa ? "The WHOLE item is not visible: it is crumpled, rolled up, folded in a pile, cut off at the edges, or it is only a close-up of part of the item (just the fabric, the print, a collar or a corner), so a buyer cannot see what the whole piece looks like. The cover must show the entire item, laid flat, on a hanger or worn." : "The item is so crumpled or cut off that nothing useful can be seen."}
 5. The background is messy or dirty (unmade bed, piles of clothes, dirty floor, clutter) and takes the attention away from the item.
-These are fine: a close-up of the label, the fabric or a detail; the item worn by a person; a plain tidy background.
+These are fine: ${capa ? "the whole item worn by a person; the whole item on a hanger or laid flat; a plain tidy background." : "a close-up of the label, the fabric or a detail; the item worn by a person; a plain tidy background."}
 Answer ONLY with JSON: {"ok":true} or {"ok":false,"motivo":"<one short, kind sentence in European Portuguese (Portugal), addressed to the seller as 'a sua foto', saying exactly what is wrong and how to fix it>"}`;
 function qcLer(r) {
   let t = r && (r.response !== undefined ? r.response : r); if (t && typeof t === "object") return t;
@@ -2340,7 +2359,7 @@ async function closetPeca(req, env, j) {
   let b = {}; try { b = await req.json(); } catch (e) { return j({ error: "pedido" }, 400); }
   const email = await quem(env, b.sessao); if (!email) return j({ error: "sessao" }, 401);
   const v = await vendLer(env, email); if (!v) return j({ error: "perfil" }, 400);
-  if (!ibanOk(v.iban || "") || !v.nick) return j({ error: "perfil", falta: !ibanOk(v.iban || "") ? "iban" : "nick" }, 400);
+  if (!ibanOk(v.iban || "") || !v.nick || !v.rosto) return j({ error: "perfil", falta: !ibanOk(v.iban || "") ? "iban" : !v.nick ? "nick" : "rosto" }, 400);
   const marca = limpa(b.marca, 40), nome = limpa(b.nome, 70), detalhe = limpa(b.detalhe, 400), tam = limpa(b.tam, 20);
   const cat = CLOSET_CATS.includes(b.cat) ? b.cat : "", estado = CLOSET_ESTADOS.includes(b.estado) ? b.estado : "";
   const preco = Math.round(+b.preco);
