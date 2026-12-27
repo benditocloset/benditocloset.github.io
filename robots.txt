@@ -2,6 +2,6 @@ User-agent: *
 Allow: /
 Disallow: /portfolio/Marianna_Werneck_Web_Design_Portfolio.pdf
 Disallow: /portfolio/Marianna_Werneck_Web_Designer_CV.pdf
+Disallow: /emails/
 
 Sitemap: https://benditocloset.pt/sitemap.xml
-Disallow: /emails/
