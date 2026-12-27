@@ -181,7 +181,6 @@ header{position:relative}
 footer{padding:24px 0 40px;border-top:1px solid var(--line);color:var(--muted);font-size:14px;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
 .note{font-size:13px;color:var(--warn);margin-top:6px;display:none}
 .note.show{display:block}
-.busca{margin:4px 0 18px}.bq{display:flex;align-items:center;gap:10px;background:#fff;border:1.5px solid #1C1517;border-radius:999px;padding:12px 18px;color:#9E1420}.bq input{flex:1;border:0;outline:0;font:400 17px/1.2 "DM Sans",Arial,sans-serif;background:transparent;color:#1C1517;min-width:0}.bq input::-webkit-search-cancel-button{display:none}.bq button{border:0;background:none;font-size:24px;line-height:1;color:#1C1517;cursor:pointer;padding:0 4px}.bq-g{margin-top:10px}.bq-l{display:flex;gap:8px;align-items:center;overflow-x:auto;white-space:nowrap;scrollbar-width:none;padding:3px 0}.bq-l::-webkit-scrollbar{display:none}.bq-l b{flex:0 0 74px}.bq-g b{font:600 11px "DM Sans",Arial,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#9E1420;margin-right:2px}.bq-g button{flex:0 0 auto;border:1.5px solid #1C1517;background:#fff;border-radius:999px;padding:5px 12px;font:500 13px "DM Sans",Arial,sans-serif;color:#1C1517;cursor:pointer}.bq-g button[aria-pressed="true"]{background:#9E1420;border-color:#9E1420;color:#fff}.bq-g .ln{flex-basis:100%;height:0}.bq-r{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--muted);margin:0 0 4px}.bq-r button{border:0;background:none;text-decoration:underline;cursor:pointer;color:inherit;font:inherit}.hid{display:none!important}
 .sortbar{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin:-6px 0 14px;font-size:13px;color:var(--muted)}
 .sortbar select{font:inherit;font-size:13px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 12px}
 .sortbar select:focus-visible{outline:3px solid var(--halo);outline-offset:2px}
@@ -768,10 +767,6 @@ document.addEventListener('DOMContentLoaded',function(){
   <script>/* a galeria fica sempre visível; quem já se inscreveu (ou tem conta) vai direto às obras, sem novo pedido de e-mail */try{if(localStorage.getItem("bc-pop")==="inscrita"||localStorage.getItem("bc-sessao")){var g=document.getElementById("obra-presente");g.querySelector('[data-i18n="gfK"]').setAttribute("data-i18n","gfK2");g.querySelector('[data-i18n="gfT"]').setAttribute("data-i18n","gfT2");g.querySelector('[data-i18n="gfK2"]').textContent="Bendita Galeria";g.querySelector('[data-i18n="gfT2"]').textContent="Veja as obras da nossa galeria"}}catch(e){}</script>
   <style>.orc.mt{background:#9E1420;background-image:radial-gradient(circle at 75% 35%,rgba(233,207,148,.22),transparent 60%);margin-top:0}.orc.mt{margin-top:6px;margin-bottom:18px}.orc.mt h2{font-size:28px}.mt-c{position:relative;display:flex;justify-content:center;height:190px;text-decoration:none}.mt-c img{width:104px;height:156px;object-fit:cover;border:4px solid #FBF3E6;border-radius:12px;box-shadow:0 18px 30px -12px rgba(0,0,0,.6);position:absolute;top:10px}.mt-c img:nth-child(1){transform:translateX(-78px) rotate(-10deg)}.mt-c img:nth-child(2){z-index:2;top:0}.mt-c img:nth-child(3){transform:translateX(78px) rotate(10deg)}.mt-c b{position:absolute;z-index:3;bottom:0;left:50%;transform:translateX(-50%);width:62px;height:62px;border-radius:50%;background:#FBF3E6;color:#9E1420;display:grid;place-items:center;font-size:30px;box-shadow:0 8px 20px rgba(0,0,0,.35)}.nav-match{color:#9E1420!important;font-weight:600}.nav-match span{font-size:.9em}@media(max-width:700px){.orc.mt{display:grid!important;grid-template-columns:1fr 132px;gap:10px;align-items:center;padding:18px 16px!important;margin:4px 0 16px!important}.orc.mt p{display:none}.orc.mt h2{font-size:21px!important;margin:4px 0 10px!important}.orc.mt .orc-go{padding:10px 14px;font-size:13px}.mt-c{height:150px}.mt-c img{width:72px;height:108px}.mt-c img:nth-child(1){transform:translateX(-34px) rotate(-10deg)}.mt-c img:nth-child(3){transform:translateX(34px) rotate(10deg)}.mt-c b{width:40px;height:40px;font-size:20px}}</style>
   <h2 class="sec-t"><small data-i18n="secK">A coleção</small><span data-i18n="secT">As peças</span></h2>
-  <section class="busca" id="busca" aria-label="Procurar peças">
-    <div class="bq"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="bq-in" type="search" autocomplete="off" enterkeyhint="search" aria-label="Procurar"><button type="button" id="bq-x" class="hid" aria-label="Limpar">×</button></div>
-    <div class="bq-g" id="bq-g"></div>
-  </section>
   <nav class="filters" aria-label="Filtrar peças">
     <button type="button" id="f-all" data-f="all" aria-pressed="true" data-i18n="fAll">Tudo</button>
     <button type="button" id="f-unissex" data-f="unissex" aria-pressed="false">Unissex</button>
@@ -2054,7 +2049,6 @@ function waLink(p){
   return `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(txt)}`;
 }
 function render(f){
-  if (f === "q" && window.bcProcura) { const v = (document.getElementById("bq-in") || {}).value || ""; if (v.trim()) return window.bcProcura(v); f = "all"; }
   FILTRO = f; sincMesma();
   grid.innerHTML = "";
   const k = PECAS.findIndex(x => x.id === "versace-oculos");
@@ -2200,43 +2194,6 @@ document.querySelectorAll(".filters button").forEach(b => {
   });
 });
 
-/* ====== PROCURE POR (27/12/2026): pesquisa por marca, produto, estilo, estampa e tecido ====== */
-(function(){
-  const inp = document.getElementById("bq-in"), bx = document.getElementById("bq-x"), gb = document.getElementById("bq-g");
-  if (!inp) return;
-  const TX = { pt:{ph:["Procure por marca","Procure por produto","Procure por estilo","Procure por estampa","Procure por tecido"],g:["Marca","Produto","Estilo","Estampa","Tecido"],res:n=>n+(n===1?" peça encontrada":" peças encontradas"),zero:"Não encontrámos peças com essa procura. Experimente outra palavra.",lim:"Limpar"},
-    en:{ph:["Search by brand","Search by item","Search by style","Search by print","Search by fabric"],g:["Brand","Item","Style","Print","Fabric"],res:n=>n+(n===1?" piece found":" pieces found"),zero:"No pieces match that search. Try another word.",lim:"Clear"},
-    es:{ph:["Busca por marca","Busca por prenda","Busca por estilo","Busca por estampado","Busca por tejido"],g:["Marca","Prenda","Estilo","Estampado","Tejido"],res:n=>n+(n===1?" prenda encontrada":" prendas encontradas"),zero:"No hay prendas para esa búsqueda. Prueba otra palabra.",lim:"Borrar"},
-    fr:{ph:["Cherchez par marque","Cherchez par article","Cherchez par style","Cherchez par imprimé","Cherchez par tissu"],g:["Marque","Article","Style","Imprimé","Tissu"],res:n=>n+(n===1?" pièce trouvée":" pièces trouvées"),zero:"Aucune pièce pour cette recherche. Essayez un autre mot.",lim:"Effacer"},
-    de:{ph:["Suche nach Marke","Suche nach Teil","Suche nach Stil","Suche nach Muster","Suche nach Stoff"],g:["Marke","Teil","Stil","Muster","Stoff"],res:n=>n+(n===1?" Teil gefunden":" Teile gefunden"),zero:"Keine Teile gefunden. Versuch ein anderes Wort.",lim:"Löschen"},
-    it:{ph:["Cerca per marca","Cerca per capo","Cerca per stile","Cerca per fantasia","Cerca per tessuto"],g:["Marca","Capo","Stile","Fantasia","Tessuto"],res:n=>n+(n===1?" capo trovato":" capi trovati"),zero:"Nessun capo per questa ricerca. Prova un'altra parola.",lim:"Cancella"} };
-  const tx = () => TX[LANG] || TX.pt;
-  const CHIPS = [["Gucci","Prada","Versace","Moschino","Guess","Ralph Lauren","Farm Rio"],["vestido","casaco","botas","óculos","bolsa","ganga"],["festa","brilho","praia","inverno","desporto"],["animal","floral","tropical","xadrez","riscas"],["lantejoulas","pele","camurça","seda","malha","verniz"]];
-  const SIN = { brilho:"lantejoul|(?<!sem )brilh|metaliz|glitter|paet|cor de cobre|prateada", festa:"lantejoul|festa|metaliz|plumas|glitter|paet|organza|corrente dourada", praia:"praia|sarong|kimono|saida|biquini|ibiza|bali|tropical|espadrille|sandalia", inverno:"casaco|\\bbota|\\bbotin|\\bla\\b|puffer|acolchoad|de pelo|neve|parka|gabardina|camisola|gola alta", desporto:"adidas|nike|asics|legging|desport|ski|esqui|siroko|tenis|sneaker",
-    animal:"animal|leopard|zebra|onca|tigre", floral:"flor|floral|botanic", xadrez:"xadrez|tartan|quadrad", riscas:"riscas|listr|stripe|web", pele:"pele|couro|camurca|leather", ganga:"ganga|jeans|denim|501", seda:"seda|cetim|silk", malha:"malha|tricot|camisola|canelad", verniz:"verniz", lantejoulas:"lantejoul|paet|sequin",
-    vestido:"vestido|dress", casaco:"casaco|jaqueta|bomber|parka|gabardina|biker|blazer|kimono|jacket|coat", botas:"bota|botin|coturno|boot", oculos:"oculos|sunglass|glasses", bolsa:"bolsa|mala|shopper|carteira|bag" };
-  const norm = t => String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
-  let ph = 0; setInterval(() => { if (!inp.value) { ph = (ph + 1) % 5; inp.placeholder = tx().ph[ph]; } }, 2200);
-  function chips(){ const t = tx(); gb.innerHTML = CHIPS.map((l, i) => `<div class="bq-l"><b>${t.g[i]}</b>` + l.map(c => `<button type="button" data-q="${c}" aria-pressed="${norm(inp.value)===norm(c)}">${c}</button>`).join("") + `</div>`).join(""); inp.placeholder = t.ph[ph]; }
-  function procura(q){
-    const n = norm(q).trim(); bx.classList.toggle("hid", !n); chips();
-    if (!n) { render(FILTRO === "q" ? "all" : FILTRO); return; }
-    const SO_NOME = ["vestido","casaco","botas","oculos","bolsa","inverno","ganga"];
-    const termos = n.split(/\s+/).filter(Boolean).map(w => [new RegExp(SIN[w] || w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")), SO_NOME.includes(w)]);
-    const lista = PECAS.filter(p => (p.foto || p.fotos) && p.status !== "vendido").filter(p => { const nm = norm([p.marca, p.nome, p.cat].join(" ")), h = nm + " " + norm(String(p.detalhe || "").replace(/[^·]*da foto[^·]*/gi, "")); return termos.every(([r, so]) => r.test(so ? nm : h)); });
-    FILTRO = "q"; grid.innerHTML = ""; grid.classList.remove("rows");
-    document.querySelectorAll(".filters button").forEach(x => x.setAttribute("aria-pressed", "false"));
-    const r = document.createElement("div"); r.className = "bq-r"; r.innerHTML = `<span>${lista.length ? tx().res(lista.length) : tx().zero}</span><button type="button">${tx().lim}</button>`;
-    r.querySelector("button").onclick = () => { inp.value = ""; procura(""); }; grid.appendChild(r);
-    lista.forEach(p => grid.appendChild(mkCard(p)));
-  }
-  let to; inp.addEventListener("input", () => { clearTimeout(to); to = setTimeout(() => procura(inp.value), 220); });
-  inp.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); procura(inp.value); inp.blur(); } });
-  bx.onclick = () => { inp.value = ""; procura(""); inp.focus(); };
-  gb.addEventListener("click", e => { const b = e.target.closest("button[data-q]"); if (!b) return; inp.value = norm(inp.value) === norm(b.dataset.q) ? "" : b.dataset.q; procura(inp.value); });
-  const q0 = new URLSearchParams(location.search).get("procura"); chips(); if (q0) { inp.value = q0; setTimeout(() => { procura(q0); document.getElementById("busca").scrollIntoView({behavior:"smooth"}); }, 400); }
-  window.bcProcuraChips = chips; window.bcProcura = procura;
-})();
 /* ====== AVALIAÇÕES (mostrar + formulário) ====== */
 function esc(x){ return String(x).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]); }
 function renderAval(){
