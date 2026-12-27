@@ -1860,6 +1860,8 @@ const CLOSET_ESTADOS = ["Nova, com etiqueta", "Nunca usada", "Usada poucas vezes
 // 16/12/2026: marcas de luxo só entram com prova de originalidade e depois de a Marianna verificar (ficam "pendente")
 const CLOSET_LUXO = /\b(louis\s*vuitton|gucci|prada|chanel|herm[eè]s|dior|fendi|balenciaga|saint\s*laurent|yves\s*saint|ysl|bottega|c[eé]line|givenchy|valentino|versace|burberry|loewe|miu\s*miu|goyard|cartier|rolex|bulgari|bvlgari|tiffany|dolce|gabbana|mcqueen|balmain|chlo[eé]|moncler|golden\s*goose|jimmy\s*choo|louboutin|ferragamo|off-?white|jacquemus|moschino|canada\s*goose|omega|patek|audemars|chopard|van\s*cleef|mulberry|marc\s*jacobs|courr[eèé]ges|lanvin|loro\s*piana|tom\s*ford|ala[iï]a|schiaparelli)\b/i;
 const ehLuxo = m => CLOSET_LUXO.test(String(m || "")) || /^\s*lv\s*$/i.test(String(m || ""));
+// 27/12/2026: peça de marca de luxo sem prova de originalidade nunca aparece na loja (a não ser que a Marianna a aprove na Gestão)
+const cpNaLoja = p => !!p && (p.st === "vendida" || (p.st === "aprovada" && !(ehLuxo(p.marca) && !p.prova && !p.okDona)));
 // Contrato de venda à consignação (versão do texto) e regra de pagamento: chega quando a cliente confirma ou 14 dias depois do envio; paga-se 14 dias depois
 const CONTRATO_V = "4 · 23/12/2026", DIAS_CHEGA = 14, DIAS_DEV_LEGAL = 14;
 function cpPagarEm(p) { if (!p.envio) return null; const base = p.recebido ? Date.parse(p.recebido) : Date.parse(p.envio.data) + DIAS_CHEGA * 864e5; return new Date(base + DIAS_DEV_LEGAL * 864e5); }
@@ -1930,7 +1932,7 @@ async function pausaElegancia(env) {
   // fica suspensa até chegar o comprovativo de originalidade (sem e-mail automático: a Marianna escreve pelo Gmail)
   const F3 = "fix:2026-12-27-courreges-tio-m";
   try {
-    if (await env.LIMITS.get(F3)) return;
+    if (await env.LIMITS.get(F3)) throw 0;
     let n = 0;
     for (const p of await cpDe(env, "miguelandradeferreira@gmail.com")) {
       if (p.st !== "aprovada" || !ehLuxo(p.marca)) continue;
@@ -1939,6 +1941,33 @@ async function pausaElegancia(env) {
       await cpGravar(env, p); n++;
     }
     await env.LIMITS.put(F3, String(n));
+    if (n) await limparCacheEstado();
+  } catch (e) {}
+  // 27/12/2026 (20h): a overshirt Courrèges continuava à venda. Qualquer peça de luxo aprovada sem prova de originalidade volta a ficar em pausa
+  const F4 = "fix:2026-12-27-luxo-sem-prova";
+  try {
+    if (await env.LIMITS.get(F4)) return;
+    let n = 0;
+    for (const p of await cpTodas(env)) {
+      if (p.st !== "aprovada" || !ehLuxo(p.marca) || p.prova || p.okDona) continue;
+      p.st = "pendente"; p.auto = false;
+      p.pausa = "Marca de luxo: falta o comprovativo de originalidade (fatura, recibo ou certificado da marca).";
+      await cpGravar(env, p); n++;
+    }
+    for (const p of await cpDe(env, "miguelandradeferreira@gmail.com")) {
+      if (p.st !== "aprovada" || !ehLuxo(p.marca) || p.prova || p.okDona) continue;
+      p.st = "pendente"; p.auto = false;
+      p.pausa = "Marca de luxo: falta o comprovativo de originalidade (fatura, recibo ou certificado da marca).";
+      await cpGravar(env, p); n++;
+    }
+    // A foto de perfil do Closet do Tio M é uma janela, não o rosto: o closet sai da loja até ele pôr uma foto verdadeira do rosto
+    const vm = await vendLer(env, "miguelandradeferreira@gmail.com");
+    if (vm) {
+      vm.rostoRecusado = true; vm.rosto = ""; await env.LIMITS.put("vend:miguelandradeferreira@gmail.com", JSON.stringify(vm));
+      if (vm.k) { const d = JSON.parse((await env.LIMITS.get("consigna:" + vm.k)) || "null"); if (d) { d.rosto = ""; await env.LIMITS.put("consigna:" + vm.k, JSON.stringify(d)); } }
+      n++;
+    }
+    await env.LIMITS.put(F4, String(n));
     if (n) await limparCacheEstado();
   } catch (e) {}
 }
@@ -2090,9 +2119,9 @@ function cpParaLoja(p) {
 // Só entram na loja peças de vendedoras com IBAN válido (17/12/2026)
 // Closets abertos a partir de 27/12/2026 só aparecem com foto de perfil (foto obrigatória); os mais antigos continuam como estavam
 const ROSTO_DESDE = "2026-12-27";
-const vendVisivel = v => !!(v && ibanOk(v.iban || "") && (v.rosto || String(v.desde || "") < ROSTO_DESDE));
+const vendVisivel = v => !!(v && ibanOk(v.iban || "") && !v.rostoRecusado && (v.rosto || String(v.desde || "") < ROSTO_DESDE));
 async function cpAprovadas(env) { const ok = {}; const out = [];
-  for (const p of await cpTodas(env)) { if (!(p.st === "aprovada" || p.st === "vendida")) continue; if (!(p.email in ok)) { const v = await vendLer(env, p.email); ok[p.email] = vendVisivel(v); } if (ok[p.email] || p.st === "vendida") out.push(p); }
+  for (const p of await cpTodas(env)) { if (!cpNaLoja(p)) continue; if (!(p.email in ok)) { const v = await vendLer(env, p.email); ok[p.email] = vendVisivel(v); } if (ok[p.email] || p.st === "vendida") out.push(p); }
   return out.map(p => Object.assign(cpParaLoja(p), { status: p.st === "vendida" ? "vendido" : "disponivel" })); }
 /* Lista as peças de closets numa encomenda */
 async function cpDaEncomenda(env, ses) { const out = []; for (const cid of String((ses.metadata && ses.metadata.pecas) || "").split(",").filter(x => /^c-/.test(x))) { const p = await cpLer(env, cid); if (p) out.push(p); } return out; }
@@ -2197,7 +2226,7 @@ async function nicksDaDona(env) {
 async function closetLista(env, j) {
   await nicksDaDona(env);
   const por = new Map();
-  for (const p of await cpTodas(env)) if (p.st === "aprovada" && p.k) por.set(p.k, (por.get(p.k) || 0) + 1);
+  for (const p of await cpTodas(env)) if (p.st === "aprovada" && cpNaLoja(p) && p.k) por.set(p.k, (por.get(p.k) || 0) + 1);
   const out = [];
   for (const [k, n] of por) { const d = JSON.parse((await env.LIMITS.get("consigna:" + k)) || "null"); if (d && d.self) out.push({ k, nome: d.nick || "Closet", rosto: d.rosto ? rostoUrl(k, d.rosto) : "", n }); }
   return new Response(JSON.stringify({ closets: out.sort((a, b) => b.n - a.n).slice(0, 12) }), { headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*", "Cache-Control": "public, max-age=120" } });
@@ -2221,7 +2250,7 @@ async function perfilInfo(env, h) {
   if (h === "benditocloset") return { h, nome: "Bendito Closet", rosto: "https://benditocloset.pt/img/favicon-192.png", loja: true, pecas: [] };
   const d = JSON.parse((await env.LIMITS.get("consigna:" + h)) || "null");
   if (d && d.self) {
-    let pcs = (d.email ? await cpDe(env, d.email) : []).filter(p => p.k === h && (p.st === "aprovada" || p.st === "vendida"));
+    let pcs = (d.email ? await cpDe(env, d.email) : []).filter(p => p.k === h && cpNaLoja(p));
     if (d.email && !vendVisivel(await vendLer(env, d.email))) pcs = pcs.filter(p => p.st === "vendida");
     const vend = new Set(); try { const m = await pcsLer(env); for (const p of pcs) if (m[p.id] && m[p.id].v) vend.add(p.id); } catch (e) {}
     return { h, nome: d.nick || "Closet", rosto: d.rosto ? rostoUrl(h, d.rosto) : "", closet: true,
@@ -2302,7 +2331,7 @@ async function closetPerfil(req, env, j) {
   if (!rosto && !v.rosto) return j({ error: "rosto_obr" }, 400);   // 27/12/2026: a foto do perfil passou a ser obrigatória
   const nickMudou = v.nick !== nick;
   Object.assign(v, { email, nome, nick, tel, morada, nif, iban, regras: new Date().toISOString() });
-  if (rosto) { await env.LIMITS.put("vrosto:" + v.k, rosto); v.rosto = Date.now().toString(36); }
+  if (rosto) { await env.LIMITS.put("vrosto:" + v.k, rosto); v.rosto = Date.now().toString(36); delete v.rostoRecusado; }
   await env.LIMITS.put("vend:" + email, JSON.stringify(v));
   await env.LIMITS.put("consigna:" + v.k, JSON.stringify({ nome, nick, email, pct: 100 - CLOSET_COMISSAO, self: true, rosto: v.rosto || "" }));
   if (nickMudou) { try { for (const p of await cpDe(env, email)) { p.nick = nick; await cpGravar(env, p); } await limparCacheEstado(); } catch (e) {} }
@@ -2591,7 +2620,7 @@ async function closetLoja(env, url, j) {
   await nicksDaDona(env);
   const k = String(url.searchParams.get("d") || "").toLowerCase(); if (!/^[a-z0-9-]{2,40}$/.test(k)) return j({ error: "dados" }, 400);
   const d = JSON.parse((await env.LIMITS.get("consigna:" + k)) || "null"); if (!d || !d.self) return j({ error: "nao_existe" }, 404);
-  let pcs = (d.email ? await cpDe(env, d.email) : (await cpTodas(env)).filter(p => p.k === k)).filter(p => p.k === k && (p.st === "aprovada" || p.st === "vendida"));
+  let pcs = (d.email ? await cpDe(env, d.email) : (await cpTodas(env)).filter(p => p.k === k)).filter(p => p.k === k && cpNaLoja(p));
   if (d.email && !vendVisivel(await vendLer(env, d.email))) pcs = pcs.filter(p => p.st === "vendida");
   const vend = new Set(); try { const m = await pcsLer(env); for (const p of pcs) if (m[p.id] && m[p.id].v) vend.add(p.id); } catch (e) {}
   return j({ nome: d.nick || "Closet", rosto: d.rosto ? rostoUrl(k, d.rosto) : "", pecas: pcs.map(p => Object.assign(cpParaLoja(p), { status: (p.st === "vendida" || vend.has(p.id)) ? "vendido" : "disponivel" })) });
@@ -2686,7 +2715,7 @@ async function closetGestaoAcao(env, f) {
   }
   if (acao === "cp_aprovar" && p.st === "pendente") {
     const preco = Math.round(+f.get("preco")); if (preco >= 3) p.preco = preco;
-    p.st = "aprovada"; p.aprovada = new Date().toISOString(); await cpGravar(env, p); await limparCacheEstado();
+    p.st = "aprovada"; p.aprovada = new Date().toISOString(); p.okDona = true; await cpGravar(env, p); await limparCacheEstado();
     try { await mail(env, p.email, "A sua peça já está no Bendito Closet!", moldura("Peça aprovada", `<p>Olá, ${esc(p.donaNome.split(" ")[0])}!</p><p><b>${esc(p.marca)} – ${esc(p.nome)}</b> foi aprovada e já está à venda por ${esc(String(p.preco))} €.</p><p>Vamos divulgá-la no Instagram do Bendito. Quando se vender, avisamos por e-mail com a morada para enviar.</p>`) + "", `A sua peça ${p.marca} – ${p.nome} foi aprovada e já está à venda por ${p.preco} €.`); } catch (e) {}
     return `Aprovada: ${p.marca} – ${p.nome}. Já aparece na loja.`;
   }
