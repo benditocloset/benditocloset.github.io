@@ -32,7 +32,7 @@ main{max-width:1080px;margin:0 auto;padding:18px 20px 40px}.mig{font-size:12.5px
 .fotos{display:grid;gap:10px}.fotos img{width:100%;height:auto;display:block;background:#EFE7DD}
 .info{position:sticky;top:84px}.marca{font-size:12px;letter-spacing:.28em;text-transform:uppercase;margin:0}
 h1{font:400 clamp(30px,5vw,44px)/1.08 "Bodoni Moda",Georgia,serif;margin:6px 0 10px}.preco{font:400 26px "Bodoni Moda",Georgia,serif;margin:0 0 4px}
-.estado{display:inline-block;font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;border:1px solid #1C1517;padding:4px 10px;margin:6px 0 14px}.estado.v{background:#1C1517;color:#fff}
+.bol{display:flex;align-items:center;gap:5px;margin:-4px 0 14px;font-size:13px}.bol i{display:inline-block;width:10px;height:10px;border-radius:50%;border:1px solid #1C1517}.bol i.on{background:#1C1517}.bol span{margin-left:6px}.estado{display:inline-block;font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;border:1px solid #1C1517;padding:4px 10px;margin:6px 0 14px}.estado.v{background:#1C1517;color:#fff}
 .det{margin:0 0 18px}.bt{display:block;text-align:center;text-decoration:none;padding:15px 18px;font-size:13px;letter-spacing:.2em;text-transform:uppercase;margin:0 0 10px;border:1px solid #1C1517}
 .bt.p{background:#1C1517;color:#fff}.notas{font-size:14px;color:#4D423E;border-top:1px solid #E6DCCF;margin-top:18px;padding-top:14px}.notas p{margin:0 0 8px}
 h2{font:400 28px "Bodoni Moda",Georgia,serif;margin:46px 0 14px}.rel{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
@@ -53,6 +53,22 @@ function cabeca({ titulo, desc, url, img, extra, noindex }) {
 const RODAPE = `<footer><p>Moda pre-loved de marca · peças únicas · envio para Portugal e União Europeia</p><p><a href="/">Loja</a><a href="/peca/">Todas as peças</a><a href="https://wa.me/351936796783">WhatsApp +351 936 796 783</a><a href="/encomenda/">Seguir a encomenda</a><a href="/privacidade/">Privacidade</a></p><p>© 2026 Bendito Closet</p></footer>
 </body></html>
 `;
+/* Estado da peça em 5 bolinhas (27/12/2026), com a mesma regra da loja (index.html, ESTADO) */
+function estadoDe(p) {
+  const d = (p.detalhe || "").toLowerCase();
+  if (/ótimo estado|otimo estado/.test(d)) return "otimo";
+  if (/marcas|falha|fios soltos|desgaste|sinais de uso|bom estado|defeito/.test(d)) return "bom";
+  if (/nunca usad|\bnov[oa]s?\b|com etiqueta|na caixa/.test(d) && !/usad[oa]s? (uma|\d|duas|tr[eê]s|poucas)/.test(d)) return "novo";
+  if (/usad|como nov|seminov/.test(d)) return "otimo";
+  return "";
+}
+function bolinhas(p) {
+  const e = estadoDe(p); if (!e) return "";
+  const n = { novo: 5, otimo: 4, bom: 3 }[e], t = { novo: "Novo · nunca usado", otimo: "Em ótimo estado", bom: "Em bom estado" }[e];
+  const uso = ((p.detalhe || "").match(/usad[oa]s? (uma vez|\d+ vezes|duas vezes|tr[eê]s vezes|poucas vezes|algumas vezes)/i) || [])[0];
+  let b = ""; for (let k = 0; k < 5; k++) b += `<i class="${k < n ? "on" : ""}"></i>`;
+  return `<p class="bol" aria-label="${t}">${b}<span>${t}${uso ? " · " + uso : ""}</span></p>`;
+}
 function cartao(p) {
   return `<a href="/peca/${esc(p.id)}/"><img src="/${esc(mini(p.foto))}" alt="${esc(p.marca + " " + nomeLimpo(p.nome))}" loading="lazy" width="300" height="375"><small>${esc(p.marca)}</small><span>${esc(nomeLimpo(p.nome))}</span><b>${esc(p.preco)} €</b></a>`;
 }
@@ -97,7 +113,7 @@ function gerar() {
 ${cln ? `<p class="marca"><a href="/closet/?d=${esc(p.closet)}" style="color:inherit">${esc(cln)}</a>${p.marca && p.marca !== "Sem marca" ? " · " + esc(p.marca) : ""}</p>` : `<p class="marca">${esc(p.marca)}</p>`}
 <h1>${esc(nome)}</h1>
 <p class="preco">${esc(p.preco)} €</p>
-<span class="estado${vendida ? " v" : ""}">${vendida ? "Vendida" : "Peça única · disponível"}</span>
+<span class="estado${vendida ? " v" : ""}">${vendida ? "Vendida" : "Peça única · disponível"}</span>${vendida ? "" : bolinhas(p)}
 <p class="det">${esc(p.detalhe || "")}</p>
 ${vendida ? `<p>Esta peça já encontrou uma nova casa. Veja abaixo outras peças parecidas.</p><a class="bt p" href="/">Ver as peças disponíveis</a>` : `<a class="bt p" href="/?peca=${encodeURIComponent(p.id)}">Comprar</a><a class="bt" href="${esc(wa)}" rel="noopener">Perguntar pelo WhatsApp</a>`}
 <div class="notas">${cln ? `<p><b>Do ${esc(cln)}:</b> peça de um closet, verificada e enviada pelo Bendito Closet. Pode juntar no mesmo saco com as peças da loja e pagar tudo de uma vez, também com Klarna · não entra em descontos nem cupões.</p>` : `<p><b>Pre-loved de marca:</b> peça original, em segunda mão, com curadoria da Marianna Werneck.</p>`}<p><b>Envio:</b> Portugal e União Europeia, com seguimento.</p><p><b>Devolução:</b> 14 dias depois de receber. <a href="/#devolucoes">Como funciona</a></p></div>
