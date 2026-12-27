@@ -1858,7 +1858,7 @@ const CLOSET_MAX_FOTOS = 20, CLOSET_MAX_PEND = 100; // 16/12/2026: até 100 peç
 const CLOSET_CATS = ["roupas", "casacos", "sapatos", "bolsas", "acessorios"];
 const CLOSET_ESTADOS = ["Nova, com etiqueta", "Nunca usada", "Usada poucas vezes", "Usada, em bom estado"];
 // 16/12/2026: marcas de luxo só entram com prova de originalidade e depois de a Marianna verificar (ficam "pendente")
-const CLOSET_LUXO = /\b(louis\s*vuitton|gucci|prada|chanel|herm[eè]s|dior|fendi|balenciaga|saint\s*laurent|yves\s*saint|ysl|bottega|c[eé]line|givenchy|valentino|versace|burberry|loewe|miu\s*miu|goyard|cartier|rolex|bulgari|bvlgari|tiffany|dolce|gabbana|mcqueen|balmain|chlo[eé]|moncler|golden\s*goose|jimmy\s*choo|louboutin|ferragamo|off-?white|jacquemus|moschino|canada\s*goose|omega|patek|audemars|chopard|van\s*cleef|mulberry|marc\s*jacobs)\b/i;
+const CLOSET_LUXO = /\b(louis\s*vuitton|gucci|prada|chanel|herm[eè]s|dior|fendi|balenciaga|saint\s*laurent|yves\s*saint|ysl|bottega|c[eé]line|givenchy|valentino|versace|burberry|loewe|miu\s*miu|goyard|cartier|rolex|bulgari|bvlgari|tiffany|dolce|gabbana|mcqueen|balmain|chlo[eé]|moncler|golden\s*goose|jimmy\s*choo|louboutin|ferragamo|off-?white|jacquemus|moschino|canada\s*goose|omega|patek|audemars|chopard|van\s*cleef|mulberry|marc\s*jacobs|courr[eèé]ges|lanvin|loro\s*piana|tom\s*ford|ala[iï]a|schiaparelli)\b/i;
 const ehLuxo = m => CLOSET_LUXO.test(String(m || "")) || /^\s*lv\s*$/i.test(String(m || ""));
 // Contrato de venda à consignação (versão do texto) e regra de pagamento: chega quando a cliente confirma ou 14 dias depois do envio; paga-se 14 dias depois
 const CONTRATO_V = "4 · 23/12/2026", DIAS_CHEGA = 14, DIAS_DEV_LEGAL = 14;
@@ -1915,7 +1915,7 @@ async function pausaElegancia(env) {
   // (sem e-mail automático: a Marianna escreve à vendedora pelo Gmail)
   const F2 = "fix:2026-12-27-pausa-closet-elegancia";
   try {
-    if (await env.LIMITS.get(F2)) return;
+    if (await env.LIMITS.get(F2)) throw 0;
     let n = 0;
     for (const p of await cpDe(env, "verabulhosa@gmail.com")) {
       if (p.st !== "aprovada") continue;
@@ -1924,6 +1924,21 @@ async function pausaElegancia(env) {
       await cpGravar(env, p); n++;
     }
     await env.LIMITS.put(F2, String(n));
+    if (n) await limparCacheEstado();
+  } catch (e) {}
+  // 27/12/2026: overshirt Courrèges do Closet do Tio M (marca de luxo publicada antes de a Courrèges estar na lista):
+  // fica suspensa até chegar o comprovativo de originalidade (sem e-mail automático: a Marianna escreve pelo Gmail)
+  const F3 = "fix:2026-12-27-courreges-tio-m";
+  try {
+    if (await env.LIMITS.get(F3)) return;
+    let n = 0;
+    for (const p of await cpDe(env, "miguelandradeferreira@gmail.com")) {
+      if (p.st !== "aprovada" || !ehLuxo(p.marca)) continue;
+      p.st = "pendente"; p.auto = false;
+      p.pausa = "Marca de luxo: falta o comprovativo de originalidade (fatura, recibo ou certificado da marca).";
+      await cpGravar(env, p); n++;
+    }
+    await env.LIMITS.put(F3, String(n));
     if (n) await limparCacheEstado();
   } catch (e) {}
 }

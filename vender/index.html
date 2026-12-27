@@ -477,7 +477,7 @@ $("f-fotos").onchange = async e => { const fs = [...e.target.files].slice(0, 20)
   if ([...e.target.files].length > 20) aviso(T("so5"));
   else if (FQ.some(Boolean)) aviso(T("fprob"));
   else if (FOTOS.length && FOTOS.length < 3) aviso(T("min3")); };
-const LUXO = /\b(louis\s*vuitton|gucci|prada|chanel|herm[eè]s|dior|fendi|balenciaga|saint\s*laurent|yves\s*saint|ysl|bottega|c[eé]line|givenchy|valentino|versace|burberry|loewe|miu\s*miu|goyard|cartier|rolex|bulgari|bvlgari|tiffany|dolce|gabbana|mcqueen|balmain|chlo[eé]|moncler|golden\s*goose|jimmy\s*choo|louboutin|ferragamo|off-?white|jacquemus|moschino|canada\s*goose|omega|patek|audemars|chopard|van\s*cleef|mulberry|marc\s*jacobs)\b/i;
+const LUXO = /\b(louis\s*vuitton|gucci|prada|chanel|herm[eè]s|dior|fendi|balenciaga|saint\s*laurent|yves\s*saint|ysl|bottega|c[eé]line|givenchy|valentino|versace|burberry|loewe|miu\s*miu|goyard|cartier|rolex|bulgari|bvlgari|tiffany|dolce|gabbana|mcqueen|balmain|chlo[eé]|moncler|golden\s*goose|jimmy\s*choo|louboutin|ferragamo|off-?white|jacquemus|moschino|canada\s*goose|omega|patek|audemars|chopard|van\s*cleef|mulberry|marc\s*jacobs|courr[eèé]ges|lanvin|loro\s*piana|tom\s*ford|ala[iï]a|schiaparelli)\b/i;
 const ehLuxo = m => LUXO.test(String(m || "")) || /^\s*lv\s*$/i.test(String(m || ""));
 let PROVA = "";
 $("f-marca").addEventListener("input", () => $("luxo").classList.toggle("hid", !ehLuxo($("f-marca").value)));
