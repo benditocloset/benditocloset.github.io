@@ -2074,7 +2074,7 @@ const MINI = f => /^img\/[^/]+\.(jpe?g|png|webp)$/i.test(f) ? "img/t/" + f.slice
 const ESTADO_T={novo:{pt:"Novo · nunca usado",en:"New · never worn",es:"Nuevo · sin usar",fr:"Neuf · jamais porté",de:"Neu · ungetragen",it:"Nuovo · mai usato"},otimo:{pt:"Em ótimo estado",en:"Excellent condition",es:"En excelente estado",fr:"Excellent état",de:"Sehr guter Zustand",it:"Ottime condizioni"},bom:{pt:"Em bom estado",en:"Good condition",es:"En buen estado",fr:"Bon état",de:"Guter Zustand",it:"Buone condizioni"}};
 function ESTADO(p){const d=(p.detalhe||"").toLowerCase();
   if(/ótimo estado|otimo estado/.test(d))return "otimo";
-  if(/marcas|falha|fios soltos|desgaste|sinais de uso|bom estado|defeito/.test(d))return "bom";
+  if(/marcas|falha|fios soltos|desgaste|sinais de uso|bom estado|defeito/.test(d.replace(/sem (defeitos?|marcas|falhas?|sinais de uso|desgaste)/g,"")))return "bom";
   if(/nunca usad|\bnov[oa]s?\b|com etiqueta|na caixa/.test(d)&&!/usad[oa]s? (uma|\d|duas|tr[eê]s|poucas)/.test(d))return "novo";
   if(/usad|como nov|seminov/.test(d))return "otimo";
   return "";}
@@ -2125,7 +2125,8 @@ function UNI(p){ return PECAS.some(a => a.mesma === p.id) || /unisse?x/i.test(p.
 const DESTAQUE_BRILHO = ["vestido-lantejoulas-nude","shein-body-dourado","nastygal-vestido-cobre","shein-bomber-lantejoulas","vestido-vermelho-longo","pullbear-pantalona-lantejoulas","golden-goose-superstar","sandalia-prata","shein-sapatos-lantejoulas","pelo-rosa","zara-body-preto-aro","shein-body-azul","primark-casaco-malha-dourado","primark-bolsa-brocado"];
 function renderRows(lista){
   const ok = lista.filter(p => (p.foto || p.fotos) && p.status !== "vendido");
-  const base = ok.filter(p => !p.mesma);
+  /* 27/12/2026: as peças de closets guardadas pela loja (ex.: Closet da Dani) não se misturam com as da Marianna: vão para «Dos closets» */
+  const base = ok.filter(p => !p.mesma && !p.closet);
   const novos = base.slice(0, 12);
   const filas = [["novo", rt("novo"), novos, null]];
   /* Fila «Brilhe na passagem de ano» (25/12/2026): as peças mais chamativas logo no topo da montra, até 6 de janeiro */
@@ -2135,13 +2136,10 @@ function renderRows(lista){
   { const LX = /\b(louis\s*vuitton|gucci|prada|chanel|herm[eè]s|dior|fendi|balenciaga|saint\s*laurent|ysl|bottega|c[eé]line|givenchy|valentino|versace|burberry|loewe|miu\s*miu|cartier|rolex|bulgari|bvlgari|tiffany|dolce|gabbana|mcqueen|balmain|chlo[eé]|moncler|golden\s*goose|jimmy\s*choo|louboutin|ferragamo|off-?white|jacquemus|moschino|canada\s*goose|omega|mulberry|marc\s*jacobs)\b/i;
     const lux = base.filter(p => !p.vend && LX.test(p.marca || "")).sort((a, b) => b.preco - a.preco);
     if (lux.length >= 3) filas.push(["luxo", ({pt:"Marcas de luxo",en:"Luxury brands",es:"Marcas de lujo",fr:"Marques de luxe",de:"Luxusmarken",it:"Marchi di lusso"})[LANG] || "Marcas de luxo", lux, null]); }
-  /* Fila «Closet da Dani» (26/12/2026): em destaque, logo no topo da montra; o botão da campanha de entrada leva aqui */
-  { const dn = base.filter(p => p.closet === "dani-schutte");
-    if (dn.length) filas.unshift(["dani", "Closet da Dani", dn, null]); }
   let CLROW = null;
   /* Fila «Dos closets» (22/12/2026): as peças de todas as vendedoras juntas, na página principal, para juntar no saco com as da loja e pagar tudo de uma vez */
   { const dt = p => Date.parse(p.novo || "") || 0;
-    const cl = PECAS.filter(p => p.vend && (p.foto || p.fotos) && p.status !== "vendido").sort((a, b) => dt(b) - dt(a));
+    const cl = PECAS.filter(p => (p.vend || p.closet) && (p.foto || p.fotos) && p.status !== "vendido").sort((a, b) => dt(b) - dt(a));
     if (cl.length) CLROW = (["closets", ({pt:"Dos closets",en:"From the closets",es:"De los armarios",fr:"Des dressings",de:"Aus den Closets",it:"Dagli armadi"})[LANG] || "Dos closets", cl, null]); }
   const uni = base.filter(UNI); if (uni.length) filas.push(["unissex", rt("uniA"), uni, "unissex"]);
   const ele = ok.filter(p => p.mesma); if (ele.length) filas.push(["unissex-ele", rt("uniB"), ele, "unissex-ele"]);
@@ -2150,7 +2148,7 @@ function renderRows(lista){
   if (CLROW) filas.push(CLROW); /* «Dos closets» fica sempre na última fila (pedido de 22/12/2026) */
     filas.forEach(([k, titulo, it, cat]) => {
     const sec = document.createElement("section"); sec.className = "frow"; sec.dataset.k = k; if (k === "dani") sec.id = "fila-dani";
-    sec.innerHTML = `<div class="fh"><h3>${titulo}</h3><span class="fn">${it.length} ${rt("n")}</span>${cat ? `<button type="button" class="fall" data-cat="${cat}">${rt("all")} <span aria-hidden="true">→</span></button>` : ""}${k === "dani" ? `<a href="/closet/?d=dani-schutte" style="margin-left:auto;font-size:13px;color:inherit;text-decoration:underline;text-underline-offset:3px">${({pt:"Ver o closet",en:"See the closet",es:"Ver el armario",fr:"Voir le dressing",de:"Zum Closet",it:"Vedi l’armadio"})[LANG] || "Ver o closet"} →</a>` : ""}${k === "luxo" ? `<a href="/autenticidade/" style="margin-left:auto;font-size:13px;color:inherit;text-decoration:underline;text-underline-offset:3px">${({pt:"Como verificamos a autenticidade",en:"How we check authenticity",es:"Cómo verificamos la autenticidad",fr:"Comment nous vérifions l’authenticité",de:"So prüfen wir die Echtheit",it:"Come verifichiamo l’autenticità"})[LANG] || "Como verificamos a autenticidade"} →</a>` : ""}</div>
+    sec.innerHTML = `<div class="fh"><h3>${titulo}</h3><span class="fn">${it.length} ${rt("n")}</span>${cat ? `<button type="button" class="fall" data-cat="${cat}">${rt("all")} <span aria-hidden="true">→</span></button>` : ""}${k === "luxo" ? `<a href="/autenticidade/" style="margin-left:auto;font-size:13px;color:inherit;text-decoration:underline;text-underline-offset:3px">${({pt:"Como verificamos a autenticidade",en:"How we check authenticity",es:"Cómo verificamos la autenticidad",fr:"Comment nous vérifions l’authenticité",de:"So prüfen wir die Echtheit",it:"Come verifichiamo l’autenticità"})[LANG] || "Como verificamos a autenticidade"} →</a>` : ""}</div>
       <div class="fwrap"><button type="button" class="fnav fp" aria-label="‹">‹</button><div class="ftrack"></div><button type="button" class="fnav fx" aria-label="›">›</button></div>`;
     const tr = sec.querySelector(".ftrack"); it.forEach(p => tr.appendChild(mkCard(p)));
     grid.appendChild(sec);

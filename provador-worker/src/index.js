@@ -1805,6 +1805,22 @@ const fotoUrl = (id, n, v) => `${W}/closet/foto/${id}/${n}` + (v ? "?v=" + v : "
 const CP_FORA = new Set(["c-primark-vestido-estampado-4f2985", "c-fiorucci-short-jeans-anos-20-bb97dc"]);
 async function cpLer(env, id) { if (CP_FORA.has(id)) return null; try { return JSON.parse((await env.LIMITS.get("cp:" + id)) || "null"); } catch (e) { return null; } }
 async function cpGravar(env, p) { await env.LIMITS.put("cp:" + p.id, JSON.stringify(p)); }
+/* Correções pontuais pedidas pela Marianna, aplicadas uma só vez (marca em fix:<nome>) */
+async function corrigirPecas(env) {
+  const FLAG = "fix:2026-12-27-estrelas-sem-brilho";
+  try {
+    if (await env.LIMITS.get(FLAG)) return;
+    let mudou = 0;
+    for (const p of await cpTodas(env)) {
+      // 27/12/2026: o vestido preto de estrelas da Dress To (Closet da Dani) tem estrelas estampadas, sem brilho
+      if (/estrelas/i.test(p.nome || "") && /dress\s*to/i.test(p.marca || "") && /brilho/i.test(p.detalhe || "")) {
+        p.detalhe = String(p.detalhe).replace(/com brilhos?,?\s*/i, "Estampa de estrelas, sem brilho, "); await cpGravar(env, p); mudou++;
+      }
+    }
+    await env.LIMITS.put(FLAG, String(mudou || "0"));
+    if (mudou) await limparCacheEstado();
+  } catch (e) {}
+}
 // Índice por pessoa: a lista do KV demora até 1 minuto a mostrar chaves novas
 async function cpDe(env, email) {
   const ids = JSON.parse((await env.LIMITS.get("cpdo:" + email)) || "[]"), vistas = new Set(), out = [];
@@ -2724,6 +2740,7 @@ export default {
     ctx.waitUntil(enviarResumo(env, undefined, ev.cron === "0 12 * * *" ? "m" : ev.cron === "0 17 * * *" ? "t" : "")); },
   async fetch(req, env, ctx) {
     env = envSeguro(env);
+    if (ctx && env.LIMITS) ctx.waitUntil(corrigirPecas(env));
     /* rede de segurança: se o resumo das 21h não saiu, o primeiro pedido depois das 21h15 (hora de Lisboa) envia-o */
     try {
       const hLx = +new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Lisbon", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date()).replace(":", "");

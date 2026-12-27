@@ -57,7 +57,7 @@ const RODAPE = `<footer><p>Moda pre-loved de marca · peças únicas · envio pa
 function estadoDe(p) {
   const d = (p.detalhe || "").toLowerCase();
   if (/ótimo estado|otimo estado/.test(d)) return "otimo";
-  if (/marcas|falha|fios soltos|desgaste|sinais de uso|bom estado|defeito/.test(d)) return "bom";
+  if (/marcas|falha|fios soltos|desgaste|sinais de uso|bom estado|defeito/.test(d.replace(/sem (defeitos?|marcas|falhas?|sinais de uso|desgaste)/g, ""))) return "bom";
   if (/nunca usad|\bnov[oa]s?\b|com etiqueta|na caixa/.test(d) && !/usad[oa]s? (uma|\d|duas|tr[eê]s|poucas)/.test(d)) return "novo";
   if (/usad|como nov|seminov/.test(d)) return "otimo";
   return "";
