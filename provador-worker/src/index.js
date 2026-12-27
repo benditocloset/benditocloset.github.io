@@ -2088,8 +2088,11 @@ function cpParaLoja(p) {
 }
 /* Peças aprovadas, no formato da lista PECAS do site */
 // Só entram na loja peças de vendedoras com IBAN válido (17/12/2026)
+// Closets abertos a partir de 27/12/2026 só aparecem com foto de perfil (foto obrigatória); os mais antigos continuam como estavam
+const ROSTO_DESDE = "2026-12-27";
+const vendVisivel = v => !!(v && ibanOk(v.iban || "") && (v.rosto || String(v.desde || "") < ROSTO_DESDE));
 async function cpAprovadas(env) { const ok = {}; const out = [];
-  for (const p of await cpTodas(env)) { if (!(p.st === "aprovada" || p.st === "vendida")) continue; if (!(p.email in ok)) { const v = await vendLer(env, p.email); ok[p.email] = !!(v && ibanOk(v.iban || "")); } if (ok[p.email] || p.st === "vendida") out.push(p); }
+  for (const p of await cpTodas(env)) { if (!(p.st === "aprovada" || p.st === "vendida")) continue; if (!(p.email in ok)) { const v = await vendLer(env, p.email); ok[p.email] = vendVisivel(v); } if (ok[p.email] || p.st === "vendida") out.push(p); }
   return out.map(p => Object.assign(cpParaLoja(p), { status: p.st === "vendida" ? "vendido" : "disponivel" })); }
 /* Lista as peças de closets numa encomenda */
 async function cpDaEncomenda(env, ses) { const out = []; for (const cid of String((ses.metadata && ses.metadata.pecas) || "").split(",").filter(x => /^c-/.test(x))) { const p = await cpLer(env, cid); if (p) out.push(p); } return out; }
@@ -2218,7 +2221,8 @@ async function perfilInfo(env, h) {
   if (h === "benditocloset") return { h, nome: "Bendito Closet", rosto: "https://benditocloset.pt/img/favicon-192.png", loja: true, pecas: [] };
   const d = JSON.parse((await env.LIMITS.get("consigna:" + h)) || "null");
   if (d && d.self) {
-    const pcs = (d.email ? await cpDe(env, d.email) : []).filter(p => p.k === h && (p.st === "aprovada" || p.st === "vendida"));
+    let pcs = (d.email ? await cpDe(env, d.email) : []).filter(p => p.k === h && (p.st === "aprovada" || p.st === "vendida"));
+    if (d.email && !vendVisivel(await vendLer(env, d.email))) pcs = pcs.filter(p => p.st === "vendida");
     const vend = new Set(); try { const m = await pcsLer(env); for (const p of pcs) if (m[p.id] && m[p.id].v) vend.add(p.id); } catch (e) {}
     return { h, nome: d.nick || "Closet", rosto: d.rosto ? rostoUrl(h, d.rosto) : "", closet: true,
       pecas: pcs.map(p => Object.assign(cpParaLoja(p), { status: (p.st === "vendida" || vend.has(p.id)) ? "vendido" : "disponivel" })) };
@@ -2287,6 +2291,7 @@ async function closetPerfil(req, env, j) {
   if (b.rosto) { const m = String(b.rosto).match(/^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/); if (!m) return j({ error: "rosto" }, 400);
     rosto = Uint8Array.from(atob(m[1]), c => c.charCodeAt(0)); if (rosto.length < 3000 || rosto.length > 1500000 || rosto[0] !== 0xFF || rosto[1] !== 0xD8) return j({ error: "rosto" }, 400); }
   if (!b.regras) return j({ error: "regras" }, 400);
+  if (rosto) { const q = await qcRosto(env, rosto).catch(() => null); if (q && q.ok === false) return j({ error: "rosto_pol", motivo: limpa(q.motivo, 220) || "" }, 400); }
   let v = await vendLer(env, email), novo = false;
   if (!v) { novo = true;
     // o endereço do closet vem do apelido, nunca do nome verdadeiro
@@ -2345,8 +2350,14 @@ function qcLer(r) {
   t = String(t || ""); const m = t.match(/\{[\s\S]*\}/); if (!m) return null;
   try { return JSON.parse(m[0]); } catch (e) { return null; }
 }
-async function qcUma(env, bin, info, capa) {
-  const txt = QC_TXT(info, capa);
+async function qcUma(env, bin, info, capa) { return qcCorrer(env, bin, QC_TXT(info, capa)); }
+// Foto de perfil (27/12/2026, pedido da Marianna): tem de ser uma foto real do rosto da vendedora
+const QC_ROSTO = `You check the PROFILE photo of a seller on Bendito Closet, a second-hand fashion shop in Portugal. Buyers must see who is selling.
+Accept (ok=true) only if the photo clearly shows the face of ONE real person (a selfie or a portrait), facing the camera, with the face visible, not too small, not too dark and not blurry.
+Reject (ok=false) if: there is no human face; it shows a logo, text, an object, clothing, an animal, a landscape, a drawing, a cartoon, an avatar or a meme; the face is hidden (mask, big sunglasses covering the face, hand), cut off, very small or far away; there are several people; it is a screenshot or a photo of a famous person.
+Answer ONLY with JSON: {"ok":true} or {"ok":false,"motivo":"<one short, kind sentence in European Portuguese (Portugal), addressed to the seller as 'a sua foto', saying what is wrong and how to fix it>"}`;
+async function qcRosto(env, bin) { return env.AI ? qcCorrer(env, bin, QC_ROSTO) : null; }
+async function qcCorrer(env, bin, txt) {
   try {
     const r = await env.AI.run("@cf/meta/llama-4-scout-17b-16e-instruct", { messages: [{ role: "user", content: [{ type: "text", text: txt }, { type: "image_url", image_url: { url: "data:image/jpeg;base64," + b64(bin) } }] }], max_tokens: 160, temperature: 0.1 });
     const o = qcLer(r); if (o && typeof o.ok === "boolean") return o;
@@ -2580,7 +2591,8 @@ async function closetLoja(env, url, j) {
   await nicksDaDona(env);
   const k = String(url.searchParams.get("d") || "").toLowerCase(); if (!/^[a-z0-9-]{2,40}$/.test(k)) return j({ error: "dados" }, 400);
   const d = JSON.parse((await env.LIMITS.get("consigna:" + k)) || "null"); if (!d || !d.self) return j({ error: "nao_existe" }, 404);
-  const pcs = (d.email ? await cpDe(env, d.email) : (await cpTodas(env)).filter(p => p.k === k)).filter(p => p.k === k && (p.st === "aprovada" || p.st === "vendida"));
+  let pcs = (d.email ? await cpDe(env, d.email) : (await cpTodas(env)).filter(p => p.k === k)).filter(p => p.k === k && (p.st === "aprovada" || p.st === "vendida"));
+  if (d.email && !vendVisivel(await vendLer(env, d.email))) pcs = pcs.filter(p => p.st === "vendida");
   const vend = new Set(); try { const m = await pcsLer(env); for (const p of pcs) if (m[p.id] && m[p.id].v) vend.add(p.id); } catch (e) {}
   return j({ nome: d.nick || "Closet", rosto: d.rosto ? rostoUrl(k, d.rosto) : "", pecas: pcs.map(p => Object.assign(cpParaLoja(p), { status: (p.st === "vendida" || vend.has(p.id)) ? "vendido" : "disponivel" })) });
 }
