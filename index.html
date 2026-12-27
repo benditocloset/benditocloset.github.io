@@ -2066,7 +2066,7 @@ function render(f){
   if (f==="all") { renderRows(lista); return; }
   /* fotos nele: cartões próprios, depois dos dela (decisão de 28/11) */
   const vis = lista.filter(p => (p.foto || p.fotos) && (f==="all" ? !p.mesma : (p.cat===f || (f==="unissex" && (UNI(p) || p.mesma)))));
-  const dela = vis.filter(p => !p.mesma), dele = vis.filter(p => p.mesma);
+  const dela = destaqueSecao(f, vis.filter(p => !p.mesma)), dele = vis.filter(p => p.mesma);
   /* Nas secções (bolsas, sapatos…), a foto nele fica logo ao lado da peça nela (pedido de 28/11); só no filtro Unissex há a divisória */
   if (f !== "unissex") { const usados = new Set(); dela.forEach(p => { grid.appendChild(mkCard(p)); dele.filter(q => q.mesma === p.id).forEach(q => { grid.appendChild(mkCard(q)); usados.add(q.id); }); }); dele.filter(q => !usados.has(q.id)).forEach(q => grid.appendChild(mkCard(q))); }
   else dela.forEach(p => { grid.appendChild(mkCard(p)); });
@@ -2126,6 +2126,16 @@ const ROW_T = { novo:{pt:"Novidades",en:"New in",es:"Novedades",fr:"Nouveautés"
 const rt = k => ROW_T[k][LANG] || ROW_T[k].pt;
 /* Unissex: peças com fotos nele (entradas "mesma") ou com "unissex" no nome/detalhe */
 function UNI(p){ return PECAS.some(a => a.mesma === p.id) || /unisse?x/i.test(p.nome + " " + (p.detalhe || "")); }
+/* Destaque nas secções (27/12/2026, pedido da Marianna): as peças dela mais bonitas e luxuosas vêm primeiro em cada secção */
+const DESTAQUE_SECAO = {
+  casacos: ["pelo-camel","versace-casaco","guess-biker","guess-casaco-1","guess-casaco-2","desigual-casaco-vermelho","desigual-casaco-azul","pelo-rosa"],
+  sapatos: ["golden-goose-superstar","moschino-coturnos-bordo","ch-espadrilles-tartan","nike-mind-002","moschino-botas-neve","aboutyou-botins-camurca"],
+  acessorios: ["gucci-gframe","prada-oculos-pr-c05s","gucci-oculos-web","versace-oculos","gucci-oculos-shield"],
+  bolsas: ["guess-bolsa-preta","pepe-bolsa-caramelo","adidas-bolsa","natura-bolsa-hobo"],
+  roupas: ["adidas-farm-vestido-floral","rl-camisola-azul","vestido-lantejoulas-nude","nastygal-vestido-cobre","vestido-vermelho-longo","rl-camisa-linho","blueman-vestido-mata","diesel-calca-skinny"]
+};
+function destaqueSecao(c, it){ const L = DESTAQUE_SECAO[c]; if (!L || ORDEM !== "novo") return it; const r = p => { const i = L.indexOf(p.id); return i < 0 ? 999 : i; };
+  return it.map((p, i) => [p, i]).sort((a, b) => (r(a[0]) - r(b[0])) || (a[1] - b[1])).map(x => x[0]); }
 const DESTAQUE_BRILHO = ["vestido-lantejoulas-nude","shein-body-dourado","nastygal-vestido-cobre","shein-bomber-lantejoulas","vestido-vermelho-longo","pullbear-pantalona-lantejoulas","golden-goose-superstar","sandalia-prata","shein-sapatos-lantejoulas","pelo-rosa","zara-body-preto-aro","shein-body-azul","primark-casaco-malha-dourado","primark-bolsa-brocado"];
 function renderRows(lista){
   const ok = lista.filter(p => (p.foto || p.fotos) && p.status !== "vendido");
@@ -2148,7 +2158,7 @@ function renderRows(lista){
   const uni = base.filter(UNI); if (uni.length) filas.push(["unissex", rt("uniA"), uni, "unissex"]);
   const ele = ok.filter(p => p.mesma); if (ele.length) filas.push(["unissex-ele", rt("uniB"), ele, "unissex-ele"]);
   document.querySelectorAll(".filters button[data-f]").forEach(btn => { const c = btn.dataset.f; if (c === "all") return;
-    const it = base.filter(p => p.cat === c); if (it.length) filas.push([c, btn.textContent.trim(), it, c]); });
+    const it = destaqueSecao(c, base.filter(p => p.cat === c)); if (it.length) filas.push([c, btn.textContent.trim(), it, c]); });
   if (CLROW) filas.push(CLROW); /* «Dos closets» fica sempre na última fila (pedido de 22/12/2026) */
     filas.forEach(([k, titulo, it, cat]) => {
     const sec = document.createElement("section"); sec.className = "frow"; sec.dataset.k = k; if (k === "dani") sec.id = "fila-dani";
