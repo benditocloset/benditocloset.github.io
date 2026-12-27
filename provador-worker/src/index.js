@@ -1793,7 +1793,7 @@ async function paginaNatal(req, env, url) {
 const DANI_K = "camp:dani2026";
 const DANI_ASSUNTO = "Chegou o Closet da Dani (e quem compra leva uma obra de arte avaliada em 60 €)";
 const DANI_PARAS = [
-  "A loja está bendita: chegou o Closet da Dani. São peças da Farm Rio e outras peças únicas, em tamanho P, todas usadas uma vez e em ótimo estado. Cada uma existe uma só vez.",
+  "A loja está bendita: chegou o Closet da Dani. São peças da Farm Rio e outras peças únicas, em tamanho S, todas usadas uma vez e em ótimo estado. Cada uma existe uma só vez.",
   "E há presente: quem comprar uma peça do Closet da Dani escolhe uma obra de arte da nossa nova coleção Selva Bendita, com tucanos, araras, onças e flores tropicais. Imprimimos a obra em 30 × 40 cm, avaliada em 60 €, e enviamo-la junto com a encomenda.",
   "As peças do closet vão para o mesmo saco que as restantes peças da loja e pagam-se de uma só vez, também com Klarna em três prestações."
 ];
