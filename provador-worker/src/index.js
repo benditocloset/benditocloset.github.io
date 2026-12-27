@@ -705,8 +705,8 @@ async function oferecerObra(env, email, lang) {
     const t = rnd(24); await env.LIMITS.put("presente:" + t, JSON.stringify({ email, criado: new Date().toISOString() }), { expirationTtl: 400 * 86400 });
     await env.LIMITS.put("presente-email:" + email, t, { expirationTtl: 400 * 86400 });
     const link = "https://benditocloset.pt/galeria/?presente=" + t, pt = !lang || /^(pt|br)/.test(lang);
-    const T = pt ? ["Um presente para si: uma obra da Bendita Galeria", "Um presente para si", "Obrigada por se juntar ao Bendito Closet. Como boas-vindas, oferecemos-lhe uma obra de arte da nossa galeria, à sua escolha, em alta resolução para imprimir até 50 × 70 e pendurar em casa.", "Escolher a minha obra"]
-      : ["A gift for you: an artwork from the Bendita Gallery", "A gift for you", "Thank you for joining Bendito Closet. As a welcome, we're giving you an artwork from our gallery, your choice, in high resolution to print up to 50 × 70 and hang at home.", "Choose my artwork"];
+    const T = pt ? ["Um presente para si: uma obra da Bendita Galeria", "Um presente para si", "Obrigada por se juntar ao Bendito Closet. Como boas-vindas, oferecemos-lhe uma obra de arte da nossa galeria, à sua escolha, em alta resolução, para descarregar e imprimir onde quiser, até 50 × 70, e pendurar em casa. É um ficheiro digital: não enviamos a obra impressa.", "Escolher a minha obra"]
+      : ["A gift for you: an artwork from the Bendita Gallery", "A gift for you", "Thank you for joining Bendito Closet. As a welcome, we're giving you an artwork from our gallery, your choice, in high resolution, to download and print wherever you like, up to 50 × 70, and hang at home. It's a digital file: we don't send a printed copy.", "Choose my artwork"];
     const ok = await mail(env, email, T[0], moldura(T[1], `<p>${T[2]}</p>${botao(link, T[3])}`), T[1] + "\n\n" + T[2] + "\n" + link);
     if (ok) { try { await somar(env, "presente_obra"); } catch (e) {} }
     return (ok ? "e-mail enviado" : "o e-mail NÃO saiu") + " · link: " + link;
