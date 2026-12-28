@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<script>
+(function(){try{
+  var s=localStorage.getItem('bc-lang');
+  var l=(navigator.languages&&navigator.languages[0])||navigator.language||'pt';
+  var en = s ? s!=='pt' : !/^pt/i.test(l);
+  if(en) location.replace('/lojas/en/'+location.search+location.hash);
+}catch(e){}})();
+</script>
+<!-- Google tag (Google Ads) com consentimento: nada é medido até a visitante aceitar -->
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('consent', 'default', {ad_storage:'denied', ad_user_data:'denied', ad_personalization:'denied', analytics_storage:'denied'});
+  try { if (localStorage.getItem('bc-cookies') === 'sim') gtag('consent', 'update', {ad_storage:'granted', ad_user_data:'granted', ad_personalization:'granted', analytics_storage:'granted'}); } catch(e) {}
+</script>
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K8QHCDDS"></script>
+<script>
+  gtag('js', new Date());
+</script>
+<script src="/cookies.js" defer></script>
+
+<meta charset="utf-8">
+<link rel="alternate" hreflang="pt-PT" href="https://benditocloset.pt/lojas/">
+<link rel="alternate" hreflang="en" href="https://benditocloset.pt/lojas/en/">
+<link rel="alternate" hreflang="x-default" href="https://benditocloset.pt/lojas/">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crie a sua loja online · por Marianna Werneck, Bendito Closet</title>
+<meta name="description" content="Loja online profissional para quem está a começar: site próprio, várias línguas, catálogo no Instagram, venda pelo WhatsApp e orientação. Por Marianna Werneck, fundadora do Bendito Closet.">
+<meta property="og:title" content="Crie a sua loja online · Marianna Werneck">
+<meta property="og:description" content="Loja online profissional para quem está a começar, a vender pelo WhatsApp e sem mensalidades de plataforma.">
+<meta property="og:image" content="https://benditocloset.pt/imprensa/fotos/12-site-computador.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --gold:#c9a36a; --cream:#ece2d2; --ink:#0b0b0b; --line:rgba(201,163,106,.35); --soft:#b8ab97; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:#000; color:var(--cream); font:400 16px/1.65 Montserrat, system-ui, sans-serif; }
+  a { color:var(--gold); }
+  header { text-align:center; padding:26px 20px 6px; }
+  header img { width:min(260px, 64vw); height:auto; }
+  main { max-width:1000px; margin:0 auto; padding:10px 20px 60px; }
+  .eyebrow { letter-spacing:.32em; text-transform:uppercase; color:var(--gold); font-size:12.5px; font-weight:600; }
+  h1, h2, h3 { font-family:"Cormorant Garamond", Georgia, serif; font-weight:600; color:#fff; }
+  h1 { font-size:clamp(34px, 6vw, 56px); line-height:1.08; margin:14px 0 14px; }
+  h1 em { color:var(--gold); }
+  h2 { font-size:clamp(28px, 4.4vw, 38px); margin:64px 0 10px; line-height:1.15; }
+  h3 { font-size:24px; margin:0 0 6px; }
+  .lead { font-size:18px; color:#fff; max-width:720px; }
+  .muted { color:var(--soft); font-size:14.5px; }
+  .btn { display:inline-block; background:var(--gold); color:var(--ink); text-decoration:none; padding:14px 22px; font-weight:600; letter-spacing:.04em; border-radius:2px; }
+  .btn.ghost { background:transparent; color:var(--gold); border:1px solid var(--gold); }
+  .hero { text-align:center; padding:20px 0 10px; }
+  .btns { display:flex; flex-wrap:wrap; justify-content:center; gap:22px; margin-top:6px; }
+  .btns .btn { margin:0 0 4px; }
+  @media (max-width:640px){ .btns { flex-direction:column; align-items:center; gap:22px; } }
+  .hero .lead { margin:0 auto 22px; }
+  .grid { display:grid; gap:18px; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); margin-top:20px; }
+  .card { background:#141414; border:1px solid #242424; padding:22px; }
+  .card .ico { font-size:22px; color:var(--gold); }
+  .pk { border:1px solid var(--line); padding:26px; background:#121212; display:flex; flex-direction:column; }
+  .pk.star { border-color:var(--gold); background:#17130d; }
+  .pk .tag { font-size:11px; letter-spacing:.2em; color:var(--ink); background:var(--gold); padding:3px 8px; align-self:flex-start; font-weight:600; margin-bottom:10px; }
+  .price { font-family:"Cormorant Garamond", Georgia, serif; font-size:40px; color:#fff; line-height:1; margin:8px 0 4px; }
+  .price small { font-family:Montserrat, sans-serif; font-size:13px; color:var(--soft); }
+  .pk ul { padding-left:18px; margin:12px 0 18px; flex:1; }
+  .pk li { margin-bottom:6px; }
+  .cmp { width:100%; border-collapse:collapse; margin-top:18px; font-size:15px; }
+  .cmp th, .cmp td { border-bottom:1px solid #262626; padding:12px 10px; text-align:left; vertical-align:top; }
+  .cmp th { color:var(--gold); font-weight:600; font-size:13px; letter-spacing:.06em; text-transform:uppercase; }
+  .steps { counter-reset:s; display:grid; gap:14px; margin-top:20px; }
+  .step { display:flex; gap:16px; align-items:flex-start; background:#141414; border:1px solid #242424; padding:18px 20px; }
+  .step::before { counter-increment:s; content:counter(s); font-family:"Cormorant Garamond", serif; font-size:34px; color:var(--gold); line-height:1; min-width:26px; }
+  .shots { display:grid; grid-template-columns:3fr 1fr; gap:16px; margin-top:20px; align-items:start; }
+  .shots img { width:100%; height:auto; display:block; border:1px solid #2a2a2a; }
+  details { border-bottom:1px solid #262626; padding:14px 0; }
+  summary { cursor:pointer; color:#fff; font-weight:500; }
+  details p { margin:10px 0 0; color:var(--cream); }
+  .cta { text-align:center; border:1px solid var(--line); padding:36px 22px; margin-top:64px; background:#121212; }
+  footer { text-align:center; border-top:1px solid var(--line); padding:26px 20px 40px; font-size:14px; color:var(--soft); }
+  footer .brand { letter-spacing:.4em; color:var(--gold); font-weight:500; margin-bottom:6px; }
+  @media (max-width:640px){ .shots { grid-template-columns:1fr; } .shots a:last-child img { max-width:240px; margin:0 auto; } .cmp { font-size:13.5px; } }
+  .ex { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; margin-top:20px; }
+  .exc { display:flex; flex-direction:column; text-decoration:none; color:inherit; border:1px solid #2a2a2a; background:#0f0f0f; transition:border-color .2s; }
+  .exc:hover { border-color:var(--gold); }
+  .exc img { width:100%; aspect-ratio:16/10; object-fit:cover; object-position:top; display:block; }
+  .exc b { font-family:"Cormorant Garamond",serif; font-size:24px; font-weight:600; color:var(--cream); margin:14px 16px 4px; }
+  .exc span { font-size:13.5px; color:var(--soft); margin:0 16px; flex:1; line-height:1.5; }
+  .exc i { font-style:normal; color:var(--gold); font-size:13px; letter-spacing:1.5px; text-transform:uppercase; margin:14px 16px 16px; }
+  @media (max-width:800px){ .ex { grid-template-columns:1fr; } }
+  .dif { margin-top:22px; border:1px solid var(--gold); background:linear-gradient(160deg,#1c160d,#0e0e0e 70%); padding:30px 26px; }
+  .dif .eyebrow { margin-bottom:6px; }
+  .dif h2 { margin:0 0 6px; }
+  .dif .grid { margin-top:18px; }
+  .dif .card { background:rgba(0,0,0,.35); border-color:var(--line); }
+  .dif .card h3 { font-size:24px; margin:8px 0 6px; }
+  .dif .small { font-size:12.5px; color:var(--soft); margin-top:16px; }
+  .lang { position:absolute; top:16px; right:16px; display:flex; border:1px solid var(--line); border-radius:999px; overflow:hidden; font-size:12.5px; font-weight:600; letter-spacing:.08em; z-index:5; }
+  .lang a { padding:7px 12px; color:var(--gold); text-decoration:none; }
+  .lang a.on { background:var(--gold); color:var(--ink); }
+  header { position:relative; }
+</style>
+<link rel="stylesheet" href="/maison.css?v=99">
+<script>(function(){var H=document.documentElement,on=true;try{var q=location.search;if(/[?&]estilo=maison/.test(q)){localStorage.removeItem('bc-estilo');}if(/[?&]estilo=0/.test(q)){localStorage.setItem('bc-estilo','antigo');}if(localStorage.getItem('bc-estilo')==='antigo'){on=false;}}catch(e){}if(!on)return;H.classList.add('maison','escuro');document.addEventListener('DOMContentLoaded',function(){document.querySelectorAll('img[src*="logo.jpg"],img[src*="14-logo-bendito"],img[src*="logo-bc"]').forEach(function(i){if(i.closest('main article,.grid,.fotos'))return;i.src='/img/logo-maison-cor.png';i.removeAttribute('width');i.removeAttribute('height');i.classList.add('mlogo');});});})();</script>
+</head>
+<body>
+<header><nav class="lang" aria-label="Idioma / Language"><a href="/lojas/" lang="pt-PT" class="on" onclick="try{localStorage.setItem('bc-lang','pt')}catch(e){}">PT</a><a href="/lojas/en/" lang="en" class="" onclick="try{localStorage.setItem('bc-lang','en')}catch(e){}">EN</a></nav><a href="/lojas/" style="text-decoration:none;display:inline-block;text-align:center;font-family:'Cormorant Garamond',Georgia,serif;color:#fff;font-size:26px;line-height:1.1;padding:0 64px">Marianna Werneck<span style="display:block;font-family:Montserrat,sans-serif;font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:#c9a36a;margin-top:6px">Lojas online para boutiques</span></a></header>
+<main>
+  <section class="hero">
+    <div class="eyebrow">Lojas online · Marianna Werneck</div>
+    <h1>Tem uma boutique?<br><em>Eu crio a sua loja online.</em></h1>
+    <p class="lead">Sou a Marianna Werneck, fundadora do Bendito Closet e profissional de tecnologia. Crio lojas online bonitas e profissionais, que atendem os clientes sozinhas e aparecem no Google. E entrego tudo explicado, para gerir a loja sem depender de ninguém.</p>
+    <div class="btns">
+      <a class="btn" href="https://wa.me/351936796783?text=Ol%C3%A1%20Marianna!%20Quero%20uma%20loja%20online%20como%20o%20Bendito%20Closet.">Falar comigo no WhatsApp</a>
+      <a class="btn ghost" href="#diferenciais">O nosso diferencial</a>
+      <a class="btn ghost" href="#exemplos">Ver exemplos</a>
+      <a class="btn ghost" href="/portfolio/">Ver portfólio</a>
+      <a class="btn ghost" href="#pacotes">Ver pacotes</a>
+    </div>
+  </section>
+
+  <section class="dif" id="diferenciais">
+    <div class="eyebrow">O nosso diferencial</div>
+    <h2>Uma loja que atende e que o Google encontra</h2>
+    <p class="muted">Não entrego só um site bonito. A sua loja já sai a trabalhar por si, mesmo quando está a dormir.</p>
+    <div class="grid">
+      <div class="card"><div class="ico">💬</div><h3>Assistente virtual 24h</h3><p>Atende os seus clientes no site, no Instagram e no WhatsApp, a qualquer hora. Responde a perguntas, envia os links das peças e encaminha o pedido para si. Pode ter respostas automáticas ou um assistente com IA, que responde a qualquer pergunta sobre a sua loja. <a href="/lojas/exemplos/bigodes/">Experimente a simulação →</a></p></div>
+      <div class="card"><div class="ico">🔎</div><h3>Encontrada no Google</h3><p>Cada peça tem página própria, com nome, marca, preço e estado num formato que o Google lê. A loja é registada no Google e fica preparada para aparecer nas pesquisas de quem procura o que vende.</p></div>
+      <div class="card"><div class="ico">🛍️</div><h3>Saco de compras</h3><p>A cliente junta várias peças, vê o total e quanto falta para o envio grátis, e envia o pedido completo para o seu WhatsApp com um toque.</p></div>
+    </div>
+    <p class="small">As respostas automáticas e o Google são configurados com ferramentas gratuitas. O assistente com IA é opcional e tem uma mensalidade à parte da ferramenta de mensagens.</p>
+  </section>
+
+  <h2 id="exemplos">Sites, lojas, jogos e apps que criei</h2>
+  <p class="muted">Toque para ver cada site a funcionar. Cada negócio tem um estilo próprio.</p>
+  <div class="ex">
+    <a class="exc" href="/"><img src="/lojas/exemplos/bendito-capa.jpg" alt="Bendito Closet" loading="lazy"><b>Bendito Closet</b><span>Boutique pre-loved · a minha loja real · 6 línguas, catálogo no Instagram, imprensa</span><i>Ver o site →</i></a>
+    <a class="exc" href="/lojas/exemplos/maison-amande/"><img src="/lojas/exemplos/maison-amande/capa-computador.jpg" alt="Maison Amande" loading="lazy"><b>Maison Amande</b><span>Pâtisserie de luxo · projeto conceito · caixa de macarons à escolha, assistente com IA e Google (simulação)</span><i>Ver o site →</i></a>
+    <a class="exc" href="/lojas/exemplos/bigodes/"><img src="/lojas/exemplos/bigodes/capa-computador.jpg" alt="Bigodes &amp; Companhia" loading="lazy"><b>Bigodes &amp; Companhia</b><span>Loja para gatos e cães · projeto conceito · carrinho, marcação de banhos, assistente com IA e Google (simulação)</span><i>Ver o site →</i></a>
+    <a class="exc" href="/lojas/exemplos/tasca/"><img src="/lojas/exemplos/tasca/capa-computador.jpg" alt="Tasca da Ribeira" loading="lazy"><b>Tasca da Ribeira</b><span>Restaurante · menu com pedido para levantar e reserva de mesa · projeto conceito</span><i>Ver o site →</i></a>
+    <a class="exc" href="/lojas/exemplos/atelier-mira/"><img src="/lojas/exemplos/atelier-mira/capa-computador.jpg" alt="Atelier Mira" loading="lazy"><b>Atelier Mira</b><span>Cabeleireiro · marcação online com serviço, dia e hora · projeto conceito</span><i>Ver o site →</i></a>
+    <a class="exc" href="/lojas/exemplos/forca/"><img src="/lojas/exemplos/forca/capa-computador.jpg" alt="FORÇA" loading="lazy"><b>FORÇA</b><span>Personal trainer · quiz que recomenda o plano, mensal ou trimestral · projeto conceito</span><i>Ver o site →</i></a>
+    <a class="exc" href="/lojas/exemplos/barro-linho/"><img src="/lojas/exemplos/barro-linho/capa-computador.jpg" alt="Barro &amp; Linho" loading="lazy"><b>Barro &amp; Linho</b><span>Artesanato · loja com saco, embrulho para oferta e portes grátis · projeto conceito</span><i>Ver o site →</i></a>
+    <a class="exc" href="/lojas/exemplos/jogo/"><img src="/lojas/exemplos/jogo/capa-computador.jpg" alt="Pares do Porto" loading="lazy"><b>Pares do Porto</b><span>Jogo para marcas · jogo da memória com recorde e cupão no fim · projeto conceito</span><i>Ver o site →</i></a>
+    <a class="exc" href="/lojas/exemplos/app/"><img src="/lojas/exemplos/app/capa-computador.jpg" alt="Mercado Vizinho" loading="lazy"><b>Mercado Vizinho</b><span>App · mercearia de bairro que se instala no telemóvel, com cesta e entrega · projeto conceito</span><i>Ver o site →</i></a>
+  </div>
+  <p class="muted" style="font-size:13px;margin-top:12px">Projeto conceito: negócio inventado por mim para mostrar estilos diferentes.</p>
+
+  <h2>Porque vender pelo WhatsApp é melhor para começar</h2>
+  <div class="grid">
+    <div class="card"><div class="ico">€</div><h3>Custos baixíssimos</h3><p>Paga só o domínio (cerca de 10 € por ano). Sem mensalidade de plataforma e sem comissão por venda.</p></div>
+    <div class="card"><div class="ico">✦</div><h3>Venda com conversa</h3><p>A cliente junta as peças no carrinho e o pedido chega ao seu WhatsApp. Tira dúvidas, pede mais fotos e decide consigo: isso fecha mais vendas.</p></div>
+    <div class="card"><div class="ico">◎</div><h3>Aspeto profissional</h3><p>Site próprio, com a sua marca, em várias línguas, rápido no telemóvel e com o catálogo no Instagram e no Facebook.</p></div>
+    <div class="card"><div class="ico">↗</div><h3>Pronta para crescer</h3><p>Quando as vendas aumentarem e quiser pagamento automático, ajudo a passar para uma plataforma como a Shopify.</p></div>
+  </div>
+  <table class="cmp">
+    <tr><th></th><th>A sua loja comigo</th><th>Plataformas com carrinho</th></tr>
+    <tr><td>Custo mensal</td><td>Nenhum (só o domínio por ano)</td><td>Mensalidade + comissões</td></tr>
+    <tr><td>Como vende</td><td>WhatsApp, com conversa</td><td>Carrinho e pagamento online</td></tr>
+    <tr><td>Ideal para</td><td>Quem está a começar</td><td>Quem já vende muito</td></tr>
+  </table>
+
+  <h2 id="pacotes">Pacotes</h2>
+  <p style="font-family:'Cormorant Garamond',Georgia,serif;font-size:32px;color:#fff;margin:6px 0 4px">Lojas a partir de 800 € + IVA</p>
+  <p class="muted">Cada negócio é diferente: diga-me o que precisa e envio um orçamento grátis, sem compromisso. Sem mensalidade nem comissão por venda: a loja é sua.</p>
+  <p style="margin:14px 0 22px"><a class="btn" href="https://wa.me/351936796783?text=Ol%C3%A1%20Marianna!%20Gostava%20de%20pedir%20um%20or%C3%A7amento%20gr%C3%A1tis%20para%20a%20minha%20loja%20online.">Pedir orçamento grátis</a></p>
+  <div class="grid">
+    <div class="pk">
+      <h3>Essencial</h3>
+      <ul>
+        <li>Loja online com a sua marca, no telemóvel e no computador</li>
+        <li>Até 3 línguas</li>
+        <li>Compra pelo WhatsApp ou pagamento no site com cartão, MB WAY e Multibanco (com atividade aberta)</li>
+        <li>Ligação do domínio e e-mail profissional</li>
+        <li>Ligação do catálogo ao Instagram e ao Facebook (configuração inicial)</li>
+        <li>Até 30 peças carregadas</li>
+        <li>Preparada para o Google e registo no Google</li>
+        <li>Saco de compras com pedido pelo WhatsApp</li>
+      </ul>
+      <a class="btn ghost" href="https://wa.me/351936796783?text=Ol%C3%A1%20Marianna!%20Tenho%20interesse%20no%20pacote%20Essencial.">Pedir orçamento</a>
+    </div>
+    <div class="pk star">
+      <span class="tag">RECOMENDADO</span>
+      <h3>Completo</h3>
+      <ul>
+        <li>Tudo do Essencial, até 6 línguas</li>
+        <li>Assistente virtual no site, no Instagram e no WhatsApp (IA opcional)</li>
+        <li>Identidade visual: cores, tipografia e estilo</li>
+        <li>Fotos editoriais das peças</li>
+        <li>Posts de lançamento para o Instagram (entrega única)</li>
+        <li>Mentoria: fotos, preços, Instagram e WhatsApp</li>
+      </ul>
+      <a class="btn" href="https://wa.me/351936796783?text=Ol%C3%A1%20Marianna!%20Tenho%20interesse%20no%20pacote%20Completo.">Pedir orçamento</a>
+    </div>
+    <div class="pk">
+      <h3>Lançamento com imprensa</h3>
+      <ul>
+        <li>Tudo do Completo</li>
+        <li>Comunicado de imprensa e papel timbrado</li>
+        <li>Página de imprensa com fotos para descarregar</li>
+        <li>Lista de jornalistas escolhida para o seu nicho e envio</li>
+      </ul>
+      <a class="btn ghost" href="https://wa.me/351936796783?text=Ol%C3%A1%20Marianna!%20Tenho%20interesse%20no%20pacote%20Lan%C3%A7amento%20com%20imprensa.">Pedir orçamento</a>
+    </div>
+  </div>
+  <p class="muted" style="margin-top:14px">Extras: consultoria avulsa · manutenção mensal (peças novas, preços, vendidos) · social media (gestão do Instagram e do Facebook). <b>A gestão das redes sociais (publicações, stories e respostas) é da responsabilidade do cliente</b>, exceto se contratar o serviço de social media, com orçamento à parte. O domínio é sempre registado em nome do cliente; a loja é publicada nele depois do pagamento total.</p>
+
+  <h2>Como funciona</h2>
+  <div class="steps">
+    <div class="step"><div><b>Conversa inicial.</b> Percebo o seu negócio, o que vende e o que precisa. Sem compromisso.</div></div>
+    <div class="step"><div><b>Proposta.</b> Envio o pacote, o valor e o prazo por escrito.</div></div>
+    <div class="step"><div><b>Início.</b> Escolhe como paga: o valor total (pode dividir em prestações com a Klarna) ou 50% agora e 50% na entrega. Assina o contrato e envia-me os materiais da lista abaixo.</div></div>
+    <div class="step"><div><b>Criação.</b> Loja pronta em até 2 semanas após receber todos os materiais. Inclui 2 rondas de ajustes.</div></div>
+    <div class="step"><div><b>Entrega.</b> Vê a loja pronta num endereço de teste. Depois do pagamento total, a loja vai para o ar no seu domínio e explico-lhe como funciona. 30 dias de suporte incluídos.</div></div>
+  </div>
+
+  <div class="cta" id="pagar" style="margin-top:40px">
+    <div class="eyebrow">Já tem a sua proposta?</div>
+    <h2 style="margin:10px 0 14px">Pagar online</h2>
+    <p class="muted" style="max-width:520px;margin:0 auto 18px">Pagamento seguro pela Stripe: cartão, MB WAY, Multibanco, Apple Pay, Google Pay ou Klarna. Pagamento e fatura em nome da Título Decimal Unipessoal Lda. Pode indicar o seu NIF no pagamento.</p>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+      <a class="btn" href="https://buy.stripe.com/cNicN5ebWeYP1QZ7PA5c404?locale=pt" target="_blank" rel="noopener">Pagar o total · 984 € (800 € + IVA)</a>
+      <a class="btn ghost" href="https://buy.stripe.com/6oUfZh5Fq17Z1QZ9XI5c400?locale=pt" target="_blank" rel="noopener">Pagar 50% agora · 492 € (400 € + IVA)</a>
+    </div>
+    <p class="muted" style="max-width:560px;margin:16px auto 0;font-size:14px"><b>Total:</b> pode pagar de uma vez ou em prestações com a Klarna (escolha Klarna no pagamento; sujeito a aprovação da Klarna). <b>50% agora:</b> os outros 50% pagam-se na entrega, antes de a loja ir para o ar. Para outro valor da sua proposta ou o pagamento final, <a href="https://buy.stripe.com/8x28wP3xi2c3dzH8TE5c402?locale=pt" target="_blank" rel="noopener">pague aqui o valor combinado (com IVA)</a>.</p>
+  </div>
+
+  <h2>O que precisa de me enviar</h2>
+  <div class="grid">
+    <div class="card"><h3>Peças</h3><p>Fotos de cada peça, nome, marca, tamanho, estado e preço.</p></div>
+    <div class="card"><h3>Marca</h3><p>Nome, logótipo (se tiver), cores de que gosta e lojas que admira.</p></div>
+    <div class="card"><h3>Contactos</h3><p>Número de WhatsApp, Instagram, e-mail e formas de pagamento e envio.</p></div>
+    <div class="card"><h3>Domínio</h3><p>O nome que quer para o site. Ajudo a registá-lo em seu nome.</p></div>
+  </div>
+
+  <h2>Perguntas frequentes</h2>
+  <details><summary>Quanto tempo demora?</summary><p>Até 2 semanas a contar da receção de todos os materiais. Se os materiais se atrasarem, o prazo ajusta-se.</p></details>
+  <details><summary>Como é o pagamento?</summary><p>50% no início e 50% na entrega. Paga online, de forma segura, nos botões de <a href="#pagar">pagamento online</a> (cartão, MB WAY, Multibanco, Apple Pay, Google Pay ou Klarna), ou por transferência.</p></details>
+  <details><summary>Tenho custos mensais?</summary><p>Não há mensalidade de plataforma. Paga apenas o domínio por ano e, se quiser, o e-mail profissional e a manutenção.</p></details>
+  <details><summary>E se eu quiser mudanças depois?</summary><p>Estão incluídas 2 rondas de ajustes e 30 dias de suporte. Depois disso, pode optar pela manutenção mensal ou por pedidos avulsos.</p></details>
+  <details><summary>Trabalha com clientes no Brasil?</summary><p>Sim, à distância. Para imprensa no Brasil, o eventual custo de serviços de mailing é à parte. Peça orçamento.</p></details>
+
+  <div class="cta">
+    <div class="eyebrow">Vamos conversar?</div>
+    <h2 style="margin:10px 0 14px">Conte-me o que quer vender</h2>
+    <a class="btn" href="https://wa.me/351936796783?text=Ol%C3%A1%20Marianna!%20Quero%20uma%20loja%20online%20como%20o%20Bendito%20Closet.">Falar no WhatsApp</a>
+    <p class="muted" style="margin-top:14px">ou escreva para <a href="mailto:ola@benditocloset.pt">ola@benditocloset.pt</a></p>
+  </div>
+</main>
+<footer>
+  <div class="brand">BENDITO CLOSET</div>
+  <a href="/">Ver a loja</a> · <a href="/imprensa/">Imprensa</a> · <a href="https://www.instagram.com/benditocloset.pt/">@benditocloset.pt</a> · Portugal
+  <div style="margin-top:10px;font-size:12px;opacity:.8">Serviços de criação de sites prestados por Título Decimal, Unipessoal Lda · NIPC 516449362 · Ermesinde, Porto</div>
+<span class="copy" style="display:block;width:100%;font-size:11px;opacity:.75;margin-top:8px">© 2026 Bendito Closet · Todos os direitos reservados. Site, textos e conteúdos criados por Marianna Werneck. Proibida a reprodução sem autorização. · <a href="/privacidade/">Privacidade</a></span></footer>
+<!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "c0a83955793e4716ab45e052546e41f7"}'></script><!-- End Cloudflare Web Analytics -->
+<script src="/faq.js?v=97" defer></script>
+</body>
+</html>

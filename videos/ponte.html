@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="pt-PT"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Bendito · envio de vídeo</title></head>
+<body style="font:16px system-ui;padding:24px">A preparar o vídeo…
+<script>
+(async () => {
+  const v = new URLSearchParams(location.search).get("v") || "";
+  if (!/^[a-z0-9-]+\.mp4$/.test(v) || !window.opener) { document.body.textContent = "Nada para enviar."; return; }
+  const buf = await (await fetch("/videos/" + v, { cache: "no-store" })).arrayBuffer();
+  window.opener.postMessage({ benditoVideo: v, buf }, "https://www.tiktok.com", [buf]);
+  document.body.textContent = "Vídeo enviado. Pode fechar esta janela.";
+  setTimeout(() => window.close(), 1500);
+})();
+</script></body></html>

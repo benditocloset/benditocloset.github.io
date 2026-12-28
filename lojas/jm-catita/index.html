@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>JM Catita · Moda feminina em Vendas Novas (simulação)</title>
+<meta property="og:title" content="JM Catita · a sua loja online (simulação)">
+<meta property="og:description" content="Como ficaria a loja online da JM Catita. Simulação criada por Marianna Werneck.">
+<meta property="og:image" content="https://benditocloset.pt/lojas/jm-catita/hero.jpg">
+<style>
+@font-face{font-family:Bodoni;src:url(/fonts/bodoni-moda-latin-500-normal.woff2) format("woff2");font-weight:500}
+@font-face{font-family:Bodoni;src:url(/fonts/bodoni-moda-latin-400-italic.woff2) format("woff2");font-style:italic}
+@font-face{font-family:DM;src:url(/fonts/dm-sans-latin-400-normal.woff2) format("woff2");font-weight:400}
+@font-face{font-family:DM;src:url(/fonts/dm-sans-latin-600-normal.woff2) format("woff2");font-weight:600}
+:root{--bg:#FBF7F1;--ink:#2A211C;--mut:#7A6B60;--ac:#7A1F35;--gold:#C9962B;--line:#E9DFD3}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:DM,system-ui,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.demo{background:var(--ink);color:#fff;font-size:12.5px;text-align:center;padding:8px 14px;line-height:1.4}
+.demo a{color:#F3D58F}
+header{position:sticky;top:0;z-index:20;background:rgba(251,247,241,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:12px 18px}
+.logo{font-family:Bodoni,serif;font-size:26px;letter-spacing:.02em}
+.logo small{display:block;font-family:DM;font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--mut);margin-top:-2px}
+.bag{position:relative;border:0;background:var(--ink);color:#fff;border-radius:999px;padding:10px 16px;font:600 14px DM;cursor:pointer}
+.bag b{background:var(--gold);color:var(--ink);border-radius:999px;padding:1px 7px;margin-left:6px;font-size:12px}
+.hero{position:relative;min-height:72vh;display:flex;align-items:flex-end;background:url(hero.jpg) center 20%/cover}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 35%,rgba(30,20,15,.72))}
+.hero div{position:relative;z-index:1;color:#fff;padding:28px 22px 34px;max-width:620px}
+.eyebrow{font-size:11.5px;letter-spacing:.24em;text-transform:uppercase;opacity:.9}
+.hero h1{font-family:Bodoni,serif;font-weight:500;font-size:clamp(34px,8vw,58px);line-height:1.02;margin:8px 0 10px}
+.hero h1 i{font-style:italic;color:#F3D58F}
+.hero p{font-size:15.5px;line-height:1.5;opacity:.95;margin-bottom:16px}
+.btn{display:inline-block;background:#fff;color:var(--ink);border:0;border-radius:999px;padding:13px 22px;font:600 15px DM;text-decoration:none;cursor:pointer}
+.trust{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:16px 14px;border-bottom:1px solid var(--line);text-align:center;font-size:12.5px;color:var(--mut)}
+.trust b{display:block;color:var(--ink);font-size:13.5px;margin-bottom:2px}
+main{max-width:1100px;margin:0 auto;padding:26px 14px 120px}
+h2{font-family:Bodoni,serif;font-weight:500;font-size:30px;margin:0 4px 4px}
+.sub{color:var(--mut);margin:0 4px 14px;font-size:14.5px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 4px 16px;scrollbar-width:none}
+.chips button{flex:none;border:1px solid var(--line);background:#fff;border-radius:999px;padding:9px 15px;font:500 14px DM;cursor:pointer;color:var(--ink)}
+.chips button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+@media(min-width:760px){.grid{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:1000px){.grid{grid-template-columns:repeat(4,1fr)}}
+.card{background:#fff;border-radius:14px;overflow:hidden;border:1px solid var(--line);display:flex;flex-direction:column}
+.ph{position:relative;aspect-ratio:4/5;background:#eee}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top;display:block}
+.tag{position:absolute;top:9px;left:9px;background:var(--ac);color:#fff;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:4px 9px}
+.in{padding:11px 12px 13px;display:flex;flex-direction:column;gap:6px;flex:1}
+.in h3{font-size:14.5px;font-weight:600;line-height:1.3}
+.sz{display:flex;flex-wrap:wrap;gap:5px}
+.sz button{border:1px solid var(--line);background:#fff;border-radius:7px;min-width:32px;padding:5px 7px;font:500 12.5px DM;cursor:pointer;color:var(--ink)}
+.sz button.on{border-color:var(--ink);background:var(--ink);color:#fff}
+.pr{font-family:Bodoni,serif;font-size:20px;margin-top:auto}
+.pr small{font-family:DM;font-size:12px;color:var(--mut)}
+.add{border:0;border-radius:10px;background:var(--ac);color:#fff;padding:11px;font:600 14px DM;cursor:pointer}
+.add.ask{background:#fff;color:var(--ac);border:1.5px solid var(--ac)}
+.look{margin:38px 0 8px;display:grid;grid-template-columns:1fr 1fr;gap:0;border-radius:16px;overflow:hidden;background:#fff;border:1px solid var(--line)}
+.look img{width:100%;height:100%;object-fit:cover;aspect-ratio:3/4;display:block}
+.look .tx{grid-column:1/-1;padding:18px}
+.look h2{margin:0 0 6px}
+.how{margin-top:38px;display:grid;gap:12px}
+.how div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px}
+.how b{font-family:Bodoni,serif;font-size:22px;color:var(--gold);margin-right:8px}
+footer{text-align:center;color:var(--mut);font-size:13px;padding:30px 16px 110px;border-top:1px solid var(--line)}
+footer .logo{color:var(--ink);margin-bottom:8px}
+.wa{position:fixed;right:16px;bottom:18px;z-index:30;width:58px;height:58px;border-radius:50%;background:#25D366;display:grid;place-items:center;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+.wa svg{width:30px;height:30px;fill:#fff}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:40;display:none}
+.drawer{position:fixed;left:0;right:0;bottom:0;z-index:41;background:#fff;border-radius:20px 20px 0 0;max-height:85vh;overflow:auto;padding:20px 18px 26px;transform:translateY(105%);transition:transform .3s}
+.open .ov{display:block}.open .drawer{transform:none}
+.drawer h2{margin:0 0 10px}
+.li{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.li img{width:56px;height:70px;object-fit:cover;border-radius:8px}
+.li div{flex:1;font-size:14px}
+.li small{color:var(--mut)}
+.li button{border:0;background:none;color:var(--mut);font-size:20px;cursor:pointer}
+.tot{display:flex;justify-content:space-between;font-weight:600;margin:14px 0 4px}
+.note{font-size:12.5px;color:var(--mut);margin-bottom:14px}
+.send{width:100%;border:0;border-radius:12px;background:#25D366;color:#fff;padding:15px;font:600 16px DM;cursor:pointer}
+.prop{margin-top:44px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px 18px}
+.prop h2{margin:0 0 4px}.prop h4{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--ac);margin:16px 0 8px}
+.prop ul{padding-left:18px;font-size:14.5px;line-height:1.55}.prop li{margin-bottom:4px}
+.price{font-family:Bodoni,serif;font-size:30px;margin:6px 0 2px}
+.no li{color:var(--mut)}
+.q{margin-top:16px}.q fieldset{border:0;margin:0 0 16px}.q legend{font-weight:600;font-size:15px;margin-bottom:8px}
+.op{display:flex;flex-wrap:wrap;gap:7px}.op label{border:1px solid var(--line);border-radius:999px;padding:8px 13px;font-size:14px;cursor:pointer;background:var(--bg)}
+.op input{position:absolute;opacity:0;pointer-events:none}.op label:has(input:checked){background:var(--ink);color:#fff;border-color:var(--ink)}
+.q textarea{width:100%;min-height:80px;border:1px solid var(--line);border-radius:12px;padding:12px;font:15px DM;background:var(--bg)}
+.modo{position:sticky;top:61px;z-index:19;display:flex;gap:6px;padding:8px 12px;background:var(--bg);border-bottom:1px solid var(--line)}
+.modo button{flex:1;border:1px solid var(--line);background:#fff;border-radius:12px;padding:9px 6px;font:600 13px DM;cursor:pointer;color:var(--ink);line-height:1.25}
+.modo button small{display:block;font-weight:400;font-size:11.5px;color:var(--mut)}
+.modo button.on{background:var(--ink);color:#fff;border-color:var(--ink)}.modo button.on small{color:#ddd}
+.ben{margin:22px 0 4px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 16px 10px}
+.ben h3{font-family:Bodoni,serif;font-weight:500;font-size:22px;margin-bottom:8px}
+.ben ul{list-style:none;font-size:14.5px;line-height:1.5}.ben li{padding-left:24px;position:relative;margin-bottom:7px}
+.ben li:before{content:"✓";position:absolute;left:2px;color:var(--ac);font-weight:700}
+.ben li.x:before{content:"!";color:var(--gold)}
+.pay{display:none}.paying .pay{display:block}.paying .cart{display:none}
+.mt{display:flex;flex-direction:column;gap:8px;margin:10px 0 14px}
+.mt label{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:12px;padding:12px;font-size:15px;cursor:pointer}
+.mt label:has(input:checked){border-color:var(--ink);background:var(--bg)}
+.mt small{color:var(--mut);display:block;font-size:12.5px}
+.ok{text-align:center;padding:10px 0}.ok div{font-size:46px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;z-index:50;opacity:0;transition:opacity .25s;pointer-events:none}
+.toast.on{opacity:1}
+</style>
+</head>
+<body>
+<div class="demo">✨ Simulação da loja online da JM Catita, criada por Marianna Werneck · <a href="/lojas/">ver o serviço</a></div>
+<header>
+  <div class="logo">JM Catita<small>Vendas Novas · Moda</small></div>
+  <button class="bag" onclick="abrir()">Saco<b id="n">0</b></button>
+</header>
+<div class="modo"><button id="mWA" onclick="modo('wa')">💬 Venda pelo WhatsApp<small>sem cartão</small></button><button id="mPG" onclick="modo('cartao')">💳 Pagamento no site<small>cartão, MB WAY, Klarna</small></button></div>
+<section class="hero">
+  <div>
+    <div class="eyebrow">🌻 Nova coleção de inverno</div>
+    <h1>Conforto com <i>estilo</i>, para todos os dias</h1>
+    <p>Malhas, casacos e calças escolhidos a dedo. Encomende pelo telemóvel e receba em casa ou levante na loja.</p>
+    <a class="btn" href="#loja">Ver as novidades</a> <a class="btn" href="#proposta" style="background:transparent;color:#fff;border:1.5px solid #fff;margin-left:6px">Ver a proposta</a>
+  </div>
+</section>
+<div class="trust">
+  <div><b>Peças novas</b>todas as semanas</div>
+  <div><b>Do S ao XXL</b>tamanhos para todas</div>
+  <div><b>Atendimento</b>pelo WhatsApp</div>
+</div>
+<main>
+  <h2 id="loja">Novidades</h2>
+  <p class="sub">Escolha o tamanho, junte ao saco e envie o pedido. Respondo em minutos.</p>
+  <div class="ben" id="ben"></div>
+  <div class="chips" id="chips"></div>
+  <div class="grid" id="grid"></div>
+
+  <section class="look">
+    <img src="blusa-ombro.jpg" alt="Blusa ombro a ombro">
+    <img src="calcas-bordadas.jpg" alt="Calças de ganga bordadas">
+    <div class="tx">
+      <div class="eyebrow" style="color:var(--ac)">Look da semana</div>
+      <h2>Blusa ombro a ombro + ganga bordada</h2>
+      <p class="sub" style="margin:0 0 12px">Duas peças que já combinam. Junte as duas ao saco de uma vez.</p>
+      <button class="add" onclick="juntarLook()">Quero o look</button>
+    </div>
+  </section>
+
+  <section class="how">
+    <h2>Como comprar</h2>
+    <div><b>1</b>Escolha as peças e o tamanho e junte ao saco.</div>
+    <div><b>2</b>Envie o pedido pelo WhatsApp com um toque (ou pague logo no site). Confirmo a disponibilidade com o fornecedor.</div>
+    <div><b>3</b>As peças são encomendadas para si e chegam em 5 a 7 dias úteis, a casa ou para levantar na loja em Vendas Novas.</div>
+  </section>
+
+  <section class="prop" id="proposta">
+    <div class="eyebrow" style="color:var(--ac)">Proposta para a JM Catita</div>
+    <h2>Pacote base</h2>
+    <div class="price">800 € <small style="display:block;font-family:DM;font-size:14px;color:var(--mut)">+ IVA · pagamento único, sem mensalidade nem comissão</small></div>
+    <h4>Inclui</h4>
+    <ul>
+      <li>Loja online com a sua marca, para telemóvel e computador</li>
+      <li>Até 30 peças carregadas por mim, com fotos, tamanhos e preços</li>
+      <li>Saco de compras com pedido pelo WhatsApp, ou pagamento no site com cartão, MB WAY e Multibanco (com atividade aberta; o banco cobra uma pequena comissão por pagamento)</li>
+      <li>Ligação do domínio e e-mail profissional</li>
+      <li>Loja preparada e registada no Google</li>
+      <li>2 rondas de ajustes e 30 dias de suporte</li>
+      <li>Pronta em até 2 semanas depois de receber as fotos e os dados</li>
+    </ul>
+    <h4>Não inclui</h4>
+    <ul class="no">
+      <li><b>Instagram e Facebook:</b> as publicações, stories e respostas continuam a ser da sua responsabilidade. Se quiser que eu trate disso, o serviço de social media tem orçamento à parte.</li>
+      <li>Peças novas, preços e vendidos depois da entrega: pode fazer sozinha (explico como) ou contratar a manutenção mensal.</li>
+      <li>Extras como o "Monte o seu look", a revista ou o provador com IA: orçamento à parte.</li>
+      <li>O domínio (cerca de 10 € por ano), registado em seu nome.</li>
+    </ul>
+    <p class="sub" style="margin:14px 0 0">O valor final depende das respostas abaixo: stock com vários tamanhos e cores, mais peças ou extras alteram o orçamento.</p>
+
+    <form class="q" id="q" onsubmit="event.preventDefault();respostas()">
+      <h4>Caixa de perguntas</h4>
+      <fieldset><legend>1. Tem stock ou peças únicas?</legend><div class="op">
+        <label><input type="radio" name="Stock" value="Tenho stock (vários tamanhos e cores do mesmo modelo)">Tenho stock, vários tamanhos e cores</label>
+        <label><input type="radio" name="Stock" value="Peças únicas">Peças únicas</label>
+        <label><input type="radio" name="Stock" value="As duas coisas">As duas coisas</label></div></fieldset>
+      <fieldset><legend>2. Quantos modelos quer na loja ao início?</legend><div class="op">
+        <label><input type="radio" name="Modelos" value="Até 30">Até 30</label>
+        <label><input type="radio" name="Modelos" value="30 a 60">30 a 60</label>
+        <label><input type="radio" name="Modelos" value="Mais de 60">Mais de 60</label></div></fieldset>
+      <fieldset><legend>3. De quanto em quanto tempo chegam novidades?</legend><div class="op">
+        <label><input type="radio" name="Novidades" value="Todas as semanas">Todas as semanas</label>
+        <label><input type="radio" name="Novidades" value="Todos os meses">Todos os meses</label>
+        <label><input type="radio" name="Novidades" value="Raramente">Raramente</label></div></fieldset>
+      <fieldset><legend>4. Quem vai pôr as peças novas no site depois da entrega?</legend><div class="op">
+        <label><input type="radio" name="Atualizações" value="Eu própria">Eu própria</label>
+        <label><input type="radio" name="Atualizações" value="Quero manutenção mensal">Quero manutenção mensal</label></div></fieldset>
+      <fieldset><legend>5. Fotos das peças</legend><div class="op">
+        <label><input type="radio" name="Fotos" value="Já tenho fotos boas">Já tenho fotos boas</label>
+        <label><input type="radio" name="Fotos" value="Preciso de ajuda com as fotos">Preciso de ajuda</label></div></fieldset>
+      <fieldset><legend>6. Como quer receber os pagamentos?</legend><div class="op">
+        <label><input type="radio" name="Pagamento" value="MB WAY ou transferência, combinado no WhatsApp">MB WAY ou transferência, pelo WhatsApp</label>
+        <label><input type="radio" name="Pagamento" value="Também quero aceitar cartão no site">Também quero aceitar cartão no site</label></div></fieldset>
+      <fieldset><legend>6b. Tem atividade aberta nas Finanças?</legend><div class="op">
+        <label><input type="radio" name="Atividade aberta" value="Sim">Sim</label>
+        <label><input type="radio" name="Atividade aberta" value="Não">Não</label>
+        <label><input type="radio" name="Atividade aberta" value="Não sei">Não sei</label></div></fieldset>
+      <fieldset><legend>7. Entregas</legend><div class="op">
+        <label><input type="radio" name="Entregas" value="Envio por correio">Envio por correio</label>
+        <label><input type="radio" name="Entregas" value="Levantamento na loja">Levantamento na loja</label>
+        <label><input type="radio" name="Entregas" value="As duas">As duas</label></div></fieldset>
+      <fieldset><legend>8. Já tem domínio (ex.: jmcatita.pt)?</legend><div class="op">
+        <label><input type="radio" name="Domínio" value="Sim">Sim</label>
+        <label><input type="radio" name="Domínio" value="Não">Não</label></div></fieldset>
+      <fieldset><legend>9. Instagram e Facebook</legend><div class="op">
+        <label><input type="radio" name="Redes sociais" value="Continuo a tratar eu">Continuo a tratar eu</label>
+        <label><input type="radio" name="Redes sociais" value="Quero orçamento de social media">Quero orçamento de social media</label></div></fieldset>
+      <fieldset><legend>10. Algum extra lhe interessa?</legend><div class="op">
+        <label><input type="checkbox" name="Extras" value="Assistente virtual">Assistente virtual</label>
+        <label><input type="checkbox" name="Extras" value="Monte o seu look">Monte o seu look</label>
+        <label><input type="checkbox" name="Extras" value="Revista">Revista</label>
+        <label><input type="checkbox" name="Extras" value="Provador com IA">Provador com IA</label></div></fieldset>
+      <fieldset><legend>Mais alguma coisa?</legend><textarea name="Notas" placeholder="Escreva aqui o que quiser acrescentar"></textarea></fieldset>
+      <button class="send" type="submit">Enviar respostas</button>
+    </form>
+  </section>
+</main>
+<footer>
+  <div class="logo">JM Catita</div>
+  Moda feminina · Vendas Novas<br>
+  <span style="font-size:12px">Simulação: preços e textos de exemplo, a confirmar com a JM Catita.</span>
+</footer>
+<a class="wa" href="https://wa.me/351966814500?text=Ol%C3%A1%20JM%20Catita!" aria-label="WhatsApp"><svg viewBox="0 0 32 32"><path d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.7c-2 0-4-.6-5.7-1.6l-.4-.2-3.9 1 1-3.8-.3-.4A10.7 10.7 0 1 1 16 26.7zm5.9-8c-.3-.2-1.9-1-2.2-1-.3-.1-.5-.2-.7.2l-1 1.2c-.2.2-.4.2-.7.1a8.8 8.8 0 0 1-4.4-3.8c-.3-.6.3-.5.9-1.7.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.1-1.2 2.8s1.2 3.2 1.4 3.5c.2.2 2.4 3.7 5.8 5.1 2.2.9 3 1 4.1.8.7-.1 1.9-.8 2.2-1.5.3-.8.3-1.4.2-1.5l-.7-.3z"/></svg></a>
+<div id="w"><div class="ov" onclick="fechar()"></div>
+<div class="drawer"><div class="cart"><h2>O seu saco</h2><div id="lst"></div>
+<div class="tot"><span>Total</span><span id="tot"></span></div>
+<p class="note" id="nota"></p>
+<button class="send" id="sendb" onclick="enviar()">Enviar pedido pelo WhatsApp</button></div>
+<div class="pay" id="pay"></div></div></div>
+<div class="toast" id="toast"></div>
+<script>
+const WA="351966814500";
+const P=[
+ {id:"blusa-riscas",n:"Blusa de malha às riscas",c:"malhas",t:["Tamanho único · veste até XXL"],p:21,tag:"Tamanho grande"},
+ {id:"blusa-ombro",n:"Blusa ombro a ombro com debrum",c:"malhas",t:["Tamanho único · veste até L"],p:17,tag:"8 cores"},
+ {id:"casaco-xadrez-capuz",n:"Casaco Siena xadrez com capuz",c:"casacos",t:["S","M","L","XL"],p:39.9,tag:"Novo"},
+ {id:"calcas-bordadas",n:"Calças de ganga vintage bordadas",c:"calcas",t:["34","36","38","40","42"],p:29.9,tag:"Novo"},
+ {id:"camisola-estrela",n:"Camisola de malha com estrela",c:"malhas",t:["Tamanho único · veste até L"],p:22},
+ {id:"casaco-franjas",n:"Casaco de malha com franjas",c:"casacos",t:["S","M","L"],p:34.9,tag:"Últimas unidades"},
+ {id:"calcas-botoes",n:"Calças de ganga com botões",c:"calcas",t:["34","36","38","40","42"],p:29.9},
+ {id:"casaco-xadrez",n:"Casaco de malha grossa com bolsos",c:"casacos",t:["S/M","L/XL"],p:32},
+ {id:"calcas-camuflado",n:"Calças camuflado",c:"calcas",t:["Castanho","Camel","Bege"],p:24.9},
+ {id:"perfume-lara",n:"Perfume Lara White · 100 ml",c:"beleza",t:["100 ml"],p:20,tag:"Entrega imediata"},
+ {id:"champo",n:"Champô Pinky Bombs · 520 g",c:"beleza",t:["520 g"],p:6,tag:"Entrega imediata"}
+];
+const CAT=[["todas","Tudo"],["malhas","Blusas e malhas"],["calcas","Calças"],["casacos","Casacos"],["beleza","Beleza"]];
+let f="todas",saco=[],esc={};
+const eur=v=>v.toFixed(2).replace(".",",")+" €";
+function chips(){document.getElementById("chips").innerHTML=CAT.map(([k,l])=>`<button class="${k==f?"on":""}" onclick="f='${k}';chips();grid()">${l}</button>`).join("")}
+function grid(){document.getElementById("grid").innerHTML=P.filter(p=>f=="todas"||p.c==f).map(p=>`<article class="card"><div class="ph"><img loading="lazy" src="${p.id}.jpg" alt="${p.n}">${p.tag?`<span class="tag">${p.tag}</span>`:""}</div><div class="in"><h3>${p.n}</h3><div class="sz">${p.t.map(t=>`<button class="${esc[p.id]==t?"on":""}" onclick="esc['${p.id}']='${t}';grid()">${t}</button>`).join("")}</div><div style="font-size:12.5px;color:var(--mut)">📦 Por encomenda · chega em 5 a 7 dias úteis</div><div class="pr">${p.p?eur(p.p):'<small>Preço por mensagem</small>'}</div><button class="add${p.p?"":" ask"}" onclick="add('${p.id}')">${p.p?"Juntar ao saco":"Juntar e pedir preço"}</button></div></article>`).join("")}
+function toast(t){const e=document.getElementById("toast");e.textContent=t;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),1800)}
+function add(id,t){const p=P.find(x=>x.id==id);t=t||esc[id]||(p.t.length==1?p.t[0]:null);if(!t){toast("Escolha primeiro o tamanho");return}saco.push({id,t});upd();toast("Juntou ao saco ✓")}
+function juntarLook(){add("blusa-ombro",esc["blusa-ombro"]||"M");add("calcas-bordadas",esc["calcas-bordadas"]||"38");abrir()}
+function upd(){document.getElementById("n").textContent=saco.length;
+ document.getElementById("lst").innerHTML=saco.length?saco.map((s,i)=>{const p=P.find(x=>x.id==s.id);return `<div class="li"><img src="${p.id}.jpg" alt=""><div>${p.n}<br><small>${s.t} · ${p.p?eur(p.p):"preço a confirmar"}</small></div><button onclick="saco.splice(${i},1);upd()" aria-label="Tirar">×</button></div>`}).join(""):'<p class="sub">O saco está vazio.</p>';
+ const tot=saco.reduce((a,s)=>a+(P.find(x=>x.id==s.id).p||0),0),falta=saco.some(s=>!P.find(x=>x.id==s.id).p);
+ document.getElementById("tot").textContent=eur(tot)+(falta?" +":"");
+ document.getElementById("nota").textContent=falta?"Algumas peças têm o preço confirmado por mensagem.":(M=="cartao"?"Paga já no passo seguinte, com cartão, MB WAY, Multibanco ou Klarna.":"Portes e forma de pagamento combinados no WhatsApp.")}
+function abrir(){upd();document.getElementById("w").className="open"}
+function fechar(){document.getElementById("w").className=""}
+function enviar(){if(!saco.length){toast("O saco está vazio");return}
+ if(M=="cartao"){pagar();return}
+ const l=saco.map(s=>{const p=P.find(x=>x.id==s.id);return "• "+p.n+" ("+s.t+")"+(p.p?" "+eur(p.p):" — preço?")}).join("\n");
+ location.href="https://wa.me/"+WA+"?text="+encodeURIComponent("Olá JM Catita! Gostava de encomendar:\n"+l+"\n\nTotal: "+document.getElementById("tot").textContent)}
+let M=new URLSearchParams(location.search).get("modo")=="cartao"?"cartao":"wa";
+const BEN={wa:`<h3>Venda pelo WhatsApp</h3><ul>
+<li>A cliente escolhe as peças e o pedido chega ao seu WhatsApp já escrito, com tamanhos e total.</li>
+<li>Continua a receber por MB WAY ou transferência, como já faz.</li>
+<li>Fala com a cliente, tira dúvidas e manda mais fotos: a conversa ajuda a vender.</li>
+<li>Não precisa de atividade aberta para começar e não paga comissão por venda.</li>
+<li class="x">Quando vende uma peça, é preciso marcá-la como vendida no site (num painel simples no telemóvel, ou com a manutenção mensal).</li></ul>`,
+cartao:`<h3>Pagamento no site</h3><ul>
+<li>A cliente paga na hora com cartão, MB WAY, Multibanco ou Apple Pay, mesmo de madrugada.</li>
+<li>Com a Klarna, a cliente divide em 3 vezes sem juros e a Milena recebe o valor todo.</li>
+<li>O stock atualiza-se sozinho: quando a cliente paga, o tamanho vendido sai do site.</li>
+<li>Recebe um e-mail com cada encomenda, já paga, com a morada para enviar.</li>
+<li class="x">Precisa de atividade aberta nas Finanças. Cada pagamento tem uma pequena comissão (cerca de 1,5% + 0,25 € no cartão).</li></ul>`};
+function modo(m){M=m;document.getElementById("mWA").className=m=="wa"?"on":"";document.getElementById("mPG").className=m=="cartao"?"on":"";
+ document.getElementById("ben").innerHTML=BEN[m];document.getElementById("sendb").textContent=m=="wa"?"Enviar pedido pelo WhatsApp":"Pagar agora";
+ document.getElementById("sendb").style.background=m=="wa"?"#25D366":"var(--ac)";upd()}
+function pagar(){const tot=saco.reduce((a,s)=>a+P.find(x=>x.id==s.id).p,0);
+ document.getElementById("pay").innerHTML=`<h2>Pagamento</h2><p class="sub" style="margin:0">Total ${eur(tot)} · envio grátis acima de 50 €</p>
+ <div class="mt"><label><input type="radio" name="mp" checked> <span>💳 Cartão<small>Visa, Mastercard</small></span></label>
+ <label><input type="radio" name="mp"> <span>📱 MB WAY<small>Confirma na app, em segundos</small></span></label>
+ <label><input type="radio" name="mp"> <span>🏧 Multibanco<small>Referência para pagar no multibanco</small></span></label>
+ <label><input type="radio" name="mp"> <span>🛍️ Klarna · 3 x ${eur(tot/3)}<small>Sem juros, sujeito a aprovação da Klarna</small></span></label></div>
+ <button class="send" style="background:var(--ac)" onclick="pago()">Pagar ${eur(tot)}</button>
+ <p class="note" style="text-align:center;margin-top:10px">Simulação: nenhum pagamento é feito.</p>`;
+ document.getElementById("w").className="open paying"}
+function pago(){saco=[];upd();document.getElementById("pay").innerHTML=`<div class="ok"><div>🎉</div><h2>Pagamento confirmado!</h2>
+ <p class="sub">A cliente recebe a confirmação por e-mail, as peças saem do stock sozinhas e a Milena recebe a encomenda com a morada para enviar.</p>
+ <button class="send" style="background:var(--ink)" onclick="fechar()">Continuar a ver a loja</button></div>`}
+async function respostas(){let fm=document.getElementById("q"),f=new FormData(fm),o={};
+ for(const [k,v] of f.entries()){if(!String(v).trim())continue;o[k]=o[k]?o[k]+", "+v:v}
+ if(!Object.keys(o).length){alert("Responda a pelo menos uma pergunta.");return}
+ o={"Loja":"JM Catita (Milena)",...o};
+ const bt=fm.querySelector("button[type=submit]");bt.disabled=true;bt.textContent="A enviar…";
+ let ok=false;try{const r=await fetch("https://bendito-provador-ia.nn45hn9bvr.workers.dev/lojas/pedido",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({campos:o,origem:location.pathname})});ok=r.ok}catch(e){}
+ if(ok){fm.innerHTML='<div style="text-align:center;padding:16px 0"><div style="font-size:42px">💌</div><h2 style="font-family:Bodoni,serif;font-weight:500;font-size:26px;margin:6px 0">Recebi as suas respostas!</h2><p style="color:#7A6B60;line-height:1.5">Obrigada. Vou ler com atenção e envio-lhe a proposta em breve.</p></div>';return}
+ const l=Object.entries(o).map(([k,v])=>"• "+k+": "+v).join("\n");
+ location.href="https://wa.me/351936796783?text="+encodeURIComponent("Olá Marianna! Respostas para a minha loja online:\n"+l)}
+chips();grid();modo(M);
+</script>
+</body>
+</html>
