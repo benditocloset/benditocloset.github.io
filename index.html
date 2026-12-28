@@ -2150,42 +2150,58 @@ const INV_RE = /casaco|bota|ugg|neve|malha|\bl[aã]\b|camisola|cachecol|gorro|lu
 function mixVitrine(loja, cl){ const r = []; let i = 0, j = 0; while (i < loja.length || j < cl.length) { for (let k = 0; k < 2 && i < loja.length; k++) r.push(loja[i++]); if (j < cl.length) r.push(cl[j++]); } return r; }
 const ehCl = p => !!(p.closet || p.vend);
 function renderRows(lista){
+  /* 28/12/2026 (2.ª versão, pedido da Marianna: «vitrinista da Gucci», tudo bem segmentado, sem repetir):
+     - cada peça aparece UMA vez na página inicial (a primeira fila que a usa fica com ela; o resto vê-se em «Ver tudo»);
+     - as filas temáticas são escolhidas à mão, peça a peça (nada de adivinhar pelo texto);
+     - a cara da Marianna aparece no máximo uma vez;
+     - nunca duas peças do mesmo tipo lado a lado (dois óculos, dois bodies…). */
   const ok = lista.filter(p => (p.foto || p.fotos) && p.status !== "vendido");
   const base = ok.filter(p => !p.mesma);
   const loja = base.filter(p => !ehCl(p)), cls = base.filter(ehCl);
-  /* Novidades: as mais recentes da loja e dos closets, no máximo 3 de cada closet, para a fila ficar variada */
-  const novos = []; { const nc = {}, dtn = p => { const v = p.novo; return typeof v === "number" ? v : (Date.parse(v || "") || 0); };
-    for (const p of base.filter(dtn).sort((x, y) => dtn(y) - dtn(x)).concat(base.filter(p => !dtn(p)))) { if (novos.length >= 14) break; const k = p.closet || p.vend || ""; if (k) { nc[k] = (nc[k] || 0) + 1; if (nc[k] > 3) continue; } novos.push(p); } }
-  const filas = [["novo", rt("novo"), novos, null]];
-  /* «Para brilhar no Réveillon» (até 6 de janeiro): as peças de festa da loja e dos closets, logo no topo */
+  const usado = new Set(); let cara = 0;
+  const foto = p => String(p.foto || (p.fotos || [])[0] || "");
+  const ehCara = p => /marianna/i.test(foto(p));
+  const livre = p => p && !usado.has(p.id) && !(ehCara(p) && cara >= 1);
+  const tomar = arr => { const r = []; for (const p of arr) { if (!livre(p) || r.includes(p)) continue; if (ehCara(p)) { if (cara >= 1) continue; cara++; } r.push(p); } r.forEach(p => usado.add(p.id)); return r; };
+  const tipo = p => (p.nome || "").toLowerCase().replace(/^(o|a|os|as)\s+/, "").split(/[\s,·(]/)[0].replace(/s$/, "");
+  const espalhar = arr => { const a = arr.slice(), r = []; while (a.length) { const t = r.length ? tipo(r[r.length - 1]) : null; let i = a.findIndex((p, k) => k < 6 && tipo(p) !== t); if (i < 0) i = 0; r.push(a.splice(i, 1)[0]); } return r; };
+  const ids = L => L.map(id => loja.find(p => p.id === id)).filter(Boolean);
+  const nomeCl = p => (p.nome || "").toLowerCase();
+  const filas = [];
+  /* 1. «Para brilhar no Réveillon» (até 6 de janeiro): o look de festa, peça a peça */
   if (Date.now() < Date.parse("2027-01-07T00:00:00Z")) {
-    const lj = DESTAQUE_BRILHO.map(id => loja.find(p => p.id === id)).filter(Boolean).concat(loja.filter(p => !DESTAQUE_BRILHO.includes(p.id) && FESTA_RE.test(TXTP(p)) && (p.cat === "roupas" || p.cat === "sapatos" || p.cat === "bolsas")));
-    const br = mixVitrine(lj, cls.filter(p => FESTA_RE.test(TXTP(p)))).slice(0, 24);
-    if (br.length >= 4) filas.unshift(["brilho", vt("rev"), br, null]); }
-  /* «Inverno com estilo»: casacos de luxo à frente, botas e malhas, da loja e dos closets */
-  { const C = DESTAQUE_SECAO.casacos || [], S = DESTAQUE_SECAO.sapatos || [];
-    const lj = C.map(id => loja.find(p => p.id === id)).filter(Boolean).concat(loja.filter(p => !C.includes(p.id) && (p.cat === "casacos" || (INV_RE.test(TXTP(p)) && p.cat !== "acessorios")))).filter(p => !/sand[aá]lia|biqu|praia|chinelo/.test(TXTP(p)));
-    const iv = mixVitrine([...new Set(lj)], cls.filter(p => p.cat === "casacos" || INV_RE.test(TXTP(p)))).slice(0, 24);
+    const R = ["vestido-lantejoulas-nude","golden-goose-superstar","nastygal-vestido-cobre","primark-bolsa-brocado","shein-body-dourado","pullbear-pantalona-lantejoulas","sandalia-prata","zara-body-preto-aro","shein-bomber-lantejoulas","guess-bolsa-preta","shein-sapatos-lantejoulas","shein-body-azul","zara-slingback-perolas","primark-casaco-malha-dourado","shein-blusa-rosa","primark-mala-verniz-preta"];
+    const clF = cls.filter(p => /lantejoul|paet|glitter|brilh|metaliz|prateado|lurex|strass|festa|cocktail/.test(nomeCl(p)) && /roupas|sapatos|bolsas/.test(p.cat));
+    const br = tomar(espalhar(mixVitrine(ids(R), clF)));
+    if (br.length >= 4) filas.push(["brilho", vt("rev"), br, null]); }
+  /* 2. «Inverno com estilo»: só casacos, botas e malhas */
+  { const I = ["pelo-camel","moschino-botas-neve","guess-casaco-1","rl-camisola-azul","guess-casaco-2","dani-botas-ugg-australia","zara-casaco-la","aboutyou-botins-camurca","desigual-casaco-vermelho","guess-biker","decathlon-botas-neve","zara-gabardina","desigual-casaco-azul","siroko-casaco-softshell","siroko-oculos-esqui","pepe-parka","seaside-botas-verniz","primark-puffer-vermelho","zara-casaco-cru","primark-botas-atacadores"];
+    const clI = cls.filter(p => !I.includes(p.id) && !/vestido|saia|cal[cç][aã]o|biqu|sand[aá]lia/.test(nomeCl(p)) && /casaco|bota|botins|camisola|malha|cardigan|parka|sobretudo|gabardina|puffer|pelo|l[aã]\b/.test(nomeCl(p)));
+    const L = I.map(id => base.find(p => p.id === id)).filter(Boolean);
+    const iv = tomar(espalhar(mixVitrine(L.filter(p => !ehCl(p)), L.filter(ehCl).concat(clI))));
     if (iv.length >= 4) filas.push(["inverno", vt("inv"), iv, "casacos"]); }
-  /* Fila «Marcas de luxo» (22/12/2026): as peças de marcas de luxo disponíveis, a seguir às novidades, com o link para a página de autenticidade */
-  { const LX = /\b(louis\s*vuitton|gucci|prada|chanel|herm[eè]s|dior|fendi|balenciaga|saint\s*laurent|ysl|bottega|c[eé]line|givenchy|valentino|versace|burberry|loewe|miu\s*miu|cartier|rolex|bulgari|bvlgari|tiffany|dolce|gabbana|mcqueen|balmain|chlo[eé]|moncler|golden\s*goose|jimmy\s*choo|louboutin|ferragamo|off-?white|jacquemus|moschino|canada\s*goose|omega|mulberry|marc\s*jacobs)\b/i;
-    const lux = base.filter(p => LX.test(p.marca || "")).sort((a, b) => b.preco - a.preco);
+  /* 3. «Marcas de luxo»: as peças de marca, com os óculos separados uns dos outros */
+  { const LX = /\b(louis\s*vuitton|gucci|prada|chanel|herm[eè]s|dior|fendi|balenciaga|saint\s*laurent|ysl|bottega|c[eé]line|givenchy|valentino|versace|burberry|loewe|miu\s*miu|cartier|rolex|bulgari|bvlgari|tiffany|dolce|gabbana|mcqueen|balmain|chlo[eé]|moncler|golden\s*goose|jimmy\s*choo|louboutin|ferragamo|off-?white|jacquemus|moschino|canada\s*goose|omega|mulberry|marc\s*jacobs|courr[eè]ges|lanvin|loro\s*piana|tom\s*ford|ala[iï]a|schiaparelli)\b/i;
+    const X = ["gucci-gframe","prada-oculos-pr-c05s","versace-casaco","gucci-oculos-shield","moschino-coturnos-bordo","versace-oculos"];
+    const lux = tomar(espalhar(ids(X).concat(base.filter(p => !X.includes(p.id) && LX.test(p.marca || "")).sort((a, b) => b.preco - a.preco))));
     if (lux.length >= 3) filas.push(["luxo", ({pt:"Marcas de luxo",en:"Luxury brands",es:"Marcas de lujo",fr:"Marques de luxe",de:"Luxusmarken",it:"Marchi di lusso"})[LANG] || "Marcas de luxo", lux, null]); }
-  /* «Acessórios para completar o look»: luxo primeiro, depois as bolsas e os acessórios da loja e dos closets */
-  { const A = (DESTAQUE_SECAO.acessorios || []).concat(DESTAQUE_SECAO.bolsas || []);
-    const lj = A.map(id => loja.find(p => p.id === id)).filter(Boolean).concat(loja.filter(p => !A.includes(p.id) && (p.cat === "acessorios" || p.cat === "bolsas")));
-    const ac = mixVitrine(lj, cls.filter(p => p.cat === "acessorios" || p.cat === "bolsas"));
+  /* 4. «Acessórios para completar o look»: bolsas, cintos e o resto, sem repetir */
+  { const ac = tomar(espalhar(mixVitrine(loja.filter(p => p.cat === "bolsas" || p.cat === "acessorios"), cls.filter(p => p.cat === "bolsas" || p.cat === "acessorios"))));
     if (ac.length >= 4) filas.push(["acess", vt("ace"), ac, "acessorios"]); }
-  let CLROW = null;
-  /* Fila «Dos closets» (22/12/2026): as peças de todas as vendedoras juntas, na página principal, para juntar no saco com as da loja e pagar tudo de uma vez */
-  { const dt = p => Date.parse(p.novo || "") || 0;
-    const cl = PECAS.filter(p => (p.vend || p.closet) && (p.foto || p.fotos) && p.status !== "vendido").sort((a, b) => dt(b) - dt(a));
-    if (cl.length) CLROW = (["closets", ({pt:"Dos closets",en:"From the closets",es:"De los armarios",fr:"Des dressings",de:"Aus den Closets",it:"Dagli armadi"})[LANG] || "Dos closets", cl, null]); }
-  const uni = base.filter(UNI); if (uni.length) filas.push(["unissex", rt("uniA"), uni, "unissex"]);
+  /* 5. Novidades: as mais recentes que ainda não estão em cima, no máximo 2 de cada closet (fica em 2.º lugar) */
+  { const dtn = p => { const v = p.novo; return typeof v === "number" ? v : (Date.parse(v || "") || 0); }; const nc = {}, nv = [];
+    for (const p of base.filter(dtn).sort((x, y) => dtn(y) - dtn(x)).concat(base.filter(p => !dtn(p)))) { if (nv.length >= 12) break; if (!livre(p)) continue; const k = p.closet || p.vend || ""; if (k) { nc[k] = (nc[k] || 0) + 1; if (nc[k] > 2) continue; } nv.push(p); }
+    const novos = tomar(espalhar(nv)); if (novos.length) filas.splice(filas[0] && filas[0][0] === "brilho" ? 1 : 0, 0, ["novo", rt("novo"), novos, null]); }
+  /* 6. Por categoria: só o que ainda não apareceu em cima; «Ver tudo» mostra a categoria inteira */
+  document.querySelectorAll(".filters button[data-f]").forEach(btn => { const c = btn.dataset.f; if (c === "all" || c === "unissex") return;
+    const VER = p => /praia|sarong|kimono|biqu|cal[cç][aã]o|cal[cç][oõ]es|linho|espadrille|sand[aá]lia|mule/i.test(p.nome || ""); /* em dezembro, o que é de verão vai para o fim */
+    const ds = destaqueSecao(c, base.filter(p => p.cat === c)); const it = tomar(espalhar(ds.filter(p => !VER(p))).concat(ds.filter(VER))); if (it.length >= 2) filas.push([c, btn.textContent.trim(), it, c]); });
+  /* 7. Unissex: as peças vestidas nele (fotos diferentes das de cima) */
   const ele = ok.filter(p => p.mesma); if (ele.length) filas.push(["unissex-ele", rt("uniB"), ele, "unissex-ele"]);
-  document.querySelectorAll(".filters button[data-f]").forEach(btn => { const c = btn.dataset.f; if (c === "all") return;
-    const it = destaqueSecao(c, base.filter(p => p.cat === c)); if (it.length) filas.push([c, btn.textContent.trim(), it, c]); });
-  if (CLROW) filas.push(CLROW); /* «Dos closets» fica sempre na última fila (pedido de 22/12/2026) */
+  /* 8. «Dos closets»: só as peças dos closets que ainda não apareceram, sempre no fim */
+  { const dt = p => Date.parse(p.novo || "") || 0;
+    const cl = tomar(cls.slice().sort((a, b) => dt(b) - dt(a)));
+    if (cl.length) filas.push(["closets", ({pt:"Dos closets",en:"From the closets",es:"De los armarios",fr:"Des dressings",de:"Aus den Closets",it:"Dagli armadi"})[LANG] || "Dos closets", cl, null]); }
     filas.forEach(([k, titulo, it, cat]) => {
     const sec = document.createElement("section"); sec.className = "frow"; sec.dataset.k = k; if (k === "dani") sec.id = "fila-dani";
     sec.innerHTML = `<div class="fh"><h3>${titulo}</h3><span class="fn">${it.length} ${rt("n")}</span>${cat ? `<button type="button" class="fall" data-cat="${cat}">${rt("all")} <span aria-hidden="true">→</span></button>` : ""}${k === "luxo" ? `<a href="/autenticidade/" style="margin-left:auto;font-size:13px;color:inherit;text-decoration:underline;text-underline-offset:3px">${({pt:"Como verificamos a autenticidade",en:"How we check authenticity",es:"Cómo verificamos la autenticidad",fr:"Comment nous vérifions l’authenticité",de:"So prüfen wir die Echtheit",it:"Come verifichiamo l’autenticità"})[LANG] || "Como verificamos a autenticidade"} →</a>` : ""}</div>
