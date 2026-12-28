@@ -2053,8 +2053,7 @@ function render(f){
   grid.innerHTML = "";
   const k = PECAS.findIndex(x => x.id === "versace-oculos");
   let lista = PECAS.slice(0, k).reverse().concat(PECAS.slice(k));
-  /* Peças publicadas pelas vendedoras (Abra o seu closet) não entram na montra principal nem nas Novidades (21/12/2026): ficam na secção «Os closets de quem veste bem» e na página de cada closet */
-  lista = lista.filter(p => !p.vend);
+  /* 28/12/2026 (pedido da Marianna, «como uma vitrinista»): as peças das vendedoras voltam a entrar na montra, nas Novidades e nas secções, ao lado das da loja; a fila «Dos closets» e a página de cada closet continuam */
   /* Novidades (20/12/2026): peças com data de entrada (novo:"…", e as dos closets) vêm primeiro, da mais recente para a mais antiga */
   { const dt = p => { const v = p.novo; return typeof v === "number" ? v : (Date.parse(v || "") || 0); };
     lista = lista.filter(dt).sort((a, b) => dt(b) - dt(a)).concat(lista.filter(p => !dt(p))); }
@@ -2126,22 +2125,25 @@ const ROW_T = { novo:{pt:"Novidades",en:"New in",es:"Novedades",fr:"Nouveautés"
 const rt = k => ROW_T[k][LANG] || ROW_T[k].pt;
 /* Unissex: peças com fotos nele (entradas "mesma") ou com "unissex" no nome/detalhe */
 function UNI(p){ return PECAS.some(a => a.mesma === p.id) || /unisse?x/i.test(p.nome + " " + (p.detalhe || "")); }
-/* Destaque nas secções (27/12/2026, pedido da Marianna): as peças dela mais bonitas e luxuosas vêm primeiro em cada secção */
+/* Vitrine de inverno (28/12/2026, pedido da Marianna): em cada secção, primeiro as peças mais bonitas, as dela e as do Closet da Dani juntas e harmonizadas;
+   depois as restantes da loja e dos closets guardados pela loja; no fim, as que as vendedoras sobem (fotos delas), para não quebrar a vitrine */
 const DESTAQUE_SECAO = {
-  casacos: ["pelo-camel","versace-casaco","guess-biker","guess-casaco-1","guess-casaco-2","desigual-casaco-vermelho","desigual-casaco-azul","pelo-rosa"],
-  sapatos: ["golden-goose-superstar","moschino-coturnos-bordo","ch-espadrilles-tartan","nike-mind-002","moschino-botas-neve","aboutyou-botins-camurca"],
-  acessorios: ["gucci-gframe","prada-oculos-pr-c05s","gucci-oculos-web","versace-oculos","gucci-oculos-shield"],
+  casacos: ["pelo-camel","dani-jaqueta-farm-tucanos","siroko-casaco-softshell","versace-casaco","guess-casaco-2","desigual-casaco-vermelho","desigual-casaco-azul","guess-biker","guess-casaco-1","zara-casaco-la","pelo-rosa"],
+  sapatos: ["moschino-botas-neve","dani-botas-ugg-australia","golden-goose-superstar","moschino-coturnos-bordo","aboutyou-botins-camurca","nike-mind-002","ch-espadrilles-tartan"],
+  acessorios: ["gucci-gframe","siroko-oculos-esqui","prada-oculos-pr-c05s","gucci-oculos-web","versace-oculos","gucci-oculos-shield"],
   bolsas: ["guess-bolsa-preta","pepe-bolsa-caramelo","adidas-bolsa","natura-bolsa-hobo"],
-  roupas: ["adidas-farm-vestido-floral","rl-camisola-azul","vestido-lantejoulas-nude","nastygal-vestido-cobre","vestido-vermelho-longo","rl-camisa-linho","blueman-vestido-mata","diesel-calca-skinny"]
+  roupas: ["dani-vestido-longo-conchas","rl-camisola-azul","adidas-farm-vestido-floral","dani-vestido-farm-geometrico","vestido-lantejoulas-nude","dani-vestido-longo-losangos","nastygal-vestido-cobre","dani-vestido-farm-tropical","vestido-vermelho-longo","dani-vestido-open-caramelo","dani-jardineira-ganga-branca","dani-calca-cargo-verde","rl-camisa-linho","blueman-vestido-mata","diesel-calca-skinny"]
 };
-function destaqueSecao(c, it){ const L = DESTAQUE_SECAO[c]; if (!L || ORDEM !== "novo") return it; const r = p => { const i = L.indexOf(p.id); return i < 0 ? 999 : i; };
+function destaqueSecao(c, it){ const L = DESTAQUE_SECAO[c] || []; if (ORDEM !== "novo") return it; const r = p => { const i = L.indexOf(p.id); return i >= 0 ? i : (p.vend ? 2000 : 999); };
   return it.map((p, i) => [p, i]).sort((a, b) => (r(a[0]) - r(b[0])) || (a[1] - b[1])).map(x => x[0]); }
 const DESTAQUE_BRILHO = ["vestido-lantejoulas-nude","shein-body-dourado","nastygal-vestido-cobre","shein-bomber-lantejoulas","vestido-vermelho-longo","pullbear-pantalona-lantejoulas","golden-goose-superstar","sandalia-prata","shein-sapatos-lantejoulas","pelo-rosa","zara-body-preto-aro","shein-body-azul","primark-casaco-malha-dourado","primark-bolsa-brocado"];
 function renderRows(lista){
   const ok = lista.filter(p => (p.foto || p.fotos) && p.status !== "vendido");
-  /* 27/12/2026: as peças de closets guardadas pela loja (ex.: Closet da Dani) não se misturam com as da Marianna: vão para «Dos closets» */
-  const base = ok.filter(p => !p.mesma && !p.closet);
-  const novos = base.slice(0, 12);
+  /* 28/12/2026: as peças dos closets entram também nas secções da loja (vitrine harmonizada); «Dos closets» continua na última fila */
+  const base = ok.filter(p => !p.mesma);
+  /* Novidades: as mais recentes, no máximo 3 de cada closet, para a fila ficar variada */
+  const novos = []; { const nc = {}, dtn = p => { const v = p.novo; return typeof v === "number" ? v : (Date.parse(v || "") || 0); };
+    for (const p of base.filter(dtn).sort((x, y) => dtn(y) - dtn(x)).concat(base.filter(p => !dtn(p)))) { if (novos.length >= 12) break; const k = p.closet || ""; if (k) { nc[k] = (nc[k] || 0) + 1; if (nc[k] > 3) continue; } novos.push(p); } }
   const filas = [["novo", rt("novo"), novos, null]];
   /* Fila «Brilhe na passagem de ano» (25/12/2026): as peças mais chamativas logo no topo da montra, até 6 de janeiro */
   if (Date.now() < Date.parse("2027-01-07T00:00:00Z")) { const br = DESTAQUE_BRILHO.map(id => base.find(p => p.id === id)).filter(Boolean);
