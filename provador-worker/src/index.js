@@ -1971,6 +1971,29 @@ async function pausaElegancia(env) {
     if (n) await limparCacheEstado();
   } catch (e) {}
 }
+// 28/12/2026 (pedido da Marianna): as peças dos closets que já estão à venda com uma selfie na capa ficam em pausa até ela trocar a capa.
+// Verifica 5 peças de cada vez (a IA demora); cada peça só é vista uma vez (p.selfieVisto). Peças com fotos trocadas pela Marianna (p.v) ficam de fora.
+async function selfiesAntigas(env) {
+  try {
+    if (await env.LIMITS.get("fix:2026-12-28-selfies")) return;
+    if (await env.LIMITS.get("lock:selfies")) return;
+    await env.LIMITS.put("lock:selfies", "1", { expirationTtl: 90 });
+    const falta = (await cpTodas(env)).filter(p => p.st === "aprovada" && !p.selfieVisto && !p.v && !p.de && !CP_FORA.has(p.id));
+    if (!falta.length) { await env.LIMITS.put("fix:2026-12-28-selfies", "1"); return; }
+    let mudou = 0;
+    for (const p of falta.slice(0, 5)) {
+      const img = await env.LIMITS.get(`cpimg:${p.id}:0`, "arrayBuffer");
+      const eh = img ? await qcSelfie(env, new Uint8Array(img)) : false;
+      const atual = await cpLer(env, p.id); if (!atual || atual.st !== "aprovada") continue;
+      atual.selfieVisto = true;
+      if (eh) { atual.st = "pendente"; atual.auto = false; atual.selfie = true; atual.pausa = PAUSA_SELFIE; mudou++; }
+      await cpGravar(env, atual);
+      if (eh) await selfieAvisarMarianna(env, atual);
+    }
+    if (mudou) await limparCacheEstado();
+    await env.LIMITS.delete("lock:selfies");
+  } catch (e) {}
+}
 // Índice por pessoa: a lista do KV demora até 1 minuto a mostrar chaves novas
 async function cpDe(env, email) {
   const ids = JSON.parse((await env.LIMITS.get("cpdo:" + email)) || "[]"), vistas = new Set(), out = [];
@@ -2386,6 +2409,19 @@ Accept (ok=true) only if the photo clearly shows the face of ONE real person (a 
 Reject (ok=false) if: there is no human face; it shows a logo, text, an object, clothing, an animal, a landscape, a drawing, a cartoon, an avatar or a meme; the face is hidden (mask, big sunglasses covering the face, hand), cut off, very small or far away; there are several people; it is a screenshot or a photo of a famous person.
 Answer ONLY with JSON: {"ok":true} or {"ok":false,"motivo":"<one short, kind sentence in European Portuguese (Portugal), addressed to the seller as 'a sua foto', saying what is wrong and how to fix it>"}`;
 async function qcRosto(env, bin) { return env.AI ? qcCorrer(env, bin, QC_ROSTO) : null; }
+// Selfie na capa (28/12/2026, pedido da Marianna): a peça fica em pausa até a Marianna pôr a foto de capa do Bendito.
+// Sem e-mail de «pausa» à vendedora: quem troca a capa é a Marianna, e ao trocá-la a peça entra sozinha na loja.
+const QC_SELFIE = `You check the COVER photo of a listing on Bendito Closet, a curated second-hand fashion shop.
+Is this photo a SELFIE, meaning the person wearing the clothes is taking the photo of themselves?
+It IS a selfie (answer ok=false) if: it is a mirror selfie (a mirror with the person holding a phone or camera, the phone is visible); or the person holds the camera at arm's length and their arm or shoulder is pulling towards the camera; or the face is partly hidden by the phone in a mirror.
+It is NOT a selfie (answer ok=true) if: the item is laid flat, on a hanger or on a mannequin; or the person is photographed by someone else (no phone visible, no mirror, natural distance); or it is a studio or model photo.
+When in doubt, answer ok=true.
+Answer ONLY with JSON: {"ok":true} or {"ok":false}`;
+async function qcSelfie(env, bin) { if (!env.AI || !bin) return false; const o = await qcCorrer(env, bin, QC_SELFIE).catch(() => null); return !!(o && o.ok === false); }
+const PAUSA_SELFIE = "Foto de capa: é uma selfie. A equipa do Bendito está a preparar uma foto de capa nova; a peça volta à loja assim que estiver pronta.";
+async function selfieAvisarMarianna(env, p) {
+  try { await mail(env, "ola@benditocloset.pt", "Selfie na capa (em pausa): " + p.marca + " – " + p.nome, moldura("Selfie na capa: peça em pausa", `<p><b>${esc(p.marca)} – ${esc(p.nome)}</b> (${esc(String(p.preco))} €), de <b>${esc(p.donaNome || "")}</b>, tem uma selfie na capa. Ficou em pausa e não aparece na loja.</p><p><img src="${fotoUrl(p.id, 0)}" width="240" style="max-width:240px;height:auto"></p><p>Quando puder: benditocloset.pt/conta → Gestão da loja → Abra o seu closet → «+ Foto de modelo (fica como capa)». Assim que a capa nova entrar, a peça volta sozinha à loja e a vendedora recebe o aviso de que está à venda.</p><p>A vendedora não recebeu nenhum e-mail de pausa; no painel dela aparece: «${esc(PAUSA_SELFIE)}»</p>`), `Selfie na capa: ${p.marca} – ${p.nome} está em pausa até pôr a foto de capa.`); } catch (e) {}
+}
 async function qcCorrer(env, bin, txt) {
   try {
     const r = await env.AI.run("@cf/meta/llama-4-scout-17b-16e-instruct", { messages: [{ role: "user", content: [{ type: "text", text: txt }, { type: "image_url", image_url: { url: "data:image/jpeg;base64," + b64(bin) } }] }], max_tokens: 160, temperature: 0.1 });
@@ -2438,12 +2474,15 @@ async function closetPeca(req, env, j) {
     bins.push(bin);
   }
   const qc = luxo ? { ok: true } : await qcFotos(env, bins, { marca, nome, cat }).catch(() => ({ ok: true }));
+  const selfie = !luxo && qc.ok && await qcSelfie(env, bins[0]);
   const id = "c-" + slug(marca + "-" + nome).slice(0, 28) + "-" + rnd(3);
   for (let i = 0; i < bins.length; i++) await env.LIMITS.put(`cpimg:${id}:${i}`, bins[i]);
   const agora = new Date().toISOString();
-  const pausa = !qc.ok;
+  const pausa = !qc.ok || selfie;
   const p = { id, k: v.k, email, donaNome: v.nome, nick: v.nick || "", marca, nome, cat, tam, estado, detalhe, preco, nf: bins.length, st: (luxo || pausa) ? "pendente" : "aprovada", criado: agora, auto: !luxo && !pausa };
-  if (pausa) p.pausa = qc.motivo;
+  if (pausa) p.pausa = selfie ? PAUSA_SELFIE : qc.motivo;
+  if (selfie) p.selfie = true;
+  p.selfieVisto = true;
   if (!luxo && !pausa) p.aprovada = agora;
   p.contrato = { n: "BC-" + agora.slice(0, 10).replace(/-/g, "") + "-" + rnd(3).toUpperCase(), data: agora, v: CONTRATO_V, ip: req.headers.get("cf-connecting-ip") || "", ua: limpa(req.headers.get("user-agent"), 200) }; p.ct = rnd(12);
   if (prova) { await env.LIMITS.put("cpprova:" + id, prova.bin, { metadata: { t: prova.t } }); p.prova = prova.t; }
@@ -2454,6 +2493,11 @@ async function closetPeca(req, env, j) {
     try { await mail(env, email, "Recebemos a sua peça: está em verificação · Bendito Closet", moldura("Peça em verificação", `<p>Olá, ${esc(String(v.nome || "").split(" ")[0])}!</p><p>Recebemos <b>${esc(marca)} – ${esc(nome)}</b> e a prova de originalidade. Como é uma marca de luxo, verificamos a prova antes de pôr a peça à venda. Avisamos por e-mail assim que estiver na loja.</p>${ctB}`), `Recebemos ${marca} – ${nome}. Está em verificação; avisamos quando estiver à venda. Contrato: ${contratoUrl(p)}`); } catch (e) {}
     try { await mail(env, "ola@benditocloset.pt", "Peça de luxo para verificar: " + marca + " – " + nome, moldura("Peça de luxo para verificar", `<p><b>${esc(v.nome)}</b> quer vender <b>${esc(marca)} – ${esc(nome)}</b> por ${esc(String(preco))} € e enviou a prova de originalidade.</p><p><img src="${fotoUrl(id, 0)}" width="240" style="max-width:240px;height:auto"></p><p>Veja a prova e aprove ou recuse em: benditocloset.pt/conta → Gestão da loja → Abra o seu closet. Só entra na loja depois de aprovar.</p>`), `Peça de luxo para verificar: ${marca} – ${nome} (${preco} €), de ${v.nome}.`); } catch (e) {}
     return j({ ok: true, id, luxo: true });
+  }
+  if (selfie) {
+    try { await mail(env, p.email, "Recebemos a sua peça · contrato · Bendito Closet", moldura("Recebemos a sua peça", `<p>Olá, ${esc(String(v.nome || "").split(" ")[0])}!</p><p>Recebemos <b>${esc(marca)} – ${esc(nome)}</b>. A nossa equipa está a preparar a foto de capa e a peça entra na loja assim que estiver pronta. Avisamos por e-mail.</p>${ctB}`), `Recebemos ${marca} – ${nome}. Estamos a preparar a foto de capa; avisamos quando estiver à venda. Contrato: ${contratoUrl(p)}`); } catch (e) {}
+    await selfieAvisarMarianna(env, p);
+    return j({ ok: true, id, capa: true });
   }
   if (pausa) {
     try { await mail(env, p.email, "Recebemos a sua peça · contrato · Bendito Closet", moldura("Recebemos a sua peça", `<p>Olá, ${esc(String(v.nome || "").split(" ")[0])}!</p><p>Recebemos <b>${esc(marca)} – ${esc(nome)}</b>. Aqui fica o contrato.</p>${ctB}`), `Recebemos ${marca} – ${nome}. Contrato: ${contratoUrl(p)}`); } catch (e) {}
@@ -2756,7 +2800,13 @@ async function closetGestaoAcao(env, f) {
       const a = await env.LIMITS.getWithMetadata(`cpimg:${p.id}:0`, "arrayBuffer");
       if (a.value) { await env.LIMITS.put(`cpimg:${p.id}:0`, bin, { metadata: { t } }); await env.LIMITS.put(`cpimg:${p.id}:${n}`, a.value, { metadata: a.metadata || { t: "image/jpeg" } }); }
     }
-    p.v = (p.v || 0) + 1; await cpGravar(env, p);
+    p.v = (p.v || 0) + 1;
+    if (p.selfie && p.st === "pendente" && (n === 0 || f.get("capa") === "1")) {
+      p.st = "aprovada"; p.aprovada = new Date().toISOString(); p.auto = false; delete p.pausa; delete p.selfie; await cpGravar(env, p); await limparCacheEstado();
+      try { await mail(env, p.email, "A sua peça já está no Bendito Closet!", moldura("Peça publicada", `<p>Olá, ${esc(String(p.donaNome || "").split(" ")[0])}!</p><p><b>${esc(p.marca)} – ${esc(p.nome)}</b> já tem a foto de capa e está à venda por ${esc(String(p.preco))} €.</p><p>Quando se vender, avisamos por e-mail com a morada para enviar. Pode ver e gerir as suas peças em benditocloset.pt/vender.</p>`), `${p.marca} – ${p.nome} já está à venda por ${p.preco} €.`); } catch (e) {}
+      return `Capa nova em ${p.marca} – ${p.nome}: a peça voltou à loja e a vendedora foi avisada.`;
+    }
+    await cpGravar(env, p);
     return nova ? `Foto nova juntada a ${p.marca} – ${p.nome}${f.get("capa") === "1" ? " (ficou como capa; as fotos da vendedora continuam lá)" : ""}.` : `Foto ${n + 1} de ${p.marca} – ${p.nome} trocada.`;
   }
   if (acao === "cp_capa") {
@@ -2903,7 +2953,7 @@ export default {
     ctx.waitUntil(enviarResumo(env, undefined, ev.cron === "0 12 * * *" ? "m" : ev.cron === "0 17 * * *" ? "t" : "")); },
   async fetch(req, env, ctx) {
     env = envSeguro(env);
-    if (ctx && env.LIMITS) ctx.waitUntil(corrigirPecas(env));
+    if (ctx && env.LIMITS) { ctx.waitUntil(corrigirPecas(env)); ctx.waitUntil(selfiesAntigas(env)); }
     /* rede de segurança: se o resumo das 21h não saiu, o primeiro pedido depois das 21h15 (hora de Lisboa) envia-o */
     try {
       const hLx = +new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Lisbon", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date()).replace(":", "");
