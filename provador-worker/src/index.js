@@ -188,6 +188,13 @@ async function pecasFora(env) {
   await c.put(ck, new Response(JSON.stringify(out), { headers: { "Content-Type": "application/json", "Cache-Control": "max-age=60" } }));
   return out;
 }
+// 29/12/2026: as páginas dos closets demoravam a abrir; a resposta fica guardada 1 a 2 minutos
+async function kvCache(env, key, ttl, fn) {
+  try { const hit = await env.LIMITS.get(key); if (hit) return new Response(hit, { headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*", "Cache-Control": "public, max-age=60", "X-Cache": "hit" } }); } catch (e) {}
+  const r = await fn(); if (!r || r.status !== 200) return r;
+  const txt = await r.text(); try { await env.LIMITS.put(key, txt, { expirationTtl: ttl }); } catch (e) {}
+  return new Response(txt, { status: 200, headers: r.headers });
+}
 async function limparCacheEstado() { try { await caches.default.delete(new Request("https://cache.bendito/fora")); } catch (e) {} }
 async function comprar(req, env, j) {
   if (!env.STRIPE_KEY) return j({ error: "sem_chave" }, 503);
@@ -2251,7 +2258,7 @@ async function closetLista(env, j) {
   const por = new Map();
   for (const p of await cpTodas(env)) if (p.st === "aprovada" && cpNaLoja(p) && p.k) por.set(p.k, (por.get(p.k) || 0) + 1);
   const out = [];
-  for (const [k, n] of por) { const d = JSON.parse((await env.LIMITS.get("consigna:" + k)) || "null"); if (d && d.self) out.push({ k, nome: d.nick || "Closet", rosto: d.rosto ? rostoUrl(k, d.rosto) : "", n }); }
+  for (const [k, n] of por) { const d = JSON.parse((await env.LIMITS.get("consigna:" + k)) || "null"); if (d && d.self && d.email && !vendVisivel(await vendLer(env, d.email))) continue; /* 29/12: igual à página do closet (sem IBAN ou sem foto obrigatória, não aparece) */ if (d && d.self) out.push({ k, nome: d.nick || "Closet", rosto: d.rosto ? rostoUrl(k, d.rosto) : "", n }); }
   return new Response(JSON.stringify({ closets: out.sort((a, b) => b.n - a.n).slice(0, 12) }), { headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*", "Cache-Control": "public, max-age=120" } });
 }
 
@@ -3030,11 +3037,11 @@ async function tratar(req, env, ctx) {
     if (url.pathname === "/closet/denuncia" && req.method === "POST") return closetDenuncia(req, env, j);
     if (url.pathname.startsWith("/closet/foto/")) return closetFoto(env, url);
     if (url.pathname.startsWith("/closet/rosto/")) return closetRosto(env, url);
-    if (url.pathname === "/closet/lista" && req.method === "GET") return closetLista(env, j);
+    if (url.pathname === "/closet/lista" && req.method === "GET") return kvCache(env, "cache:cl-lista", 120, () => closetLista(env, j));
     if (url.pathname.startsWith("/closet/recebi/")) return closetRecebi(env, url);
     if (url.pathname.startsWith("/closet/contrato/")) return closetContrato(env, url);
     if (url.pathname.startsWith("/closet/tenho/")) return closetTenho(req, env, url);
-    if (url.pathname === "/closet/loja" && req.method === "GET") return closetLoja(env, url, j);
+    if (url.pathname === "/closet/loja" && req.method === "GET") return kvCache(env, "cache:cl-loja:" + String(url.searchParams.get("d") || "").toLowerCase().slice(0, 40), 90, () => closetLoja(env, url, j));
     if (url.pathname === "/match/votos" && req.method === "POST") return matchVotos(req, env, j);
     if (url.pathname === "/galeria/ev" && req.method === "POST") return galeriaEv(req, env, j);
     if (url.pathname === "/avaliacao" && req.method === "POST") return avaliacao(req, env, j);

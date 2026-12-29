@@ -15,15 +15,15 @@ header{display:flex;justify-content:space-between;align-items:center;padding:16p
 header .logo{font:500 13px Jost,sans-serif;letter-spacing:.34em;text-transform:uppercase;text-decoration:none}header nav a{font-size:12px;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;margin-left:16px}
 main{max-width:1080px;margin:0 auto;padding:22px 20px 50px}.volta{font-size:14px;text-decoration:none;color:#6F625C}
 h1{font:400 clamp(44px,10vw,72px)/1.02 "Bodoni Moda",Georgia,serif;margin:18px 0 12px}.sub{font-size:18px;color:#5C514C;margin:0 0 30px;max-width:40ch}
-.cg{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}@media(min-width:760px){.cg{grid-template-columns:repeat(3,1fr);gap:22px}}
+.cg{display:grid;grid-template-columns:repeat(2,1fr);gap:26px 14px}@media(min-width:760px){.cg{grid-template-columns:repeat(4,1fr);gap:34px 22px}}
 /* 29/12/2026: o nome vai por baixo da foto, nunca por cima da cara (pedido da Marianna) */
-.cc{position:relative;display:block;text-decoration:none;color:#1C1517}
-.cc .ft{display:block;aspect-ratio:4/5;overflow:hidden;background:#EFE7DD}
+.cc{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;text-decoration:none;color:#1C1517}
+.cc .ft{display:block;width:min(150px,38vw);aspect-ratio:1/1;border-radius:50%;overflow:hidden;background:#EFE7DD;box-shadow:0 0 0 1px #E6DCCF}
 .cc img{width:100%;height:100%;object-fit:cover;object-position:50% 25%;display:block;transition:transform .5s}.cc:hover img{transform:scale(1.03)}
 .cc .nm{display:block;padding:10px 2px 0}
-.cc .nm b{display:block;font:400 italic 21px/1.2 "Bodoni Moda",Georgia,serif}
+.cc .nm b{display:block;font:400 italic 19px/1.2 "Bodoni Moda",Georgia,serif}
 .cc .nm small{display:block;font-size:13px;color:#6F625C;margin-top:2px}
-.cc .sl{position:absolute;top:10px;left:10px;background:#9E1420;color:#fff;font:500 10px Jost,sans-serif;letter-spacing:.16em;text-transform:uppercase;padding:4px 8px}
+.cc .sl{position:absolute;top:0;left:50%;transform:translateX(-50%);background:#9E1420;color:#fff;font:500 10px Jost,sans-serif;letter-spacing:.16em;text-transform:uppercase;padding:4px 8px}
 .cta{margin-top:46px;text-align:center;border-top:1px solid #E6DCCF;padding-top:30px}.bt{display:inline-block;text-decoration:none;padding:14px 24px;font:500 12px Jost,sans-serif;letter-spacing:.2em;text-transform:uppercase;background:#9E1420;color:#fff}
 footer{border-top:1px solid #E6DCCF;padding:26px 20px;text-align:center;font-size:13px;color:#6F625C}footer a{margin:0 8px}
 </style>
@@ -45,6 +45,8 @@ const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&":"&amp;
 const PREP = [{ k: "dani-schutte", nome: "Closet da Dani", foto: "/img/dani/dani.jpg", url: "/closet/?d=dani-schutte" }, { k: "closet-da-lu", nome: "Closet da Lu", foto: "/img/lu.jpg", url: "/closet-da-lu/", fixo: true }];
 const DESTAQUE = ["dani-schutte"];
 const card = c => `<a class="cc" href="${esc(c.url)}"><span class="ft"><img src="${esc(c.foto)}" alt="${esc(c.nome)}" loading="lazy"></span>${DESTAQUE.includes(c.k) ? '<span class="sl">Em destaque</span>' : ""}<span class="nm"><b>${esc(c.nome)}</b><small>${c.n ? c.n + (c.n === 1 ? " peça à venda" : " peças à venda") : "Ver o closet"}</small></span></a>`;
+/* mostra logo a última lista guardada neste telemóvel e atualiza por baixo */
+try { const c = localStorage.getItem("bc-closets-html"); if (c) document.getElementById("cg").innerHTML = c; } catch (e) {}
 Promise.all([
   fetch(W + "/closet/lista").then(r => r.json()).catch(() => ({ closets: [] })),
   fetch("/closet/pecas-site.json").then(r => r.json()).catch(() => ({}))
@@ -58,7 +60,9 @@ Promise.all([
   /* closet com peças à venda mas sem foto de perfil: aparece com a foto da primeira peça (pedido da Marianna, 29/12) */
   await Promise.all(lista.filter(c => !c.foto).map(c => fetch(W + "/closet/loja?d=" + encodeURIComponent(c.k)).then(r => r.json()).then(x => { const p = (x.pecas || []).find(p => p.status !== "vendido") || (x.pecas || [])[0]; if (p) c.foto = p.foto; }).catch(() => {})));
   lista.sort((a, b) => (DESTAQUE.includes(b.k) - DESTAQUE.includes(a.k)) || (b.n - a.n));
-  document.getElementById("cg").innerHTML = lista.filter(c => (c.n > 0 || c.fixo) && c.foto).map(card).join("") || '<p style="grid-column:1/-1;color:#6F625C">Em breve.</p>';
+  const html = lista.filter(c => (c.n > 0 || c.fixo) && c.foto).map(card).join("");
+  try { localStorage.setItem("bc-closets-html", html); } catch (e) {}
+  document.getElementById("cg").innerHTML = html || '<p style="grid-column:1/-1;color:#6F625C">Em breve.</p>';
 });
 </script>
 <script src="/cookies.js" defer></script>

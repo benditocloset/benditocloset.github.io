@@ -56,8 +56,14 @@ const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&":"&amp;
 const NOMES = { "dani-schutte": "Closet da Dani" };
 /* Closets com o selo «Closet em destaque» (escolhidos pela Marianna) */
 const DESTAQUE = ["dani-schutte"];
+/* 29/12/2026: o closet abre logo com o que ficou guardado neste telemóvel há menos de 10 minutos; a versão nova fica guardada para a próxima vez */
+function lojaRapida() {
+  const K = "bc-closet:" + d, net = fetch(W + "/closet/loja?d=" + encodeURIComponent(d)).then(r => r.json()).then(o => { try { if (o && o.nome) localStorage.setItem(K, JSON.stringify({ t: Date.now(), o })); } catch (e) {} return o; }).catch(() => null);
+  try { const c = JSON.parse(localStorage.getItem(K) || "null"); if (c && Date.now() - c.t < 600000) return Promise.resolve(c.o); } catch (e) {}
+  return net;
+}
 Promise.all([
-  fetch(W + "/closet/loja?d=" + encodeURIComponent(d)).then(r => r.json()).catch(() => null),
+  lojaRapida(),
   fetch("/closet/pecas-site.json").then(r => r.json()).catch(() => ({}))
 ]).then(([o, ps]) => {
   /* peças do closet guardadas pela loja (26/12/2026) entram primeiro */
