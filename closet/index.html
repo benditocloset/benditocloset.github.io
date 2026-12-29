@@ -56,6 +56,7 @@ const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&":"&amp;
 const NOMES = { "dani-schutte": "Closet da Dani" };
 /* Closets com o selo «Closet em destaque» (escolhidos pela Marianna) */
 const DESTAQUE = ["dani-schutte"];
+const ROSTOS = { "dani-schutte": "/img/dani/dani.jpg" };
 /* 29/12/2026: o closet abre logo com o que ficou guardado neste telemóvel há menos de 10 minutos; a versão nova fica guardada para a próxima vez */
 function lojaRapida() {
   const K = "bc-closet:" + d, net = fetch(W + "/closet/loja?d=" + encodeURIComponent(d)).then(r => r.json()).then(o => { try { if (o && o.nome) localStorage.setItem(K, JSON.stringify({ t: Date.now(), o })); } catch (e) {} return o; }).catch(() => null);
@@ -77,6 +78,7 @@ Promise.all([
   document.title = o.nome + " · Closet no Bendito Closet";
   document.getElementById("tit").innerHTML = "<i>" + esc(o.nome) + "</i>";
   const r = document.getElementById("rosto");
+  if (!o.rosto && ROSTOS[d]) o.rosto = ROSTOS[d];
   r.innerHTML = o.rosto ? `<img src="${esc(o.rosto)}" alt="${esc(o.nome)}">` : esc(String(o.nome).replace(/^closet\s+(d[aoe]s?\s+)?/i, "").charAt(0).toUpperCase() || "B");
   if (DESTAQUE.includes(d)) document.getElementById("selo").hidden = false;
   const pcs = o.pecas || [], disp = pcs.filter(p => p.status !== "vendido"), vend = pcs.filter(p => p.status === "vendido");
