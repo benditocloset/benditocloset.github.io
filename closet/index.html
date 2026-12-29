@@ -19,6 +19,19 @@ h1{font:400 clamp(34px,6vw,52px)/1.08 "Bodoni Moda",Georgia,serif;margin:10px 0 
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:16px}.grid a{text-decoration:none}.grid img{width:100%;aspect-ratio:2/3;object-fit:cover;object-position:top;display:block;background:#EFE7DD}
 .grid small{display:block;font-size:11px;letter-spacing:.18em;text-transform:uppercase;margin-top:8px}.grid span{display:block;font-size:14px;line-height:1.35}.grid b{font-weight:500}
 .vend{position:relative}.vend:after{content:"Vendida";position:absolute;top:10px;left:10px;background:#1C1517;color:#fff;font-size:11px;letter-spacing:.14em;text-transform:uppercase;padding:3px 8px}.vend img{opacity:.55}
+/* 29/12/2026: página do closet ao estilo das lojas de closets (capa, foto, números, selo, separadores e filtros) */
+main{padding-top:0}
+.capa{position:relative;height:190px;margin:0 -20px;display:flex;overflow:hidden;background:#1C1517}.capa img{flex:1;min-width:0;height:100%;object-fit:cover;object-position:top;filter:brightness(.72) saturate(.9)}
+.capa:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(28,21,23,0) 40%,rgba(28,21,23,.45))}
+.topo{display:flex;align-items:flex-end;gap:16px;margin-top:-52px;position:relative;z-index:2}
+.av{width:112px;height:112px;border-radius:50%;overflow:hidden;border:4px solid #F7F3EC;background:#9E1420;flex:none;display:flex;align-items:center;justify-content:center;color:#F7F3EC;font:400 46px "Bodoni Moda",Georgia,serif}.av img{width:100%;height:100%;object-fit:cover}
+.nm{padding-bottom:6px;min-width:0}.nm h1{text-align:left;margin:0;font-size:clamp(28px,6vw,42px)}
+.selo{display:inline-block;margin-top:6px;background:#9E1420;color:#fff;font:500 11px Jost,sans-serif;letter-spacing:.16em;text-transform:uppercase;padding:4px 10px}
+.acoes{display:flex;gap:8px;margin:16px 0 4px;flex-wrap:wrap}.acoes .bt{margin:0}
+#segn{text-align:left;margin:6px 0 0}
+.tabs{display:flex;gap:26px;border-bottom:1px solid #E6DCCF;margin:22px 0 14px;overflow-x:auto}.tabs button{background:none;border:0;padding:10px 0;font:400 15px Jost,sans-serif;color:#6F625C;cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent;margin-bottom:-1px}.tabs button.on{color:#1C1517;font-weight:500;border-color:#9E1420}
+.filt{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:18px}.filt button,.filt select{flex:none;background:#fff;border:1px solid #D9CCBE;border-radius:999px;padding:8px 14px;font:400 14px Jost,sans-serif;color:#1C1517;cursor:pointer}.filt button.on{background:#1C1517;color:#fff;border-color:#1C1517}.filt select{appearance:none;-webkit-appearance:none;padding-right:28px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%231C1517'/%3E%3C/svg%3E") no-repeat right 12px center}
+.vazio{text-align:center;color:#6F625C;padding:30px 0}
 .cta{margin-top:46px;text-align:center;border-top:1px solid #E6DCCF;padding-top:30px}
 footer{border-top:1px solid #E6DCCF;padding:26px 20px;text-align:center;font-size:13px;color:#6F625C}footer a{margin:0 8px}
 </style>
@@ -26,12 +39,13 @@ footer{border-top:1px solid #E6DCCF;padding:26px 20px;text-align:center;font-siz
 <body>
 <header><a class="logo" href="/">Bendito Closet</a><nav><a href="/peca/">Peças</a><a href="/vender/">Vender</a></nav></header>
 <main>
-<div id="rosto" style="display:none;width:120px;height:120px;margin:0 auto 14px;border-radius:50%;overflow:hidden;background:#EFE7DD"></div>
-<p class="k">Bendito Closet</p>
-<h1 id="tit">Closet</h1>
-<p class="sub" id="sub">A carregar…</p>
-<p class="sub" id="segn" style="margin-top:-14px;font-size:14px;color:#6F625C"></p>
-<div class="bts"><button class="bt p" id="seg">Seguir</button><button class="bt" id="part">Partilhar este closet</button></div>
+<div class="capa" id="capa"></div>
+<div class="topo"><div class="av" id="rosto"></div><div class="nm"><h1 id="tit">Closet</h1><span class="selo" id="selo" hidden>Closet em destaque</span></div></div>
+<p class="sub" id="segn" style="font-size:14px;color:#6F625C"></p>
+<div class="acoes"><button class="bt p" id="seg">Seguir</button><button class="bt" id="part">Partilhar</button></div>
+<p class="sub" id="sub" style="text-align:left;margin:8px 0 0;font-size:14px;color:#6F625C">A carregar…</p>
+<div class="tabs" id="tabs"></div>
+<div class="filt" id="filt"></div>
 <div class="grid" id="grid"></div>
 <div class="cta"><p>Também tem peças de marca paradas no armário?</p><a class="bt p" href="/vender/">Abrir o meu closet</a></div>
 </main>
@@ -40,6 +54,8 @@ footer{border-top:1px solid #E6DCCF;padding:26px 20px;text-align:center;font-siz
 const W = "https://bendito-provador-ia.nn45hn9bvr.workers.dev", d = new URLSearchParams(location.search).get("d") || "";
 const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const NOMES = { "dani-schutte": "Closet da Dani" };
+/* Closets com o selo «Closet em destaque» (escolhidos pela Marianna) */
+const DESTAQUE = ["dani-schutte"];
 Promise.all([
   fetch(W + "/closet/loja?d=" + encodeURIComponent(d)).then(r => r.json()).catch(() => null),
   fetch("/closet/pecas-site.json").then(r => r.json()).catch(() => ({}))
@@ -49,15 +65,38 @@ Promise.all([
   if ((!o || !o.nome) && doSite.length) o = { nome: NOMES[d] || "Closet", rosto: "", pecas: [] };
   if (o && o.nome) { const ja = new Set((o.pecas || []).map(p => p.id)); o.pecas = doSite.filter(p => !ja.has(p.id)).concat(o.pecas || []); }
   /* Campanha (27/12/2026): no Closet da Dani, quem compra ganha uma obra da Selva Bendita, impressa em 30 × 40 cm */
-  if (d === "dani-schutte") { try { const bx = document.createElement("a"); bx.href = "/galeria/"; bx.style.cssText = "display:block;margin:0 0 18px;padding:14px 16px;background:#1C0A10;color:#F4ECE4;text-decoration:none;text-align:center;font-size:14px;line-height:1.5"; bx.innerHTML = '<b style="color:#E9CF94;font-family:Georgia,serif;font-size:18px;font-weight:400;font-style:italic">Compre e ganhe uma obra de arte</b><br>Quem comprar uma peça deste closet escolhe uma obra da coleção Selva Bendita, impressa em 30 × 40 cm (avaliada em 60 €) e enviada com a encomenda.'; const gr = document.getElementById("grid"); gr.parentNode.insertBefore(bx, gr); } catch (e) {} }
+  if (d === "dani-schutte") { try { const bx = document.createElement("a"); bx.href = "/galeria/"; bx.style.cssText = "display:block;margin:0 0 18px;padding:14px 16px;background:#1C0A10;color:#F4ECE4;text-decoration:none;text-align:center;font-size:14px;line-height:1.5"; bx.innerHTML = '<b style="color:#E9CF94;font-family:Georgia,serif;font-size:18px;font-weight:400;font-style:italic">Compre e ganhe uma obra de arte</b><br>Quem comprar uma peça deste closet escolhe uma obra da coleção Selva Bendita, impressa em 30 × 40 cm (avaliada em 60 €) e enviada com a encomenda.'; bx.style.margin = "18px 0 0"; const gr = document.getElementById("tabs"); gr.parentNode.insertBefore(bx, gr); } catch (e) {} }
 
   if (!o || !o.nome) { document.getElementById("tit").textContent = "Closet não encontrado"; document.getElementById("sub").innerHTML = 'Veja <a href="/">todas as peças da loja</a>.'; return; }
   document.title = o.nome + " · Closet no Bendito Closet";
   document.getElementById("tit").innerHTML = "<i>" + esc(o.nome) + "</i>";
-  if (o.rosto) { const r = document.getElementById("rosto"); r.innerHTML = `<img src="${esc(o.rosto)}" alt="${esc(o.nome)}" style="width:100%;height:100%;object-fit:cover">`; r.style.display = "block"; }
-  const disp = o.pecas.filter(p => p.status !== "vendido").length;
-  document.getElementById("sub").textContent = disp ? disp + (disp === 1 ? " peça à venda" : " peças à venda") + " · pagamento seguro no Bendito Closet" : "Sem peças à venda neste momento.";
-  document.getElementById("grid").innerHTML = o.pecas.map(p => `<a class="${p.status === "vendido" ? "vend" : ""}" href="/?peca=${encodeURIComponent(p.id)}"><img src="${esc(p.foto)}" alt="${esc(p.marca + " " + p.nome)}" loading="lazy"><small>${esc(p.marca)}</small><span>${esc(p.nome)}</span><b>${esc(p.preco)} €</b></a>`).join("");
+  const r = document.getElementById("rosto");
+  r.innerHTML = o.rosto ? `<img src="${esc(o.rosto)}" alt="${esc(o.nome)}">` : esc(String(o.nome).replace(/^closet\s+(d[aoe]s?\s+)?/i, "").charAt(0).toUpperCase() || "B");
+  if (DESTAQUE.includes(d)) document.getElementById("selo").hidden = false;
+  const pcs = o.pecas || [], disp = pcs.filter(p => p.status !== "vendido"), vend = pcs.filter(p => p.status === "vendido");
+  /* capa: as fotos das peças à venda, lado a lado */
+  const cf = (disp.length ? disp : pcs).slice(0, 4);
+  document.getElementById("capa").innerHTML = cf.map(p => `<img src="${esc(p.foto)}" alt="" loading="eager">`).join("");
+  document.getElementById("sub").textContent = disp.length ? "Pagamento seguro no Bendito Closet · envio com seguimento" : "Sem peças à venda neste momento.";
+  const CATS = { roupas: "Roupa", casacos: "Casacos", sapatos: "Sapatos", bolsas: "Bolsas", acessorios: "Acessórios" };
+  const st = { tab: disp.length || !vend.length ? "venda" : "vendidas", cat: "", tam: "", ord: "novo" };
+  const card = p => `<a class="${p.status === "vendido" ? "vend" : ""}" href="/?peca=${encodeURIComponent(p.id)}"><img src="${esc(p.foto)}" alt="${esc(p.marca + " " + p.nome)}" loading="lazy"><small>${/^\s*sem\s+marca\s*$/i.test(p.marca || "") ? "&nbsp;" : esc(p.marca)}</small><span>${esc(p.nome)}</span><b>${esc(p.preco)} €</b></a>`;
+  const pinta = () => {
+    const base = st.tab === "venda" ? disp : vend;
+    document.getElementById("tabs").innerHTML = `<button data-t="venda" class="${st.tab === "venda" ? "on" : ""}">${disp.length} à venda</button>` + (vend.length ? `<button data-t="vendidas" class="${st.tab === "vendidas" ? "on" : ""}">${vend.length} ${vend.length === 1 ? "vendida" : "vendidas"}</button>` : "");
+    const cats = [...new Set(base.map(p => p.cat).filter(c => CATS[c]))], tams = [...new Set(base.map(p => String(p.tam || "").trim()).filter(Boolean))].sort((a, b) => (parseFloat(a) || 0) - (parseFloat(b) || 0) || a.localeCompare(b));
+    document.getElementById("filt").innerHTML = base.length < 2 ? "" : (cats.length > 1 ? `<button data-c="" class="${!st.cat ? "on" : ""}">Tudo</button>` + cats.map(c => `<button data-c="${c}" class="${st.cat === c ? "on" : ""}">${CATS[c]}</button>`).join("") : "")
+      + (tams.length > 1 ? `<select id="ftam" aria-label="Tamanho"><option value="">Tamanho</option>${tams.map(t => `<option ${st.tam === t ? "selected" : ""}>${esc(t)}</option>`).join("")}</select>` : "")
+      + `<select id="ford" aria-label="Ordenar"><option value="novo" ${st.ord === "novo" ? "selected" : ""}>Mais recentes</option><option value="asc" ${st.ord === "asc" ? "selected" : ""}>Preço: mais baixo</option><option value="desc" ${st.ord === "desc" ? "selected" : ""}>Preço: mais alto</option></select>`;
+    let it = base.filter(p => (!st.cat || p.cat === st.cat) && (!st.tam || String(p.tam || "").trim() === st.tam));
+    if (st.ord === "asc") it = it.slice().sort((a, b) => a.preco - b.preco); else if (st.ord === "desc") it = it.slice().sort((a, b) => b.preco - a.preco);
+    document.getElementById("grid").innerHTML = it.length ? it.map(card).join("") : `<p class="vazio">${base.length ? "Nenhuma peça com estes filtros." : "Ainda não há peças aqui."}</p>`;
+    document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => { st.tab = b.dataset.t; st.cat = ""; st.tam = ""; pinta(); });
+    document.querySelectorAll("#filt button").forEach(b => b.onclick = () => { st.cat = b.dataset.c; pinta(); });
+    const ft = document.getElementById("ftam"); if (ft) ft.onchange = () => { st.tam = ft.value; pinta(); };
+    const fo = document.getElementById("ford"); if (fo) fo.onchange = () => { st.ord = fo.value; pinta(); };
+  };
+  pinta();
 }).catch(() => { document.getElementById("sub").textContent = "Não foi possível carregar. Tente de novo."; });
 document.getElementById("part").onclick = async () => { const u = location.href; try { if (navigator.share) return await navigator.share({ title: document.title, url: u }); await navigator.clipboard.writeText(u); document.getElementById("part").textContent = "Link copiado!"; } catch(e) {} };
 // Seguir este closet (como na Vinted)
