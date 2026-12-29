@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Closets · Bendito Closet</title>
+<meta name="description" content="Os closets do Bendito: peças de marca dos armários de quem veste bem, com pagamento protegido e envio com seguimento.">
+<link rel="canonical" href="https://benditocloset.pt/closets/">
+<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="/img/app-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;1,6..96,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#FAF8F4;color:#1C1517;font:300 16px/1.6 Jost,system-ui,sans-serif}a{color:inherit}
+header{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;background:#1C1517;color:#F7F3EC}
+header .logo{font:500 13px Jost,sans-serif;letter-spacing:.34em;text-transform:uppercase;text-decoration:none}header nav a{font-size:12px;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;margin-left:16px}
+main{max-width:1080px;margin:0 auto;padding:22px 20px 50px}.volta{font-size:14px;text-decoration:none;color:#6F625C}
+h1{font:400 clamp(44px,10vw,72px)/1.02 "Bodoni Moda",Georgia,serif;margin:18px 0 12px}.sub{font-size:18px;color:#5C514C;margin:0 0 30px;max-width:40ch}
+.cg{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}@media(min-width:760px){.cg{grid-template-columns:repeat(3,1fr);gap:22px}}
+.cc{position:relative;display:block;aspect-ratio:1/1;overflow:hidden;background:#EFE7DD;text-decoration:none}
+.cc img{width:100%;height:100%;object-fit:cover;object-position:50% 22%;display:block;transition:transform .5s}.cc:hover img{transform:scale(1.04)}
+.cc .nm{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);width:max-content;max-width:86%;background:#0b0708;color:#fff;text-align:center;padding:12px 16px 10px}
+.cc .nm b{display:block;font:500 clamp(13px,3.6vw,17px)/1.15 Jost,sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.cc .nm small{display:block;font-size:10px;letter-spacing:.2em;text-transform:uppercase;opacity:.8;margin-top:5px}
+.cc .sl{position:absolute;top:10px;left:10px;background:#9E1420;color:#fff;font:500 10px Jost,sans-serif;letter-spacing:.16em;text-transform:uppercase;padding:4px 8px}
+.cta{margin-top:46px;text-align:center;border-top:1px solid #E6DCCF;padding-top:30px}.bt{display:inline-block;text-decoration:none;padding:14px 24px;font:500 12px Jost,sans-serif;letter-spacing:.2em;text-transform:uppercase;background:#9E1420;color:#fff}
+footer{border-top:1px solid #E6DCCF;padding:26px 20px;text-align:center;font-size:13px;color:#6F625C}footer a{margin:0 8px}
+</style>
+</head>
+<body>
+<header><a class="logo" href="/">Bendito Closet</a><nav><a href="/">Loja</a><a href="/vender/">Vender</a></nav></header>
+<main>
+<a class="volta" href="/">‹ Início</a>
+<h1>Closets</h1>
+<p class="sub">Peças de marca dos armários de quem veste bem, com pagamento protegido e envio com seguimento.</p>
+<div class="cg" id="cg"></div>
+<div class="cta"><p>Também tem peças de marca paradas no armário?</p><a class="bt" href="/vender/">Abrir o meu closet</a></div>
+</main>
+<footer><p>Pagamento seguro no site · envio com seguimento</p><p><a href="/">Loja</a><a href="https://wa.me/351936796783">WhatsApp +351 936 796 783</a><a href="/privacidade/">Privacidade</a></p></footer>
+<script>
+const W = "https://bendito-provador-ia.nn45hn9bvr.workers.dev";
+const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+/* Closets preparados pelo Bendito (as peças estão na lista da loja) e os escolhidos para «Closet em destaque» */
+const PREP = [{ k: "dani-schutte", nome: "Closet da Dani", foto: "/img/dani-vestido-longo-conchas-modelo.jpg", url: "/closet/?d=dani-schutte" }];
+const DESTAQUE = ["dani-schutte"];
+const card = c => `<a class="cc" href="${esc(c.url)}">${c.foto ? `<img src="${esc(c.foto)}" alt="${esc(c.nome)}" loading="lazy">` : ""}${DESTAQUE.includes(c.k) ? '<span class="sl">Em destaque</span>' : ""}<span class="nm"><b>${esc(c.nome)}</b><small>${c.n ? c.n + (c.n === 1 ? " peça" : " peças") : "Closet"}</small></span></a>`;
+Promise.all([
+  fetch(W + "/closet/lista").then(r => r.json()).catch(() => ({ closets: [] })),
+  fetch("/closet/pecas-site.json").then(r => r.json()).catch(() => ({}))
+]).then(async ([o, ps]) => {
+  const lista = PREP.map(c => Object.assign({}, c, { n: ((ps[c.k] || []).filter(p => p.status !== "vendido")).length }));
+  const vistos = new Set(lista.map(c => c.k));
+  for (const c of (o.closets || [])) {
+    if (vistos.has(c.k)) { const x = lista.find(y => y.k === c.k); x.n += c.n; continue; }
+    lista.push({ k: c.k, nome: c.nome, foto: c.rosto || "", n: c.n, url: "/closet/?d=" + encodeURIComponent(c.k) });
+  }
+  /* sem foto de perfil: usa a primeira peça do closet */
+  await Promise.all(lista.filter(c => !c.foto).map(c => fetch(W + "/closet/loja?d=" + encodeURIComponent(c.k)).then(r => r.json()).then(x => { const p = (x.pecas || []).find(p => p.status !== "vendido") || (x.pecas || [])[0]; if (p) c.foto = p.foto; }).catch(() => {})));
+  lista.sort((a, b) => (DESTAQUE.includes(b.k) - DESTAQUE.includes(a.k)) || (b.n - a.n));
+  document.getElementById("cg").innerHTML = lista.filter(c => c.n > 0).map(card).join("") || '<p style="grid-column:1/-1;color:#6F625C">Em breve.</p>';
+});
+</script>
+<script src="/cookies.js" defer></script>
+</body>
+</html>
