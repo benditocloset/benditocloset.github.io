@@ -55,9 +55,10 @@ Promise.all([
     if (vistos.has(c.k)) { const x = lista.find(y => y.k === c.k); x.n += c.n; continue; }
     lista.push({ k: c.k, nome: c.nome, foto: c.rosto || "", n: c.n, url: "/closet/?d=" + encodeURIComponent(c.k) });
   }
-  /* closets sem foto de perfil não aparecem nesta página */
+  /* closet com peças à venda mas sem foto de perfil: aparece com a foto da primeira peça (pedido da Marianna, 29/12) */
+  await Promise.all(lista.filter(c => !c.foto).map(c => fetch(W + "/closet/loja?d=" + encodeURIComponent(c.k)).then(r => r.json()).then(x => { const p = (x.pecas || []).find(p => p.status !== "vendido") || (x.pecas || [])[0]; if (p) c.foto = p.foto; }).catch(() => {})));
   lista.sort((a, b) => (DESTAQUE.includes(b.k) - DESTAQUE.includes(a.k)) || (b.n - a.n));
-  document.getElementById("cg").innerHTML = lista.filter(c => (c.n > 0 || c.fixo) && c.foto && !/\/closet\/foto\//.test(c.foto)).map(card).join("") || '<p style="grid-column:1/-1;color:#6F625C">Em breve.</p>';
+  document.getElementById("cg").innerHTML = lista.filter(c => (c.n > 0 || c.fixo) && c.foto).map(card).join("") || '<p style="grid-column:1/-1;color:#6F625C">Em breve.</p>';
 });
 </script>
 <script src="/cookies.js" defer></script>

@@ -859,10 +859,12 @@ document.addEventListener('DOMContentLoaded',function(){
     fetch("https://bendito-provador-ia.nn45hn9bvr.workers.dev/closet/lista").then(function(r){return r.json()}).then(function(o){
       var n = document.getElementById("cl-novo"); if (!n || !o || !o.closets) return;
       var e = function(t){return String(t||"").replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
-      o.closets.forEach(function(c){ if (c.k === "dani-schutte" || !c.rosto) return;  /* só closets com foto de perfil */
+      o.closets.forEach(function(c){ if (c.k === "dani-schutte") return;
+        /* sem foto de perfil: usa a foto da primeira peça à venda (pedido da Marianna, 29/12) */
         var a = document.createElement("a"); a.className = "cl2c"; a.href = "/closet/?d=" + encodeURIComponent(c.k);
-        a.innerHTML = '<span class="cl2f"><img src="' + e(c.rosto) + '" alt="' + e(c.nome) + '" loading="lazy" decoding="async"></span><span class="cl2n">' + e(c.nome) + '</span>';
-        n.parentNode.insertBefore(a, n);
+        var pinta = function(f){ a.innerHTML = '<span class="cl2f">' + (f ? '<img src="' + e(f) + '" alt="' + e(c.nome) + '" loading="lazy" decoding="async">' : '') + '</span><span class="cl2n">' + e(c.nome) + '</span>'; };
+        pinta(c.rosto); n.parentNode.insertBefore(a, n);
+        if (!c.rosto) fetch("https://bendito-provador-ia.nn45hn9bvr.workers.dev/closet/loja?d=" + encodeURIComponent(c.k)).then(function(r){return r.json()}).then(function(x){ var p = (x.pecas || []).filter(function(p){return p.status !== "vendido"})[0] || (x.pecas || [])[0]; if (p) pinta(p.foto); }).catch(function(){});
       });
     }).catch(function(){});
     </script>
