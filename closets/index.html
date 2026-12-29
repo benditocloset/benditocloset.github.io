@@ -40,7 +40,7 @@ footer{border-top:1px solid #E6DCCF;padding:26px 20px;text-align:center;font-siz
 const W = "https://bendito-provador-ia.nn45hn9bvr.workers.dev";
 const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 /* Closets preparados pelo Bendito (as peças estão na lista da loja) e os escolhidos para «Closet em destaque» */
-const PREP = [{ k: "dani-schutte", nome: "Closet da Dani", foto: "/img/dani-vestido-longo-conchas-modelo.jpg", url: "/closet/?d=dani-schutte" }];
+const PREP = [{ k: "dani-schutte", nome: "Closet da Dani", foto: "/img/dani/dani.jpg", url: "/closet/?d=dani-schutte" }];
 const DESTAQUE = ["dani-schutte"];
 const card = c => `<a class="cc" href="${esc(c.url)}">${c.foto ? `<img src="${esc(c.foto)}" alt="${esc(c.nome)}" loading="lazy">` : ""}${DESTAQUE.includes(c.k) ? '<span class="sl">Em destaque</span>' : ""}<span class="nm"><b>${esc(c.nome)}</b><small>${c.n ? c.n + (c.n === 1 ? " peça" : " peças") : "Closet"}</small></span></a>`;
 Promise.all([

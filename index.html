@@ -847,26 +847,37 @@ document.addEventListener('DOMContentLoaded',function(){
     <div id="pl-box"></div>
     <small data-i18n="plS">O leitor do Spotify só abre quando toca em «Ouvir aqui».</small>
   </section>
-  <section class="closets" id="closets" aria-labelledby="cl-title">
-    <p class="svk" data-i18n="clK">Closets Bendito</p>
-    <h2 id="cl-title" class="clt" data-i18n="clT">Os closets de quem veste bem</h2>
-    <div class="clrow">
-      <a class="clc" href="/closet-da-lu/"><span class="clf"><img src="/img/lu.jpg" alt="Lu" loading="lazy" decoding="async"><span class="cln">CLOSET DA LU<small>BENDITO CLOSET</small></span></span><span class="clb" data-i18n="clV">Ver closet</span></a>
-      <a class="clc" id="cl-novo" href="/vender/"><span class="clf clv"><span class="clp">+</span><span class="cln">O SEU CLOSET<small>BENDITO CLOSET</small></span></span><span class="clb" data-i18n="clA">Abrir o meu</span></a>
+  <!-- 29/12/2026 (pedido da Marianna: «está a poluir o site e a letra está estranha»): closets numa fila discreta, como os destaques do Instagram -->
+  <section class="closets2" id="closets" aria-labelledby="cl-title">
+    <div class="cl2h"><h2 id="cl-title" data-i18n="clT">Os closets de quem veste bem</h2><a href="/closets/">Ver todos →</a></div>
+    <div class="cl2r" id="cl2r">
+      <a class="cl2c" href="/closet/?d=dani-schutte"><span class="cl2f"><img src="/img/dani/dani.jpg" alt="Dani" loading="lazy" decoding="async"></span><span class="cl2n">Closet da Dani</span></a>
+      <a class="cl2c" id="cl-novo" href="/vender/"><span class="cl2f cl2v">+</span><span class="cl2n" data-i18n="clA">Abrir o meu</span></a>
     </div>
     <script>
-    /* Closets de quem abriu closet no site e tem peças à venda */
     fetch("https://bendito-provador-ia.nn45hn9bvr.workers.dev/closet/lista").then(function(r){return r.json()}).then(function(o){
       var n = document.getElementById("cl-novo"); if (!n || !o || !o.closets) return;
       var e = function(t){return String(t||"").replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
-      o.closets.forEach(function(c){ if (!c.rosto && c.k === "dani-schutte") c.rosto = "/img/dani/dani.jpg";
-        var a = document.createElement("a"); a.className = "clc"; a.href = "/closet/?d=" + encodeURIComponent(c.k);
-        a.innerHTML = '<span class="clf' + (c.rosto ? '' : ' clv') + '">' + (c.rosto ? '<img src="' + e(c.rosto) + '" alt="' + e(c.nome) + '" loading="lazy" decoding="async">' : '<span class="clp" style="font-size:64px">' + e(c.nome.charAt(0)) + '</span>') + '<span class="cln">' + e(c.nome.toUpperCase()) + '<small>BENDITO CLOSET</small></span></span><span class="clb">' + e(document.querySelector('#cl-novo').previousElementSibling.querySelector('.clb').textContent) + '</span>';
+      o.closets.forEach(function(c){ if (c.k === "dani-schutte" || !c.rosto) return;  /* só closets com foto de perfil */
+        var a = document.createElement("a"); a.className = "cl2c"; a.href = "/closet/?d=" + encodeURIComponent(c.k);
+        a.innerHTML = '<span class="cl2f"><img src="' + e(c.rosto) + '" alt="' + e(c.nome) + '" loading="lazy" decoding="async"></span><span class="cl2n">' + e(c.nome) + '</span>';
         n.parentNode.insertBefore(a, n);
       });
     }).catch(function(){});
     </script>
   </section>
+  <style>
+  .closets2{padding:30px 0 26px;border-top:1px solid #ececec;margin:0}
+  .cl2h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0 0 16px}
+  .cl2h h2{margin:0;font:400 15px/1.2 "Helvetica Neue",Helvetica,Arial,sans-serif!important;letter-spacing:.14em!important;text-transform:uppercase;color:#111}
+  .cl2h a{font:400 13px "Helvetica Neue",Helvetica,Arial,sans-serif;color:#111;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+  .cl2r{display:flex;gap:18px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}.cl2r::-webkit-scrollbar{display:none}
+  .cl2c{flex:none;width:84px;display:flex;flex-direction:column;align-items:center;gap:8px;text-decoration:none;color:#111}
+  .cl2f{width:76px;height:76px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#f3efe9;box-shadow:0 0 0 1px #e2dbd2}
+  .cl2f img{width:100%;height:100%;object-fit:cover;object-position:50% 30%}
+  .cl2v{font:300 34px/1 "Helvetica Neue",Helvetica,Arial,sans-serif;color:#9E1420;background:#fff;box-shadow:0 0 0 1px #9E1420}
+  .cl2n{font:400 12px/1.25 "Helvetica Neue",Helvetica,Arial,sans-serif;text-align:center;max-width:84px;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  </style>
   <section class="svcs" id="servicos" aria-label="Serviços Bendito"><p class="svk" data-i18n="svK">Serviços Bendito</p><h2 class="svt" data-i18n="svT">A sua experiência, peça a peça</h2><div class="svg4"><div class="svb"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="17.5" r="1.6"/><circle cx="17" cy="17.5" r="1.6"/></svg><h3 data-i18n="sv1t"></h3><p data-i18n="sv1p"></p></div><div class="svb"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M9 7H4v5"/><path d="M4 12a8 8 0 1 0 2.3-5.7L4 8"/></svg><h3 data-i18n="sv2t"></h3><p data-i18n="sv2p"></p></div><div class="svb"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="1.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><h3 data-i18n="sv3t"></h3><p data-i18n="sv3p"></p></div><div class="svb"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><h3 data-i18n="sv4t"></h3><p data-i18n="sv4p"></p></div></div><p class="svwa"><a href="https://wa.me/351936796783" target="_blank" rel="noopener">WhatsApp</a> · <a href="/encomenda/">Pedir devolução</a></p></section>
     <section class="how" id="como-comprar" aria-label="Como comprar">
     <div class="step"><span class="n">1</span><div><h3 data-i18n="s1t">Escolha a peça</h3><p data-i18n="s1p">Toque em “Comprar”. Abre o pagamento seguro, já com a peça e os portes.</p></div></div>
