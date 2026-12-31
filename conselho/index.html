@@ -181,11 +181,11 @@ function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clea
 function show(id){["intro","s0","s1","s2","s3","res"].forEach(x=>$("#"+x).hidden=x!==id);scrollTo({top:0})}
 document.querySelectorAll("[data-back]").forEach(b=>b.addEventListener("click",()=>show(b.dataset.back)));
 let P={},ALL=[],PC=null,TI=0,OB=0;
-const IMG={},READY=new Set();
-function img(src){if(IMG[src])return IMG[src];const i=new Image();IMG[src]=i;i.src="/"+src;return i}
+const IMG={},READY=new Set(),url=f=>/^https?:/.test(f)?f:"/"+f,esc=t=>String(t).replace(/[&<>"]/g,c=>"&#"+c.charCodeAt(0)+";");
+function img(src){if(IMG[src])return IMG[src];const i=new Image();IMG[src]=i;if(/^https?:/.test(src))i.crossOrigin="anonymous";i.src=url(src);return i}
 function ready(src){const i=img(src);if(READY.has(src))return Promise.resolve();const p=i.decode?i.decode():new Promise((r,j)=>{if(i.complete&&i.naturalWidth)r();else{i.onload=r;i.onerror=j}});return p.then(()=>READY.add(src)).catch(()=>{})}
 const nm=p=>p.nome.replace(/ · nel[ae]$/,"");
-const tile=p=>`<button type="button" data-id="${p.id}"><img src="/${p.foto}" alt="" loading="lazy"><small>${p.marca}</small></button>`;
+const tile=p=>`<button type="button" data-id="${esc(p.id)}"><img src="${esc(url(p.foto))}" alt="" loading="lazy"><small>${esc(p.marca)}</small></button>`;
 let SUB=false;try{SUB=localStorage.getItem("bc-conselho-nl")==="1"}catch(e){}
 document.querySelectorAll("[data-tp]").forEach(e=>e.placeholder=U[e.dataset.tp]);
 $("#go").addEventListener("click",()=>show(SUB?"s1":"s0"));
@@ -236,17 +236,25 @@ $("#save").addEventListener("click",async()=>{if(PC&&P[PC])await ready(P[PC].fot
 $("#share").addEventListener("click",async()=>{const u="https://benditocloset.pt/conselho/",txt=U.sharetxt;
   if(navigator.share){try{await navigator.share({text:txt,url:u});return}catch(e){if(e.name==="AbortError")return}}
   try{await navigator.clipboard.writeText(txt+" "+u);toast(U.copied)}catch(e){}});
-fetch("/",{cache:"no-cache"}).then(r=>r.text()).then(h=>{
-  const m=h.match(/const PECAS = (\[[\s\S]*?\n\]);/);const all=m?Function('"use strict";return '+m[1])():[];
-  const ST={};all.forEach(p=>{if(!p.mesma)ST[p.id]=p.status});
-  all.filter(p=>(p.mesma?ST[p.mesma]:p.status)==="disponivel"&&(p.foto||(p.fotos&&p.fotos[0]))).forEach(p=>{P[p.id]={id:p.id,marca:p.marca,nome:p.nome,cat:p.cat,ele:!!p.mesma,foto:(p.foto||p.fotos[0]).replace(/^\//,"")};ALL.push(P[p.id])});
+/* Peças da loja (lista PECAS) + peças dos closets (sobem as donas; vêm do worker, já sem as que estão em pausa ou em verificação) */
+let LOJA=[],EST=null;
+function montar(){
+  const o=EST||{},fora=new Set([].concat(o.vendidas||[],o.reservadas||[],o.colab||[],o.emprestadas||[])),ST={},ids=new Set(LOJA.map(p=>p.id));
+  const all=LOJA.concat((o.closet||[]).filter(p=>p&&p.id&&!ids.has(p.id)));
+  all.forEach(p=>{if(!p.mesma)ST[p.id]=p.status==="disponivel"&&!fora.has(p.id)});
+  P={};ALL=[];
+  all.filter(p=>ST[p.mesma||p.id]&&(p.foto||(p.fotos&&p.fotos[0]))).sort((a,b)=>(b.novo||"").localeCompare(a.novo||"")).forEach(p=>{P[p.id]={id:p.id,marca:p.marca||"",nome:p.nome||"",cat:p.cat,ele:!!p.mesma,foto:(p.foto||p.fotos[0]).replace(/^\//,"")};ALL.push(P[p.id])});
   let fav=[];try{fav=JSON.parse(localStorage.getItem("bc-fav")||"[]").filter(id=>P[id])}catch(e){}
-  if(fav.length){$("#favs").hidden=false;$("#gf").innerHTML=fav.map(id=>tile(P[id])).join("")}
+  $("#favs").hidden=!fav.length;$("#gf").innerHTML=fav.map(id=>tile(P[id])).join("");
   $("#gb").innerHTML=ALL.filter(p=>p.cat==="bolsas"&&!p.ele).map(tile).join("");
-  const EL=ALL.filter(p=>p.ele);if(EL.length){$("#eles").hidden=false;$("#ge").innerHTML=EL.map(tile).join("")}
+  const EL=ALL.filter(p=>p.ele);$("#eles").hidden=!EL.length;$("#ge").innerHTML=EL.map(tile).join("");
   $("#ga").innerHTML=ALL.filter(p=>p.cat!=="bolsas"&&!p.ele).map(tile).join("");
+}
+fetch("/",{cache:"no-cache"}).then(r=>r.text()).then(h=>{
+  const m=h.match(/const PECAS = (\[[\s\S]*?\n\]);/);LOJA=m?Function('"use strict";return '+m[1])():[];montar();
   document.fonts&&document.fonts.ready.then(()=>{if(!$("#res").hidden)draw()});
 });
+fetch("https://bendito-provador-ia.nn45hn9bvr.workers.dev/pecas/estado",{cache:"no-store"}).then(r=>r.json()).then(o=>{EST=o;if(LOJA.length)montar()}).catch(()=>{});
 })();
 </script>
 </body>

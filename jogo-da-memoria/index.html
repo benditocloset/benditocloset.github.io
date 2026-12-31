@@ -91,13 +91,21 @@ const IMG=p=>p.u||("/img/"+p.f);
 P.forEach(p=>{const i=new Image();i.src=IMG(p)});
 /* Peças do jogo vêm do catálogo do site: a cada jogo, 8 peças disponíveis ao acaso (entram as novas e saem as vendidas) */
 function csv(t){const r=[];let row=[],v="",q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c=='"'&&t[i+1]=='"'){v+='"';i++}else if(c=='"')q=false;else v+=c}else if(c=='"')q=true;else if(c==","){row.push(v);v=""}else if(c=="\n"){row.push(v);r.push(row);row=[];v=""}else if(c!="\r")v+=c}if(v||row.length){row.push(v);r.push(row)}return r}
-let TODAS=null;
+let TODAS=null,CAT=[],EST=null;
+const esc=t=>String(t).replace(/[&<>"]/g,c=>"&#"+c.charCodeAt(0)+";");
+/* Junta o catálogo da loja com as peças dos closets (sobem as donas; vêm do worker, já sem as que estão em pausa ou em verificação) e tira as vendidas, reservadas, em collab ou emprestadas */
+function juntar(){const o=EST||{},fora=new Set([].concat(o.vendidas||[],o.reservadas||[],o.colab||[],o.emprestadas||[])),ids=new Set(CAT.map(p=>p.id));
+ TODAS=CAT.concat((o.closet||[]).filter(p=>p&&p.id&&p.foto&&p.status==="disponivel"&&!ids.has(p.id)).map(p=>({id:p.id,m:p.marca||"",u:p.foto}))).filter(p=>!fora.has(p.id));
+ if(TODAS.length>=8&&!t0)novo()}
 function sortear(){if(!TODAS||TODAS.length<8)return;const m=[...TODAS].sort(()=>Math.random()-.5),vist=new Set(),out=[];
+ /* até 3 peças dos closets em cada jogo; as outras saem de todas */
+ for(const p of m){if(out.length<3&&/^c-/.test(p.id)&&!vist.has(p.m)){vist.add(p.m);out.push(p)}}
  for(const p of m){if(out.length<8&&!vist.has(p.m)){vist.add(p.m);out.push(p)}}for(const p of m){if(out.length<8&&!out.includes(p))out.push(p)}
  P=out;P.forEach(p=>{const i=new Image();i.src=IMG(p)})}
 fetch("/catalogo.csv",{cache:"no-store"}).then(r=>r.text()).then(t=>{const L=csv(t),h=L.shift(),ix=k=>h.indexOf(k);
- TODAS=L.filter(r=>r[ix("availability")]=="in stock"&&r[ix("image_link")]).map(r=>({id:r[ix("id")],m:r[ix("brand")],u:r[ix("image_link")]}));
- if(TODAS.length>=8&&!t0){sortear();novo();if(typeof pecas=="function")pecas()}}).catch(()=>{});
+ CAT=L.filter(r=>r[ix("availability")]=="in stock"&&r[ix("image_link")]).map(r=>({id:r[ix("id")],m:r[ix("brand")],u:r[ix("image_link")]}));
+ juntar()}).catch(()=>{});
+fetch("https://bendito-provador-ia.nn45hn9bvr.workers.dev/pecas/estado",{cache:"no-store"}).then(r=>r.json()).then(o=>{EST=o;if(CAT.length)juntar()}).catch(()=>{});
 let open=[],lock=false,ok=0,jog=0,t0=0,tick;
 const $=s=>document.querySelector(s),g=$("#g"),T=$("#t"),J=$("#j"),R=$("#r");
 let rec=null;try{rec=+localStorage.getItem("bc-mem-rec")||null}catch(e){}
@@ -105,7 +113,7 @@ const fmt=s=>s.toFixed(1).replace(".",",")+"s";R.textContent=rec?fmt(rec):"—";
 function toast(m){const t=$("#toast");t.textContent=m;t.style.opacity=1;clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.opacity=0,3000)}
 function novo(){if(TODAS)sortear();clearInterval(tick);t0=0;ok=0;jog=0;open=[];lock=false;T.textContent="0,0s";J.textContent=0;
  const d=[...P,...P].map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
- g.innerHTML=d.map(p=>`<button class="cd" type="button" data-id="${p.id}" aria-label="Carta virada"><span class="v"></span><span class="f"><img src="${IMG(p)}" alt="${p.m}"><span>${p.m}</span></span></button>`).join("")}
+ g.innerHTML=d.map(p=>`<button class="cd" type="button" data-id="${esc(p.id)}" aria-label="Carta virada"><span class="v"></span><span class="f"><img src="${esc(IMG(p))}" alt="${esc(p.m)}"><span>${esc(p.m)}</span></span></button>`).join("")}
 g.onclick=e=>{const c=e.target.closest(".cd");if(!c||lock||c.classList.contains("on"))return;
  if(!t0){t0=performance.now();tick=setInterval(()=>T.textContent=fmt((performance.now()-t0)/1000),100)}
  c.classList.add("on");c.setAttribute("aria-label",c.querySelector("img").alt);open.push(c);
@@ -117,7 +125,7 @@ function fim(){clearInterval(tick);const s=(performance.now()-t0)/1000;ULT=s;
  if(!rec||s<rec){rec=s;try{localStorage.setItem("bc-mem-rec",s)}catch(e){}R.textContent=fmt(rec)}
  try{localStorage.setItem("bc-jogo","1")}catch(e){}
  $("#res").innerHTML=`Encontrou os 8 pares em <b>${fmt(s)}</b> e <b>${jog}</b> jogadas.`+(/[?&]volta=saco/.test(location.search)?`<br><a href="/?saco=1" style="display:inline-block;margin-top:12px;padding:12px 18px;background:#1a1a1a;color:#fff;border-radius:999px;text-decoration:none;font-weight:600">Os 5% já estão no seu saco. Voltar ao saco →</a>`:"");
- $("#pcs").innerHTML=P.map(p=>`<a href="/?peca=${p.id}"><img src="${IMG(p)}" alt="${p.m}" loading="lazy"></a>`).join("");
+ $("#pcs").innerHTML=P.map(p=>`<a href="/?peca=${encodeURIComponent(p.id)}"><img src="${esc(IMG(p))}" alt="${esc(p.m)}" loading="lazy"></a>`).join("");
  $("#fim").classList.add("on");try{typeof fbq==="function"&&fbq("trackCustom","JogoMemoria")}catch(e){}try{window.bcEv&&bcEv("jogo")}catch(e){}}
 $("#fim").onclick=e=>{if(e.target.id==="fim")e.currentTarget.classList.remove("on")};
 $("#fx").onclick=()=>$("#fim").classList.remove("on");
