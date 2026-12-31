@@ -20,6 +20,7 @@ h1{font:400 clamp(44px,10vw,72px)/1.02 "Bodoni Moda",Georgia,serif;margin:18px 0
 .cc{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;text-decoration:none;color:#1C1517}
 .cc .ft{display:block;width:min(150px,38vw);aspect-ratio:1/1;border-radius:50%;overflow:hidden;background:#EFE7DD;box-shadow:0 0 0 1px #E6DCCF}
 .cc img{width:100%;height:100%;object-fit:cover;object-position:50% 25%;display:block;transition:transform .5s}.cc:hover img{transform:scale(1.03)}
+.cc .ini{width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:#9E1420;color:#F7F3EC;font:400 56px/1 "Bodoni Moda",Georgia,serif}
 .cc .nm{display:block;padding:10px 2px 0}
 .cc .nm b{display:block;font:400 italic 19px/1.2 "Bodoni Moda",Georgia,serif}
 .cc .nm small{display:block;font-size:13px;color:#6F625C;margin-top:2px}
@@ -44,7 +45,7 @@ const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&":"&amp;
 /* Closets preparados pelo Bendito (as peças estão na lista da loja) e os escolhidos para «Closet em destaque» */
 const PREP = [{ k: "dani-schutte", nome: "Closet da Dani", foto: "/img/dani/dani.jpg", url: "/closet/?d=dani-schutte" }, { k: "closet-da-lu", nome: "Closet da Lu", foto: "/img/lu.jpg", url: "/closet-da-lu/", fixo: true }];
 const DESTAQUE = ["dani-schutte"];
-const card = c => `<a class="cc" href="${esc(c.url)}"><span class="ft"><img src="${esc(c.foto)}" alt="${esc(c.nome)}" loading="lazy"></span>${DESTAQUE.includes(c.k) ? '<span class="sl">Em destaque</span>' : ""}<span class="nm"><b>${esc(c.nome)}</b><small>${c.n ? c.n + (c.n === 1 ? " peça à venda" : " peças à venda") : "Ver o closet"}</small></span></a>`;
+const card = c => `<a class="cc" href="${esc(c.url)}"><span class="ft">${c.foto ? `<img src="${esc(c.foto)}" alt="${esc(c.nome)}" loading="lazy">` : `<i class="ini">${esc(String(c.nome||"").replace(/^closet\s+(d[aoe]s?\s+)?/i,"").charAt(0).toUpperCase()||"B")}</i>`}</span>${DESTAQUE.includes(c.k) ? '<span class="sl">Em destaque</span>' : ""}<span class="nm"><b>${esc(c.nome)}</b><small>${c.n ? c.n + (c.n === 1 ? " peça à venda" : " peças à venda") : c.fixo ? "Ver o closet" : "Ainda sem peças à venda"}</small></span></a>`;
 /* mostra logo a última lista guardada neste telemóvel e atualiza por baixo */
 try { const c = localStorage.getItem("bc-closets-html"); if (c) document.getElementById("cg").innerHTML = c; } catch (e) {}
 Promise.all([
@@ -58,9 +59,9 @@ Promise.all([
     lista.push({ k: c.k, nome: c.nome, foto: c.rosto || "", n: c.n, url: "/closet/?d=" + encodeURIComponent(c.k) });
   }
   /* closet com peças à venda mas sem foto de perfil: aparece com a foto da primeira peça (pedido da Marianna, 29/12) */
-  await Promise.all(lista.filter(c => !c.foto).map(c => fetch(W + "/closet/loja?d=" + encodeURIComponent(c.k)).then(r => r.json()).then(x => { const p = (x.pecas || []).find(p => p.status !== "vendido") || (x.pecas || [])[0]; if (p) c.foto = p.foto; }).catch(() => {})));
+  await Promise.all(lista.filter(c => !c.foto && c.n).map(c => fetch(W + "/closet/loja?d=" + encodeURIComponent(c.k)).then(r => r.json()).then(x => { const p = (x.pecas || []).find(p => p.status !== "vendido") || (x.pecas || [])[0]; if (p) c.foto = p.foto; }).catch(() => {})));
   lista.sort((a, b) => (DESTAQUE.includes(b.k) - DESTAQUE.includes(a.k)) || (b.n - a.n));
-  const html = lista.filter(c => (c.n > 0 || c.fixo) && c.foto).map(card).join("");
+  const html = lista.map(card) /* 31/12/2026 (pedido da Marianna): todos os closets, mesmo sem peças */.join("");
   try { localStorage.setItem("bc-closets-html", html); } catch (e) {}
   document.getElementById("cg").innerHTML = html || '<p style="grid-column:1/-1;color:#6F625C">Em breve.</p>';
 });

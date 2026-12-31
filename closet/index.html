@@ -34,6 +34,9 @@ main{padding-top:0}
 .vazio{text-align:center;color:#6F625C;padding:30px 0}
 .cta{margin-top:46px;text-align:center;border-top:1px solid #E6DCCF;padding-top:30px}
 footer{border-top:1px solid #E6DCCF;padding:26px 20px;text-align:center;font-size:13px;color:#6F625C}footer a{margin:0 8px}
+/* 31/12/2026: closet ainda sem peças tem capa clara e baixa, em vez de um bloco preto; o selo só aparece nos closets em destaque */
+.capa.semfotos{height:110px;background:linear-gradient(120deg,#EFE3D6,#DCC7B4)}.capa.semfotos:after{display:none}
+.selo[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -84,6 +87,7 @@ Promise.all([
   const pcs = o.pecas || [], disp = pcs.filter(p => p.status !== "vendido"), vend = pcs.filter(p => p.status === "vendido");
   /* capa: as fotos das peças à venda, lado a lado */
   const cf = (disp.length ? disp : pcs).slice(0, 4);
+  document.getElementById("capa").classList.toggle("semfotos", !cf.length);
   document.getElementById("capa").innerHTML = cf.map(p => `<img src="${esc(p.foto)}" alt="" loading="eager">`).join("");
   document.getElementById("sub").textContent = disp.length ? "Pagamento seguro no Bendito Closet · envio com seguimento" : "Sem peças à venda neste momento.";
   const CATS = { roupas: "Roupa", casacos: "Casacos", sapatos: "Sapatos", bolsas: "Bolsas", acessorios: "Acessórios" };

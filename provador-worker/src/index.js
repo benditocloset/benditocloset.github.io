@@ -2272,9 +2272,16 @@ async function closetLista(env, j) {
   await nicksDaDona(env);
   const por = new Map();
   for (const p of await cpTodas(env)) if (p.st === "aprovada" && cpNaLoja(p) && p.k) por.set(p.k, (por.get(p.k) || 0) + 1);
-  const out = [];
-  for (const [k, n] of por) { const d = JSON.parse((await env.LIMITS.get("consigna:" + k)) || "null"); if (d && d.self && d.email && !vendVisivel(await vendLer(env, d.email))) continue; /* 29/12: igual à página do closet (sem IBAN ou sem foto obrigatória, não aparece) */ if (d && d.self) out.push({ k, nome: d.nick || "Closet", rosto: d.rosto ? rostoUrl(k, d.rosto) : "", n }); }
-  return new Response(JSON.stringify({ closets: out.sort((a, b) => b.n - a.n).slice(0, 12) }), { headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*", "Cache-Control": "public, max-age=120" } });
+  /* 31/12/2026 (pedido da Marianna): aparecem todos os closets abertos, mesmo sem peças. Só conta peças quando a página do closet também as mostra (IBAN e foto de perfil em ordem). */
+  const chaves = []; let cur;
+  do { const l = await env.LIMITS.list({ prefix: "consigna:", cursor: cur }); for (const x of l.keys) chaves.push(x.name.slice(9)); cur = l.list_complete ? null : l.cursor; } while (cur);
+  const out = (await Promise.all(chaves.map(async k => {
+    let d = null; try { d = JSON.parse((await env.LIMITS.get("consigna:" + k)) || "null"); } catch (e) {}
+    if (!d || !d.self || !d.nick) return null;
+    const n = por.get(k) || 0, conta = n && (!d.email || vendVisivel(await vendLer(env, d.email)));
+    return { k, nome: d.nick, rosto: d.rosto ? rostoUrl(k, d.rosto) : "", n: conta ? n : 0 };
+  }))).filter(Boolean);
+  return new Response(JSON.stringify({ closets: out.sort((a, b) => b.n - a.n || a.nome.localeCompare(b.nome)) }), { headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*", "Cache-Control": "public, max-age=120" } });
 }
 
 // ===== Perfis e "Seguir" (como na Vinted): todas as pessoas têm @ e podem seguir-se =====
