@@ -23,9 +23,10 @@ h1{font:400 clamp(34px,6vw,52px)/1.08 "Bodoni Moda",Georgia,serif;margin:10px 0 
 main{padding-top:0}
 .capa{position:relative;height:190px;margin:0 -20px;display:flex;overflow:hidden;background:#1C1517}.capa img{flex:1;min-width:0;height:100%;object-fit:cover;object-position:top;filter:brightness(.72) saturate(.9)}
 .capa:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(28,21,23,0) 40%,rgba(28,21,23,.45))}
-.topo{display:flex;align-items:flex-end;gap:16px;margin-top:-52px;position:relative;z-index:2}
+.topo{display:flex;align-items:flex-start;gap:16px;margin-top:-52px;position:relative;z-index:2}
 .av{width:112px;height:112px;border-radius:50%;overflow:hidden;border:4px solid #F7F3EC;background:#9E1420;flex:none;display:flex;align-items:center;justify-content:center;color:#F7F3EC;font:400 46px "Bodoni Moda",Georgia,serif}.av img{width:100%;height:100%;object-fit:cover}
-.nm{padding-bottom:6px;min-width:0}.nm h1{text-align:left;margin:0;font-size:clamp(28px,6vw,42px)}
+/* o nome começa sempre abaixo da capa (52px = o que a foto sobe sobre ela) e cresce para baixo */
+.nm{padding-top:62px;min-width:0;flex:1;overflow-wrap:break-word}.nm h1{text-align:left;margin:0;font-size:clamp(28px,6vw,42px)}
 .selo{display:inline-block;margin-top:6px;background:#9E1420;color:#fff;font:500 11px Jost,sans-serif;letter-spacing:.16em;text-transform:uppercase;padding:4px 10px}
 .acoes{display:flex;gap:8px;margin:16px 0 4px;flex-wrap:wrap}.acoes .bt{margin:0}
 #segn{text-align:left;margin:6px 0 0}
