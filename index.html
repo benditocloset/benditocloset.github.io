@@ -2233,6 +2233,7 @@ function renderRows(lista){
   const espalhar = arr => { const a = arr.slice(), r = []; while (a.length) { const t = r.length ? tipo(r[r.length - 1]) : null; let i = a.findIndex((p, k) => k < 6 && tipo(p) !== t); if (i < 0) i = 0; r.push(a.splice(i, 1)[0]); } return r; };
   const ids = L => L.map(id => loja.find(p => p.id === id)).filter(Boolean);
   const nomeCl = p => (p.nome || "").toLowerCase();
+  const tipoCl = p => nomeCl(p).replace(/^(o|a|os|as|um|uma)\s+/, "");
   const filas = [];
   /* 1. «Para brilhar no Réveillon» (até 6 de janeiro): o look de festa, peça a peça */
   if (Date.now() < Date.parse("2027-01-01T13:00:00Z")) { /* 1/1/2027: acabou, a montra passou para a temporada de neve */
@@ -2242,7 +2243,7 @@ function renderRows(lista){
     if (br.length >= 4) filas.push(["brilho", vt("rev"), br, null]); }
   /* 2. «Inverno com estilo»: só casacos, botas e malhas */
   { const I = ["siroko-casaco-softshell","moschino-botas-neve","siroko-oculos-esqui","desigual-casaco-azul","decathlon-botas-neve","guess-casaco-2","pepe-parka","dani-botas-ugg-australia","primark-puffer-vermelho","pelo-camel","moschino-coturnos-bordo","guess-casaco-1","pepe-coturno","zara-casaco-la","rl-camisola-azul","pelo-rosa","guess-biker","zara-gabardina","aboutyou-botins-camurca","zara-casaco-capuz","primark-botas-atacadores","seaside-botas-verniz","zara-casaco-cru","bella-casaco-capuz"];
-    const clI = cls.filter(p => !I.includes(p.id) && !/vestido|saia|cal[cç][aã]o|biqu|sand[aá]lia/.test(nomeCl(p)) && /casaco|bota|botins|camisola|malha|cardigan|parka|sobretudo|gabardina|puffer|pelo|l[aã]\b/.test(nomeCl(p)));
+    const clI = cls.filter(p => !I.includes(p.id) && /^(roupas|sapatos)$/.test(p.cat || "") && !/bolsa|mala|carteira|mochila|clutch|necessaire|porta|chap[eé]u|vestido|saia|cal[cç][aã]o|biqu|sand[aá]lia|t[eé]nis|sapatilha/.test(nomeCl(p)) && /^(casaco|bota|botas|botins|camisola|parka|sobretudo|gabardina|puffer|blus[aã]o|kispo|anorak|jaqueta|coturno|coturnos)\b/.test(tipoCl(p))).slice(0, 6); /* 1/1/2027: bolsas e outras peças dos closets entravam por engano (queixa da Marianna) */
     const L = I.map(id => base.find(p => p.id === id)).filter(Boolean);
     const iv = tomar(espalhar(mixVitrine(L.filter(p => !ehCl(p)), L.filter(ehCl).concat(clI))));
     if (iv.length >= 4) filas.push(["inverno", vt("inv"), iv, "casacos"]); }
