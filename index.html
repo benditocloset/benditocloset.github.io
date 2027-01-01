@@ -2242,8 +2242,8 @@ function renderRows(lista){
     const br = tomar(espalhar(mixVitrine(ids(R), clF)));
     if (br.length >= 4) filas.push(["brilho", vt("rev"), br, null]); }
   /* 2. «Inverno com estilo»: só casacos, botas e malhas */
-  { const I = ["siroko-casaco-softshell","moschino-botas-neve","siroko-oculos-esqui","desigual-casaco-azul","decathlon-botas-neve","guess-casaco-2","pepe-parka","dani-botas-ugg-australia","primark-puffer-vermelho","pelo-camel","moschino-coturnos-bordo","guess-casaco-1","pepe-coturno","zara-casaco-la","rl-camisola-azul","pelo-rosa","guess-biker","zara-gabardina","aboutyou-botins-camurca","zara-casaco-capuz","primark-botas-atacadores","seaside-botas-verniz","zara-casaco-cru","bella-casaco-capuz"];
-    const clI = cls.filter(p => !I.includes(p.id) && /^(roupas|sapatos)$/.test(p.cat || "") && !/bolsa|mala|carteira|mochila|clutch|necessaire|porta|chap[eé]u|vestido|saia|cal[cç][aã]o|biqu|sand[aá]lia|t[eé]nis|sapatilha/.test(nomeCl(p)) && /^(casaco|bota|botas|botins|camisola|parka|sobretudo|gabardina|puffer|blus[aã]o|kispo|anorak|jaqueta|coturno|coturnos)\b/.test(tipoCl(p))).slice(0, 6); /* 1/1/2027: bolsas e outras peças dos closets entravam por engano (queixa da Marianna) */
+  { const I = ["siroko-casaco-softshell","moschino-botas-neve","siroko-oculos-esqui","desigual-casaco-azul","decathlon-botas-neve","guess-casaco-2","pepe-parka","dani-botas-ugg-australia","primark-puffer-vermelho","pelo-camel","moschino-coturnos-bordo","guess-casaco-1","dani-jaqueta-farm-tucanos","pepe-coturno","zara-casaco-la","rl-camisola-azul","pelo-rosa","aboutyou-botins-camurca","primark-botas-atacadores","seaside-botas-verniz"];
+    const clI = []; /* 1/1/2027: só a lista escolhida à mão (a Marianna viu bolsas e casacos leves dos closets nesta fila) */
     const L = I.map(id => base.find(p => p.id === id)).filter(Boolean);
     const iv = tomar(espalhar(mixVitrine(L.filter(p => !ehCl(p)), L.filter(ehCl).concat(clI))));
     if (iv.length >= 4) filas.push(["inverno", vt("inv"), iv, "casacos"]); }
