@@ -2124,6 +2124,16 @@ async function pausaElegancia(env) {
     if (mo) await env.LIMITS.put("ovr", JSON.stringify(O));
     await env.LIMITS.put(FDP, JSON.stringify(feito)); await limparCacheEstado();
   } catch (e) {}
+  // 02/01/2027 19h20 (Marianna): uma cliente tentou pagar estas duas aos preços antigos; voltam ao preço que ela viu
+  const FDP2 = "fix:2027-01-02-dani-precos-volta";
+  try {
+    if (await env.LIMITS.get(FDP2)) throw 0;
+    const d = JSON.parse((await env.LIMITS.get("consigna:dani-schutte")) || "null"); const feito = [];
+    if (d && d.email) for (const x of await cpDe(env, d.email)) { if (["vendida", "retirada", "recusada"].includes(x.st)) continue;
+      const n = (x.nome || "").toLowerCase(); const v = /macac[aã]o pantalona de bolas/.test(n) ? 45 : /estampado de selva/.test(n) ? 65 : 0;
+      if (!v || x.preco === v) continue; (x.precoHist = x.precoHist || []).push({ de: x.preco, para: v, em: new Date().toISOString(), por: "bendito" }); feito.push(`${x.nome}: ${x.preco} → ${v}`); x.preco = v; await cpGravar(env, x); }
+    await env.LIMITS.put(FDP2, JSON.stringify(feito)); await limparCacheEstado();
+  } catch (e) {}
   const FDC3 = "fix:2027-01-02-dani-guarda-bendito";
   try {
     if (await env.LIMITS.get(FDC3)) throw 0;
