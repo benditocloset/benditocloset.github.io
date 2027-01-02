@@ -2142,7 +2142,7 @@ async function pausaElegancia(env) {
     if (await env.LIMITS.get(FDR)) throw 0;
     const d = JSON.parse((await env.LIMITS.get("consigna:dani-schutte")) || "null"); const ids = [];
     if (d && d.email) for (const x of await cpDe(env, d.email)) { const n = (x.nome || "").toLowerCase(); if (x.st !== "vendida" && (/macac[aã]o pantalona de bolas/.test(n) || /estampado de selva/.test(n))) ids.push(x.id); }
-    const m = await pcsLer(env); let mu = false; for (const id of ids) if (m[id] && !m[id].pago) { delete m[id]; mu = true; }
+    const m = await pcsLer(env); let mu = false; for (const id of ids) if (m[id] && !m[id].v) { let pago = false; try { const ses = await stp(env, "checkout/sessions/" + m[id].s); pago = ses.payment_status === "paid"; } catch (e) { pago = true; } if (!pago) { delete m[id]; mu = true; } }
     if (mu) await pcsGravar(env, m);
     await env.LIMITS.put(FDR, JSON.stringify(ids));
   } catch (e) {}
