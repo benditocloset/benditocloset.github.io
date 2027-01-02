@@ -339,7 +339,7 @@ async function comprar(req, env, j) {
       let c = null; if (p.self || p.closet) { try { c = await cpLer(env, p.id); } catch (e) {} }
       const dona = c ? (NICK_DONA[c.k] || c.nick || "Closet") : (p.closet ? "closet " + p.closet : "");
       nomes.push(p.marca + " – " + p.nome + " (" + p.preco + " €)" + (dona ? " · do " + (/^closet/i.test(dona) ? dona : "closet " + dona) : ""));
-      if (p.self || p.closet) { const com = Math.round(p.preco * CLOSET_COMISSAO) / 100; closH.push(`${p.marca} – ${p.nome}: ${dona || "closet"} · a sua comissão (${CLOSET_COMISSAO}%) ${eurf(com)} · a vendedora recebe ${eurf(p.preco - com)} mais os portes`); }
+      if (p.self || p.closet) { let pc = c ? comDe(c) : CLOSET_COMISSAO; if (!c && p.closet) { try { const dd = JSON.parse((await env.LIMITS.get("consigna:" + p.closet)) || "null"); if (dd && dd.pct) pc = 100 - dd.pct; } catch (e) {} } const com = Math.round(p.preco * pc) / 100; closH.push(`${p.marca} – ${p.nome}: ${dona || "closet"} · a sua comissão (${pc}%) ${eurf(com)} · a vendedora recebe ${eurf(p.preco - com)} mais os portes`); }
     }
     const pcs = nomes.join("; ");
     if (vIds.length) closH.push(`Com Verificação Bendito (+${vIds.length * VERIF_EUR} €): se pagar, a vendedora envia a peça para a sua morada`);
@@ -1982,6 +1982,7 @@ async function paginaDani(req, env, url) {
 // Quem vende cria conta, sobe as peças; a Marianna aprova na gestão; a cliente paga no site;
 // quem vendeu envia direto pelo correio do seu país (CTT em Portugal); o Bendito repassa o valor menos a comissão.
 const CLOSET_COMISSAO = 18;          // % que fica no Bendito
+const comDe = p => (p && +p.com) || CLOSET_COMISSAO;   // 02/01/2027: comissão própria de uma peça (ex.: 40% nas peças da Dani com curadoria do Bendito)
 // Verificação Bendito (25/12/2026, como na Vinted): a cliente paga 10 € por peça de closet; a vendedora envia para a morada da loja
 // (cfg:morada, a mesma das devoluções, guardada só na Gestão); a Marianna confirma o estado e a descrição e envia à cliente.
 const VERIF_EUR = 10;
@@ -2010,13 +2011,13 @@ ${it("2. O que a Vendedora garante", `<p>A Vendedora declara que é a dona legí
 ${it("3. Marcas de luxo", `<p>Peças de marcas de luxo só entram na loja com prova de originalidade (fatura ou recibo de compra, certificado da marca ou certificado de um serviço de autenticação) e depois de o Bendito Closet a verificar. O Bendito Closet pode pedir mais provas ou recusar a peça.${p.prova ? " Para esta peça foi entregue uma prova de originalidade." : ""}</p>`)}
 ${it("4. O que o Bendito Closet faz", `<p>Publica a peça no site; recebe o pagamento da cliente através da Stripe; avisa a Vendedora por e-mail logo após a venda, com a morada de envio; envia à cliente o código de seguimento; e trata do apoio à cliente e dos pedidos de devolução.</p>`)}
 ${it("5. Envio", `<p>Depois da venda, a Vendedora envia a peça em até 3 dias úteis, pelo correio do seu país (em Portugal, CTT), com seguimento, e regista o código em benditocloset.pt/vender. Os portes pagos pela cliente são entregues à Vendedora.</p>`)}
-${it("6. Pagamento à Vendedora", `<p>A Vendedora recebe o preço de venda menos ${CLOSET_COMISSAO}% de comissão, mais os portes pagos pela cliente, por transferência para o IBAN que indicou. O pagamento é feito depois de a cliente receber a peça e de terminar o prazo de devolução de ${DIAS_DEV_LEGAL} dias. Só para efeitos deste pagamento, a peça considera-se recebida quando a cliente o confirma no link que recebe por e-mail ou, sem confirmação nem reclamação, ${DIAS_CHEGA} dias depois do envio. Se a cliente reclamar ou pedir a devolução, o pagamento fica suspenso até o caso ficar resolvido.</p>`)}
+${it("6. Pagamento à Vendedora", `<p>A Vendedora recebe o preço de venda menos ${comDe(p)}% de comissão${p.comNota ? " (" + esc(p.comNota) + ")" : ""}, mais os portes pagos pela cliente, por transferência para o IBAN que indicou. O pagamento é feito depois de a cliente receber a peça e de terminar o prazo de devolução de ${DIAS_DEV_LEGAL} dias. Só para efeitos deste pagamento, a peça considera-se recebida quando a cliente o confirma no link que recebe por e-mail ou, sem confirmação nem reclamação, ${DIAS_CHEGA} dias depois do envio. Se a cliente reclamar ou pedir a devolução, o pagamento fica suspenso até o caso ficar resolvido.</p>`)}
 ${it("7. Devoluções", `<p>A cliente pode desistir da compra nos ${DIAS_DEV_LEGAL} dias seguintes a receber a peça. Nesse caso, a cliente paga os portes da devolução e envia a peça diretamente para a morada da Vendedora, que fica a constar na etiqueta de devolução. A Vendedora confirma em benditocloset.pt/vender quando receber a peça de volta. A venda fica sem efeito: a Vendedora não recebe o valor da peça e o Bendito Closet não cobra comissão. Para a Vendedora não perder dinheiro, o Bendito Closet paga-lhe os portes que ela pagou no envio, no mesmo valor dos portes que a cliente pagou na compra, desde que tenha registado o código de seguimento. A peça volta a ficar à venda no closet da Vendedora, que a pode retirar quando quiser.</p>`)}
 ${it("8. Peça falsa ou diferente da descrição", `<p>Se a peça não for original ou não corresponder às fotos e à descrição, o Bendito Closet pode retirá-la, anular a venda e fechar a conta da Vendedora. Nesse caso a Vendedora não recebe o valor da venda, suporta os custos de envio e de devolução e responde pelos prejuízos causados à cliente e ao Bendito Closet.</p>`)}
 ${it("9. Retirar a peça", `<p>A Vendedora pode retirar a peça da loja a qualquer momento, sem custos, enquanto não estiver vendida.${v4 ? " Para a loja mostrar só peças disponíveis, a cada 15 dias o Bendito Closet pode pedir à Vendedora que confirme que ainda tem a peça. Sem resposta em 3 dias, a peça fica em pausa até a Vendedora confirmar." : ""}</p>`)}
 ${it("10. Dados pessoais", `<p>Os dados da Vendedora são usados só para cumprir este contrato, nos termos do RGPD e da política de privacidade em benditocloset.pt/privacidade.</p>`)}
 ${it("11. Lei aplicável", `<p>Este contrato rege-se pela lei portuguesa.</p>`)}
-<p style="border-top:1px solid #E2D8CC;padding-top:12px;font-size:13px;color:#6F625C">Aceite eletronicamente pela Vendedora ao publicar a peça, com sessão confirmada por código enviado para ${esc(p.email)}, em ${esc(horaPt(c.data || p.criado))} (hora de Lisboa)${c.ip ? ", a partir do endereço IP " + esc(c.ip) : ""}.</p>`;
+<p style="border-top:1px solid #E2D8CC;padding-top:12px;font-size:13px;color:#6F625C">Aceite eletronicamente pela Vendedora ao publicar a peça, com sessão confirmada por código enviado para ${esc(p.email)}, em ${esc(horaPt(c.data || p.criado))} (hora de Lisboa)${c.ip ? ", a partir do endereço IP " + esc(c.ip) : ""}.</p>${(p.comHist || []).map(h => `<p style="font-size:13px;color:#6F625C">Alteração: a ${esc(horaPt(h.data))} o Bendito Closet alterou a comissão desta peça de ${esc(String(h.de))}% para ${esc(String(h.para))}% e comunicou a alteração à Vendedora por e-mail. A versão aceite ao publicar previa ${esc(String(h.de))}%.</p>`).join("")}`;
 }
 const limpa = (v, n) => String(v == null ? "" : v).replace(/[\u0000-\u001f<>]/g, " ").replace(/\s+/g, " ").trim().slice(0, n);
 const slug = s => String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 30) || "closet";
@@ -2083,6 +2084,14 @@ async function pausaElegancia(env) {
     const d = JSON.parse((await env.LIMITS.get("consigna:dani-schutte")) || "null");
     if (d && !d.self) { d.pctAntes = (d.pctHist || []).concat([{ pct: d.pct, ate: "2027-01-02" }]); d.pctHist = d.pctAntes; delete d.pctAntes; d.pct = 100 - COMISSAO_GUARDA; await env.LIMITS.put("consigna:dani-schutte", JSON.stringify(d)); }
     await env.LIMITS.put(FDC, d ? String(d.pct) : "sem-consigna");
+  } catch (e) {}
+  // 02/01/2027 (pedido da Marianna): as peças do closet próprio da Dani também foram tratadas pelo Bendito (fotos e curadoria): passam a 40% de comissão
+  const FDC2 = "fix:2027-01-02-dani-closet-proprio-40";
+  try {
+    if (await env.LIMITS.get(FDC2)) throw 0;
+    const d = JSON.parse((await env.LIMITS.get("consigna:dani-schutte")) || "null"); let n = 0;
+    if (d && d.email) for (const p of await cpDe(env, d.email)) { if (p.st === "vendida" || p.st === "retirada" || p.st === "recusada") continue; p.comHist = (p.comHist || []).concat([{ de: comDe(p), para: COMISSAO_GUARDA, data: new Date().toISOString() }]); p.com = COMISSAO_GUARDA; p.comNota = "comissão alterada a 2 de janeiro de 2027: a curadoria e o tratamento das fotos da peça foram feitos pelo Bendito Closet"; await cpGravar(env, p); n++; }
+    await env.LIMITS.put(FDC2, String(n));
   } catch (e) {}
   const FRGPD = "fix:2027-01-02-rgpd-apagar-conta";
   try {
@@ -2573,7 +2582,7 @@ async function closetEu(req, env, j) {
   let b = {}; try { b = await req.json(); } catch (e) { return j({ error: "pedido" }, 400); }
   const email = await quem(env, b.sessao); if (!email) return j({ error: "sessao" }, 401);
   const v = await vendLer(env, email);
-  const pecas = v ? (await cpDe(env, email)).map(p => ({ id: p.id, marca: p.marca, nome: p.nome, preco: p.preco, st: p.st, tam: p.tam || "", motivo: p.motivo || "", pausa: p.st === "pendente" ? (p.pausa || "") : "", semPeca: p.semPeca || null, perguntado: p.perguntado || null, pausaConf: !!p.pausaConf, foto: fotoUrl(p.id, 0), envio: p.envio || null, venda: p.venda || null, pago: p.pago || null, contrato: contratoUrl(p), recebido: p.recebido || null, devRecebida: p.devRecebida || null, devolucoes: (p.devolucoes || []).map(d => ({ portes: d.portes, pago: d.pago })), pagarEm: cpPagarEm(p) ? cpPagarEm(p).toISOString() : null })) : [];
+  const pecas = v ? (await cpDe(env, email)).map(p => ({ id: p.id, marca: p.marca, nome: p.nome, preco: p.preco, st: p.st, tam: p.tam || "", motivo: p.motivo || "", pausa: p.st === "pendente" ? (p.pausa || "") : "", semPeca: p.semPeca || null, perguntado: p.perguntado || null, pausaConf: !!p.pausaConf, com: comDe(p), foto: fotoUrl(p.id, 0), envio: p.envio || null, venda: p.venda || null, pago: p.pago || null, contrato: contratoUrl(p), recebido: p.recebido || null, devRecebida: p.devRecebida || null, devolucoes: (p.devolucoes || []).map(d => ({ portes: d.portes, pago: d.pago })), pagarEm: cpPagarEm(p) ? cpPagarEm(p).toISOString() : null })) : [];
   // Resumo do dinheiro, histórico de pagamentos e números de cada peça
   const din = { vendas: 0, vendido: 0, aReceber: 0, recebido: 0 }, pagamentos = [];
   for (const p of (v ? await cpDe(env, email) : [])) {
@@ -2906,7 +2915,7 @@ async function avisarVendedoras(env, ses) {
     const pago = {}; for (const l of (li.data || [])) { const pid = l.price && l.price.product && l.price.product.metadata && l.price.product.metadata.peca; if (pid) pago[pid] = (l.amount_total || 0) / 100; }
     const porDona = {}, vSet = new Set(String(ses.metadata.verif || "").split(",").filter(Boolean)), moradaV = vSet.size ? String((await env.LIMITS.get("cfg:morada")) || "").trim() : "";
     for (const id of ids) { const p = await cpLer(env, id); if (!p) continue; const valor = pago[id] != null ? pago[id] : p.preco;
-      p.st = "vendida"; p.venda = { ses: ses.id, ref: r.ref, data: new Date().toISOString(), valor, parte: Math.round(valor * (100 - CLOSET_COMISSAO)) / 100 }; if (ppMap) p.venda.portes = ppMap[id] || 0;
+      p.st = "vendida"; p.venda = { ses: ses.id, ref: r.ref, data: new Date().toISOString(), valor, parte: Math.round(valor * (100 - comDe(p))) / 100 }; if (ppMap) p.venda.portes = ppMap[id] || 0;
       if (vSet.has(id)) { p.venda.verif = VERIF_EUR; p.verif = { estado: "aguarda" }; }
       await cpGravar(env, p);
       (porDona[p.email] = porDona[p.email] || []).push(p); }
@@ -2921,7 +2930,7 @@ async function avisarVendedoras(env, ses) {
 ${comV ? `<p style="background:#FBF3E6;padding:10px 12px">A cliente escolheu a <b>Verificação Bendito</b>: envie a peça para o Bendito, não para a cliente. Confirmamos que o estado e a descrição estão certos e enviamos nós a peça à cliente.</p>` : ""}<p><b>Envie nos próximos 3 dias úteis</b>, pelo correio do seu país (em Portugal, CTT), com seguimento, para:</p><p style="background:#F7F3EC;padding:12px 14px">${destH}</p>
 <p>Depois de enviar, escreva o código de seguimento em benditocloset.pt/vender (botão «Já enviei»).</p>
 <p><b>Já não tem a peça?</b> Avise já em benditocloset.pt/vender (botão «Já não tenho esta peça»), para a cliente ser reembolsada sem esperar.</p>
-<p><b>Vai receber ${eurf(parte)}</b>: o valor das peças menos ${CLOSET_COMISSAO}% de comissão, mais ${eurf(portes)} dos portes que a cliente pagou. Transferimos para o seu IBAN depois de a cliente receber e de passar o prazo de devolução.</p>
+<p><b>Vai receber ${eurf(parte)}</b>: o valor das peças menos ${comDe(lst[0])}% de comissão, mais ${eurf(portes)} dos portes que a cliente pagou. Transferimos para o seu IBAN depois de a cliente receber e de passar o prazo de devolução.</p>
 <p style="font-size:13px;color:#6F625C">Use estes dados só para este envio. Encomenda ${esc(r.ref)}.</p>`;
       await mail(env, email, "Vendeu-se no seu closet: envie até 3 dias úteis · Bendito Closet", moldura("Vendeu-se no seu closet", corpo), `Vendeu-se no seu closet do Bendito!\n${linhas.join("\n")}\n${comV ? "A cliente escolheu a Verificação Bendito: envie para o Bendito, não para a cliente.\n" : ""}Envie em 3 dias úteis, pelo correio do seu país com seguimento, para:\n${destT}\nDepois escreva o código em benditocloset.pt/vender.\nVai receber ${eurf(parte)}.`);
       await mail(env, "ola@benditocloset.pt", "Closet: venda de " + (v.nome || email), moldura("Venda num closet", `<p>Encomenda ${esc(r.ref)}: ${esc(v.nome || email)} já recebeu a morada para enviar.</p><p>${linhas.map(esc).join("<br>")}</p>${comV ? `<p style="background:#FBF3E6;padding:10px 12px"><b>Com Verificação Bendito:</b> a vendedora envia para a sua morada. Quando a peça chegar, veja se o estado e a descrição estão certos e marque na Gestão (Abra o seu closet) «Verificada» com o código do envio para a cliente, ou «Não passou».<br><br><b>Morada da cliente:</b><br>${esc(r.morada)}${r.tel ? "<br>Tel.: " + esc(r.tel) : ""}</p>` : ""}<p>A pagar a ela depois da entrega e do prazo de devolução: <b>${eurf(parte)}</b></p>`), `Venda num closet: ${linhas.join("; ")}. A pagar: ${eurf(parte)}.`);
