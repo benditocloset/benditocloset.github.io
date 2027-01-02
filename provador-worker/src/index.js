@@ -668,6 +668,42 @@ async function avisoDani(env) {
   await env.LIMITS.delete("dani-aviso:lock");
 }
 async function avisoDaniTalvez(env) { try { if (await env.LIMITS.get("dani-aviso:t")) return; await env.LIMITS.put("dani-aviso:t", "1", { expirationTtl: 900 }); await avisoDani(env); } catch (e) {} }
+/* 02/01/2027 (pedido da Marianna): contrato por peça para as peças guardadas com o Bendito (PECAS com closet:"chave" e envia:"bendito").
+   Comissão de 40%: inclui guardar, fotografar, tratar as fotos, descrever, publicar, divulgar, receber o pagamento, embalar e enviar. */
+const COMISSAO_GUARDA = 40, CONTRATO_G_V = "G1 · 02/01/2027";
+const contratoGUrl = (id, t) => W + "/closet/contrato-guarda/" + id + "?t=" + t;
+async function ctgDe(env, id) {
+  let c = null; try { c = JSON.parse((await env.LIMITS.get("ctg:" + id)) || "null"); } catch (e) {}
+  if (!c) { const agora = new Date().toISOString(); c = { n: "BC-G-" + agora.slice(0, 10).replace(/-/g, "") + "-" + rnd(3).toUpperCase(), t: rnd(12), data: agora, v: CONTRATO_G_V, pct: COMISSAO_GUARDA }; await env.LIMITS.put("ctg:" + id, JSON.stringify(c)); }
+  return c;
+}
+function contratoGuardaHtml(id, p, d, c) {
+  const it = (t, x) => `<h3 style="font:600 15px Georgia,serif;margin:18px 0 6px">${t}</h3>${x}`, eur = x => esc(String(x)) + " €";
+  const tam = tamDe(p.detalhe), pct = c.pct || COMISSAO_GUARDA;
+  return `<p style="font-size:13px;color:#6F625C">Contrato nº <b>${esc(c.n)}</b> · versão ${esc(c.v)}</p>
+<p>Entre a <b>Título Decimal, Unipessoal Lda</b>, NIPC 516449362, com sede em Ermesinde, Portugal, que explora a loja Bendito Closet (benditocloset.pt), adiante «Bendito Closet», e <b>${esc(d.nome || "")}</b> (${esc(d.email || "")}), adiante «Vendedora», é celebrado este contrato de venda à consignação com guarda da peça pelo Bendito Closet.</p>
+${it("1. A peça", `<p>${esc(p.marca)} – ${esc(p.nome)}${tam ? "<br>Tamanho: " + esc(tam) : ""}<br>Descrição: ${esc(String(p.detalhe || "").replace(/ · do Closet d[ae] [^·]+$/, ""))}<br>Preço de venda atual: <b>${eur(p.preco)}</b><br>Página da peça: benditocloset.pt/?peca=${esc(id)}</p>`)}
+${it("2. O que a Vendedora garante", `<p>A Vendedora declara que é a dona legítima da peça, que a peça é original e não é imitação nem réplica, e que entregou a peça ao Bendito Closet no estado em que está descrita.</p>`)}
+${it("3. O trabalho do Bendito Closet", `<p>A peça fica guardada com o Bendito Closet. O Bendito Closet faz todo o trabalho de venda: recebe e guarda a peça; fotografa-a e trata as fotos, incluindo a foto de estúdio com modelo; escreve a descrição; define o preço inicial; publica a peça no site; divulga-a no Instagram, em reels, na revista Bendito Edit e na newsletter; recebe o pagamento da cliente através da Stripe, incluindo Klarna; embala e envia a peça à cliente com seguimento; e trata do apoio à cliente e das devoluções.</p>`)}
+${it("4. Comissão", `<p>Pelo trabalho descrito no ponto 3, o Bendito Closet fica com <b>${pct}% do preço de venda</b>. A Vendedora recebe <b>${100 - pct}%</b>. Os portes pagos pela cliente ficam com o Bendito Closet, que faz o envio. A peça não entra nos descontos nem nos cupões da loja.</p>`)}
+${it("5. Preço, marca e tamanho", `<p>A Vendedora pode mudar o preço, a marca e o tamanho da peça a qualquer momento em benditocloset.pt/vender. A mudança aparece logo no site e vale para as vendas feitas a partir desse momento.</p>`)}
+${it("6. Pagamento à Vendedora", `<p>A Vendedora recebe a sua parte por transferência para o IBAN que indicou, depois de a cliente receber a peça e de terminar o prazo de devolução de ${DIAS_DEV_LEGAL} dias.</p>`)}
+${it("7. Devoluções", `<p>Se a cliente desistir da compra dentro do prazo legal, devolve a peça ao Bendito Closet. A venda fica sem efeito, a Vendedora não recebe nada por essa venda e a peça volta a estar à venda.</p>`)}
+${it("8. Retirar a peça", `<p>A Vendedora pode pedir a devolução da peça a qualquer momento, enquanto não estiver vendida. A entrega é combinada com o Bendito Closet; se a Vendedora pedir que a peça lhe seja enviada, paga os portes desse envio.</p>`)}
+${it("9. Início e condições anteriores", `<p>Este contrato vale a partir de 2 de janeiro de 2027 e substitui, para esta peça, as condições anteriores. A Vendedora foi informada por e-mail. Se não concordar com estas condições, pode pedir a devolução das peças não vendidas, sem custos, nos 14 dias seguintes.</p>`)}
+${it("10. Dados pessoais", `<p>Os dados da Vendedora são usados só para cumprir este contrato, nos termos do RGPD e da política de privacidade em benditocloset.pt/privacidade.</p>`)}
+${it("11. Lei aplicável", `<p>Este contrato rege-se pela lei portuguesa.</p>`)}
+<p style="border-top:1px solid #E2D8CC;padding-top:12px;font-size:13px;color:#6F625C">Contrato emitido a ${esc(horaPt(c.data))} (hora de Lisboa).</p>`;
+}
+async function closetContratoGuarda(env, url) {
+  const m = url.pathname.match(/^\/closet\/contrato-guarda\/([a-z0-9-]{3,80})$/), id = m ? m[1] : "";
+  let c = null; try { c = id ? JSON.parse((await env.LIMITS.get("ctg:" + id)) || "null") : null; } catch (e) {}
+  const P = id ? await pecasDoSite(env) : {}, p = P[id];
+  const nf = () => new Response("Contrato não encontrado.", { status: 404, headers: { "Content-Type": "text/plain; charset=utf-8" } });
+  if (!c || !p || url.searchParams.get("t") !== c.t) return nf();
+  const d = JSON.parse((await env.LIMITS.get("consigna:" + p.closet)) || "null"); if (!d) return nf();
+  return new Response(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Contrato ${esc(c.n)} · Bendito Closet</title><style>body{font:15px/1.6 Georgia,serif;color:#1C1517;max-width:720px;margin:30px auto;padding:0 22px}h1{font:400 26px Georgia,serif}.b{font:13px system-ui,sans-serif;background:#1C1517;color:#fff;border:0;padding:11px 16px;cursor:pointer}@media print{.b{display:none}}</style><p style="letter-spacing:.3em;font-size:12px">BENDITO CLOSET</p><h1>Contrato de venda à consignação</h1><p><button class="b" onclick="print()">Guardar em PDF ou imprimir</button></p>${contratoGuardaHtml(id, p, d, c)}`, { headers: { "Content-Type": "text/html; charset=utf-8" } });
+}
 /* 02/01/2027 (pedido da Marianna): a dona de um closet pode mudar o preço, a marca e o tamanho das peças dela que estão guardadas com o Bendito
    (no PECAS com closet:"chave" e envia:"bendito"). As alterações ficam no KV "ovr" e o site e o pagamento usam-nas. */
 async function ovrLer(env) { try { return JSON.parse((await env.LIMITS.get("ovr")) || "{}") || {}; } catch (e) { return {}; } }
@@ -681,12 +717,14 @@ async function pecasBenditoDe(env, email) {
   const ch = await chavesDaDona(env, email); if (!ch.length) return [];
   const P = await pecasDoSite(env);
   return Object.keys(P).filter(id => ch.includes(P[id].closet)).map(id => { const p = P[id]; const vend = p.status === "vendido";
-    return { id, marca: p.marca, nome: p.nome, preco: p.preco, tam: tamDe(p.detalhe), foto: p.foto ? "https://benditocloset.pt/" + p.foto.replace(/^\//, "") : "", vendida: !!vend }; });
+    return { id, marca: p.marca, nome: p.nome, preco: p.preco, tam: tamDe(p.detalhe), foto: p.foto ? "https://benditocloset.pt/" + p.foto.replace(/^\//, "") : "", vendida: !!vend, envia: p.envia || "" }; });
 }
 async function closetBendito(req, env, j) {
   let b = {}; try { b = await req.json(); } catch (e) { return j({ error: "pedido" }, 400); }
   const email = await quem(env, b.sessao); if (!email) return j({ error: "sessao" }, 401);
-  return j({ ok: true, pecas: await pecasBenditoDe(env, email) });
+  const ps = await pecasBenditoDe(env, email);
+  for (const x of ps) if (x.envia === "bendito") { const c = await ctgDe(env, x.id); x.contrato = contratoGUrl(x.id, c.t); x.comissao = c.pct; }
+  return j({ ok: true, pecas: ps });
 }
 async function closetBenditoAcao(req, env, j) {
   let b = {}; try { b = await req.json(); } catch (e) { return j({ error: "pedido" }, 400); }
@@ -2038,6 +2076,14 @@ async function pausaElegancia(env) {
   } catch (e) {}
   // 2/1/2027: pedido RGPD de eliminação de conta (e-mail de 1/1/2027). A Marianna mandou apagar TUDO.
   // Apaga conta, closet, peças (e fotos), seguidos, códigos, presente e sessões. Sem compras registadas.
+  // 02/01/2027: peças da Dani guardadas com o Bendito passam a 40% de comissão (a Dani recebe 60%), pedido da Marianna; as que ela própria subiu continuam a 18%
+  const FDC = "fix:2027-01-02-dani-comissao-40";
+  try {
+    if (await env.LIMITS.get(FDC)) throw 0;
+    const d = JSON.parse((await env.LIMITS.get("consigna:dani-schutte")) || "null");
+    if (d && !d.self) { d.pctAntes = (d.pctHist || []).concat([{ pct: d.pct, ate: "2027-01-02" }]); d.pctHist = d.pctAntes; delete d.pctAntes; d.pct = 100 - COMISSAO_GUARDA; await env.LIMITS.put("consigna:dani-schutte", JSON.stringify(d)); }
+    await env.LIMITS.put(FDC, d ? String(d.pct) : "sem-consigna");
+  } catch (e) {}
   const FRGPD = "fix:2027-01-02-rgpd-apagar-conta";
   try {
     if (await env.LIMITS.get(FRGPD)) throw 0;
@@ -3198,6 +3244,7 @@ async function tratar(req, env, ctx) {
     if (url.pathname === "/closet/lista" && req.method === "GET") return kvCache(env, "cache:cl-lista", 120, () => closetLista(env, j));
     if (url.pathname.startsWith("/closet/recebi/")) return closetRecebi(env, url);
     if (url.pathname.startsWith("/closet/contrato/")) return closetContrato(env, url);
+    if (url.pathname.startsWith("/closet/contrato-guarda/")) return closetContratoGuarda(env, url);
     if (url.pathname.startsWith("/closet/tenho/")) return closetTenho(req, env, url);
     if (url.pathname === "/closet/loja" && req.method === "GET") return kvCache(env, "cache:cl-loja:" + String(url.searchParams.get("d") || "").toLowerCase().slice(0, 40), 90, () => closetLoja(env, url, j));
     if (url.pathname === "/match/votos" && req.method === "POST") return matchVotos(req, env, j);
