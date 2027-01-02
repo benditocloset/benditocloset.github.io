@@ -2263,6 +2263,10 @@ function renderRows(lista){
     const clF = cls.filter(p => /lantejoul|paet|glitter|brilh|metaliz|prateado|lurex|strass|festa|cocktail/.test(nomeCl(p)) && /roupas|sapatos|bolsas/.test(p.cat));
     const br = tomar(espalhar(mixVitrine(ids(R), clF)));
     if (br.length >= 4) filas.push(["brilho", vt("rev"), br, null]); }
+  /* 0. 2/1/2027 (pedido da Marianna): as novidades do Closet da Dani no início do site */
+  { const DN = ["dani-longo-folhas-farm","dani-casaco-ganga-music","dani-floral-amarelo-farm","dani-adidas-la-trainer","dani-vestido-xadrez-dressto","dani-blazer-espinha-cinza","dani-vestido-vermelho-fecho","dani-casaco-ganga-geometrico","dani-puma-padel","dani-calca-riscas-verde","dani-botas-plataforma-taupe","dani-calca-xadrez-balao","dani-casaco-verde-oliva","dani-calca-cargo-bege","dani-vans-camurca-caramelo"];
+    const dn = tomar(DN.map(id => base.find(p => p.id === id)).filter(Boolean));
+    if (dn.length >= 4) filas.push(["dani", ({pt:"Novidades do Closet da Dani",en:"New in Dani's Closet",es:"Novedades del armario de Dani",fr:"Nouveautés du dressing de Dani",de:"Neu in Danis Closet",it:"Novità nell'armadio di Dani"})[LANG] || "Novidades do Closet da Dani", dn, null]); }
   /* 2. «Inverno com estilo»: só casacos, botas e malhas */
   { const I = ["siroko-casaco-softshell","siroko-calca-neve","moschino-botas-neve","siroko-oculos-esqui","desigual-casaco-azul","decathlon-botas-neve","guess-casaco-2","pepe-parka","dani-botas-ugg-australia","primark-puffer-vermelho","pelo-camel","moschino-coturnos-bordo","guess-casaco-1","dani-jaqueta-farm-tucanos","pepe-coturno","zara-casaco-la","rl-camisola-azul","pelo-rosa","aboutyou-botins-camurca","primark-botas-atacadores","seaside-botas-verniz"];
     const clI = []; /* 1/1/2027: só a lista escolhida à mão (a Marianna viu bolsas e casacos leves dos closets nesta fila) */
@@ -2280,7 +2284,7 @@ function renderRows(lista){
   /* 5. Novidades: as mais recentes que ainda não estão em cima, no máximo 2 de cada closet (fica em 2.º lugar) */
   { const dtn = p => { const v = p.novo; return typeof v === "number" ? v : (Date.parse(v || "") || 0); }; const nc = {}, nv = [];
     for (const p of base.filter(dtn).sort((x, y) => dtn(y) - dtn(x)).concat(base.filter(p => !dtn(p)))) { if (nv.length >= 12) break; if (!livre(p)) continue; const k = p.closet || p.vend || ""; if (k) { nc[k] = (nc[k] || 0) + 1; if (nc[k] > 2) continue; } nv.push(p); }
-    const novos = tomar(espalhar(nv)); if (novos.length) filas.splice(filas[0] && (filas[0][0] === "brilho" || filas[0][0] === "inverno") ? 1 : 0, 0, ["novo", rt("novo"), novos, null]); }
+    const novos = tomar(espalhar(nv)); if (novos.length) { let at = 0; while (filas[at] && ["dani", "brilho", "inverno"].includes(filas[at][0])) at++; filas.splice(at, 0, ["novo", rt("novo"), novos, null]); } }
   /* 6. Por categoria: só o que ainda não apareceu em cima; «Ver tudo» mostra a categoria inteira */
   document.querySelectorAll(".filters button[data-f]").forEach(btn => { const c = btn.dataset.f; if (c === "all" || c === "unissex") return;
     const VER = p => /praia|sarong|kimono|biqu|cal[cç][aã]o|cal[cç][oõ]es|linho|espadrille|sand[aá]lia|mule/i.test(p.nome || ""); /* em dezembro, o que é de verão vai para o fim */
