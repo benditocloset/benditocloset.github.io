@@ -1272,7 +1272,7 @@ async function gestao(req, env, url) {
   if (/^c-[a-z0-9-]{3,60}$/.test(provaId)) { const { value: bin, metadata: md } = await env.LIMITS.getWithMetadata("cpprova:" + provaId, "arrayBuffer"); if (!bin) return new Response("Sem prova.", { status: 404 }); return new Response(bin, { headers: { "Content-Type": (md && md.t) || "application/octet-stream", "Cache-Control": "private, no-store" } }); }
   if (req.method === "POST") {
     const f = await req.formData(), id = String(f.get("id") || ""), acao = String(f.get("acao") || "");
-    if (acao.startsWith("cp_")) { msg = await closetGestaoAcao(env, f); cpVolta = true; }
+    if (acao.startsWith("cp_") || acao.startsWith("cpb_")) { msg = await closetGestaoAcao(env, f); cpVolta = true; }
     if (acao === "morada") { await env.LIMITS.put("cfg:morada", String(f.get("morada") || "").trim().slice(0, 400)); msg = "Morada guardada (devoluções e Verificação Bendito)."; }
     // Reserva em curso (alguém abriu o pagamento e ainda não pagou): fechar o pagamento e soltar a peça já
     if (acao === "soltar" && /^cs_(live|test)_[A-Za-z0-9]{20,}$/.test(id)) {
@@ -3003,6 +3003,20 @@ async function closetPublicarPor(env, f) {
 
 /* Gestão: aprovar, recusar, marcar como pago */
 async function closetGestaoAcao(env, f) {
+  /* 02/01/2027: peças dos closets que estão no código do site (PECAS, guardadas com o Bendito): a Marianna muda preço, marca e tamanho na Gestão, igual às outras (fica em «ovr») */
+  { const ac = String(f.get("acao") || "");
+    if (ac.startsWith("cpb_")) {
+      const id = String(f.get("cp") || ""), P = await pecasDoSite(env), x = P[id];
+      if (!x || !x.closet) return "Peça não encontrada."; if (x.status === "vendido") return "Esta peça já foi vendida.";
+      const O = await ovrLer(env), v = O[id] || {}; let txt = "";
+      if (ac === "cpb_preco") { const n = Math.round(+String(f.get("preco") || "").replace(",", ".").replace(/[^\d.]/g, "")); if (!(n >= 1 && n <= 50000)) return "Escreva o preço novo (só o número)."; txt = `preço: ${x.preco} € → ${n} €`; v.preco = n; }
+      else if (ac === "cpb_marca") { const m = limpa(f.get("marca"), 40); if (!m) return "Escreva a marca certa."; txt = `marca: ${x.marca} → ${m}`; v.marca = m; }
+      else if (ac === "cpb_tam") { const t = limpa(f.get("tam"), 20); if (!t) return "Escreva o tamanho novo."; txt = `tamanho: ${tamDe(x.detalhe) || "—"} → ${t}`; v.tam = t; }
+      else return "";
+      v.hist = (v.hist || []).concat([{ txt, data: new Date().toISOString(), por: "bendito" }]).slice(-20); O[id] = v;
+      await env.LIMITS.put("ovr", JSON.stringify(O)); await limparCacheEstado();
+      return `Mudado: ${x.marca} – ${x.nome}: ${txt}.`;
+    } }
   if (String(f.get("acao") || "") === "cp_publicar") return await closetPublicarPor(env, f);
   const acao = String(f.get("acao") || ""), p = await cpLer(env, String(f.get("cp") || "")); if (!p) return "";
   if (acao === "cp_contratos") {
@@ -3192,6 +3206,16 @@ ${fm(p, "cp_marca", `<input name="marca" value="${esc(p.marca || "")}" placehold
     h += `<h3 style="font:400 18px Georgia,serif;margin:18px 0 6px">À venda nos closets</h3><p style="font-size:13px;color:#6F625C">Toque numa foto para a trocar: a página volta a esta peça e ela continua à venda. Se alguma não servir, tire-a do site: a vendedora recebe o motivo por e-mail.</p>`;
     h += publ.map(p => `<div class="e" id="cp-${esc(p.id)}">${fotosH(p)}<p><b>${esc(p.marca)} – ${esc(p.nome)}</b> · ${esc(String(p.preco))} €<br>${esc(p.estado)}${p.tam ? " · tamanho " + esc(p.tam) : ""} · ${esc(p.cat)}<br><span style="color:#6F625C">De ${esc(p.donaNome)} (${esc(p.email)}) · ${esc(new Date(p.criado).toLocaleString("pt-PT", { timeZone: "Europe/Lisbon" }))}</span></p>${fm(p, "cp_marca", `<input name="marca" value="${esc(p.marca || "")}" placeholder="Marca" style="width:120px;padding:8px;border:1px solid #1C1517">`)}${fm(p, "cp_tam", `<input name="tam" value="${esc(p.tam || "")}" placeholder="Tamanho" style="width:80px;padding:8px;border:1px solid #1C1517">`)}${fm(p, "cp_preco", `<input name="preco" value="${esc(String(p.preco))}" inputmode="numeric" style="width:80px;padding:8px;border:1px solid #1C1517"> €`)}${fm(p, "cp_pausar", `<input name="motivo" placeholder="O que está mal nas fotos (vai por e-mail)" style="padding:8px;border:1px solid #1C1517;min-width:220px">`)}${fm(p, "cp_tirar", `<input name="motivo" placeholder="Motivo (vai por e-mail)" style="padding:8px;border:1px solid #1C1517;min-width:200px">`)}</div>`).join("");
   }
+  { const P = await pecasDoSite(env), donos = {};
+    const ids = Object.keys(P).filter(id => P[id].closet && P[id].status !== "vendido");
+    if (ids.length) {
+      for (const id of ids) { const c = P[id].closet; if (!(c in donos)) { let d = null; try { d = JSON.parse((await env.LIMITS.get("consigna:" + c)) || "null"); } catch (e) {} donos[c] = d ? (d.nome || d.nick || c) : c; } }
+      const fb = (id, acao, html, lab) => `<form method="post" action="#cpb-${esc(id)}" style="display:inline-flex;gap:6px;flex-wrap:wrap;align-items:center;margin:4px 6px 0 0"><input type="hidden" name="cp" value="${esc(id)}"><input type="hidden" name="acao" value="${acao}">${html}<button>${lab}</button></form>`;
+      const inp = (n, v, w, extra) => `<input name="${n}" value="${esc(String(v || ""))}" ${extra || ""} style="width:${w}px;padding:8px;border:1px solid #1C1517">`;
+      h += `<h3 style="font:400 18px Georgia,serif;margin:18px 0 6px">Peças dos closets guardadas com o Bendito (${ids.length})</h3><p style="font-size:13px;color:#6F625C">Mudam-se aqui do mesmo jeito. O site e o pagamento usam o valor novo na hora.</p>`;
+      h += ids.map(id => { const x = P[id], foto = x.foto ? "https://benditocloset.pt/" + x.foto.replace(/^\//, "") : "";
+        return `<div class="e" id="cpb-${esc(id)}">${foto ? `<img src="${esc(foto)}" loading="lazy" style="display:block;height:220px;width:auto;max-width:70vw;object-fit:cover;margin-bottom:6px">` : ""}<p><b>${esc(x.marca)} – ${esc(x.nome)}</b> · ${esc(String(x.preco))} €${tamDe(x.detalhe) ? " · " + esc(tamDe(x.detalhe)) : ""}<br><span style="color:#6F625C">${esc(donos[x.closet])}</span></p>${fb(id, "cpb_preco", inp("preco", x.preco, 80, 'inputmode="numeric"') + " €", "Mudar preço")}${fb(id, "cpb_marca", inp("marca", x.marca, 120), "Mudar marca")}${fb(id, "cpb_tam", inp("tam", tamDe(x.detalhe), 90), "Mudar tamanho")}</div>`; }).join("");
+    } }
   if (vend.length) {
     h += `<h3 style="font:400 18px Georgia,serif;margin:18px 0 6px">Vendidas: a pagar a quem vendeu</h3>`;
     for (const p of vend) { const v = await vendLer(env, p.email) || {}; const parte = (p.venda.parte || 0) + (p.venda.portes || 0);
