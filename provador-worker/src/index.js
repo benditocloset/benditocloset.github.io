@@ -813,6 +813,19 @@ async function creditosFashn(env) {
   try { const r = await fetch("https://api.fashn.ai/v1/credits", { headers: { "Authorization": "Bearer " + env.FASHN_KEY } }); const o = await r.json(); return o && o.credits ? o.credits.total : null; } catch (e) { return null; }
 }
 // Inscrições por e-mail (conselho, previsão, mood de arte, pop-up, revista): guarda a lista do dia e avisa a Marianna
+/* 02/01/2027: cancelar a inscrição sozinha, em benditocloset.pt/sair (para os e-mails que saem do Gmail, sem link pessoal).
+   Responde sempre «ok», para não revelar se o e-mail estava inscrito; avisa a Marianna para o tirar das listas do Gmail. */
+async function sairNewsletter(req, env, j) {
+  let b = {}; try { b = await req.json(); } catch (e) {}
+  const e = String(b.email || "").trim().toLowerCase().slice(0, 200);
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) return j({ error: "email" }, 400);
+  const ip = req.headers.get("CF-Connecting-IP") || "x", rk = "sairip:" + ip + ":" + new Date().toISOString().slice(0, 10);
+  const nr = +(await env.LIMITS.get(rk) || 0); if (nr >= 20) return j({ ok: true });
+  await env.LIMITS.put(rk, String(nr + 1), { expirationTtl: 90000 });
+  await subGuardar(env, e, { ativo: false, saiu: new Date().toISOString(), via: "pagina-sair" });
+  try { await mail(env, "ola@benditocloset.pt", "Newsletter: cancelou a inscrição · " + e, moldura("Cancelou a inscrição", `<p><b>${esc(e)}</b> cancelou a inscrição em benditocloset.pt/sair.</p><p>Os e-mails automáticos do site já não vão para esta pessoa. Nas listas do Gmail (revista, campanhas), tirar este e-mail.</p>`), `${e} cancelou a inscrição. Tirar das listas do Gmail.`); } catch (x) {}
+  return j({ ok: true });
+}
 async function inscricao(req, env, j) {
   let b = {}; try { b = await req.json(); } catch (e) { return j({ error: "json" }, 400); }
   const email = String(b.email || "").trim().toLowerCase(), origem = String(b.origem || "site").slice(0, 80), lingua = String(b.lingua || "pt").slice(0, 8);
@@ -3252,6 +3265,7 @@ async function tratar(req, env, ctx) {
     if (url.pathname === "/encomenda/acao" && req.method === "POST") return acaoCliente(req, env, j);
     if (url.pathname === "/ev" && req.method === "POST") return evento(req, env, ctx);
     if (url.pathname === "/inscricao" && req.method === "POST") return inscricao(req, env, j);
+    if (url.pathname === "/sair" && req.method === "POST") return sairNewsletter(req, env, j);
     if (url.pathname === "/consigna/dona" && req.method === "POST") return consignaDona(req, env, j);
     if (url.pathname === "/resumo") {
       if (!env.OWNER_TOKEN || url.searchParams.get("t") !== env.OWNER_TOKEN) return new Response("Sem acesso", { status: 403 });

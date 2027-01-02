@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cancelar a inscrição · Bendito Closet</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/img/app-192.png">
+<style>
+body{margin:0;background:#F8F5F0;color:#1C1517;font:16px/1.65 "DM Sans",system-ui,-apple-system,sans-serif}
+main{max-width:520px;margin:0 auto;padding:48px 22px 80px}
+a{color:#9B1B3A}
+.top{font-size:13px;letter-spacing:.3em;text-transform:uppercase;text-decoration:none}
+h1{font-family:"Bodoni Moda",Georgia,serif;font-weight:400;font-size:34px;line-height:1.15;margin:18px 0 10px}
+p{margin:0 0 14px}
+.muted{color:#6b5f62;font-size:14px}
+input{width:100%;box-sizing:border-box;font:inherit;padding:14px;border:1px solid #d8cfc4;background:#fff;border-radius:2px;margin:6px 0 14px}
+button{width:100%;font:inherit;font-weight:600;letter-spacing:.06em;padding:15px;border:0;background:#1C1517;color:#fff;border-radius:2px;cursor:pointer}
+button:disabled{opacity:.5}
+#ok{display:none}
+#erro{color:#9B1B3A;font-size:14px;min-height:20px}
+</style>
+</head>
+<body>
+<main>
+<a class="top" href="/">← Bendito Closet</a>
+<div id="form">
+  <h1 id="t">Cancelar a inscrição</h1>
+  <p id="d">Escreva o seu e-mail e deixa de receber as novidades, a revista e as promoções do Bendito Closet.</p>
+  <label for="em" class="muted" id="l">O seu e-mail</label>
+  <input id="em" type="email" autocomplete="email" inputmode="email" required>
+  <button id="b" type="button">Cancelar a inscrição</button>
+  <p id="erro"></p>
+</div>
+<div id="ok">
+  <h1 id="t2">Inscrição cancelada</h1>
+  <p id="d2">Já não vai receber os nossos e-mails. Se mudar de ideias, pode voltar a inscrever-se no site quando quiser.</p>
+  <p><a href="/" id="v">Voltar à loja</a></p>
+</div>
+</main>
+<script>
+(function(){
+  var W = "https://bendito-provador-ia.nn45hn9bvr.workers.dev";
+  var q = new URLSearchParams(location.search);
+  var en = q.get("l") === "en" || (!q.get("l") && /^en/i.test(navigator.language || ""));
+  var $ = function(i){ return document.getElementById(i); };
+  if (en) {
+    document.documentElement.lang = "en";
+    document.title = "Unsubscribe · Bendito Closet";
+    $("t").textContent = "Unsubscribe";
+    $("d").textContent = "Enter your email and you will stop receiving news, the magazine and offers from Bendito Closet.";
+    $("l").textContent = "Your email";
+    $("b").textContent = "Unsubscribe";
+    $("t2").textContent = "You have been unsubscribed";
+    $("d2").textContent = "You will no longer receive our emails. If you change your mind, you can sign up again on the site at any time.";
+    $("v").textContent = "Back to the shop";
+  }
+  if (q.get("e")) $("em").value = q.get("e");
+  $("b").onclick = function(){
+    var e = ($("em").value || "").trim();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) { $("erro").textContent = en ? "Please check your email." : "Verifique o e-mail."; return; }
+    $("b").disabled = true; $("erro").textContent = "";
+    fetch(W + "/sair", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: e }) })
+      .then(function(r){ if (!r.ok) throw 0; $("form").style.display = "none"; $("ok").style.display = "block"; })
+      .catch(function(){ $("b").disabled = false; $("erro").textContent = en ? "Something went wrong. Please try again, or write to ola@benditocloset.pt." : "Não foi possível. Tente de novo ou escreva para ola@benditocloset.pt."; });
+  };
+})();
+</script>
+</body>
+</html>
