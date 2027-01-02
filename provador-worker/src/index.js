@@ -3028,6 +3028,13 @@ async function closetGestaoAcao(env, f) {
     const antes = p.marca; p.marca = m; await cpGravar(env, p); await limparCacheEstado();
     return `Marca mudada: ${antes} → ${m} (${p.nome}).`;
   }
+  if (acao === "cp_preco" && ["aprovada", "pendente"].includes(p.st)) {  // 02/01/2027: a Marianna também muda o preço na Gestão
+    const v = Math.round(+String(f.get("preco") || "").replace(",", ".").replace(/[^\d.]/g, ""));
+    if (!(v >= 1 && v <= 50000)) return "Escreva o preço novo (só o número).";
+    const antes = p.preco; p.preco = v; (p.precoHist = p.precoHist || []).push({ de: antes, para: v, em: new Date().toISOString(), por: "bendito" });
+    await cpGravar(env, p); await limparCacheEstado();
+    return `Preço mudado: ${p.marca} – ${p.nome}: ${antes} € → ${v} €.`;
+  }
   if (acao === "cp_tam" && ["aprovada", "pendente"].includes(p.st)) {
     const t = limpa(f.get("tam"), 20); if (!t) return "Escreva o tamanho novo.";
     p.tam = t; await cpGravar(env, p); await limparCacheEstado();
@@ -3163,7 +3170,7 @@ async function matchGestaoHtml(env) {
 async function closetGestaoHtml(env, q) {
   const todas = await cpTodas(env), pend = todas.filter(p => p.st === "pendente"), vend = todas.filter(p => p.st === "vendida" && !p.pago);
   const eurf = v => (+v || 0).toFixed(2).replace(".", ",") + " €";
-  const fm = (p, acao, html, extra) => `<form method="post" action="#cp-${esc(p.id)}" style="display:inline-flex;gap:6px;flex-wrap:wrap;align-items:center;margin:4px 6px 0 0"><input type="hidden" name="cp" value="${esc(p.id)}"><input type="hidden" name="acao" value="${acao}">${html || ""}<button${extra || ""}>${{ cp_aprovar: "Aprovar", cp_recusar: "Recusar", cp_pausar: "Pausar (fotos)", cp_tam: "Mudar tamanho", cp_marca: "Mudar marca", cp_pago: "Já paguei", cp_tirar: "Tirar do site", cp_contratos: "Reenviar os contratos à vendedora", cp_verif_ok: "Verificada ✓ · enviei à cliente", cp_verif_nao: "Não passou · reembolsar" }[acao]}</button></form>`;
+  const fm = (p, acao, html, extra) => `<form method="post" action="#cp-${esc(p.id)}" style="display:inline-flex;gap:6px;flex-wrap:wrap;align-items:center;margin:4px 6px 0 0"><input type="hidden" name="cp" value="${esc(p.id)}"><input type="hidden" name="acao" value="${acao}">${html || ""}<button${extra || ""}>${{ cp_aprovar: "Aprovar", cp_recusar: "Recusar", cp_pausar: "Pausar (fotos)", cp_preco: "Mudar preço", cp_tam: "Mudar tamanho", cp_marca: "Mudar marca", cp_pago: "Já paguei", cp_tirar: "Tirar do site", cp_contratos: "Reenviar os contratos à vendedora", cp_verif_ok: "Verificada ✓ · enviei à cliente", cp_verif_nao: "Não passou · reembolsar" }[acao]}</button></form>`;
   // Indicadores (22/12/2026): closets abertos e ativos, peças publicadas e % vendidas
   let nAbertos = 0; try { let c; do { const l = await env.LIMITS.list({ prefix: "vend:", cursor: c }); nAbertos += l.keys.length; c = l.list_complete ? null : l.cursor; } while (c); } catch (e) {}
   const ativos = new Set(todas.filter(p => p.st === "aprovada").map(p => p.email)).size;
@@ -3183,7 +3190,7 @@ ${fm(p, "cp_marca", `<input name="marca" value="${esc(p.marca || "")}" placehold
   const publ = todas.filter(p => p.st === "aprovada").sort((a, b) => (b.criado || "").localeCompare(a.criado || "")).slice(0, 80);
   if (publ.length) {
     h += `<h3 style="font:400 18px Georgia,serif;margin:18px 0 6px">À venda nos closets</h3><p style="font-size:13px;color:#6F625C">Toque numa foto para a trocar: a página volta a esta peça e ela continua à venda. Se alguma não servir, tire-a do site: a vendedora recebe o motivo por e-mail.</p>`;
-    h += publ.map(p => `<div class="e" id="cp-${esc(p.id)}">${fotosH(p)}<p><b>${esc(p.marca)} – ${esc(p.nome)}</b> · ${esc(String(p.preco))} €<br>${esc(p.estado)}${p.tam ? " · tamanho " + esc(p.tam) : ""} · ${esc(p.cat)}<br><span style="color:#6F625C">De ${esc(p.donaNome)} (${esc(p.email)}) · ${esc(new Date(p.criado).toLocaleString("pt-PT", { timeZone: "Europe/Lisbon" }))}</span></p>${fm(p, "cp_marca", `<input name="marca" value="${esc(p.marca || "")}" placeholder="Marca" style="width:120px;padding:8px;border:1px solid #1C1517">`)}${fm(p, "cp_tam", `<input name="tam" value="${esc(p.tam || "")}" placeholder="Tamanho" style="width:80px;padding:8px;border:1px solid #1C1517">`)}${fm(p, "cp_pausar", `<input name="motivo" placeholder="O que está mal nas fotos (vai por e-mail)" style="padding:8px;border:1px solid #1C1517;min-width:220px">`)}${fm(p, "cp_tirar", `<input name="motivo" placeholder="Motivo (vai por e-mail)" style="padding:8px;border:1px solid #1C1517;min-width:200px">`)}</div>`).join("");
+    h += publ.map(p => `<div class="e" id="cp-${esc(p.id)}">${fotosH(p)}<p><b>${esc(p.marca)} – ${esc(p.nome)}</b> · ${esc(String(p.preco))} €<br>${esc(p.estado)}${p.tam ? " · tamanho " + esc(p.tam) : ""} · ${esc(p.cat)}<br><span style="color:#6F625C">De ${esc(p.donaNome)} (${esc(p.email)}) · ${esc(new Date(p.criado).toLocaleString("pt-PT", { timeZone: "Europe/Lisbon" }))}</span></p>${fm(p, "cp_marca", `<input name="marca" value="${esc(p.marca || "")}" placeholder="Marca" style="width:120px;padding:8px;border:1px solid #1C1517">`)}${fm(p, "cp_tam", `<input name="tam" value="${esc(p.tam || "")}" placeholder="Tamanho" style="width:80px;padding:8px;border:1px solid #1C1517">`)}${fm(p, "cp_preco", `<input name="preco" value="${esc(String(p.preco))}" inputmode="numeric" style="width:80px;padding:8px;border:1px solid #1C1517"> €`)}${fm(p, "cp_pausar", `<input name="motivo" placeholder="O que está mal nas fotos (vai por e-mail)" style="padding:8px;border:1px solid #1C1517;min-width:220px">`)}${fm(p, "cp_tirar", `<input name="motivo" placeholder="Motivo (vai por e-mail)" style="padding:8px;border:1px solid #1C1517;min-width:200px">`)}</div>`).join("");
   }
   if (vend.length) {
     h += `<h3 style="font:400 18px Georgia,serif;margin:18px 0 6px">Vendidas: a pagar a quem vendeu</h3>`;
