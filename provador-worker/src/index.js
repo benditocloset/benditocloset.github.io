@@ -2146,6 +2146,9 @@ async function pausaElegancia(env) {
     if (mu) await pcsGravar(env, m);
     await env.LIMITS.put(FDR, JSON.stringify(ids));
   } catch (e) {}
+  // 02/01/2027 20h12: o vestido de conchas a 55 € já (o site em cache ainda dizia 99): fica no «ovr», que vale na hora
+  const FCV = "fix:2027-01-02-conchas-55";
+  try { if (await env.LIMITS.get(FCV)) throw 0; const O = await ovrLer(env); O["dani-vestido-longo-conchas"] = Object.assign({}, O["dani-vestido-longo-conchas"] || {}, { preco: 55 }); await env.LIMITS.put("ovr", JSON.stringify(O)); await env.LIMITS.put(FCV, "1"); await limparCacheEstado(); } catch (e) {}
   const FDC3 = "fix:2027-01-02-dani-guarda-bendito";
   try {
     if (await env.LIMITS.get(FDC3)) throw 0;

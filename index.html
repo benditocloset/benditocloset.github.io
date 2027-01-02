@@ -2059,6 +2059,12 @@ function bagCount(){
   const b = document.getElementById("bagn"); if (b) b.textContent = BAG.length;
   const t = document.querySelector("#bagbtn .t"); if (t) t.textContent = BT().label;
 }
+/* 2/1/2027: link direto para um saco já feito: benditocloset.pt/?saco=id1,id2 abre o saco com essas peças e o pagamento */
+function sacoDoLink(){ try { const q = new URLSearchParams(location.search).get("saco"); if (!q) return; const ids = q.split(",").map(x => x.trim()).filter(Boolean); let n = 0;
+  const tenta = () => { const ok = ids.filter(id => PECAS.find(x => x.id === id && x.status !== "vendido")); if (ok.length < ids.length && n++ < 20) return setTimeout(tenta, 500);
+    BAG = [...new Set(BAG.concat(ok))]; bagSave(); bagCount(); if (ok.length && typeof envOpen === "function") envOpen(ok.slice(), ""); };
+  setTimeout(tenta, 800); } catch (e) {} }
+addEventListener("load", sacoDoLink);
 function bagToggle(id){
   const i = BAG.indexOf(id);
   if (i >= 0) BAG.splice(i,1); else { BAG.push(id); try { window.bcEv && bcEv("saco", id); } catch(x) {} dl("add_to_cart", id); }
