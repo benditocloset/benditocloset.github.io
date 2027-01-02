@@ -622,6 +622,49 @@ async function galeriaChave(req, env, j) {
 }
 // ===== E-mails do site pelo Resend, de ola@benditocloset.pt (segredo RESEND_KEY na Cloudflare) =====
 const W = "https://bendito-provador-ia.nn45hn9bvr.workers.dev";
+/* 02/01/2027: quando sobem peças novas no Closet da Dani, ela recebe um e-mail automático com a lista (pedido da Marianna).
+   O e-mail dela não fica no código: é encontrado nas contas do site pelo SHA-256. Cópia para ola@. */
+const DANI_SHA = "9e04aec2f32a5bf39984d7820324ca01f52133f670495d059a95aaf0033b46e4";
+const DANI_BASE = ["dani-jaqueta-farm-tucanos","dani-vestido-farm-tropical","dani-jardineira-ganga-branca","dani-botas-ugg-australia","dani-vestido-farm-geometrico","dani-vestido-longo-conchas","dani-vestido-longo-losangos","dani-vestido-open-caramelo","dani-calca-cargo-verde","dani-calca-plissada-farm"];
+async function emailDani(env) {
+  const g = await env.LIMITS.get("dani-aviso:email"); if (g) return g;
+  const hx = async t => { const d = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(t || "").trim().toLowerCase()))); return [...d].map(x => x.toString(16).padStart(2, "0")).join(""); };
+  for (const pre of ["cli:", "vend:", "cpdo:", "sub:", "presente-email:", "seg:"]) { let cursor; do { const l = await env.LIMITS.list({ prefix: pre, cursor });
+    for (const k of l.keys) { const e = k.name.slice(pre.length); if (await hx(e) === DANI_SHA) { await env.LIMITS.put("dani-aviso:email", e.trim().toLowerCase()); return e.trim().toLowerCase(); } }
+    cursor = l.list_complete ? null : l.cursor; } while (cursor); }
+  for (const pre of ["consigna:", "cp:"]) { let cursor; do { const l = await env.LIMITS.list({ prefix: pre, cursor });
+    for (const k of l.keys) { let d = null; try { d = JSON.parse((await env.LIMITS.get(k.name)) || "null"); } catch (e) {}
+      if (d && d.email && await hx(d.email) === DANI_SHA) { const e = String(d.email).trim().toLowerCase(); await env.LIMITS.put("dani-aviso:email", e); return e; } }
+    cursor = l.list_complete ? null : l.cursor; } while (cursor); }
+  return "";
+}
+async function avisoDani(env) {
+  if (!env.LIMITS || !env.RESEND_KEY) return;
+  const P = await pecasDoSiteBase();
+  const ids = Object.keys(P).filter(id => P[id].closet === "dani-schutte");
+  if (!ids.length) return;
+  let vistas = null; try { vistas = JSON.parse((await env.LIMITS.get("dani-aviso:vistas")) || "null"); } catch (e) {}
+  if (!Array.isArray(vistas)) vistas = DANI_BASE.slice();
+  const novas = ids.filter(id => !vistas.includes(id));
+  if (!novas.length) { if (!(await env.LIMITS.get("dani-aviso:vistas"))) await env.LIMITS.put("dani-aviso:vistas", JSON.stringify(vistas)); return; }
+  if (await env.LIMITS.get("dani-aviso:lock")) return;
+  await env.LIMITS.put("dani-aviso:lock", "1", { expirationTtl: 900 });
+  const esc = t => String(t || "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const eur = v => (Number(v) || 0).toLocaleString("pt-PT", { minimumFractionDigits: Number.isInteger(+v) ? 0 : 2, maximumFractionDigits: 2 }) + " €";
+  const linhas = novas.map(id => P[id]);
+  const url = "https://benditocloset.pt/closet/?d=dani-schutte";
+  const assunto = novas.length === 1 ? "Subiu mais uma peça no Closet da Dani" : `Subiram mais ${novas.length} peças no Closet da Dani`;
+  const lista = linhas.map(p => `<tr><td style="padding:6px 0;border-bottom:1px solid #eee"><small style="color:#8a7f79;letter-spacing:.1em;text-transform:uppercase;font-size:11px">${esc(p.marca)}</small><br>${esc(p.nome)}</td><td style="padding:6px 0 6px 12px;border-bottom:1px solid #eee;text-align:right;white-space:nowrap"><b>${eur(p.preco)}</b></td></tr>`).join("");
+  const html = `<div style="font-family:Georgia,serif;color:#1C1517;max-width:520px;margin:0 auto;line-height:1.6;font-size:16px"><p>Oi, Dani!</p><p>${novas.length === 1 ? "Subiu mais uma peça" : "Subiram mais peças"} no seu closet no Bendito:</p><table style="width:100%;border-collapse:collapse;font-size:15px">${lista}</table><p style="margin:22px 0"><a href="${url}" style="background:#1C1517;color:#F5F0E9;text-decoration:none;padding:12px 20px;display:inline-block;font-size:14px;letter-spacing:.08em">Ver o Closet da Dani</a></p><p>Confira os preços e, se quiser mudar alguma coisa, é só responder a este e-mail.</p><p>Beijo,<br>Marianna<br><span style="color:#6F625C;font-size:14px">Bendito Closet</span></p></div>`;
+  const texto = `Oi, Dani!\n\n${novas.length === 1 ? "Subiu mais uma peça" : "Subiram mais peças"} no seu closet no Bendito:\n${linhas.map(p => `- ${p.marca} · ${p.nome} · ${eur(p.preco)}`).join("\n")}\n\nVeja aqui: ${url}\n\nConfira os preços e, se quiser mudar alguma coisa, é só responder a este e-mail.\n\nBeijo,\nMarianna\nBendito Closet`;
+  const para = await emailDani(env);
+  let ok;
+  if (para) { ok = await mail(env, para, assunto, html, texto); if (ok) await mail(env, "ola@benditocloset.pt", "[Cópia enviada à Dani] " + assunto, html, texto); }
+  else ok = await mail(env, "ola@benditocloset.pt", "[Não encontrei o e-mail da Dani no site: reencaminhe-lhe] " + assunto, html, texto);
+  if (ok) await env.LIMITS.put("dani-aviso:vistas", JSON.stringify([...new Set([...vistas, ...ids])]));
+  await env.LIMITS.delete("dani-aviso:lock");
+}
+async function avisoDaniTalvez(env) { try { if (await env.LIMITS.get("dani-aviso:t")) return; await env.LIMITS.put("dani-aviso:t", "1", { expirationTtl: 900 }); await avisoDani(env); } catch (e) {} }
 async function mail(env, to, assunto, html, texto, responder) {
   if (!env.RESEND_KEY || !to) return false;
   try {
@@ -3042,12 +3085,13 @@ ${fm(p, "cp_marca", `<input name="marca" value="${esc(p.marca || "")}" placehold
 
 export default {
   async scheduled(ev, env, ctx) { env = envSeguro(env);
+    ctx.waitUntil(avisoDani(env).catch(() => {}));
     /* 9h: o dia de ontem completo, incluindo a noite depois das 21h */
     if (ev.cron === "0 9 * * *") { ctx.waitUntil(enviarResumo(env, diaLx(new Date(Date.now() - 12 * 3600e3)), "n")); ctx.waitUntil(closetLembretes(env).catch(() => {})); return; }
     ctx.waitUntil(enviarResumo(env, undefined, ev.cron === "0 12 * * *" ? "m" : ev.cron === "0 17 * * *" ? "t" : "")); },
   async fetch(req, env, ctx) {
     env = envSeguro(env);
-    if (ctx && env.LIMITS) { ctx.waitUntil(corrigirPecas(env)); ctx.waitUntil(selfiesAntigas(env)); }
+    if (ctx && env.LIMITS) { ctx.waitUntil(corrigirPecas(env)); ctx.waitUntil(selfiesAntigas(env)); ctx.waitUntil(avisoDaniTalvez(env)); }
     /* rede de segurança: se o resumo das 21h não saiu, o primeiro pedido depois das 21h15 (hora de Lisboa) envia-o */
     try {
       const hLx = +new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Lisbon", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date()).replace(":", "");
