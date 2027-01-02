@@ -1,5 +1,5 @@
 // Dados de envio e devolução para o Google (shippingDetails e hasMerchantReturnPolicy)
-const UE = ["ES","FR","IT","DE","NL","BE","LU","IE","AT","DK","SE","FI","PL","CZ","SK","SI","HR","HU","RO","BG","GR","CY","MT","EE","LV","LT","CH","NO","GB"];
+const UE = ["ES","FR","IT","DE","NL","BE","LU","IE","AT","DK","SE","FI","PL","CZ","SK","SI","HR","HU","RO","BG","GR","CY","MT","EE","LV","LT"];
 const PAISES = ["PT", ...UE];
 const tempo = (min, max) => ({ "@type": "ShippingDeliveryTime",
   handlingTime: { "@type": "QuantitativeValue", minValue: 0, maxValue: 2, unitCode: "DAY" },
