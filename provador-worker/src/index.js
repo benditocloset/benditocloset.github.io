@@ -199,7 +199,8 @@ async function kvCache(env, key, ttl, fn) {
 }
 
 /* 2/1/2027: contas banidas por decisão da Marianna (só o SHA-256 do e-mail fica guardado, nunca o e-mail) */
-const BAN_SHA = new Set(["b55b548b6b4fdc321dcb697931b82adcea9f7fc45f1fed13570ad5dd6cb495a1"]);
+const BAN_SHA = new Set(["b55b548b6b4fdc321dcb697931b82adcea9f7fc45f1fed13570ad5dd6cb495a1", "a24251bb712c4a24bb67e55a3817addc74f331b37ea126925adfd3397817aa56"]); // 2.º: pediu «Remover» da newsletter a 02/01/2027 e a Marianna mandou banir
+async function shaBan(e) { try { const d = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(e || "").trim().toLowerCase()))); return BAN_SHA.has([...d].map(x => x.toString(16).padStart(2, "0")).join("")); } catch (x) { return false; } }
 async function banido(req) { try { const b = await req.clone().json(); const e = String(b.email || "").trim().toLowerCase(); if (!e) return false;
   const d = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(e))); return BAN_SHA.has([...d].map(x => x.toString(16).padStart(2, "0")).join("")); } catch (e) { return false; } }
 async function limparCacheEstado() { try { await caches.default.delete(new Request("https://cache.bendito/fora")); } catch (e) {} }
@@ -1759,6 +1760,7 @@ async function assinantes(env) {
   do { const l = await env.LIMITS.list({ prefix: "insc:", cursor });
     for (const k of l.keys) { let lst = []; try { lst = JSON.parse((await env.LIMITS.get(k.name)) || "[]"); } catch (e) {} for (const x of lst) if (x && x.email && !map[x.email]) map[x.email] = { pref: "a", ativo: true, lingua: x.lingua || "pt", origem: x.origem || "" }; }
     cursor = l.list_complete ? null : l.cursor; } while (cursor);
+  for (const e of Object.keys(map)) if (await shaBan(e)) delete map[e]; // contas banidas nunca recebem e-mails
   return Object.entries(map).filter(([e, o]) => o && o.ativo !== false && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)).map(([email, o]) => ({ email, pref: ["f", "m", "a"].includes(o.pref) ? o.pref : "a", lingua: o.lingua || "pt" }));
 }
 async function linkSub(env, email, p) { return `${W}/sub?e=${encodeURIComponent(email)}&t=${await hmac(env, "sub:" + email)}&p=${p}`; }
