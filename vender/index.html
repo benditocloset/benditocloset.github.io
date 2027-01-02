@@ -113,7 +113,7 @@ footer{border-top:1px solid #E6DCCF;padding:26px 20px;text-align:center;font-siz
 <h2 data-t="closet_h"></h2>
 <p class="small" id="ola"></p>
 <div id="din" class="din hid"></div>
-<div id="lista" class="minhas"></div>
+<div id="lista" class="minhas"></div><div id="lista-bendito" class="minhas"></div>
 <div id="pags" class="hid"></div>
 <p class="small"><a href="#" id="b-dados" data-t="a_dados"></a> · <a href="#" id="b-sair" data-t="a_sair"></a></p>
 </section>
@@ -388,6 +388,25 @@ function aviso(t, bom){ const a = $("aviso"); a.textContent = t; a.className = "
 const eur = v => (+v || 0).toFixed(2).replace(".", ",") + " €";
 let PERFIL = null, PEND = false;
 let IMPORTOU = false;
+/* 02/01/2027: peças da dona que estão guardadas com o Bendito (a Marianna envia). A dona pode mudar o preço, a marca e o tamanho. */
+const TB = { pt:{ h:"As suas peças que estão com o Bendito", p:"Estas peças estão guardadas com a Marianna, que as envia quando se vendem. Pode mudar o preço, a marca e o tamanho quando quiser.", v:"Vendida", t:"Tamanho", np:"Novo preço (€):", nm:"Marca:", nt:"Tamanho:", ok:"Guardado. O site já mostra a alteração.", err:"Não foi possível guardar. Tente de novo.", lux:"Para uma marca de luxo precisamos da prova de originalidade: fale com a Marianna." },
+  en:{ h:"Your pieces kept by Bendito", p:"These pieces are kept by Marianna, who ships them when they sell. You can change the price, brand and size at any time.", v:"Sold", t:"Size", np:"New price (€):", nm:"Brand:", nt:"Size:", ok:"Saved. The site already shows the change.", err:"Could not save. Please try again.", lux:"A luxury brand needs proof of authenticity: please talk to Marianna." } };
+const tb = k => (TB[L] || TB.pt)[k] || TB.pt[k];
+async function carregarBendito(){ const box = $("lista-bendito"); if (!box) return;
+  const { ok, o } = await post("/closet/bendito", { sessao: SESS }); const ps = ok && o && o.pecas || [];
+  if (!ps.length) { box.innerHTML = ""; return; }
+  box.innerHTML = `<h3 style="margin-top:26px">${esc(tb("h"))}</h3><p class="small">${esc(tb("p"))}</p>` + ps.map(x => `<div class="mp"><img src="${esc(x.foto)}" alt=""><div style="flex:1"><b>${esc(x.marca)} – ${esc(x.nome)}</b><br>${eur(x.preco)}${x.tam ? " · " + esc(tb("t")) + " " + esc(x.tam) : ""}${x.vendida ? ` · <b>${esc(tb("v"))}</b>` : `<br><a href="#" class="small" data-bpreco="${x.id}" data-p="${x.preco}">${T("mudar_preco")}</a> · <a href="#" class="small" data-btam="${x.id}" data-t="${esc(x.tam || "")}">${T("mudar_tam")}</a> · <a href="#" class="small" data-bmarca="${x.id}" data-m="${esc(x.marca || "")}">${T("mudar_marca")}</a>`}</div></div>`).join("");
+}
+document.addEventListener("click", async e => {
+  const a = e.target.closest("[data-bpreco],[data-btam],[data-bmarca]"); if (!a) return; e.preventDefault();
+  let body = { sessao: SESS };
+  if (a.dataset.bpreco) { const n = prompt(tb("np"), a.dataset.p); if (n == null) return; const v = Math.round(+String(n).replace(",", ".")); if (!(v >= 3 && v <= 5000)) return aviso(tb("err")); body = Object.assign(body, { id: a.dataset.bpreco, acao: "preco", preco: v }); }
+  else if (a.dataset.btam) { const t = prompt(tb("nt"), a.dataset.t); if (t == null || !t.trim()) return; body = Object.assign(body, { id: a.dataset.btam, acao: "tam", tam: t.trim() }); }
+  else { const m = prompt(tb("nm"), a.dataset.m); if (m == null || !m.trim()) return; body = Object.assign(body, { id: a.dataset.bmarca, acao: "marca", marca: m.trim() }); }
+  const r = await post("/closet/bendito-acao", body);
+  if (!r.ok) return aviso(r.o && r.o.error === "luxo" ? tb("lux") : tb("err"));
+  await carregarBendito(); aviso(tb("ok"), true);
+});
 async function carregar(){
   if (!SESS) { $("v-closet").classList.add("hid"); return; }
   const { ok, s, o } = await post("/closet/eu", { sessao: SESS });
@@ -404,6 +423,7 @@ async function carregar(){
   const pg = o.pagamentos || []; $("pags").innerHTML = pg.length ? `<h3>${T("pags_h")}</h3>` + pg.map(x => `<p>${esc(new Date(x.data).toLocaleDateString(L === "pt" ? "pt-PT" : L))} · <b>${eur(x.valor)}</b> · ${esc(x.desc)}</p>`).join("") : ""; $("pags").classList.toggle("hid", !pg.length);
   $("lista").innerHTML = Lp.length ? Lp.map(x => `<div class="mp"><img src="${x.foto}" alt=""><div style="flex:1"><span class="st ${x.st}">${x.pausa ? T(/selfie/i.test(x.pausa) ? "st_capa" : /revista pela equipa/i.test(x.pausa) ? "st_rev" : "st_pausa") : D["st_" + x.st] ? T("st_" + x.st) : esc(x.st)}</span>${x.pausa ? `<br><span class="small">${esc(x.pausa)}</span>` : ""}<br><b>${esc(x.marca)} – ${esc(x.nome)}</b><br>${x.preco} € · ${T("recebe")} ${eur(x.preco * (100 - COM) / 100)}${x.motivo && x.st === "recusada" ? `<br><span class="small">${T("motivo")} ${esc(x.motivo)}</span>` : ""}${x.st === "vendida" ? (x.envio ? `<br><span class="small">${T("enviada")} · ${esc(x.envio.codigo)}${x.recebido ? " · " + T("recebeu") : ""}${x.pago ? " · " + T("pago") : x.pagarEm ? " · " + T("pag_em", { d: new Date(x.pagarEm).toLocaleDateString(L === "pt" ? "pt-PT" : L) }) : " · " + T("pagdepois")}</span>` : (x.semPeca ? `<br><span class="small" style="color:#9E1420">${T("sem_peca_st")}</span>` : `<br><button class="bt l" style="padding:8px 12px;margin-top:6px" data-env="${x.id}">${T("ja_enviei")}</button> <button class="bt l" style="padding:8px 12px;margin-top:6px;background:#fff;color:#1C1517;border:1px solid #1C1517" data-sem="${x.id}">${T("sem_peca")}</button>`)) : ""}${(x.perguntado || x.pausaConf) && (x.st === "aprovada" || x.st === "pendente") ? `<br><span class="small" style="color:#9E1420">${T("ainda_q")}</span><br><button class="bt l" style="padding:8px 12px;margin-top:6px" data-ainda="${x.id}">${T("ainda_tenho")}</button>` : ""}${x.st === "vendida" && x.devPedida ? (x.devRecebida ? `<br><span class="small">${T("dev_conf")}</span>` : `<br><span class="small" style="color:#9E1420">${T("dev_pedida")}</span><br><button class="bt l" style="padding:8px 12px;margin-top:6px" data-devr="${x.id}">${T("dev_recebi")}</button>`) : ""}${(x.devolucoes || []).filter(d => d.portes).map(d => `<br><span class="small">${T(d.pago ? "dev_portes_pagos" : "dev_portes", { v: eur(d.portes) })}</span>`).join("")}${x.contrato ? `<br><a class="small" href="${esc(x.contrato)}" target="_blank" rel="noopener">${T("ver_contrato")}</a>` : ""}${(x.st === "aprovada" || x.st === "pendente") ? `${x.contrato ? " · " : "<br>"}<a href="#" class="small" data-preco="${x.id}" data-p="${x.preco}">${T("mudar_preco")}</a> · <a href="#" class="small" data-tam="${x.id}" data-t="${esc(x.tam || "")}">${T("mudar_tam")}</a> · <a href="#" class="small" data-marca="${x.id}" data-m="${esc(x.marca || "")}">${T("mudar_marca")}</a> · <a href="#" class="small" data-ret="${x.id}">${T("retirar")}</a>` : ""}${x.num ? `<br><span class="num">${T("num", { v: x.num.v, s: x.num.s, f: x.num.f })}</span>` : ""}</div></div>`).join("") : `<p class="small">${T("vazio")}</p>`;
   $("v-closet").classList.remove("hid");
+  carregarBendito();
 }
 function passo(id){ ["v-entrar","v-perfil"].forEach(x => $(x).classList.toggle("hid", x !== id)); if (id) { $("b-perfil").textContent = T(PEND ? "b_guardar_pub" : "b_guardar"); $(id).scrollIntoView({ behavior:"smooth", block:"start" }); } }
 function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }

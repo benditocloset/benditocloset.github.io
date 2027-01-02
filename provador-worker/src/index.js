@@ -45,6 +45,7 @@ const PORTES = { envio: [0, 0], mao: [0, 0] };
 const PORTES_NOME = { envio: "Envio para a morada (portes ida e volta pela Bendito Closet)", mao: "Levantamento em mão (Ermesinde)" };
 async function pecasDoSite(env) {
   const P = await pecasDoSiteBase();
+  if (env && env.LIMITS) { try { const O = await ovrLer(env); for (const id of Object.keys(O)) { const p = P[id], v = O[id]; if (!p || !v) continue; if (v.preco) p.preco = v.preco; if (v.marca) p.marca = v.marca; if (v.tam) p.detalhe = String(p.detalhe || "").replace(/\b(tamanho|número) [^·]+?( ·|$)/, (m, a, b) => a + " " + v.tam + b); } } catch (e) {} }
   if (env && env.LIMITS) { try { for (const p of await cpAprovadas(env)) if (!P[p.id]) P[p.id] = Object.assign({ mesma: "" }, p); } catch (e) {} }
   return P;
 }
@@ -168,6 +169,7 @@ async function estadoPecas(req, env, j) {
   if (mudou) await pcsGravar(env, all);
   try { const f = await pecasFora(env); out.colab = f.colab; out.emprestadas = f.emprestadas; } catch (e) {}
   out.n = Object.keys(all).length;
+  try { out.ovr = await ovrLer(env); } catch (e) {}
   try { out.closet = (await cpAprovadas(env)).map(p => { const o = Object.assign({}, p); if (o.status === "vendido" && !out.vendidas.includes(o.id)) out.vendidas.push(o.id); o.status = "disponivel"; return o; }); } catch (e) {}
   return j(out);
 }
@@ -666,6 +668,41 @@ async function avisoDani(env) {
   await env.LIMITS.delete("dani-aviso:lock");
 }
 async function avisoDaniTalvez(env) { try { if (await env.LIMITS.get("dani-aviso:t")) return; await env.LIMITS.put("dani-aviso:t", "1", { expirationTtl: 900 }); await avisoDani(env); } catch (e) {} }
+/* 02/01/2027 (pedido da Marianna): a dona de um closet pode mudar o preço, a marca e o tamanho das peças dela que estão guardadas com o Bendito
+   (no PECAS com closet:"chave" e envia:"bendito"). As alterações ficam no KV "ovr" e o site e o pagamento usam-nas. */
+async function ovrLer(env) { try { return JSON.parse((await env.LIMITS.get("ovr")) || "{}") || {}; } catch (e) { return {}; } }
+async function chavesDaDona(env, email) {
+  const out = []; let cur;
+  do { const l = await env.LIMITS.list({ prefix: "consigna:", cursor: cur }); for (const x of l.keys) { let d = null; try { d = JSON.parse((await env.LIMITS.get(x.name)) || "null"); } catch (e) {} if (d && !d.self && d.email === email) out.push(x.name.slice(9)); } cur = l.list_complete ? null : l.cursor; } while (cur);
+  return out;
+}
+const tamDe = d => ((String(d || "").match(/\b(?:tamanho|número) ([^·]+?)(?: ·|$)/) || [])[1] || "").trim();
+async function pecasBenditoDe(env, email) {
+  const ch = await chavesDaDona(env, email); if (!ch.length) return [];
+  const P = await pecasDoSite(env);
+  return Object.keys(P).filter(id => ch.includes(P[id].closet)).map(id => { const p = P[id]; const vend = p.status === "vendido";
+    return { id, marca: p.marca, nome: p.nome, preco: p.preco, tam: tamDe(p.detalhe), foto: p.foto ? "https://benditocloset.pt/" + p.foto.replace(/^\//, "") : "", vendida: !!vend }; });
+}
+async function closetBendito(req, env, j) {
+  let b = {}; try { b = await req.json(); } catch (e) { return j({ error: "pedido" }, 400); }
+  const email = await quem(env, b.sessao); if (!email) return j({ error: "sessao" }, 401);
+  return j({ ok: true, pecas: await pecasBenditoDe(env, email) });
+}
+async function closetBenditoAcao(req, env, j) {
+  let b = {}; try { b = await req.json(); } catch (e) { return j({ error: "pedido" }, 400); }
+  const email = await quem(env, b.sessao); if (!email) return j({ error: "sessao" }, 401);
+  const id = String(b.id || ""), lst = await pecasBenditoDe(env, email), p = lst.find(x => x.id === id);
+  if (!p) return j({ error: "peca" }, 404); if (p.vendida) return j({ error: "vendida" }, 409);
+  const O = await ovrLer(env), v = O[id] || {}, antes = { preco: p.preco, marca: p.marca, tam: p.tam }; let txt = "";
+  if (b.acao === "preco") { const n = Math.round(+b.preco); if (!(n >= 3 && n <= 5000)) return j({ error: "dados" }, 400); v.preco = n; txt = `preço: ${antes.preco} € → ${n} €`; }
+  else if (b.acao === "marca") { const mm = limpa(b.marca, 40); if (!mm) return j({ error: "dados" }, 400); if (ehLuxo(mm) && !ehLuxo(antes.marca)) return j({ error: "luxo" }, 409); v.marca = mm; txt = `marca: ${antes.marca} → ${mm}`; }
+  else if (b.acao === "tam") { const t = limpa(b.tam, 20); if (!t) return j({ error: "dados" }, 400); v.tam = t; txt = `tamanho: ${antes.tam || "—"} → ${t}`; }
+  else return j({ error: "acao" }, 400);
+  v.hist = (v.hist || []).concat([{ txt, data: new Date().toISOString() }]).slice(-20); O[id] = v;
+  await env.LIMITS.put("ovr", JSON.stringify(O)); await limparCacheEstado();
+  try { await mail(env, "ola@benditocloset.pt", "A dona mudou uma peça: " + p.marca + " – " + p.nome, moldura("Alteração numa peça do closet", `<p>${esc(email)} mudou <b>${esc(p.marca)} – ${esc(p.nome)}</b> (${esc(id)}).</p><p>${esc(txt)}</p><p>O site e o pagamento já usam o valor novo. A página de SEO da peça atualiza na próxima vez que correr o gerar-catalogo.</p>`), `${email} mudou ${p.marca} – ${p.nome}: ${txt}`); } catch (e) {}
+  return j({ ok: true, preco: v.preco || antes.preco, marca: v.marca || antes.marca, tam: v.tam || antes.tam });
+}
 async function mail(env, to, assunto, html, texto, responder) {
   if (!env.RESEND_KEY || !to) return false;
   try {
@@ -3153,6 +3190,8 @@ async function tratar(req, env, ctx) {
     if (url.pathname === "/closet/importar" && req.method === "POST") return closetImportar(req, env, j);
     if (url.pathname === "/closet/convite" && req.method === "POST") return closetConvite(req, env, j);
     if (url.pathname === "/closet/acao" && req.method === "POST") return closetAcao(req, env, j);
+    if (url.pathname === "/closet/bendito" && req.method === "POST") return closetBendito(req, env, j);
+    if (url.pathname === "/closet/bendito-acao" && req.method === "POST") return closetBenditoAcao(req, env, j);
     if (url.pathname === "/closet/denuncia" && req.method === "POST") return closetDenuncia(req, env, j);
     if (url.pathname.startsWith("/closet/foto/")) return closetFoto(env, url);
     if (url.pathname.startsWith("/closet/rosto/")) return closetRosto(env, url);
