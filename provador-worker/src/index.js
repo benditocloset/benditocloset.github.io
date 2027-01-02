@@ -273,7 +273,7 @@ async function comprar(req, env, j) {
   f.set("phone_number_collection[enabled]", "true");
   f.set("expires_at", String(Math.floor((Date.now() + RES_MS) / 1000) + 10));
   const emailDado = !quemCompra && /^[^@\s]{1,64}@[^@\s]{1,120}\.[^@\s]{2,20}$/.test(String(b.email || "").trim()) ? String(b.email).trim().toLowerCase() : "";
-  if (!quemCompra && !emailDado) return j({ error: "email" }, 400); /* 2/1/2027 (Marianna): sem conta, o e-mail é obrigatório */
+  /* 2/1/2027: o e-mail é pedido na página; o servidor não bloqueia, para não travar quem tem a página antiga aberta (ex.: navegador do Instagram) */
   const cus = quemCompra ? await clienteStripe(env, quemCompra, e.c) : null;
   if (cus) { f.set("customer", cus); f.set("customer_update[shipping]", "auto"); f.set("customer_update[name]", "auto"); }
   else if (quemCompra) f.set("customer_email", quemCompra);
