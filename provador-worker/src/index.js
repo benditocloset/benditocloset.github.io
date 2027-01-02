@@ -161,10 +161,11 @@ async function pcVendidas(env, ses) { const m = await pcsLer(env); for (const id
 async function pcLibertar(env, ses) { const m = await pcsLer(env); let x = false; for (const id of idsDe(ses)) if (m[id] && m[id].s === ses.id) { delete m[id]; x = true; } if (x) await pcsGravar(env, m); }
 async function estadoPecas(req, env, j) {
   const all = await pcsLer(env), out = { vendidas: [], reservadas: [] }; let mudou = false;
+  const meuIp = "ip:" + (req.headers.get("CF-Connecting-IP") || "-"); /* 2/1/2027: quem abriu o pagamento não vê as próprias peças como «reservadas» e pode juntar mais peças no saco */
   for (const id of Object.keys(all)) {
     const [st, mu] = await pcResolver(env, all[id]);
     if (mu) { mudou = true; if (st === null) { delete all[id]; continue; } }
-    if (st === "vendido") out.vendidas.push(id); else if (st === "reservado") out.reservadas.push(id);
+    if (st === "vendido") out.vendidas.push(id); else if (st === "reservado" && all[id] && all[id].e !== meuIp) out.reservadas.push(id);
   }
   if (mudou) await pcsGravar(env, all);
   try { const f = await pecasFora(env); out.colab = f.colab; out.emprestadas = f.emprestadas; } catch (e) {}
@@ -272,6 +273,7 @@ async function comprar(req, env, j) {
   f.set("phone_number_collection[enabled]", "true");
   f.set("expires_at", String(Math.floor((Date.now() + RES_MS) / 1000) + 10));
   const emailDado = !quemCompra && /^[^@\s]{1,64}@[^@\s]{1,120}\.[^@\s]{2,20}$/.test(String(b.email || "").trim()) ? String(b.email).trim().toLowerCase() : "";
+  if (!quemCompra && !emailDado) return j({ error: "email" }, 400); /* 2/1/2027 (Marianna): sem conta, o e-mail é obrigatório */
   const cus = quemCompra ? await clienteStripe(env, quemCompra, e.c) : null;
   if (cus) { f.set("customer", cus); f.set("customer_update[shipping]", "auto"); f.set("customer_update[name]", "auto"); }
   else if (quemCompra) f.set("customer_email", quemCompra);
@@ -2133,6 +2135,16 @@ async function pausaElegancia(env) {
       const n = (x.nome || "").toLowerCase(); const v = /macac[aã]o pantalona de bolas/.test(n) ? 45 : /estampado de selva/.test(n) ? 65 : 0;
       if (!v || x.preco === v) continue; (x.precoHist = x.precoHist || []).push({ de: x.preco, para: v, em: new Date().toISOString(), por: "bendito" }); feito.push(`${x.nome}: ${x.preco} → ${v}`); x.preco = v; await cpGravar(env, x); }
     await env.LIMITS.put(FDP2, JSON.stringify(feito)); await limparCacheEstado();
+  } catch (e) {}
+  // 02/01/2027 19h36: a cliente (Inês) ficou com o macacão e o vestido de selva «reservados» por pagamentos que ela própria abriu e não conseguia juntá-los no saco: soltar as reservas
+  const FDR = "fix:2027-01-02-soltar-reservas-dani";
+  try {
+    if (await env.LIMITS.get(FDR)) throw 0;
+    const d = JSON.parse((await env.LIMITS.get("consigna:dani-schutte")) || "null"); const ids = [];
+    if (d && d.email) for (const x of await cpDe(env, d.email)) { const n = (x.nome || "").toLowerCase(); if (x.st !== "vendida" && (/macac[aã]o pantalona de bolas/.test(n) || /estampado de selva/.test(n))) ids.push(x.id); }
+    const m = await pcsLer(env); let mu = false; for (const id of ids) if (m[id] && !m[id].pago) { delete m[id]; mu = true; }
+    if (mu) await pcsGravar(env, m);
+    await env.LIMITS.put(FDR, JSON.stringify(ids));
   } catch (e) {}
   const FDC3 = "fix:2027-01-02-dani-guarda-bendito";
   try {
