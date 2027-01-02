@@ -1984,6 +1984,23 @@ async function pausaElegancia(env) {
     await env.LIMITS.put(FRGPD, String(n));
     await limparCacheEstado();
   } catch (e) {}
+  // 2/1/2027 (2.ª passagem do pedido RGPD): apaga closets (consigna:) e peças (cp: + fotos) cujo e-mail corresponde a BAN_SHA
+  const FRGPD2 = "fix:2027-01-02-rgpd-apagar-closet-pecas";
+  try {
+    if (await env.LIMITS.get(FRGPD2)) throw 0;
+    const hx = async t => { const d = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(t || "").trim().toLowerCase()))); return [...d].map(x => x.toString(16).padStart(2, "0")).join(""); };
+    let n = 0;
+    for (const pre of ["consigna:", "cp:"]) { let cursor; do { const l = await env.LIMITS.list({ prefix: pre, cursor });
+      for (const key of l.keys) { let d = null; try { d = JSON.parse((await env.LIMITS.get(key.name)) || "null"); } catch (e) {}
+        if (!d || !d.email || !BAN_SHA.has(await hx(d.email))) continue;
+        await env.LIMITS.delete(key.name); n++;
+        if (pre === "cp:") { const id = key.name.slice(3); for (let i = 0; i < 12; i++) { try { await env.LIMITS.delete(`cpimg:${id}:${i}`); } catch (e) {} } }
+        if (pre === "consigna:") { const k = key.name.slice(9); for (const x of ["vrosto:", "nick:"]) { try { await env.LIMITS.delete(x + k); } catch (e) {} } } }
+      cursor = l.list_complete ? null : l.cursor; } while (cursor); }
+    for (const c of ["cache:cl-lista"]) { try { await env.LIMITS.delete(c); } catch (e) {} }
+    await env.LIMITS.put(FRGPD2, String(n));
+    await limparCacheEstado();
+  } catch (e) {}
   // 27/12/2026: overshirt Courrèges do Closet do Tio M (marca de luxo publicada antes de a Courrèges estar na lista):
   // fica suspensa até chegar o comprovativo de originalidade (sem e-mail automático: a Marianna escreve pelo Gmail)
   const F3 = "fix:2026-12-27-courreges-tio-m";
