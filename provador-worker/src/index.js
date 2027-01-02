@@ -340,7 +340,7 @@ async function comprar(req, env, j) {
       let c = null; if (p.self || p.closet) { try { c = await cpLer(env, p.id); } catch (e) {} }
       const dona = c ? (NICK_DONA[c.k] || c.nick || "Closet") : (p.closet ? "closet " + p.closet : "");
       nomes.push(p.marca + " – " + p.nome + " (" + p.preco + " €)" + (dona ? " · do " + (/^closet/i.test(dona) ? dona : "closet " + dona) : ""));
-      if (p.self || p.closet) { let pc = c ? comDe(c) : CLOSET_COMISSAO; if (!c && p.closet) { try { const dd = JSON.parse((await env.LIMITS.get("consigna:" + p.closet)) || "null"); if (dd && dd.pct) pc = 100 - dd.pct; } catch (e) {} } const com = Math.round(p.preco * pc) / 100; closH.push(`${p.marca} – ${p.nome}: ${dona || "closet"} · a sua comissão (${pc}%) ${eurf(com)} · a vendedora recebe ${eurf(p.preco - com)} mais os portes`); }
+      if (p.self || p.closet) { let pc = c ? comDe(c) : CLOSET_COMISSAO; if (!c && p.closet) { try { const dd = JSON.parse((await env.LIMITS.get("consigna:" + p.closet)) || "null"); if (dd && dd.pct) pc = 100 - dd.pct; } catch (e) {} } const com = Math.round(p.preco * pc) / 100; closH.push(`${p.marca} – ${p.nome}: ${dona || "closet"} · a sua comissão (${pc}%) ${eurf(com)} · a vendedora recebe ${eurf(p.preco - com)}${((c && c.guardaBendito) || p.envia === "bendito") ? " · a peça está contigo e os portes ficam com o Bendito" : " mais os portes"}`); }
     }
     const pcs = nomes.join("; ");
     if (vIds.length) closH.push(`Com Verificação Bendito (+${vIds.length * VERIF_EUR} €): se pagar, a vendedora envia a peça para a sua morada`);
