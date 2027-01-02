@@ -2093,6 +2093,14 @@ async function pausaElegancia(env) {
     if (d && d.email) for (const p of await cpDe(env, d.email)) { if (p.st === "vendida" || p.st === "retirada" || p.st === "recusada") continue; p.comHist = (p.comHist || []).concat([{ de: comDe(p), para: COMISSAO_GUARDA, data: new Date().toISOString() }]); p.com = COMISSAO_GUARDA; p.comNota = "comissão alterada a 2 de janeiro de 2027: a curadoria e o tratamento das fotos da peça foram feitos pelo Bendito Closet"; await cpGravar(env, p); n++; }
     await env.LIMITS.put(FDC2, String(n));
   } catch (e) {}
+  // 02/01/2027: todas as peças da Dani estão guardadas com a Marianna (também as do closet próprio): envio e portes do Bendito
+  const FDC3 = "fix:2027-01-02-dani-guarda-bendito";
+  try {
+    if (await env.LIMITS.get(FDC3)) throw 0;
+    const d = JSON.parse((await env.LIMITS.get("consigna:dani-schutte")) || "null"); let n = 0;
+    if (d && d.email) for (const p of await cpDe(env, d.email)) { if (p.st === "vendida") continue; p.guardaBendito = true; await cpGravar(env, p); n++; }
+    await env.LIMITS.put(FDC3, String(n));
+  } catch (e) {}
   const FRGPD = "fix:2027-01-02-rgpd-apagar-conta";
   try {
     if (await env.LIMITS.get(FRGPD)) throw 0;
@@ -2214,6 +2222,7 @@ async function cpDe(env, email) {
 function diasUteisDesde(iso) { const d = new Date(iso); d.setUTCHours(0, 0, 0, 0); const hoje = new Date(); hoje.setUTCHours(0, 0, 0, 0); let n = 0; while (d < hoje) { d.setUTCDate(d.getUTCDate() + 1); const w = d.getUTCDay(); if (w !== 0 && w !== 6) n++; } return n; }
 async function closetLembretes(env) {
   for (const p of await cpTodas(env)) {
+    if (p.guardaBendito) continue;  // 02/01/2027: peça guardada com o Bendito: não se pergunta à dona se ainda a tem nem se lhe lembra o envio
     if (p.st === "aprovada" || (p.st === "pendente" && p.pausaConf)) { await closetAindaTem(env, p).catch(() => {}); continue; }
     if (p.st !== "vendida" || !p.venda || !p.venda.data || p.envio || p.pago || !p.email || p.semPeca) continue;
     const u = diasUteisDesde(p.venda.data), peca = `${p.marca} – ${p.nome}`, ref = p.venda.ref || "";
@@ -2920,8 +2929,17 @@ async function avisarVendedoras(env, ses) {
       await cpGravar(env, p);
       (porDona[p.email] = porDona[p.email] || []).push(p); }
     const eurf = v => v.toFixed(2).replace(".", ",") + " €";
-    for (const [email, lst] of Object.entries(porDona)) {
-      const v = await vendLer(env, email) || { nome: lst[0].donaNome };
+    for (const [email, lst0] of Object.entries(porDona)) {
+      const v = await vendLer(env, email) || { nome: lst0[0].donaNome };
+      /* 02/01/2027: peças da dona guardadas com o Bendito (ex.: Closet da Dani): o envio é da Marianna, os portes ficam com o Bendito */
+      const gb = lst0.filter(p => p.guardaBendito), lst = lst0.filter(p => !p.guardaBendito);
+      if (gb.length) {
+        for (const p of gb) { p.venda.portes = 0; await cpGravar(env, p); }
+        const lg = gb.map(p => `${p.marca} – ${p.nome}: ${eurf(p.venda.valor)}`), pt = gb.reduce((a, p) => a + p.venda.parte, 0);
+        try { await mail(env, "ola@benditocloset.pt", "ENVIAR: vendeu-se uma peça do closet de " + (v.nome || email) + " que está contigo", moldura("Peça guardada contigo: envia tu", `<p>Encomenda ${esc(r.ref)}. Estas peças do closet de <b>${esc(v.nome || email)}</b> estão guardadas contigo: embala e envia com seguimento.</p><p>${lg.map(esc).join("<br>")}</p><p style="background:#F7F3EC;padding:12px 14px">${esc(r.morada)}${r.tel ? "<br>Tel.: " + esc(r.tel) : ""}</p><p>A dona recebe ${eurf(pt)} (${100 - comDe(gb[0])}%). Os portes ficam com o Bendito.</p>`), `Enviar encomenda ${r.ref}:\n${lg.join("\n")}\n${r.morada}`); } catch (e) {}
+        try { await mail(env, email, "Vendeu-se no seu closet · Bendito Closet", moldura("Vendeu-se no seu closet", `<p>Olá, ${esc((v.nome || "").split(" ")[0])}!</p><p><b>Vendeu-se no seu closet do Bendito!</b></p><p>${lg.map(esc).join("<br>")}</p><p>A peça está guardada com o Bendito Closet, que faz o envio à cliente. <b>Não precisa de fazer nada.</b></p><p>Vai receber <b>${eurf(pt)}</b> (${100 - comDe(gb[0])}% do valor). Transferimos para o seu IBAN depois de a cliente receber e de passar o prazo de devolução.</p>`), `Vendeu-se no seu closet: ${lg.join("; ")}. A peça está com o Bendito, que faz o envio. Vai receber ${eurf(pt)}.`); } catch (e) {}
+      }
+      if (!lst.length) continue;
       const portes = ppMap ? lst.reduce((a, p) => a + (p.venda.portes || 0), 0) : portesTot;
       const parte = lst.reduce((a, p) => a + p.venda.parte, 0) + portes, linhas = lst.map(p => `${p.marca} – ${p.nome}: ${eurf(p.venda.valor)}`);
       if (!ppMap) { lst[0].venda.portes = portes; await cpGravar(env, lst[0]); }
