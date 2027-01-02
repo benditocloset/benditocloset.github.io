@@ -195,6 +195,11 @@ async function kvCache(env, key, ttl, fn) {
   const txt = await r.text(); try { await env.LIMITS.put(key, txt, { expirationTtl: ttl }); } catch (e) {}
   return new Response(txt, { status: 200, headers: r.headers });
 }
+
+/* 2/1/2027: contas banidas por decisão da Marianna (só o SHA-256 do e-mail fica guardado, nunca o e-mail) */
+const BAN_SHA = new Set(["b55b548b6b4fdc321dcb697931b82adcea9f7fc45f1fed13570ad5dd6cb495a1"]);
+async function banido(req) { try { const b = await req.clone().json(); const e = String(b.email || "").trim().toLowerCase(); if (!e) return false;
+  const d = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(e))); return BAN_SHA.has([...d].map(x => x.toString(16).padStart(2, "0")).join("")); } catch (e) { return false; } }
 async function limparCacheEstado() { try { await caches.default.delete(new Request("https://cache.bendito/fora")); } catch (e) {} }
 async function comprar(req, env, j) {
   if (!env.STRIPE_KEY) return j({ error: "sem_chave" }, 503);
@@ -1950,6 +1955,35 @@ async function pausaElegancia(env) {
     await env.LIMITS.put(F2, String(n));
     if (n) await limparCacheEstado();
   } catch (e) {}
+  // 2/1/2027: pedido RGPD de eliminação de conta (e-mail de 1/1/2027). A Marianna mandou apagar TUDO.
+  // Apaga conta, closet, peças (e fotos), seguidos, códigos, presente e sessões. Sem compras registadas.
+  const FRGPD = "fix:2027-01-02-rgpd-apagar-conta";
+  try {
+    if (await env.LIMITS.get(FRGPD)) throw 0;
+    const hx = async t => { const d = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t))); return [...d].map(x => x.toString(16).padStart(2, "0")).join(""); };
+    let em = ""; // o e-mail não fica no código: encontra-se pela impressão digital (SHA-256) em BAN_SHA
+    for (const pre of ["cli:", "vend:", "cpdo:"]) { if (em) break; let cursor; do { const l = await env.LIMITS.list({ prefix: pre, cursor });
+      for (const key of l.keys) { const e = key.name.slice(pre.length); if (BAN_SHA.has(await hx(e))) { em = e; break; } }
+      cursor = (em || l.list_complete) ? null : l.cursor; } while (cursor); }
+    if (!em) { await env.LIMITS.put(FRGPD, "sem-dados"); throw 0; }
+    let n = 0;
+    const del = async k => { try { if (await env.LIMITS.get(k) !== null) { await env.LIMITS.delete(k); n++; } } catch (e) {} };
+    const rd = async k => { try { return JSON.parse((await env.LIMITS.get(k)) || "null"); } catch (e) { return null; } };
+    const c = await rd("cli:" + em); if (c && c.handle) await del("nick:" + c.handle);
+    const v = await rd("vend:" + em);
+    if (v) { for (const k of [v.k, v.nick].filter(Boolean)) { await del("consigna:" + k); await del("vrosto:" + k); await del("nick:" + k); } }
+    const ids = (await rd("cpdo:" + em)) || [];
+    for (const id of ids) { await del("cp:" + id); for (let i = 0; i < 12; i++) await del(`cpimg:${id}:${i}`); }
+    for (const k of ["cli:", "vend:", "cpdo:", "cod:", "presente-email:", "seg:", "login:"]) await del(k + em);
+    for (const pre of ["presente:", "login:", "sessx:", "sug:", "selva:"]) {
+      let cursor; do { const l = await env.LIMITS.list({ prefix: pre, cursor });
+        for (const key of l.keys) { const val = await env.LIMITS.get(key.name); if (val && val.toLowerCase().includes(em)) { await env.LIMITS.delete(key.name); n++; } }
+        cursor = l.list_complete ? null : l.cursor; } while (cursor);
+    }
+    await del("cache:cl-lista");
+    await env.LIMITS.put(FRGPD, String(n));
+    await limparCacheEstado();
+  } catch (e) {}
   // 27/12/2026: overshirt Courrèges do Closet do Tio M (marca de luxo publicada antes de a Courrèges estar na lista):
   // fica suspensa até chegar o comprovativo de originalidade (sem e-mail automático: a Marianna escreve pelo Gmail)
   const F3 = "fix:2026-12-27-courreges-tio-m";
@@ -3018,6 +3052,7 @@ async function tratar(req, env, ctx) {
     const url = new URL(req.url);
     if (url.pathname === "/") return j({ ok: true, service: "bendito-provador" });
     if (url.pathname === "/caucao" && req.method === "POST") return caucao(req, env, j);
+    if (req.method === "POST" && /^\/(conta\/|closet\/|inscricao|galeria\/presente|comprar)/.test(url.pathname) && await banido(req)) return j({ error: "conta_indisponivel" }, 403);
     if (url.pathname === "/pecas/estado" && req.method === "GET") return estadoPecas(req, env, j);
     if (url.pathname === "/cupoes/estado" && req.method === "GET") {
       const out = {};
