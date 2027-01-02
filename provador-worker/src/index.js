@@ -625,7 +625,8 @@ const W = "https://bendito-provador-ia.nn45hn9bvr.workers.dev";
 /* 02/01/2027: quando sobem peças novas no Closet da Dani, ela recebe um e-mail automático com a lista (pedido da Marianna).
    O e-mail dela não fica no código: é encontrado nas contas do site pelo SHA-256. Cópia para ola@. */
 const DANI_SHA = "9e04aec2f32a5bf39984d7820324ca01f52133f670495d059a95aaf0033b46e4";
-const DANI_BASE = ["dani-jaqueta-farm-tucanos","dani-vestido-farm-tropical","dani-jardineira-ganga-branca","dani-botas-ugg-australia","dani-vestido-farm-geometrico","dani-vestido-longo-conchas","dani-vestido-longo-losangos","dani-vestido-open-caramelo","dani-calca-cargo-verde","dani-calca-plissada-farm"];
+const DANI_BASE = ["dani-jaqueta-farm-tucanos","dani-vestido-farm-tropical","dani-jardineira-ganga-branca","dani-botas-ugg-australia","dani-vestido-farm-geometrico","dani-vestido-longo-conchas","dani-vestido-longo-losangos","dani-vestido-open-caramelo","dani-calca-cargo-verde","dani-calca-plissada-farm",
+  /* 02/01/2027: estas 12 foram avisadas por e-mail revisto pela Marianna, não pelo aviso automático */ "dani-floral-amarelo-farm","dani-longo-folhas-farm","dani-casaco-ganga-music","dani-casaco-ganga-geometrico","dani-casaco-verde-oliva","dani-blazer-espinha-cinza","dani-vestido-vermelho-fecho","dani-calca-cargo-bege","dani-calca-xadrez-balao","dani-calca-riscas-verde","dani-botas-plataforma-taupe","dani-adidas-la-trainer"];
 async function emailDani(env) {
   const g = await env.LIMITS.get("dani-aviso:email"); if (g) return g;
   const hx = async t => { const d = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(t || "").trim().toLowerCase()))); return [...d].map(x => x.toString(16).padStart(2, "0")).join(""); };
@@ -644,7 +645,7 @@ async function avisoDani(env) {
   const ids = Object.keys(P).filter(id => P[id].closet === "dani-schutte");
   if (!ids.length) return;
   let vistas = null; try { vistas = JSON.parse((await env.LIMITS.get("dani-aviso:vistas")) || "null"); } catch (e) {}
-  if (!Array.isArray(vistas)) vistas = DANI_BASE.slice();
+  if (!Array.isArray(vistas)) vistas = []; vistas = [...new Set([...vistas, ...DANI_BASE])];
   const novas = ids.filter(id => !vistas.includes(id));
   if (!novas.length) { if (!(await env.LIMITS.get("dani-aviso:vistas"))) await env.LIMITS.put("dani-aviso:vistas", JSON.stringify(vistas)); return; }
   if (await env.LIMITS.get("dani-aviso:lock")) return;
