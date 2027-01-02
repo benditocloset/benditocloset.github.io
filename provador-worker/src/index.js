@@ -2109,6 +2109,21 @@ async function pausaElegancia(env) {
     await env.LIMITS.put(FDC2, String(n));
   } catch (e) {}
   // 02/01/2027: todas as peças da Dani estão guardadas com a Marianna (também as do closet próprio): envio e portes do Bendito
+  // 02/01/2027 (Marianna): preços coerentes no Closet da Dani, todos a acabar em 9. Farm Rio: longos 99, curtos e macacões 69, calças 59. Dress To: longos 49, curtos e macacões 39. Outros: 49/39.
+  const FDP = "fix:2027-01-02-dani-precos-9";
+  try {
+    if (await env.LIMITS.get(FDP)) throw 0;
+    const d = JSON.parse((await env.LIMITS.get("consigna:dani-schutte")) || "null"); const feito = [];
+    const alvo = x => { const m = (x.marca || "").toLowerCase(), n = (x.nome || "").toLowerCase();
+      if (/farm/.test(m)) { if (/comprido|longo/.test(n)) return 99; if (/vestido|macac/.test(n)) return 69; if (/cal[cç]a/.test(n)) return 59; return null; }
+      if (/dress ?to/.test(m)) { if (/comprido|longo/.test(n)) return 49; if (/vestido|macac/.test(n)) return 39; return null; }
+      if (/maria fil/.test(m)) return 49; if (/zara/.test(m)) return 39; return null; };
+    if (d && d.email) for (const x of await cpDe(env, d.email)) { if (["vendida", "retirada", "recusada"].includes(x.st)) continue; const v = alvo(x); if (!v || v === x.preco) continue;
+      (x.precoHist = x.precoHist || []).push({ de: x.preco, para: v, em: new Date().toISOString(), por: "bendito" }); feito.push(`${x.marca} – ${x.nome}: ${x.preco} → ${v}`); x.preco = v; await cpGravar(env, x); }
+    const O = await ovrLer(env); let mo = false; for (const id of Object.keys(O)) if (/^dani-/.test(id) && O[id] && O[id].preco) { delete O[id].preco; mo = true; }
+    if (mo) await env.LIMITS.put("ovr", JSON.stringify(O));
+    await env.LIMITS.put(FDP, JSON.stringify(feito)); await limparCacheEstado();
+  } catch (e) {}
   const FDC3 = "fix:2027-01-02-dani-guarda-bendito";
   try {
     if (await env.LIMITS.get(FDC3)) throw 0;
