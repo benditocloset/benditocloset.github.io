@@ -227,7 +227,8 @@ async function comprar(req, env, j) {
     sel.push({ id, ...p });
   }
   // Tudo num só pagamento (20/12/2026): a loja envia as suas peças e cada closet envia as dele; os portes de cada envio somam-se
-  const origemDe = p => p.self ? "c:" + (p.closet || p.id) : "bendito";
+  for (const p of sel) if (p.self) { try { const c = await cpLer(env, p.id); if (c && c.guardaBendito) p._gb = 1; } catch (e) {} } /* 2/1/2027: peças guardadas com o Bendito seguem no mesmo envio (um só porte) */
+  const origemDe = p => (p.self && !p._gb) ? "c:" + (p.closet || p.id) : "bendito";
   const grupos = {}; for (const p of sel) (grupos[origemDe(p)] = grupos[origemDe(p)] || []).push(p);
   const nEnvios = Object.keys(grupos).length;
   const doCloset = sel.some(p => p.self || p.closet), soCloset = sel.every(p => p.self || p.closet), clP = p => !!(p.self || p.closet);
@@ -2095,6 +2096,11 @@ async function pausaElegancia(env) {
   // 2/1/2027: pedido RGPD de eliminação de conta (e-mail de 1/1/2027). A Marianna mandou apagar TUDO.
   // Apaga conta, closet, peças (e fotos), seguidos, códigos, presente e sessões. Sem compras registadas.
   // 02/01/2027: peças da Dani guardadas com o Bendito passam a 40% de comissão (a Dani recebe 60%), pedido da Marianna; as que ela própria subiu continuam a 18%
+  // 02/01/2027 20h40: o perfil da Dani reescreveu consigna:dani-schutte com 82%; volta a 60% (comissão 40%)
+  const FDC60 = "fix:2027-01-02-dani-pct60-de-novo";
+  try { if (await env.LIMITS.get(FDC60)) throw 0; const d = JSON.parse((await env.LIMITS.get("consigna:dani-schutte")) || "null");
+    if (d) { if (d.pct !== 100 - COMISSAO_GUARDA) { d.pctHist = (d.pctHist || []).concat([{ pct: d.pct, ate: new Date().toISOString() }]); d.pct = 100 - COMISSAO_GUARDA; } await env.LIMITS.put("consigna:dani-schutte", JSON.stringify(d)); }
+    await env.LIMITS.put(FDC60, d ? String(d.pct) : "sem"); } catch (e) {}
   const FDC = "fix:2027-01-02-dani-comissao-40";
   try {
     if (await env.LIMITS.get(FDC)) throw 0;
@@ -2636,7 +2642,9 @@ async function closetPerfil(req, env, j) {
   Object.assign(v, { email, nome, nick, tel, morada, nif, iban, regras: new Date().toISOString() });
   if (rosto) { await env.LIMITS.put("vrosto:" + v.k, rosto); v.rosto = Date.now().toString(36); delete v.rostoRecusado; }
   await env.LIMITS.put("vend:" + email, JSON.stringify(v));
-  await env.LIMITS.put("consigna:" + v.k, JSON.stringify({ nome, nick, email, pct: 100 - CLOSET_COMISSAO, self: true, rosto: v.rosto || "" }));
+  { /* 2/1/2027: guardar o perfil não pode apagar a percentagem combinada (a Dani tem 60%, e o aviso de venda disse 82%) */
+    let old = null; try { old = JSON.parse((await env.LIMITS.get("consigna:" + v.k)) || "null"); } catch (e) {}
+    await env.LIMITS.put("consigna:" + v.k, JSON.stringify(Object.assign({}, old || {}, { nome, nick, email, pct: (old && old.pct) || (100 - CLOSET_COMISSAO), self: old && "self" in old ? old.self : true, rosto: v.rosto || "" }))); }
   if (nickMudou) { try { for (const p of await cpDe(env, email)) { p.nick = nick; await cpGravar(env, p); } await limparCacheEstado(); } catch (e) {} }
   if (novo) try { await mail(env, "ola@benditocloset.pt", "Novo closet aberto: " + nome, moldura("Novo closet aberto", `<p><b>${esc(nome)}</b> abriu um closet no Bendito com o nome <b>${esc(nick)}</b>.</p><p>E-mail: ${esc(email)}<br>Telemóvel: ${esc(tel)}<br>Closet: benditocloset.pt/closet/?d=${esc(v.k)}</p>`), `${nome} (${nick}) abriu um closet. E-mail: ${email}. Telemóvel: ${tel}.`); } catch (e) {}
   return j({ ok: true, perfil: v });
