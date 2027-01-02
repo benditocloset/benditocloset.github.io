@@ -2265,10 +2265,12 @@ function renderRows(lista){
     const clF = cls.filter(p => /lantejoul|paet|glitter|brilh|metaliz|prateado|lurex|strass|festa|cocktail/.test(nomeCl(p)) && /roupas|sapatos|bolsas/.test(p.cat));
     const br = tomar(espalhar(mixVitrine(ids(R), clF)));
     if (br.length >= 4) filas.push(["brilho", vt("rev"), br, null]); }
-  /* 0. 2/1/2027 (pedido da Marianna): as novidades do Closet da Dani no início do site */
-  { const DN = ["dani-longo-folhas-farm","dani-casaco-ganga-music","dani-floral-amarelo-farm","dani-adidas-la-trainer","dani-vestido-xadrez-dressto","dani-blazer-espinha-cinza","dani-vestido-vermelho-fecho","dani-casaco-ganga-geometrico","dani-puma-padel","dani-calca-riscas-verde","dani-botas-plataforma-taupe","dani-calca-xadrez-balao","dani-casaco-verde-oliva","dani-calca-cargo-bege","dani-vans-camurca-caramelo"];
-    const dn = tomar(DN.map(id => base.find(p => p.id === id)).filter(Boolean));
-    if (dn.length >= 4) filas.push(["dani", ({pt:"Novidades do Closet da Dani",en:"New in Dani's Closet",es:"Novedades del armario de Dani",fr:"Nouveautés du dressing de Dani",de:"Neu in Danis Closet",it:"Novità nell'armadio di Dani"})[LANG] || "Novidades do Closet da Dani", dn, null]); }
+  /* 0. 2/1/2027 (pedido da Marianna): no início do site, as roupas Farm Rio do Closet da Dani, com os vestidos primeiro */
+  { const ehFarm = p => p.closet === "dani-schutte" && /farm/i.test(p.marca || "") && p.cat !== "sapatos" && p.cat !== "bolsas" && p.cat !== "acessorios";
+    const ehVest = p => /vestido|macac|longo|floral/i.test(p.nome || "");
+    const fa = base.filter(ehFarm).sort((x, y) => (ehVest(y) - ehVest(x)) || (y.preco - x.preco));
+    const dn = tomar(fa);
+    if (dn.length >= 4) filas.push(["dani", ({pt:"Farm Rio no Closet da Dani",en:"Farm Rio in Dani's Closet",es:"Farm Rio en el armario de Dani",fr:"Farm Rio dans le dressing de Dani",de:"Farm Rio in Danis Closet",it:"Farm Rio nell'armadio di Dani"})[LANG] || "Farm Rio no Closet da Dani", dn, null]); }
   /* 0b. 2/1/2027 (pedido da Marianna): logo a seguir ao Closet da Dani, os casacos dela (da loja) */
   { const cm = tomar(espalhar(loja.filter(p => p.cat === "casacos" && livre(p)).sort((a, b) => b.preco - a.preco)));
     if (cm.length >= 4) filas.push(["casacos-m", ({pt:"Casacos",en:"Coats & jackets",es:"Abrigos",fr:"Manteaux",de:"Jacken & Mäntel",it:"Cappotti"})[LANG] || "Casacos", cm, "casacos"]); }
