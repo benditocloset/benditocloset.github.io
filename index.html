@@ -923,6 +923,7 @@ document.addEventListener('DOMContentLoaded',function(){
       <button type="submit" id="rv-send" data-i18n="rvSend">Enviar avaliação</button>
       <p class="hint" id="rv-hint" role="alert" hidden></p>
     </form>
+    <script>(function(){try{var q=new URLSearchParams(location.search),p=q.get("peca");if(p){var e=document.getElementById("rv-item");if(e)e.value=p.slice(0,60);}if(location.hash==="#avaliacoes")setTimeout(function(){var s=document.getElementById("avaliacoes");if(s)s.scrollIntoView();},900);}catch(e){}})();</script>
   </section>
   <section class="cta" aria-label="Contacto">
     <div>
